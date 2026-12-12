@@ -1,9 +1,10 @@
 # Mobile-Bindings (Android / iOS)
 
 `crates/water-me-ffi` ist die UniFFI-Fassade über `water-me-core`. Sie stellt
-**ein** Objekt `WaterMeApp` bereit; alle Methoden geben JSON-Strings zurück und
-sind blocking. Die generierten Bindings liegen unter [`../bindings/`](../bindings/README.md),
-Beispielcode in `kotlin/` und `swift/`.
+**ein** Objekt `WaterMeApp` sowie OAuth-Hilfsfunktionen bereit; alle Methoden
+geben JSON-Strings zurück und sind blocking. Die generierten Bindings liegen
+unter [`../bindings/`](../bindings/README.md), Beispielcode in `kotlin/`,
+`android/` und `swift/`.
 
 ## 1. Native Library bauen
 
@@ -18,7 +19,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 
 cargo ndk \
   -t arm64-v8a -t armeabi-v7a -t x86_64 \
-  -o ../mobile/kotlin/src/main/jniLibs \
+  -o ../mobile/android/app/src/main/jniLibs \
   build -p water-me-ffi --release
 ```
 
@@ -54,37 +55,69 @@ nötig.
 
 **Kotlin/Android:** `bindings/kotlin/` als Source-Dir aufnehmen, JNA als
 `implementation("net.java.dev.jna:jna:<version>@aar")`, und die `.so` in
-`jniLibs/`. Siehe [`kotlin/README.md`](kotlin/README.md).
+`jniLibs/`. Siehe [`kotlin/README.md`](kotlin/README.md) und
+[`android/README.md`](android/README.md).
 
 **Swift/iOS:** `water_me_ffi.swift` + `water_me_ffiFFI.h` +
 `water_me_ffiFFI.modulemap` (bzw. das XCFramework) zum Target hinzufügen.
 Siehe [`swift/README.md`](swift/README.md).
 
-## 4. OAuth-Token zur Laufzeit injizieren
+## 4. OAuth 2.0 PKCE
 
-Die Fassade nimmt den Token als Parameter entgegen — **nichts wird gespeichert**:
+Krypto und Token-Exchange liegen **in Rust** (`crates/water-me-oauth`, über
+FFI exportiert). Die App übernimmt nur den Browser-Teil und den Token-Speicher:
 
 ```kotlin
-repo.sync(provider = "google-drive", token = accessToken)
+val challenge = JSONObject(oauthBegin("google-drive", clientId, redirectUri))
+// auth_url in Chrome Custom Tab öffnen, ?code= aus dem Deep-Link holen,
+// state prüfen, dann:
+val token = JSONObject(oauthExchangeCode(provider, clientId, redirectUri,
+                                        code, challenge.getString("code_verifier")))
+repo.sync(provider = "google-drive", token = token.getString("access_token"))
 ```
 
 ```swift
+let challenge = try oauthBegin(provider: "google-drive", clientId: id, redirectUri: uri)
+// ASWebAuthenticationSession → code → oauthExchangeCode(...)
 try app.sync(provider: "google-drive", token: accessToken)
 ```
 
-Der PKCE-Flow selbst (Google/Dropbox/Microsoft) liegt in der App; empfohlene
-Scopes stehen in der [README](../README.md#authentifizierung). Für lokale
-Backups `provider = "local"` und `token = null` verwenden.
+Fertige Vorlagen: [`android/OAuthFlow.kt`](android/OAuthFlow.kt) und
+[`swift/Sources/WaterMeExample/OAuthFlow.swift`](swift/Sources/WaterMeExample/OAuthFlow.swift).
 
-## 5. Threading
+| FFI-Funktion | Zweck |
+|---|---|
+| `oauthBegin(provider, clientId, redirectUri)` | `auth_url`, `code_verifier`, `state` |
+| `oauthExchangeCode(provider, clientId, redirectUri, code, codeVerifier)` | Code → `OAuthToken` |
+| `oauthRefresh(provider, clientId, refreshToken)` | abgelaufenen Token erneuern |
 
-Alle Aufrufe (SQLite, HTTP-Sync) blockieren. Auf Android `Dispatchers.IO` /
-`WorkManager`, auf iOS `Task.detached` / `BGTaskScheduler` verwenden — nie den
-Main-Thread.
+Es werden **Public Clients ohne Client Secret** genutzt (PKCE, S256). Scopes
+und Endpunkte: `crates/water-me-oauth/src/lib.rs`. Tokens werden von der
+Bibliothek **nicht gespeichert** — verschlüsselt in Keystore/Keychain ablegen.
+Für lokale Backups `provider = "local"`, `token = null`.
+
+## 5. Hintergrund-Sync & Notifications
+
+- **Android:** `WorkManager` (periodisch, `NetworkType.CONNECTED`), Worker ruft
+  `repo.sync(...)` auf `Dispatchers.IO`; vorher abgelaufene Tokens per
+  `oauthRefresh` erneuern. Notification via `NotificationManagerCompat`
+  (`POST_NOTIFICATIONS` ab API 33 zur Laufzeit anfordern).
+- **iOS:** `BGTaskScheduler` (`BGAppRefreshTask`), Token aus dem Keychain,
+  `UNUserNotificationCenter` für fällige Pflanzen.
+- Immer `repo.due()` / `app.due()` als Auslöser benutzen.
+
+## 6. Threading
+
+Alle Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren. Auf Android
+`Dispatchers.IO` / `WorkManager`, auf iOS `Task.detached` / `BGTaskScheduler`
+verwenden — nie den Main-Thread.
 
 ## Status
 
-Die Fassade und beide Bindings sind **generiert und getestet** (Rust-Unit-Tests
-in `crates/water-me-ffi`). Die Beispiel-App-Projekte sind **Templates** — sie
-zeigen die Integration, enthalten aber noch kein UI, keine Notifications und
-keinen OAuth-Flow.
+Die Rust-Seite (Core, REST-Provider, OAuth-PKCE, FFI) und beide generierten
+Bindings sind **vollständig implementiert und getestet**. Die Beispiel-App-
+Projekte unter `android/` und `swift/` sind **Templates**: Compose- und
+SwiftUI-Views, OAuth-Flow, Hinweise zu WorkManager/BGTaskScheduler. Sie
+enthalten noch kein fertiges Gradle-/Xcode-Projekt, keinen Token-Store und
+keinen Notification-Code — hier ist kein Android SDK, JDK oder Xcode
+installiert, um sie zu kompilieren.

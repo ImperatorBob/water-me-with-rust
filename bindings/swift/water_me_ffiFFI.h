@@ -359,6 +359,21 @@ RustBuffer uniffi_water_me_ffi_fn_method_watermeapp_version(uint64_t ptr, RustCa
 RustBuffer uniffi_water_me_ffi_fn_method_watermeapp_water(uint64_t ptr, RustBuffer needle, RustBuffer amount_ml, RustBuffer notes, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_FN_FUNC_OAUTH_BEGIN
+#define UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_FN_FUNC_OAUTH_BEGIN
+RustBuffer uniffi_water_me_ffi_fn_func_oauth_begin(RustBuffer provider, RustBuffer client_id, RustBuffer redirect_uri, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_FN_FUNC_OAUTH_EXCHANGE_CODE
+#define UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_FN_FUNC_OAUTH_EXCHANGE_CODE
+RustBuffer uniffi_water_me_ffi_fn_func_oauth_exchange_code(RustBuffer provider, RustBuffer client_id, RustBuffer redirect_uri, RustBuffer code, RustBuffer code_verifier, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_FN_FUNC_OAUTH_REFRESH
+#define UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_FN_FUNC_OAUTH_REFRESH
+RustBuffer uniffi_water_me_ffi_fn_func_oauth_refresh(RustBuffer provider, RustBuffer client_id, RustBuffer refresh_token, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_FFI_WATER_ME_FFI_RUSTBUFFER_ALLOC
 #define UNIFFI_FFIDEF_FFI_WATER_ME_FFI_RUSTBUFFER_ALLOC
 RustBuffer ffi_water_me_ffi_rustbuffer_alloc(uint64_t size, RustCallStatus *_Nonnull out_status
@@ -617,6 +632,24 @@ void ffi_water_me_ffi_rust_future_free_void(uint64_t handle
 #ifndef UNIFFI_FFIDEF_FFI_WATER_ME_FFI_RUST_FUTURE_COMPLETE_VOID
 #define UNIFFI_FFIDEF_FFI_WATER_ME_FFI_RUST_FUTURE_COMPLETE_VOID
 void ffi_water_me_ffi_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_FUNC_OAUTH_BEGIN
+#define UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_FUNC_OAUTH_BEGIN
+uint16_t uniffi_water_me_ffi_checksum_func_oauth_begin(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_FUNC_OAUTH_EXCHANGE_CODE
+#define UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_FUNC_OAUTH_EXCHANGE_CODE
+uint16_t uniffi_water_me_ffi_checksum_func_oauth_exchange_code(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_FUNC_OAUTH_REFRESH
+#define UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_FUNC_OAUTH_REFRESH
+uint16_t uniffi_water_me_ffi_checksum_func_oauth_refresh(void
+    
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_WATER_ME_FFI_CHECKSUM_METHOD_WATERMEAPP_BACKUP_EXPORT

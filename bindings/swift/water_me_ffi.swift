@@ -1094,6 +1094,47 @@ fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
         }
     }
 }
+/**
+ * Step 1: build the authorization URL plus the verifier/state to keep.
+ */
+public func oauthBegin(provider: String, clientId: String, redirectUri: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeWaterMeError_lift) {
+        uniffiCallStatus in
+    uniffi_water_me_ffi_fn_func_oauth_begin(
+        FfiConverterString.lower(provider),
+        FfiConverterString.lower(clientId),
+        FfiConverterString.lower(redirectUri),uniffiCallStatus
+    )
+})
+}
+/**
+ * Step 3: exchange the authorization code for tokens.
+ */
+public func oauthExchangeCode(provider: String, clientId: String, redirectUri: String, code: String, codeVerifier: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeWaterMeError_lift) {
+        uniffiCallStatus in
+    uniffi_water_me_ffi_fn_func_oauth_exchange_code(
+        FfiConverterString.lower(provider),
+        FfiConverterString.lower(clientId),
+        FfiConverterString.lower(redirectUri),
+        FfiConverterString.lower(code),
+        FfiConverterString.lower(codeVerifier),uniffiCallStatus
+    )
+})
+}
+/**
+ * Refresh an expired token (persist the newest `refresh_token` returned).
+ */
+public func oauthRefresh(provider: String, clientId: String, refreshToken: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeWaterMeError_lift) {
+        uniffiCallStatus in
+    uniffi_water_me_ffi_fn_func_oauth_refresh(
+        FfiConverterString.lower(provider),
+        FfiConverterString.lower(clientId),
+        FfiConverterString.lower(refreshToken),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -1109,6 +1150,15 @@ private let initializationResult: InitializationResult = {
     let scaffolding_contract_version = ffi_water_me_ffi_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
+    }
+    if (uniffi_water_me_ffi_checksum_func_oauth_begin() != 57940) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_water_me_ffi_checksum_func_oauth_exchange_code() != 56906) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_water_me_ffi_checksum_func_oauth_refresh() != 43851) {
+        return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_water_me_ffi_checksum_method_watermeapp_backup_export() != 39092) {
         return InitializationResult.apiChecksumMismatch

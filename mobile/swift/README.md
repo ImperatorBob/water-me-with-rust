@@ -1,8 +1,15 @@
 # Swift / iOS Beispiel
 
-`Sources/WaterMeExample/main.swift` zeigt die Verwendung der generierten
-Bindings. Es ist ein **Template**, kein Xcode-Projekt — die Integration
-geschieht in der eigenen App.
+`Sources/WaterMeExample/` enthält Vorlagen für die App-Integration:
+
+| Datei | Zweck |
+|---|---|
+| `main.swift` | Konsolen-Beispiel für die Fassade |
+| `OAuthFlow.swift` | OAuth 2.0 PKCE über `ASWebAuthenticationSession` + FFI |
+| `PlantListView.swift` | SwiftUI-Liste mit `WaterMeStore` (ObservableObject) |
+
+Es ist ein **Template**, kein Xcode-Projekt — die Integration geschieht in der
+eigenen App. Nicht kompiliert (hier kein Xcode/Swift vorhanden).
 
 ## Benötigte Dateien
 
@@ -71,5 +78,12 @@ let report = try app.sync(provider: "google-drive", token: accessToken)
 Fehler: `WaterMeError`. Alle Methoden sind **blocking** → nie vom Main-Thread
 aufrufen (`Task.detached`, `DispatchQueue.global`, `BGTaskScheduler`).
 
-Der OAuth-PKCE-Flow ist App-Code; der Token wird nur zur Laufzeit übergeben
-und nirgends persistiert.
+## OAuth & Hintergrund
+
+`OAuthFlow.swift` nutzt `oauthBegin` / `oauthExchangeCode` / `oauthRefresh`
+aus den generierten Bindings — die Krypto liegt in Rust. Tokens gehören
+verschlüsselt in den Keychain (nicht in `UserDefaults`). Für periodischen
+Sync `BGTaskScheduler` (`BGAppRefreshTask`) registrieren, bei fälligen
+Pflanzen (`app.due()`) eine `UNUserNotificationCenter`-Notification auslösen.
+
+Details: [`../README.md`](../README.md#4-oauth-20-pkce).

@@ -40,7 +40,8 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `remote` | echte REST-Provider: Google Drive, Dropbox, OneDrive | `HttpTransport` (injiziert) |
 | `sync` | Orchestrierung: backup / restore / sync / Retention | backup + cloud |
 | `water-me-http` | `UreqTransport`: synchrones HTTP über rustls | ureq (einzige Netzwerk-Abhängigkeit) |
-| `water-me-ffi` | UniFFI-Fassade (`WaterMeApp`), erzeugt `cdylib`/`staticlib` | core + http + uniffi |
+| `water-me-oauth` | OAuth 2.0 PKCE: Verifier/Challenge, Authorization-URL, Token-Exchange, Refresh | sha2, base64, `HttpTransport` |
+| `water-me-ffi` | UniFFI-Fassade (`WaterMeApp` + OAuth-Funktionen), erzeugt `cdylib`/`staticlib` | core + http + oauth + uniffi |
 | CLI | clap-Frontend, Mensch-Ausgabe | core + http + anyhow |
 
 ### Design-Entscheidungen
@@ -113,8 +114,23 @@ Referenzimplementierungen: `GoogleDriveProvider` (Multipart-Upload),
 `cloud::google_drive` (`API_BASE`, `UPLOAD_BASE`, `OAUTH_SCOPES`,
 `LIST_FILES`, `UPLOAD_FILE`, `DOWNLOAD_FILE`, `DELETE_FILE`).
 
-Der nächste Plattform-Schritt ist ein **OAuth-2.0-PKCE-Flow** in der App,
-der den Bearer-Token zur Laufzeit in `CloudCredentials` einspeist.
+Der nächste Plattform-Schritt ist die **App-seitige Verdrahtung** des
+fertigen OAuth-PKCE-Flows (Browser, Deep-Link, Token-Store) — siehe unten.
+
+## OAuth 2.0 PKCE
+
+`water-me-oauth` enthält den plattformunabhängigen Teil des Flows vollständig
+in Rust: 32 Zufallsbytes → base64url-Verifier, S256-Challenge, `state`,
+Authorization-URL (inkl. anbieterspezifischer Parameter wie
+`access_type=offline` / `token_access_type=offline`), Token-Exchange und
+Refresh — jeweils über denselben injizierbaren `HttpTransport`, also offline
+testbar. **Public Clients ohne Client Secret**; kein Token wird persistiert.
+
+Die App übernimmt nur: System-Browser öffnen, `state` am Redirect prüfen,
+Code zurückgeben, Token verschlüsselt in Keystore/Keychain ablegen. Über die
+FFI exportiert als `oauthBegin`, `oauthExchangeCode`, `oauthRefresh`;
+Vorlagen unter `mobile/android/OAuthFlow.kt` und
+`mobile/swift/Sources/WaterMeExample/OAuthFlow.swift`.
 
 ## Mobile-Bindung
 
@@ -131,10 +147,10 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 
 ## Offene Punkte (Roadmap)
 
-- [ ] OAuth-2.0-PKCE-Flow in der Mobile-App (Token-Beschaffung &
-      Refresh); die REST-Seite ist fertig
+- [ ] App-seitige OAuth-Verdrahtung (Browser, Deep-Link, verschlüsselter
+      Token-Store); die Rust-/FFI-Seite ist fertig
 - [ ] Echte Android-/iOS-App mit UI, Notifications und Hintergrund-Sync
-      (aktuell nur Integrationstemplates unter `mobile/`)
+      (aktuell nur Integrationstemplates unter `mobile/`, nicht kompiliert)
 - [ ] WebDAV (PROPFIND/XML) und S3-kompatible Provider (SigV4-Signierung)
 - [ ] Fotos, Dünger-/Umtopf-Erinnerungen, saisonale Profile pro Pflanze
 - [ ] Konflikt-Auflösungs-UI (aktuell: Konflikte werden nur gemeldet)

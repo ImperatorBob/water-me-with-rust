@@ -17,6 +17,7 @@ path = "src/bin/uniffi-bindgen.rs"
 [dependencies]
 water-me-core = { path = "../water-me-core" }
 water-me-http = { path = "../water-me-http" }
+water-me-oauth = { path = "../water-me-oauth" }
 uniffi = { version = "0.33", features = ["cli"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }

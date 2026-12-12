@@ -34,5 +34,7 @@ continuing:
 - After changing an exported method in `crates/water-me-ffi/src/lib.rs`, run
   `./scripts/generate-bindings.ps1` (or `.sh`) and commit the regenerated
   files under `bindings/`. Keep the FFI surface to primitives + JSON strings.
+- OAuth PKCE lives in `water-me-oauth`; never persist tokens or client
+  secrets in Rust, the DB, backups or the repo.
 - A new cloud service is one `impl CloudProvider` plus a `ProviderKind` variant.
   Never put OAuth tokens or credentials into the core or the repository.

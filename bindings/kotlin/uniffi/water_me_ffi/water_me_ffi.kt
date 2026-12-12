@@ -733,6 +733,12 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_water_me_ffi_checksum_func_oauth_begin(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_func_oauth_exchange_code(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_func_oauth_refresh(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_backup_export(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_backup_import(
@@ -841,6 +847,12 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_version(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_water(`ptr`: Long,`needle`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_func_oauth_begin(`provider`: RustBuffer.ByValue,`clientId`: RustBuffer.ByValue,`redirectUri`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_func_oauth_exchange_code(`provider`: RustBuffer.ByValue,`clientId`: RustBuffer.ByValue,`redirectUri`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,`codeVerifier`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_func_oauth_refresh(`provider`: RustBuffer.ByValue,`clientId`: RustBuffer.ByValue,`refreshToken`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_water_me_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -961,6 +973,15 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_water_me_ffi_checksum_func_oauth_begin() and 0xFFFF) != 57940) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_func_oauth_exchange_code() and 0xFFFF) != 56906) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_func_oauth_refresh() and 0xFFFF) != 43851) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_backup_export() and 0xFFFF) != 39092) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2046,4 +2067,57 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         }
     }
 }
+        /**
+         * Step 1: build the authorization URL plus the verifier/state to keep.
+         */
+    @Throws(WaterMeException::class) fun `oauthBegin`(`provider`: kotlin.String, `clientId`: kotlin.String, `redirectUri`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_func_oauth_begin(
+    
+        
+        FfiConverterString.lower(`provider`),
+        FfiConverterString.lower(`clientId`),
+        FfiConverterString.lower(`redirectUri`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Step 3: exchange the authorization code for tokens.
+         */
+    @Throws(WaterMeException::class) fun `oauthExchangeCode`(`provider`: kotlin.String, `clientId`: kotlin.String, `redirectUri`: kotlin.String, `code`: kotlin.String, `codeVerifier`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_func_oauth_exchange_code(
+    
+        
+        FfiConverterString.lower(`provider`),
+        FfiConverterString.lower(`clientId`),
+        FfiConverterString.lower(`redirectUri`),
+        FfiConverterString.lower(`code`),
+        FfiConverterString.lower(`codeVerifier`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Refresh an expired token (persist the newest `refresh_token` returned).
+         */
+    @Throws(WaterMeException::class) fun `oauthRefresh`(`provider`: kotlin.String, `clientId`: kotlin.String, `refreshToken`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_func_oauth_refresh(
+    
+        
+        FfiConverterString.lower(`provider`),
+        FfiConverterString.lower(`clientId`),
+        FfiConverterString.lower(`refreshToken`),_status)
+}
+    )
+    }
+    
+
 

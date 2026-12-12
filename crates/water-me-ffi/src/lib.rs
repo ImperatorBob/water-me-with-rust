@@ -366,6 +366,66 @@ impl WaterMeApp {
     }
 }
 
+// --- OAuth 2.0 PKCE (namespace-level functions) ---------------------------
+//
+// The platform opens `auth_url` in a system browser, captures the `code`
+// from the redirect (after checking `state`) and calls `oauthExchangeCode`.
+// The resulting `accessToken` is passed to `sync(provider, token)`.
+
+/// Step 1: build the authorization URL plus the verifier/state to keep.
+#[uniffi::export]
+pub fn oauth_begin(provider: String, client_id: String, redirect_uri: String) -> FfiResult<String> {
+    let kind = ProviderKind::parse(&provider).map_err(err)?;
+    let challenge = water_me_oauth::begin(&water_me_oauth::AuthRequest {
+        kind,
+        client_id: &client_id,
+        redirect_uri: &redirect_uri,
+    })
+    .map_err(err)?;
+    to_json(&challenge)
+}
+
+/// Step 3: exchange the authorization code for tokens.
+#[uniffi::export]
+pub fn oauth_exchange_code(
+    provider: String,
+    client_id: String,
+    redirect_uri: String,
+    code: String,
+    code_verifier: String,
+) -> FfiResult<String> {
+    let kind = ProviderKind::parse(&provider).map_err(err)?;
+    let client = water_me_oauth::OAuthClient::new(Box::new(UreqTransport::new()));
+    let token = client
+        .exchange_code(
+            &water_me_oauth::AuthRequest {
+                kind,
+                client_id: &client_id,
+                redirect_uri: &redirect_uri,
+            },
+            &code,
+            &code_verifier,
+        )
+        .map_err(err)?;
+    to_json(&token)
+}
+
+/// Refresh an expired token (persist the newest `refresh_token` returned).
+#[uniffi::export]
+pub fn oauth_refresh(
+    provider: String,
+    client_id: String,
+    refresh_token: String,
+) -> FfiResult<String> {
+    let kind = ProviderKind::parse(&provider).map_err(err)?;
+    let client = water_me_oauth::OAuthClient::new(Box::new(UreqTransport::new()));
+    to_json(
+        &client
+            .refresh(kind, &client_id, &refresh_token)
+            .map_err(err)?,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -422,5 +482,25 @@ mod tests {
         let catalog: serde_json::Value =
             serde_json::from_str(&app.cloud_providers().unwrap()).unwrap();
         assert_eq!(catalog.as_array().unwrap().len(), 6);
+    }
+
+    #[test]
+    fn oauth_begin_is_exposed_over_ffi() {
+        let challenge: serde_json::Value = serde_json::from_str(
+            &oauth_begin(
+                "google-drive".into(),
+                "client-id".into(),
+                "de.waterme:/oauth2redirect".into(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(challenge["provider"], "google-drive");
+        assert!(challenge["auth_url"]
+            .as_str()
+            .unwrap()
+            .contains("code_challenge_method=S256"));
+        assert!(!challenge["code_verifier"].as_str().unwrap().is_empty());
+        assert!(!challenge["state"].as_str().unwrap().is_empty());
     }
 }

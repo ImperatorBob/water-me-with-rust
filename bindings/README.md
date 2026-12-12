@@ -40,4 +40,7 @@ der Bindgen die Metadaten aus der kompilierten `cdylib` liest.
   `libwater_me_ffi.so` unter `jniLibs/<abi>/`.
 - Alle exportierten Methoden geben **JSON-Strings** zurück und sind *blocking*:
   in der App immer auf einem Hintergrund-Thread / `Dispatchers.IO` aufrufen.
+- Neben `WaterMeApp` sind drei OAuth-PKCE-Funktionen exportiert:
+  `oauthBegin` / `oauthExchangeCode` / `oauthRefresh`
+  (Kotlin: `oauthBegin` etc., Swift: `oauthBegin(provider:clientId:redirectUri:)`).
 - Fehler kommen als `WaterMeException` (Kotlin) bzw. `WaterMeError` (Swift).

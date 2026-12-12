@@ -13,7 +13,8 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
   keine OS-spezifischen Crates.** Netzwerk-I/O läuft über den injizierbaren
   `HttpTransport`-Trait.
 - `crates/water-me-http` — `UreqTransport`, die einzige HTTP/TLS-Abhängigkeit.
-- `crates/water-me-ffi` — UniFFI-Fassade (`WaterMeApp`), JSON-API für Kotlin/Swift.
+- `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
+- `crates/water-me-ffi` — UniFFI-Fassade (`WaterMeApp` + OAuth-Funktionen), JSON-API für Kotlin/Swift.
 - `crates/water-me-cli` — clap-CLI (`water-me`), Consument des Kerns.
 - `bindings/` — generierte Kotlin-/Swift-Bindings (eingecheckt, nicht editieren).
 - `mobile/` — Android-/iOS-Integrationstemplates; `docs/ARCHITECTURE.md` — Zielbild, Schema, Merge-Policy.
@@ -52,6 +53,8 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - Nach Änderungen an `crates/water-me-ffi/src/lib.rs` (exportierte Methoden)
   **immer** `./scripts/generate-bindings.ps1` laufen lassen und die Dateien
   unter `bindings/` mitcommitten. Nur Primitive/Strings über die FFI-Grenze.
+- OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE
+  für Public Clients in `water-me-oauth`, Token-Store gehört in die Plattform-App.
 - Default-Branch ist `master` (nicht `main`).
 
 ## Sprache

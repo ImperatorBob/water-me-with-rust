@@ -18,13 +18,14 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 |---|---|
 | `water-me-core` (Modell, SQLite, Backup/Merge, Sync-Engine, REST-Provider) | ✅ lauffähig, getestet |
 | `water-me-http` (synchroner `ureq`-Transport) | ✅ lauffähig |
-| `water-me-ffi` (UniFFI-Fassade) | ✅ lauffähig, Rust-Tests grün |
-| Generierte Kotlin-/Swift-Bindings + Beispielprojekte | ✅ eingecheckt unter `bindings/` und `mobile/` |
+| `water-me-oauth` (OAuth 2.0 PKCE + Token-Refresh) | ✅ lauffähig, offline getestet |
+| `water-me-ffi` (UniFFI-Fassade inkl. OAuth-Funktionen) | ✅ lauffähig, Rust-Tests grün |
+| Generierte Kotlin-/Swift-Bindings + App-Templates | ✅ eingecheckt unter `bindings/` und `mobile/` |
 | `water-me` CLI | ✅ lauffähig |
 | Lokaler Cloud-Provider (Ordner) | ✅ vollständig |
 | Google Drive / Dropbox / OneDrive | ✅ echte REST-Implementierung, OAuth-Token nötig |
 | WebDAV / S3 | 🧩 geplant (`PlannedProvider`) |
-| Mobile-UI, OAuth-PKCE-Flow, Notifications, E2E-Verschlüsselung | ⏳ geplant |
+| Fertige Android-/iOS-App (UI, Token-Store, Notifications), E2E-Verschlüsselung | ⏳ geplant |
 
 ## Schnellstart
 
@@ -93,6 +94,7 @@ crates/
 │   ├── remote.rs       # echte REST-Provider: Drive, Dropbox, OneDrive
 │   └── sync.rs        # backup / restore / zwei-Wege-Sync + Retention
 ├── water-me-http/      # UreqTransport (synchron, rustls) — einzige HTTP-Abhängigkeit
+├── water-me-oauth/     # OAuth 2.0 PKCE: Verifier/Challenge, Token-Exchange, Refresh
 ├── water-me-ffi/       # UniFFI-Fassade (JSON-API) → cdylib/staticlib für Mobile
 └── water-me-cli/       # clap-Frontend für den Kern
 ```
@@ -131,9 +133,16 @@ hochladen → alte Snapshots bis auf die letzten 10 entfernen.
 
 ### Authentifizierung
 
-Die Provider erwarten einen **Bearer-Token**, der von der Plattform-App per
-OAuth 2.0 (PKCE) beschafft und zur Laufzeit injiziert wird. Tokens werden
-**nicht** in der Datenbank, in Backups oder im Repo gespeichert
+**OAuth 2.0 PKCE ist in Rust implementiert** (`crates/water-me-oauth`, über
+FFI exportiert): `oauthBegin` erzeugt Verifier/Challenge (S256) und die
+Authorization-URL, `oauthExchangeCode` tauscht den Code gegen Tokens,
+`oauthRefresh` erneuert abgelaufene Tokens. Die App muss nur den Browser-Teil
+(Chrome Custom Tabs / `ASWebAuthenticationSession`), den Deep-Link und den
+verschlüsselten Token-Speicher (Keystore/Keychain) übernehmen — **Public
+Clients ohne Client Secret**.
+
+Die Provider erwarten einen **Bearer-Token**, der zur Laufzeit injiziert wird.
+Tokens werden **nicht** in der Datenbank, in Backups oder im Repo gespeichert
 (`CloudCredentials` ist flüchtig). Für die CLI:
 
 | Variable | Anbieter | Empfohlene Scopes |
@@ -168,11 +177,16 @@ Grenze stabil.
 | Swift-Binding + FFI-Header/Modulemap | `bindings/swift/` |
 | Android-/iOS-Integration & Build-Kommandos | [`mobile/README.md`](mobile/README.md) |
 | Kotlin-Beispiel (`WaterMeRepository`, JVM-Demo) | [`mobile/kotlin/`](mobile/kotlin/README.md) |
-| Swift-Beispiel | [`mobile/swift/`](mobile/swift/README.md) |
+| Android-Templates (OAuth-Flow, Compose-UI) | [`mobile/android/`](mobile/android/README.md) |
+| Swift-Beispiel (OAuth-Flow, SwiftUI-View) | [`mobile/swift/`](mobile/swift/README.md) |
 
-Der OAuth-Token wird zur Laufzeit übergeben
-(`sync(provider, token)`), nicht gespeichert. Alle Methoden sind **blocking**
-→ auf Mobile immer auf einem Hintergrund-Thread aufrufen.
+Zusätzlich zu `WaterMeApp` sind drei OAuth-Funktionen exportiert:
+`oauthBegin`, `oauthExchangeCode`, `oauthRefresh`. Der Token wird zur Laufzeit
+an `sync(provider, token)` übergeben, nicht gespeichert. Alle Methoden sind
+**blocking** → auf Mobile immer auf einem Hintergrund-Thread aufrufen.
+
+Die App-Templates sind **Vorlagen** (hier kein Android SDK/Xcode zum
+Kompilieren); die Rust- und FFI-Seite ist vollständig getestet.
 
 ## Prüfungen
 

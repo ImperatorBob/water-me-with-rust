@@ -4,6 +4,9 @@
 generierten UniFFI-Bindings. `build.gradle.kts` ist ein **JVM-Demo-Projekt**,
 das sich auf dem Desktop ausführen lässt — für Android wird es angepasst.
 
+Die Android-spezifischen Vorlagen (OAuth-PKCE, Compose-UI, Manifest,
+WorkManager) liegen in [`../android/`](../android/README.md).
+
 ## JVM-Demo ausführen
 
 Voraussetzung: JDK + Gradle, und die gebaute Native Library.
