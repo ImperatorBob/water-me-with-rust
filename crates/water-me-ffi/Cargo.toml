@@ -1,0 +1,25 @@
+[package]
+name = "water-me-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "UniFFI mobile bindings (Kotlin/Swift) for the Water Me core"
+
+[lib]
+name = "water_me_ffi"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+
+[dependencies]
+water-me-core = { path = "../water-me-core" }
+water-me-http = { path = "../water-me-http" }
+uniffi = { version = "0.33", features = ["cli"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }

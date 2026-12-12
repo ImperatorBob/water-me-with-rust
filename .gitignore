@@ -14,3 +14,15 @@
 .env
 .DS_Store
 Thumbs.db
+
+# Gradle / Kotlin sample build output
+.gradle/
+mobile/kotlin/build/
+mobile/kotlin/.gradle/
+
+# Native Bibliotheken (werden lokal gebaut, nicht eingecheckt)
+*.dll
+*.so
+*.dylib
+*.a
+*.xcframework/

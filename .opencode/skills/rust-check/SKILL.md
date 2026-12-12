@@ -31,5 +31,8 @@ continuing:
   ordered migration in `Store::migrate`.
 - Backups are portable JSON. Bump `backup::BACKUP_SCHEMA_VERSION` only for
   breaking changes; `BackupBundle::validate` rejects newer versions.
+- After changing an exported method in `crates/water-me-ffi/src/lib.rs`, run
+  `./scripts/generate-bindings.ps1` (or `.sh`) and commit the regenerated
+  files under `bindings/`. Keep the FFI surface to primitives + JSON strings.
 - A new cloud service is one `impl CloudProvider` plus a `ProviderKind` variant.
   Never put OAuth tokens or credentials into the core or the repository.

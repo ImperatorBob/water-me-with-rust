@@ -1,0 +1,7 @@
+module water_me_ffiFFI {
+    header "water_me_ffiFFI.h"
+    export *
+    use "Darwin"
+    use "_Builtin_stdbool"
+    use "_Builtin_stdint"
+}

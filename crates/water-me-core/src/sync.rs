@@ -3,11 +3,12 @@ use crate::cloud::{CloudProvider, RemoteBackup};
 use crate::error::{Error, Result};
 use crate::store::Store;
 use chrono::Utc;
+use serde::Serialize;
 
 /// How many remote snapshots to retain (newest first).
 pub const KEEP_BACKUPS: usize = 10;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct SyncReport {
     pub provider: String,
     pub pulled_from: Option<String>,

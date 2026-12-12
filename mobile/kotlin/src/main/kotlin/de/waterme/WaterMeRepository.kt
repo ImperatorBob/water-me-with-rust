@@ -1,0 +1,60 @@
+package de.waterme
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import uniffi.water_me_ffi.WaterMeApp
+
+/**
+ * Thin, platform-neutral Kotlin wrapper around the UniFFI facade.
+ *
+ * Every method is blocking on the Rust side, hence `Dispatchers.IO`.
+ * The same wrapper works on Android (JNA `@aar`) and on the JVM demo.
+ */
+class WaterMeRepository(dbPath: String) : AutoCloseable {
+
+    private val app = WaterMeApp(dbPath)
+
+    fun version(): String = app.version()
+
+    suspend fun plants(includeArchived: Boolean = false): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.plantList(includeArchived)) }
+
+    suspend fun addPlant(
+        name: String,
+        species: String? = null,
+        room: String? = null,
+        intervalDays: UInt? = null,
+        amountMl: UInt? = null,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(app.plantAdd(name, species, room, intervalDays, amountMl))
+    }
+
+    suspend fun due(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.due()) }
+
+    suspend fun water(name: String, amountMl: UInt? = null, notes: String? = null): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.water(name, amountMl, notes)) }
+
+    suspend fun speciesCatalog(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.speciesList()) }
+
+    suspend fun stats(): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.stats()) }
+
+    suspend fun backupExport(): String =
+        withContext(Dispatchers.IO) { app.backupExport() }
+
+    suspend fun cloudProviders(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.cloudProviders()) }
+
+    /** `token` comes from the platform OAuth flow; null for `local`. */
+    suspend fun sync(provider: String, token: String? = null): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.sync(provider, token)) }
+
+    suspend fun restore(provider: String, token: String? = null): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.cloudRestore(provider, token)) }
+
+    override fun close() = app.close()
+}

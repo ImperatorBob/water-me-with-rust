@@ -18,11 +18,13 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 |---|---|
 | `water-me-core` (Modell, SQLite, Backup/Merge, Sync-Engine, REST-Provider) | ✅ lauffähig, getestet |
 | `water-me-http` (synchroner `ureq`-Transport) | ✅ lauffähig |
+| `water-me-ffi` (UniFFI-Fassade) | ✅ lauffähig, Rust-Tests grün |
+| Generierte Kotlin-/Swift-Bindings + Beispielprojekte | ✅ eingecheckt unter `bindings/` und `mobile/` |
 | `water-me` CLI | ✅ lauffähig |
 | Lokaler Cloud-Provider (Ordner) | ✅ vollständig |
 | Google Drive / Dropbox / OneDrive | ✅ echte REST-Implementierung, OAuth-Token nötig |
 | WebDAV / S3 | 🧩 geplant (`PlannedProvider`) |
-| Mobile-Bindings (UniFFI → Kotlin/Swift), UI, Notifications, E2E-Verschlüsselung | ⏳ geplant |
+| Mobile-UI, OAuth-PKCE-Flow, Notifications, E2E-Verschlüsselung | ⏳ geplant |
 
 ## Schnellstart
 
@@ -91,6 +93,7 @@ crates/
 │   ├── remote.rs       # echte REST-Provider: Drive, Dropbox, OneDrive
 │   └── sync.rs        # backup / restore / zwei-Wege-Sync + Retention
 ├── water-me-http/      # UreqTransport (synchron, rustls) — einzige HTTP-Abhängigkeit
+├── water-me-ffi/       # UniFFI-Fassade (JSON-API) → cdylib/staticlib für Mobile
 └── water-me-cli/       # clap-Frontend für den Kern
 ```
 
@@ -146,6 +149,30 @@ REST-Logik ist mit einem `FakeTransport` offline getestet.
 Jeder weitere Anbieter ist **ein** `impl CloudProvider` (auf Basis des
 `HttpTransport`-Traits) plus ein `ProviderKind`-Variant — die Sync-Engine
 bleibt unverändert.
+
+## Mobile-Bindings (UniFFI)
+
+`crates/water-me-ffi` stellt **ein** Objekt `WaterMeApp` für Kotlin und Swift
+bereit. Bewusst geben alle Methoden **JSON-Strings** zurück und nehmen nur
+Primitive — das vermeidet Typ-Mapping für `chrono`/`uuid`/Enums und hält die
+Grenze stabil.
+
+```powershell
+# Bindings neu generieren (nach Änderungen am Rust-Interface)
+./scripts/generate-bindings.ps1
+```
+
+| Artefakt | Pfad |
+|---|---|
+| Kotlin-Binding (JNA, Package `uniffi.water_me_ffi`) | `bindings/kotlin/uniffi/water_me_ffi/water_me_ffi.kt` |
+| Swift-Binding + FFI-Header/Modulemap | `bindings/swift/` |
+| Android-/iOS-Integration & Build-Kommandos | [`mobile/README.md`](mobile/README.md) |
+| Kotlin-Beispiel (`WaterMeRepository`, JVM-Demo) | [`mobile/kotlin/`](mobile/kotlin/README.md) |
+| Swift-Beispiel | [`mobile/swift/`](mobile/swift/README.md) |
+
+Der OAuth-Token wird zur Laufzeit übergeben
+(`sync(provider, token)`), nicht gespeichert. Alle Methoden sind **blocking**
+→ auf Mobile immer auf einem Hintergrund-Thread aufrufen.
 
 ## Prüfungen
 

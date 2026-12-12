@@ -40,6 +40,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `remote` | echte REST-Provider: Google Drive, Dropbox, OneDrive | `HttpTransport` (injiziert) |
 | `sync` | Orchestrierung: backup / restore / sync / Retention | backup + cloud |
 | `water-me-http` | `UreqTransport`: synchrones HTTP über rustls | ureq (einzige Netzwerk-Abhängigkeit) |
+| `water-me-ffi` | UniFFI-Fassade (`WaterMeApp`), erzeugt `cdylib`/`staticlib` | core + http + uniffi |
 | CLI | clap-Frontend, Mensch-Ausgabe | core + http + anyhow |
 
 ### Design-Entscheidungen
@@ -115,13 +116,26 @@ Referenzimplementierungen: `GoogleDriveProvider` (Multipart-Upload),
 Der nächste Plattform-Schritt ist ein **OAuth-2.0-PKCE-Flow** in der App,
 der den Bearer-Token zur Laufzeit in `CloudCredentials` einspeist.
 
+## Mobile-Bindung
+
+`water-me-ffi` ist eine **JSON-Fassade**: alle exportierten Methoden geben
+`String` (JSON) zurück und nehmen nur `String`, `bool`, `u32`, `Option<…>`.
+Damit müssen `DateTime<Utc>`, `Uuid` und die Domänen-Enums nicht über die
+FFI-Grenze gemappt werden; Kotlin/Swift deserialisieren mit ihren eigenen
+JSON-Tools. `WaterMeApp` hält den `Store` in einem `Mutex` und ist damit
+thread-safe.
+
+Die Bindings werden im **Library-Mode** aus der kompilierten `cdylib`
+erzeugt (`scripts/generate-bindings.*`), sind eingecheckt und werden von den
+Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
+
 ## Offene Punkte (Roadmap)
 
 - [ ] OAuth-2.0-PKCE-Flow in der Mobile-App (Token-Beschaffung &
       Refresh); die REST-Seite ist fertig
+- [ ] Echte Android-/iOS-App mit UI, Notifications und Hintergrund-Sync
+      (aktuell nur Integrationstemplates unter `mobile/`)
 - [ ] WebDAV (PROPFIND/XML) und S3-kompatible Provider (SigV4-Signierung)
-- [ ] UniFFI-Bindings + Kotlin/Swift-Beispielprojekte
-- [ ] Notifications / Hintergrund-Sync je Plattform
 - [ ] Fotos, Dünger-/Umtopf-Erinnerungen, saisonale Profile pro Pflanze
 - [ ] Konflikt-Auflösungs-UI (aktuell: Konflikte werden nur gemeldet)
 - [ ] Verschlüsselung der Backups vor dem Upload (E2E)

@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/water-me-core",
     "crates/water-me-http",
+    "crates/water-me-ffi",
     "crates/water-me-cli",
 ]
 
