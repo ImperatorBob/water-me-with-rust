@@ -1,0 +1,18 @@
+[package]
+name = "water-me-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Command line front-end for water-me-core"
+
+[[bin]]
+name = "water-me"
+path = "src/main.rs"
+
+[dependencies]
+water-me-core = { path = "../water-me-core" }
+anyhow.workspace = true
+clap.workspace = true
+chrono.workspace = true
+serde_json.workspace = true

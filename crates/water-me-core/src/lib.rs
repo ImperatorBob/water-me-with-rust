@@ -1,0 +1,19 @@
+//! Platform-independent core of Water Me.
+//!
+//! This crate deliberately has no UI, no async runtime and no OS-specific
+//! dependencies, so it can be embedded in Android/iOS apps through a thin FFI
+//! layer (e.g. UniFFI) as well as in the `water-me` CLI.
+
+pub mod backup;
+pub mod cloud;
+pub mod error;
+pub mod model;
+pub mod store;
+pub mod sync;
+
+pub use error::{Error, Result};
+pub use model::{
+    DuePlant, EventId, EventSource, LightLevel, Plant, PlantId, Season, SeasonalFactor, Settings,
+    SpeciesProfile, UnitSystem, WateringEvent, WateringMethod, WateringSchedule,
+};
+pub use store::Store;

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // V2-Felder only: the global config still uses deprecated V1 singular keys.
+  "formatter": true,
+  "lsp": true,
+  "instructions": ["AGENTS.md", "docs/ARCHITECTURE.md"],
+  "watcher": {
+    "ignore": ["target/**", "*.db", "backups/**"]
+  }
+}

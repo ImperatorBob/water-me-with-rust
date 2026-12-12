@@ -1,0 +1,217 @@
+use crate::error::{Error, Result};
+use crate::model::{Plant, SpeciesProfile, WateringEvent};
+use crate::store::Store;
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+
+pub const BACKUP_FORMAT: &str = "water-me/backup";
+/// Bump only for breaking changes; `validate` rejects bundles from newer
+/// versions instead of silently dropping data.
+pub const BACKUP_SCHEMA_VERSION: u32 = 1;
+pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Portable, human-readable JSON snapshot. Device-local `Settings` are
+/// deliberately NOT part of the bundle (device id, paths, tokens stay local).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackupBundle {
+    pub format: String,
+    pub schema_version: u32,
+    pub exported_at: DateTime<Utc>,
+    pub device_id: String,
+    pub sequence: u64,
+    pub app_version: String,
+    pub plants: Vec<Plant>,
+    pub events: Vec<WateringEvent>,
+    pub species: Vec<SpeciesProfile>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MergeReport {
+    pub plants_added: usize,
+    pub plants_updated: usize,
+    pub plants_unchanged: usize,
+    pub events_added: usize,
+    pub events_duplicate: usize,
+    pub species_added: usize,
+    pub species_updated: usize,
+    pub species_unchanged: usize,
+    pub conflicts: Vec<ConflictNote>,
+}
+
+impl MergeReport {
+    pub fn total_changes(&self) -> usize {
+        self.plants_added
+            + self.plants_updated
+            + self.events_added
+            + self.species_added
+            + self.species_updated
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConflictNote {
+    pub entity: String,
+    pub id: String,
+    pub detail: String,
+}
+
+impl BackupBundle {
+    pub fn validate(&self) -> Result<()> {
+        if self.format != BACKUP_FORMAT {
+            return Err(Error::Backup(format!(
+                "unexpected backup format '{}'",
+                self.format
+            )));
+        }
+        if self.schema_version > BACKUP_SCHEMA_VERSION {
+            return Err(Error::UnsupportedBackup {
+                found: self.schema_version,
+                max: BACKUP_SCHEMA_VERSION,
+            });
+        }
+        Ok(())
+    }
+
+    pub fn to_json(&self) -> Result<String> {
+        Ok(serde_json::to_string_pretty(self)?)
+    }
+
+    pub fn from_json(json: &str) -> Result<Self> {
+        let bundle: Self = serde_json::from_str(json)?;
+        bundle.validate()?;
+        Ok(bundle)
+    }
+}
+
+fn same<T: Serialize>(a: &T, b: &T) -> bool {
+    serde_json::to_value(a).ok() == serde_json::to_value(b).ok()
+}
+
+pub fn export_bundle(store: &Store) -> Result<BackupBundle> {
+    let settings = store.settings()?;
+    Ok(BackupBundle {
+        format: BACKUP_FORMAT.to_string(),
+        schema_version: BACKUP_SCHEMA_VERSION,
+        exported_at: Utc::now(),
+        device_id: settings.device_id,
+        sequence: store.bump_sequence()?,
+        app_version: APP_VERSION.to_string(),
+        plants: store.all_plants()?,
+        events: store.all_events()?,
+        species: store.species()?,
+    })
+}
+
+/// Merge a remote bundle into the local store.
+///
+/// Merge policy (documented, deterministic and testable):
+/// - **Events** are append-only and de-duplicated by UUID.
+/// - **Plants / species** use last-write-wins on `updated_at`; callers must
+///   invoke `Plant::touch()` after edits.
+/// - Equal timestamps with different content are recorded as conflicts and the
+///   local version is kept (never silently discard local edits).
+pub fn import_bundle(store: &Store, bundle: &BackupBundle) -> Result<MergeReport> {
+    bundle.validate()?;
+    let mut report = MergeReport::default();
+
+    for remote in &bundle.species {
+        match store.species_by_key(&remote.key)? {
+            None => {
+                store.upsert_species(remote)?;
+                report.species_added += 1;
+            }
+            Some(local) => {
+                if remote.updated_at > local.updated_at {
+                    store.upsert_species(remote)?;
+                    report.species_updated += 1;
+                } else if remote.updated_at == local.updated_at && !same(remote, &local) {
+                    report.conflicts.push(ConflictNote {
+                        entity: "species".to_string(),
+                        id: remote.key.clone(),
+                        detail: "same timestamp but different content; kept local".to_string(),
+                    });
+                    report.species_unchanged += 1;
+                } else {
+                    report.species_unchanged += 1;
+                }
+            }
+        }
+    }
+
+    for remote in &bundle.plants {
+        match store.plant(remote.id)? {
+            None => {
+                store.upsert_plant(remote)?;
+                report.plants_added += 1;
+            }
+            Some(local) => {
+                if remote.updated_at > local.updated_at {
+                    store.upsert_plant(remote)?;
+                    report.plants_updated += 1;
+                } else if remote.updated_at == local.updated_at && !same(remote, &local) {
+                    report.conflicts.push(ConflictNote {
+                        entity: "plant".to_string(),
+                        id: remote.id.to_string(),
+                        detail: "same timestamp but different content; kept local".to_string(),
+                    });
+                    report.plants_unchanged += 1;
+                } else {
+                    report.plants_unchanged += 1;
+                }
+            }
+        }
+    }
+
+    for event in &bundle.events {
+        if store.event_exists(event.id)? {
+            report.events_duplicate += 1;
+        } else {
+            store.add_event(event)?;
+            report.events_added += 1;
+        }
+    }
+
+    Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::WateringEvent;
+
+    #[test]
+    fn round_trip_merges_without_duplicates() {
+        let source = Store::in_memory().unwrap();
+        let mut p = Plant::new("Ficus");
+        p.room = "Wohnzimmer".to_string();
+        source.upsert_plant(&p).unwrap();
+        source.add_event(&WateringEvent::new(p.id, 300)).unwrap();
+
+        let json = export_bundle(&source).unwrap().to_json().unwrap();
+        let target = Store::in_memory().unwrap();
+        let report = import_bundle(&target, &BackupBundle::from_json(&json).unwrap()).unwrap();
+
+        assert_eq!(report.plants_added, 1);
+        assert_eq!(report.events_added, 1);
+        assert_eq!(target.events(None, 10).unwrap().len(), 1);
+
+        let second = import_bundle(&target, &BackupBundle::from_json(&json).unwrap()).unwrap();
+        assert_eq!(second.events_duplicate, 1);
+        assert_eq!(target.events(None, 10).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn rejects_newer_schema_and_wrong_format() {
+        let store = Store::in_memory().unwrap();
+        let mut bundle = export_bundle(&store).unwrap();
+        bundle.schema_version += 1;
+        assert!(matches!(
+            bundle.validate(),
+            Err(Error::UnsupportedBackup { .. })
+        ));
+
+        bundle.schema_version = BACKUP_SCHEMA_VERSION;
+        bundle.format = "something/else".to_string();
+        assert!(bundle.validate().is_err());
+    }
+}

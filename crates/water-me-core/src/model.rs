@@ -1,0 +1,388 @@
+use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+pub type PlantId = Uuid;
+pub type EventId = Uuid;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LightLevel {
+    Low,
+    #[default]
+    Indirect,
+    Bright,
+    Direct,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Season {
+    Spring,
+    Summer,
+    Autumn,
+    Winter,
+}
+
+impl Season {
+    /// Northern-hemisphere meteorological seasons, by month number (1-12).
+    pub fn for_month(month: u32) -> Self {
+        match month {
+            3..=5 => Season::Spring,
+            6..=8 => Season::Summer,
+            9..=11 => Season::Autumn,
+            _ => Season::Winter,
+        }
+    }
+}
+
+/// Optional per-season adjustment to the base watering interval.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SeasonalFactor {
+    pub season: Season,
+    /// e.g. `0.7` means water more often in that season.
+    pub interval_multiplier: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WateringSchedule {
+    pub interval_days: u32,
+    pub amount_ml: u32,
+    /// Preferred local wall-clock time for reminders, `"HH:MM"`.
+    pub preferred_time: String,
+    pub seasonal_factors: Vec<SeasonalFactor>,
+    pub reminder_enabled: bool,
+}
+
+impl Default for WateringSchedule {
+    fn default() -> Self {
+        Self {
+            interval_days: 7,
+            amount_ml: 250,
+            preferred_time: "08:00".to_string(),
+            seasonal_factors: Vec::new(),
+            reminder_enabled: true,
+        }
+    }
+}
+
+impl WateringSchedule {
+    pub fn effective_interval_days(&self, month: u32) -> u32 {
+        let season = Season::for_month(month);
+        let factor = self
+            .seasonal_factors
+            .iter()
+            .find(|f| f.season == season)
+            .map(|f| f.interval_multiplier)
+            .unwrap_or(1.0);
+        (self.interval_days as f64 * factor).round().max(1.0) as u32
+    }
+
+    /// A plant that has never been watered is due immediately.
+    pub fn next_due(&self, last: Option<DateTime<Utc>>, now: DateTime<Utc>) -> DateTime<Utc> {
+        match last {
+            Some(t) => t + Duration::days(i64::from(self.effective_interval_days(now.month()))),
+            None => now,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WateringMethod {
+    #[default]
+    Top,
+    Bottom,
+    Soak,
+    Spray,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EventSource {
+    #[default]
+    Manual,
+    Sync,
+    Import,
+    Reminder,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UnitSystem {
+    #[default]
+    Metric,
+    Imperial,
+}
+
+/// A plant, including its care metadata. `data` lives as JSON in SQLite so the
+/// model can evolve without heavyweight column migrations.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Plant {
+    pub id: PlantId,
+    pub name: String,
+    /// Link into the built-in/extended species catalogue.
+    pub species_key: Option<String>,
+    pub species_display: String,
+    pub room: String,
+    pub pot_size_cm: Option<u32>,
+    pub soil: Option<String>,
+    pub light: LightLevel,
+    pub notes: String,
+    pub tags: Vec<String>,
+    pub photo_path: Option<String>,
+    pub acquired_on: Option<NaiveDate>,
+    pub schedule: WateringSchedule,
+    pub archived: bool,
+    pub created_at: DateTime<Utc>,
+    /// Last logical modification; used for last-write-wins conflict resolution.
+    pub updated_at: DateTime<Utc>,
+}
+
+impl Plant {
+    pub fn new(name: impl Into<String>) -> Self {
+        let now = Utc::now();
+        Self {
+            id: Uuid::new_v4(),
+            name: name.into(),
+            species_key: None,
+            species_display: String::new(),
+            room: String::new(),
+            pot_size_cm: None,
+            soil: None,
+            light: LightLevel::default(),
+            notes: String::new(),
+            tags: Vec::new(),
+            photo_path: None,
+            acquired_on: None,
+            schedule: WateringSchedule::default(),
+            archived: false,
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    /// Call after any field change so sync can detect the edit.
+    pub fn touch(&mut self) {
+        self.updated_at = Utc::now();
+    }
+}
+
+/// Append-only history record. Events are de-duplicated by `id` during merge.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WateringEvent {
+    pub id: EventId,
+    pub plant_id: PlantId,
+    pub occurred_at: DateTime<Utc>,
+    pub amount_ml: u32,
+    pub method: WateringMethod,
+    pub fertilized: bool,
+    pub notes: String,
+    pub source: EventSource,
+    pub created_at: DateTime<Utc>,
+}
+
+impl WateringEvent {
+    pub fn new(plant_id: PlantId, amount_ml: u32) -> Self {
+        let now = Utc::now();
+        Self {
+            id: Uuid::new_v4(),
+            plant_id,
+            occurred_at: now,
+            amount_ml,
+            method: WateringMethod::default(),
+            fertilized: false,
+            notes: String::new(),
+            source: EventSource::Manual,
+            created_at: now,
+        }
+    }
+}
+
+/// A care preset. `builtin` entries ship with the app; users can add their own.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpeciesProfile {
+    pub key: String,
+    pub display_name: String,
+    pub botanical_name: Option<String>,
+    pub water_notes: String,
+    pub light: LightLevel,
+    pub default_schedule: WateringSchedule,
+    pub builtin: bool,
+    pub updated_at: DateTime<Utc>,
+}
+
+/// Device-local settings. Deliberately excluded from backups.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Settings {
+    pub device_id: String,
+    pub unit: UnitSystem,
+    pub local_backup_dir: Option<String>,
+    pub preferred_provider: Option<String>,
+    pub last_sync_at: Option<DateTime<Utc>>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            device_id: Uuid::new_v4().to_string(),
+            unit: UnitSystem::default(),
+            local_backup_dir: None,
+            preferred_provider: Some("local".to_string()),
+            last_sync_at: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DuePlant {
+    pub plant: Plant,
+    pub last_watered_at: Option<DateTime<Utc>>,
+    pub due_at: DateTime<Utc>,
+    pub days_overdue: i64,
+}
+
+/// Seed catalogue: a small, extensible "Giess-Datenbank" of care presets.
+pub fn builtin_species() -> Vec<SpeciesProfile> {
+    let now = Utc::now();
+    let make = |key: &str,
+                name: &str,
+                botanical: &str,
+                days: u32,
+                ml: u32,
+                notes: &str,
+                light: LightLevel| {
+        SpeciesProfile {
+            key: key.to_string(),
+            display_name: name.to_string(),
+            botanical_name: Some(botanical.to_string()),
+            water_notes: notes.to_string(),
+            light,
+            default_schedule: WateringSchedule {
+                interval_days: days,
+                amount_ml: ml,
+                seasonal_factors: vec![
+                    SeasonalFactor {
+                        season: Season::Summer,
+                        interval_multiplier: 0.75,
+                    },
+                    SeasonalFactor {
+                        season: Season::Winter,
+                        interval_multiplier: 1.5,
+                    },
+                ],
+                ..WateringSchedule::default()
+            },
+            builtin: true,
+            updated_at: now,
+        }
+    };
+
+    vec![
+        make(
+            "monstera",
+            "Monstera",
+            "Monstera deliciosa",
+            7,
+            400,
+            "Erst giessen, wenn die obere Erdschicht trocken ist; keine Staunaesse.",
+            LightLevel::Indirect,
+        ),
+        make(
+            "sansevieria",
+            "Bogenhanf",
+            "Dracaena trifasciata",
+            21,
+            200,
+            "Sehr sparsam giessen, im Winter noch seltener.",
+            LightLevel::Low,
+        ),
+        make(
+            "ficus",
+            "Gummibaum",
+            "Ficus elastica",
+            9,
+            350,
+            "Gleichmaessig feucht halten, aber nicht nass.",
+            LightLevel::Bright,
+        ),
+        make(
+            "pothos",
+            "Efeutute",
+            "Epipremnum aureum",
+            8,
+            250,
+            "Antrocknen lassen, vertraegt gelegentliches Vergessen.",
+            LightLevel::Indirect,
+        ),
+        make(
+            "spider-plant",
+            "Gruenlilie",
+            "Chlorophytum comosum",
+            7,
+            200,
+            "Mag gleichmaessige Feuchtigkeit und gelegentliches Bespruehen.",
+            LightLevel::Indirect,
+        ),
+        make(
+            "cactus",
+            "Kaktus",
+            "Cactaceae",
+            30,
+            120,
+            "Nur bei komplett trockenem Substrat giessen.",
+            LightLevel::Direct,
+        ),
+        make(
+            "peace-lily",
+            "Einblatt",
+            "Spathiphyllum wallisii",
+            6,
+            300,
+            "Zeigt Durst durch haengende Blaetter; mag hohe Luftfeuchte.",
+            LightLevel::Indirect,
+        ),
+        make(
+            "aloe",
+            "Aloe Vera",
+            "Aloe barbadensis",
+            21,
+            150,
+            "Sukkulente: durchtrocknen lassen, im Winter fast nicht giessen.",
+            LightLevel::Bright,
+        ),
+    ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seasonal_factor_shortens_summer_interval() {
+        let schedule = WateringSchedule {
+            interval_days: 10,
+            seasonal_factors: vec![
+                SeasonalFactor {
+                    season: Season::Summer,
+                    interval_multiplier: 0.75,
+                },
+                SeasonalFactor {
+                    season: Season::Winter,
+                    interval_multiplier: 1.5,
+                },
+            ],
+            ..WateringSchedule::default()
+        };
+        assert_eq!(schedule.effective_interval_days(1), 15);
+        assert_eq!(schedule.effective_interval_days(7), 8);
+        assert_eq!(schedule.effective_interval_days(4), 10);
+    }
+
+    #[test]
+    fn never_watered_plant_is_due_now() {
+        let schedule = WateringSchedule::default();
+        let now = Utc::now();
+        assert_eq!(schedule.next_due(None, now), now);
+    }
+}

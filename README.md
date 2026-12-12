@@ -1,67 +1,138 @@
-# Water Me 🪴
+# Water Me (Rust Rewrite)
 
-> A simple, open and privacy friendly plant watering reminder for Android.
-  
-  [![Build APK](https://github.com/abertschi/water-me/actions/workflows/build.yml/badge.svg)](https://github.com/abertschi/water-me/actions/workflows/build.yml)
-   ![Made with Flutter](https://img.shields.io/badge/Made%20with-Flutter-1f425f.svg)
-   [![version](https://img.shields.io/github/v/tag/abertschi/water-me?label=latest%20version)](https://img.shields.io/github/v/tag/abertschi/water-me?label=latest%20version)
-<p align="left">
-    <img src="./assets/preview2.png" alt="preview" width="800"/>
-</p>
+> *„Don't forget to water your plants."* — neu geschrieben in Rust.
 
-_Water me_ is a mobile application written in Flutter to  remind you to water your plants. No ads, no account, no sign-up, no tracking.
+Dieses Repo ist der **Rust-Neuaufbau** der Flutter-App *Water Me*
+(Fork von [`abertschi/water-me`](https://github.com/abertschi/water-me)).
+Ziel ist eine plattform-unabhängige, FFI-freundliche Kernbibliothek als
+Fundament für eine spätere **Android-/iOS-App**, mit einer deutlich
+umfangreicheren Gieß-Datenbank sowie Backup & Synchronisierung über Google
+Drive und weitere Cloud-Dienste.
 
-### Features and Components
-- Add plants with watering frequency, name and picture
-- No remote entity, local-only application
-- Flutter, currently support for Android
-- Camera access
-- Local Notifications
-- Workmanager with periodic task
-- Backup and Restore to json format
-- Provider package for MVC separation
-  
-### Install
-_Water Me_ is available on the [F-droid store](https://f-droid.org/packages/ch.abertschi.waterme.water_me) [(Metadata)](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/ch.abertschi.waterme.water_me.yml).
+Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
+**`legacy/flutter`**.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/packages/ch.abertschi.waterme.water_me)
+## Status
 
-Alternatively, download snapshots from the [continuous integration action](https://github.com/abertschi/water-me/actions/workflows/build.yml) (requires a Github account, be aware that Github zips the apk on download, so unzip first).
+| Bereich | Stand |
+|---|---|
+| `water-me-core` (Modell, SQLite, Backup/Merge, Sync-Engine) | ✅ lauffähig, getestet |
+| `water-me` CLI | ✅ lauffähig |
+| Lokaler Cloud-Provider (Ordner) | ✅ vollständig |
+| Google Drive / Dropbox / OneDrive / WebDAV / S3 | 🧩 Schnittstelle + Gerüst, OAuth/HTTP offen |
+| Mobile-Bindings (UniFFI → Kotlin/Swift), UI, Notifications | ⏳ geplant |
 
+## Schnellstart
 
-### Changelog
-See [./CHANGELOG](./CHANGELOG) for a list of recent features.
+```powershell
+cargo build --workspace
+cargo test --workspace
 
-### Need Help?
-See [troubleshooting guide](./qna.md) for a list of common questions.
-
-### Build
-This is a flutter based Android application. Ensure to have Android-Studio and flutter-sdk installed.
-```
-flutter pub get
-flutter build apk
+# Datenbank initialisieren + Beispieldaten
+cargo run -p water-me-cli -- --db water-me.db demo
+cargo run -p water-me-cli -- --db water-me.db plant list
+cargo run -p water-me-cli -- --db water-me.db due
 ```
 
-The entire build process in captured in [scripts/build.sh](https://github.com/abertschi/water-me/blob/master/scripts/build.sh).
- 
-### Feature and Contribution Ideas
-Pull requests are welcome :heart:.
+Das Binary heißt `water-me` (`target/debug/water-me.exe` unter Windows).
+Ohne `--db` wird `water-me.db` im aktuellen Verzeichnis verwendet.
 
-- [x] A better logo :) [#4](https://github.com/abertschi/water-me/issues/4)
-- [ ] Enable 'web' target to build a web app for ios/ web (needs a backend for notifications).
-- [ ] Integrate firebase/ self hosted backend to enable a group mode to sync plant state within a group of users
-- [ ] Add a 'note' field to a plant
-- [ ] Show watering history in plant detail screen.
-- [ ] Allow assignment of plants into groups, e.g. living room, office
+## CLI-Beispiele
 
-And [more ideas](https://github.com/abertschi/water-me/issues).
+```powershell
+# Pflanze aus dem Arten-Katalog anlegen (übernimmt Gießplan)
+water-me plant add --name "Monstera Ecke" --species monstera --room Wohnzimmer --tags gross,gruen
+water-me plant list
+water-me plant show "Monstera"
 
-### License
-GPL v3
+# Gießen
+water-me water "Monstera" --amount-ml 400 --method bottom --fertilized
+water-me history "Monstera" --limit 10
+water-me due --json
 
-### About
-Built with <3   
-by Andrin Bertschi  
-https://abertschi.ch
+# Arten-Katalog erweitern
+water-me species list
+water-me species add --key calathea --name Kalathee --interval-days 5 --amount-ml 200
+
+# Portables Backup (JSON)
+water-me backup export --out backups/snapshot.json
+water-me backup import --in backups/snapshot.json
+
+# Cloud / Sync
+water-me cloud providers
+water-me cloud configure --path ./backups
+water-me cloud backup --provider local
+water-me cloud sync --provider local
+water-me cloud list --provider local
+water-me cloud restore --provider local
+```
+
+Standardmäßig landen lokale Backups in `./backups/`; mit `cloud configure
+--path` wird der Ordner in den geräteeigenen Einstellungen gespeichert.
+
+## Architektur
+
+```
+crates/
+├── water-me-core/     # Bibliothek: kein UI, kein Async, keine OS-Abhängigkeit
+│   ├── model.rs       # Pflanzen, Gießpläne, Events, Arten-Katalog, Settings
+│   ├── store.rs       # SQLite (rusqlite, bundled) + Fälligkeitsberechnung
+│   ├── backup.rs       # portables JSON-Bundle + deterministische Merge-Policy
+│   ├── cloud.rs       # CloudProvider-Trait, ProviderKind, Local/Drive-Gerüst
+│   └── sync.rs        # backup / restore / zwei-Wege-Sync + Retention
+└── water-me-cli/      # clap-Frontend für den Kern
+```
+
+Ausführlich: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — inklusive
+Mobile-Bindung, Schema-Versionierung und Anleitung für neue Cloud-Anbieter.
+
+### Backup & Merge
+
+Ein Backup ist eine lesbare `BackupBundle`-JSON-Datei mit
+`format = "water-me/backup"`, `schema_version`, `device_id`, `sequence`,
+Pflanzen, Events und Arten. Gerätespezifische Einstellungen (Tokens, Pfade,
+Geräte-ID als Identität) werden bewusst **nicht** mitgesichert.
+
+Merge-Regeln (in `backup::import_bundle`):
+
+- **Gieß-Events** sind append-only und werden per UUID dedupliziert.
+- **Pflanzen / Arten** nutzen *Last-Write-Wins* über `updated_at`
+  (nach Änderungen `Plant::touch()` aufrufen).
+- Gleiche Zeitstempel, aber unterschiedliche Inhalte → Konflikt-Eintrag,
+  lokale Version bleibt erhalten (kein stiller Datenverlust).
+
+`SyncEngine::sync()` = neuste Remote-Datei ziehen → mergen → gemergten Stand
+hochladen → alte Snapshots bis auf die letzten 10 entfernen.
+
+### Cloud-Anbieter
+
+| Anbieter | ID | Status |
+|---|---|---|
+| Lokaler Ordner | `local` | ✅ Referenzimplementierung, voll funktionsfähig |
+| Google Drive | `google-drive` | 🧩 `GoogleDriveProvider` + Endpunkt-Konstanten (`cloud::google_drive`), OAuth/HTTP offen |
+| Dropbox | `dropbox` | 🧩 `PlannedProvider` |
+| OneDrive | `onedrive` | 🧩 `PlannedProvider` |
+| WebDAV | `webdav` | 🧩 `PlannedProvider` |
+| S3 / kompatibel | `s3` | 🧩 `PlannedProvider` |
+
+Jeder weitere Anbieter ist **ein** `impl CloudProvider` plus ein
+`ProviderKind`-Variant — die Sync-Engine bleibt unverändert.
+
+## Prüfungen
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+Dieselben Schritte laufen in der GitHub Action `.github/workflows/ci.yml`
+und sind als projektlokaler OpenCode-Skill **`@rust-check`** sowie in
+`AGENTS.md` hinterlegt.
+
+## Lizenz
+
+`LICENSE` ist die GPLv3 des ursprünglichen Projekts und wurde aus dem Fork
+übernommen. Für den Neuaufbau gilt sie fort, solange sie nicht bewusst durch
+eine andere Lizenz ersetzt wird — bei einer Änderung bitte auch
+`license` in `Cargo.toml` anpassen.
