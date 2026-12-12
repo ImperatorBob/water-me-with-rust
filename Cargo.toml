@@ -1,6 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["crates/water-me-core", "crates/water-me-cli"]
+members = [
+    "crates/water-me-core",
+    "crates/water-me-http",
+    "crates/water-me-cli",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,5 +19,6 @@ chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 thiserror = "2"
 rusqlite = { version = "0.32", features = ["bundled"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

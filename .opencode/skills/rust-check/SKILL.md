@@ -21,9 +21,11 @@ continuing:
 ## Notes
 
 - `cargo fmt --all` fixes formatting; step 1 only checks it.
-- The core crate has **no UI, no async runtime and no OS-specific deps** on
+- The core crate has **no UI, no async runtime and no HTTP client** on
   purpose. Do not add `tokio`, `reqwest`, UI crates or platform APIs to
-  `water-me-core` — they belong in a future mobile binding crate.
+  `water-me-core`; network I/O belongs in `water-me-http` via the injected
+  `HttpTransport` trait. REST providers live in `water-me-core/src/remote.rs`
+  and are tested with `FakeTransport` (no network).
 - `rusqlite` uses the `bundled` feature so mobile cross-builds do not need a
   system SQLite. Any schema change must bump `store::SCHEMA_VERSION` and add an
   ordered migration in `Store::migrate`.

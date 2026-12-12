@@ -15,10 +15,9 @@ pub struct RemoteBackup {
 
 /// Everything the sync engine needs from a cloud service.
 ///
-/// Kept synchronous and free of HTTP/OAuth dependencies on purpose: the mobile
-/// layer performs OAuth on its own thread and injects tokens, while the core
-/// stays a portable, testable library. A future async transport can implement
-/// this same trait behind a blocking facade for FFI.
+/// Kept synchronous and free of HTTP/OAuth dependencies on purpose: the
+/// platform layer performs OAuth on its own thread and injects tokens, while
+/// the core stays a portable, testable library.
 pub trait CloudProvider: Send + Sync {
     fn id(&self) -> &str;
     fn display_name(&self) -> &str;
@@ -31,6 +30,98 @@ pub trait CloudProvider: Send + Sync {
     fn download(&self, id: &str) -> Result<Vec<u8>>;
     fn delete(&self, id: &str) -> Result<()>;
 }
+
+// --- Minimal, injectable HTTP abstraction ---------------------------------
+//
+// The core contains the *logic* of the REST providers but no HTTP client.
+// `water-me-http` supplies a real `ureq` transport; tests supply a fake one.
+// This keeps the core free of network/TLS dependencies and fully offline-testable.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum HttpMethod {
+    Get,
+    Post,
+    Put,
+    Delete,
+    Patch,
+}
+
+impl HttpMethod {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Get => "GET",
+            Self::Post => "POST",
+            Self::Put => "PUT",
+            Self::Delete => "DELETE",
+            Self::Patch => "PATCH",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct HttpRequest {
+    pub method: HttpMethod,
+    pub url: String,
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+impl HttpRequest {
+    pub fn new(method: HttpMethod, url: impl Into<String>) -> Self {
+        Self {
+            method,
+            url: url.into(),
+            headers: Vec::new(),
+            body: Vec::new(),
+        }
+    }
+
+    pub fn header(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+        self.headers.push((key.into(), value.into()));
+        self
+    }
+
+    pub fn body(mut self, body: impl Into<Vec<u8>>) -> Self {
+        self.body = body.into();
+        self
+    }
+
+    pub fn header_value(&self, key: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(key))
+            .map(|(_, v)| v.as_str())
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct HttpResponse {
+    pub status: u16,
+    pub body: Vec<u8>,
+}
+
+impl HttpResponse {
+    pub fn is_success(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    pub fn text(&self) -> Result<String> {
+        String::from_utf8(self.body.clone())
+            .map_err(|e| Error::Cloud(format!("response is not UTF-8: {e}")))
+    }
+
+    pub fn json<T: serde::de::DeserializeOwned>(&self) -> Result<T> {
+        serde_json::from_slice(&self.body)
+            .map_err(|e| Error::Cloud(format!("invalid JSON response: {e}")))
+    }
+}
+
+pub trait HttpTransport: Send + Sync {
+    fn send(&self, request: &HttpRequest) -> Result<HttpResponse>;
+}
+
+// --- Provider registry ----------------------------------------------------
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -83,9 +174,61 @@ impl ProviderKind {
             .ok_or_else(|| Error::Invalid(format!("unknown cloud provider '{value}'")))
     }
 
+    /// Fully implemented providers (a token may still be required at runtime).
     pub fn is_available(self) -> bool {
-        matches!(self, Self::Local)
+        matches!(
+            self,
+            Self::Local | Self::GoogleDrive | Self::Dropbox | Self::OneDrive
+        )
     }
+
+    pub fn requires_token(self) -> bool {
+        matches!(self, Self::GoogleDrive | Self::Dropbox | Self::OneDrive)
+    }
+
+    pub fn token_env_var(self) -> Option<&'static str> {
+        match self {
+            Self::GoogleDrive => Some("WATER_ME_GOOGLE_TOKEN"),
+            Self::Dropbox => Some("WATER_ME_DROPBOX_TOKEN"),
+            Self::OneDrive => Some("WATER_ME_ONEDRIVE_TOKEN"),
+            _ => None,
+        }
+    }
+}
+
+/// Runtime credentials. Tokens are supplied by the platform (OAuth) or by
+/// environment variables for the CLI; they are never persisted by the core.
+#[derive(Debug, Clone, Default)]
+pub struct CloudCredentials {
+    pub google_drive_token: Option<String>,
+    pub dropbox_token: Option<String>,
+    pub onedrive_token: Option<String>,
+}
+
+impl CloudCredentials {
+    pub fn from_env() -> Self {
+        Self {
+            google_drive_token: env_token("WATER_ME_GOOGLE_TOKEN"),
+            dropbox_token: env_token("WATER_ME_DROPBOX_TOKEN"),
+            onedrive_token: env_token("WATER_ME_ONEDRIVE_TOKEN"),
+        }
+    }
+
+    pub fn has(&self, kind: ProviderKind) -> bool {
+        match kind {
+            ProviderKind::GoogleDrive => self.google_drive_token.is_some(),
+            ProviderKind::Dropbox => self.dropbox_token.is_some(),
+            ProviderKind::OneDrive => self.onedrive_token.is_some(),
+            _ => true,
+        }
+    }
+}
+
+fn env_token(key: &str) -> Option<String> {
+    std::env::var(key)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
 }
 
 /// Fully working provider: stores portable `BackupBundle` JSON files in a
@@ -186,11 +329,10 @@ impl CloudProvider for LocalFolderProvider {
     }
 }
 
-/// Google Drive scaffolding.
+/// Google Drive configuration and endpoint documentation.
 ///
-/// The mobile app performs OAuth 2.0 (PKCE) and injects the bearer token via
+/// The platform performs OAuth 2.0 (PKCE) and injects the bearer token via
 /// [`GoogleDriveConfig`]; the core never stores credentials or shows UI.
-/// Once an HTTP adapter is wired, these are the exact endpoints to call:
 pub mod google_drive {
     pub const API_BASE: &str = "https://www.googleapis.com/drive/v3";
     pub const UPLOAD_BASE: &str = "https://www.googleapis.com/upload/drive/v3";
@@ -198,14 +340,10 @@ pub mod google_drive {
         "https://www.googleapis.com/auth/drive.appdata",
         "https://www.googleapis.com/auth/drive.file",
     ];
-    /// `GET {API_BASE}/files?q=name contains 'water-me-'&spaces=appDataFolder&fields=files(id,name,createdTime,size)`
     pub const LIST_FILES: &str =
         "GET /files (q: name contains 'water-me-', fields: id,name,createdTime,size)";
-    /// `POST {UPLOAD_BASE}/files?uploadType=multipart` with file metadata + BackupBundle JSON.
     pub const UPLOAD_FILE: &str = "POST /files?uploadType=multipart (metadata + BackupBundle JSON)";
-    /// `GET {API_BASE}/files/{id}?alt=media`
     pub const DOWNLOAD_FILE: &str = "GET /files/{id}?alt=media";
-    /// `DELETE {API_BASE}/files/{id}`
     pub const DELETE_FILE: &str = "DELETE /files/{id}";
 
     #[derive(Debug, Clone, Default)]
@@ -217,7 +355,7 @@ pub mod google_drive {
     }
 }
 
-/// Placeholder for providers whose OAuth/HTTP adapter is not implemented yet.
+/// Placeholder for providers whose transport is not implemented yet.
 /// It fails loudly and explainably instead of pretending to sync.
 pub struct PlannedProvider {
     pub kind: ProviderKind,
@@ -267,64 +405,47 @@ impl CloudProvider for PlannedProvider {
     }
 }
 
-/// Google Drive has a dedicated type so the mobile layer can build it with a
-/// token later without touching the sync engine.
-#[derive(Debug, Clone, Default)]
-pub struct GoogleDriveProvider {
-    pub config: google_drive::GoogleDriveConfig,
-}
-
-impl GoogleDriveProvider {
-    fn error(&self) -> Error {
-        Error::ProviderNotConfigured(
-            "google-drive".to_string(),
-            "OAuth/HTTP adapter not wired yet; inject a token via GoogleDriveConfig and implement the cloud::google_drive endpoints".to_string(),
-        )
-    }
-}
-
-impl CloudProvider for GoogleDriveProvider {
-    fn id(&self) -> &str {
-        "google-drive"
-    }
-
-    fn display_name(&self) -> &str {
-        "Google Drive"
-    }
-
-    fn is_ready(&self) -> bool {
-        false
-    }
-
-    fn list_backups(&self) -> Result<Vec<RemoteBackup>> {
-        Err(self.error())
-    }
-
-    fn upload(&self, _name: &str, _data: &[u8]) -> Result<RemoteBackup> {
-        Err(self.error())
-    }
-
-    fn download(&self, _id: &str) -> Result<Vec<u8>> {
-        Err(self.error())
-    }
-
-    fn delete(&self, _id: &str) -> Result<()> {
-        Err(self.error())
-    }
-}
-
 /// Default local backup directory (relative to the process working directory).
 pub const DEFAULT_LOCAL_DIR: &str = "./backups";
 
+/// Build a provider. Remote providers need an injected [`HttpTransport`] and
+/// credentials; both are supplied by the application layer, never by the core.
 pub fn create_provider(
     kind: ProviderKind,
     local_root: Option<&str>,
+    credentials: &CloudCredentials,
+    transport: Option<Box<dyn HttpTransport>>,
 ) -> Result<Box<dyn CloudProvider>> {
     match kind {
         ProviderKind::Local => Ok(Box::new(LocalFolderProvider::new(
             local_root.unwrap_or(DEFAULT_LOCAL_DIR),
         )?)),
-        ProviderKind::GoogleDrive => Ok(Box::new(GoogleDriveProvider::default())),
+        ProviderKind::GoogleDrive | ProviderKind::Dropbox | ProviderKind::OneDrive => {
+            let transport = transport.ok_or_else(|| {
+                Error::ProviderNotConfigured(
+                    kind.id().to_string(),
+                    "no HTTP transport configured".to_string(),
+                )
+            })?;
+            let token = match kind {
+                ProviderKind::GoogleDrive => credentials.google_drive_token.clone(),
+                ProviderKind::Dropbox => credentials.dropbox_token.clone(),
+                ProviderKind::OneDrive => credentials.onedrive_token.clone(),
+                _ => unreachable!(),
+            };
+            match kind {
+                ProviderKind::GoogleDrive => Ok(Box::new(crate::remote::GoogleDriveProvider::new(
+                    token, transport,
+                ))),
+                ProviderKind::Dropbox => Ok(Box::new(crate::remote::DropboxProvider::new(
+                    token, transport,
+                ))),
+                ProviderKind::OneDrive => Ok(Box::new(crate::remote::OneDriveProvider::new(
+                    token, transport,
+                ))),
+                _ => unreachable!(),
+            }
+        }
         other => Ok(Box::new(PlannedProvider::new(
             other,
             "OAuth/HTTP adapter not implemented yet; add an impl CloudProvider",
@@ -339,7 +460,7 @@ pub fn provider_catalog() -> Vec<(ProviderKind, &'static str)> {
             (
                 *kind,
                 if kind.is_available() {
-                    "ready"
+                    "implemented"
                 } else {
                     "planned"
                 },
@@ -371,17 +492,25 @@ mod tests {
 
     #[test]
     fn planned_providers_fail_loudly() {
+        let credentials = CloudCredentials::default();
         for kind in ProviderKind::ALL
             .iter()
             .copied()
             .filter(|k| !k.is_available())
         {
-            let provider = create_provider(kind, None).unwrap();
+            let provider = create_provider(kind, None, &credentials, None).unwrap();
             assert!(!provider.is_ready());
             assert!(matches!(
                 provider.list_backups(),
                 Err(Error::ProviderNotConfigured(..))
             ));
         }
+    }
+
+    #[test]
+    fn credentials_report_missing_tokens() {
+        let credentials = CloudCredentials::default();
+        assert!(!credentials.has(ProviderKind::GoogleDrive));
+        assert!(credentials.has(ProviderKind::Local));
     }
 }

@@ -9,7 +9,10 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 ## Layout
 
 - `crates/water-me-core` — Bibliothek: `model`, `store` (SQLite), `backup`,
-  `cloud`, `sync`. **Kein UI, kein Async-Runtime, keine OS-spezifischen Crates.**
+  `cloud`, `remote`, `sync`. **Kein UI, kein Async-Runtime, kein HTTP-Client,
+  keine OS-spezifischen Crates.** Netzwerk-I/O läuft über den injizierbaren
+  `HttpTransport`-Trait.
+- `crates/water-me-http` — `UreqTransport`, die einzige HTTP/TLS-Abhängigkeit.
 - `crates/water-me-cli` — clap-CLI (`water-me`), Consument des Kerns.
 - `docs/ARCHITECTURE.md` — Zielbild Mobile-Bindung, Schema, Merge-Policy.
 
@@ -34,9 +37,14 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Migrationsschritt in `Store::migrate` ergänzen.
 - Backup-Änderungen: `backup::BACKUP_SCHEMA_VERSION` nur bei Breaking Changes
   erhöhen; `BackupBundle::validate` lehnt neuere Versionen ab.
-- Neuer Cloud-Dienst = ein `impl CloudProvider` + `ProviderKind`-Variant +
-  Registrierung in `create_provider`. Keine Tokens/Credentials in Core oder
-  Repo; OAuth gehört in die Plattform-App.
+- Neuer Cloud-Dienst = ein `impl CloudProvider` in `remote.rs` (nur über
+  `HttpTransport::send`) + `ProviderKind`-Variant + Token-Feld in
+  `CloudCredentials` + Registrierung in `create_provider`. Tests mit
+  `remote::tests::FakeTransport` (offline). Keine Tokens/Credentials in Core,
+  DB, Backups oder Repo; OAuth gehört in die Plattform-App.
+- Tokens kommen zur Laufzeit aus `CloudCredentials::from_env()` (CLI) bzw.
+  dem Plattform-OAuth: `WATER_ME_GOOGLE_TOKEN`, `WATER_ME_DROPBOX_TOKEN`,
+  `WATER_ME_ONEDRIVE_TOKEN`.
 - Tests nutzen `Store::in_memory()` und temporäre Verzeichnisse, niemals die
   echte `water-me.db`.
 - Default-Branch ist `master` (nicht `main`).

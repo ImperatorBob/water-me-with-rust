@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 water-me-core = { path = "../water-me-core" }
+water-me-http = { path = "../water-me-http" }
 anyhow.workspace = true
 clap.workspace = true
 chrono.workspace = true

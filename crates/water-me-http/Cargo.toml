@@ -1,0 +1,11 @@
+[package]
+name = "water-me-http"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Synchronous ureq HTTP transport for the Water Me cloud providers"
+
+[dependencies]
+water-me-core = { path = "../water-me-core" }
+ureq.workspace = true

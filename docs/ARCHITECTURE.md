@@ -36,9 +36,11 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
-| `cloud` | `CloudProvider`-Trait, Provider-Registry, lokaler Provider, Drive-Gerüst | std::fs |
+| `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
+| `remote` | echte REST-Provider: Google Drive, Dropbox, OneDrive | `HttpTransport` (injiziert) |
 | `sync` | Orchestrierung: backup / restore / sync / Retention | backup + cloud |
-| CLI | clap-Frontend, Mensch-Ausgabe | core + anyhow |
+| `water-me-http` | `UreqTransport`: synchrones HTTP über rustls | ureq (einzige Netzwerk-Abhängigkeit) |
+| CLI | clap-Frontend, Mensch-Ausgabe | core + http + anyhow |
 
 ### Design-Entscheidungen
 
@@ -49,11 +51,18 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
   `json_extract` stammt aus dem bundled SQLite.
 - **`Connection`-Methoden nutzen `&self`.** Der Store ist damit ohne
   `&mut`-Plumbings und ohne Mutex von FFI/Callbacks nutzbar.
-- **Synchroner `CloudProvider`-Trait.** OAuth und Netzwerk gehören auf die
-  Plattform; die App ruft Sync auf einem Hintergrund-Thread auf und injiziert
-  Tokens. Ein späterer async Transport kann hinter einer blockierenden
-  Fassade denselben Trait implementieren. Kein Token wird im Core oder Repo
-  gespeichert (`GoogleDriveConfig` ist flüchtig).
+- **Synchroner `CloudProvider`-Trait + injizierbares `HttpTransport`.** OAuth
+  und TLS gehören in die Plattform bzw. den separaten `water-me-http`-Crate;
+  die App ruft Sync auf einem Hintergrund-Thread auf und injiziert Tokens via
+  `CloudCredentials`. Der Kern enthält die komplette REST-Logik (URLs, Header,
+  JSON, Fehlerbehandlung), aber keinen HTTP-Client — deshalb sind alle
+  Provider mit einem `FakeTransport` ohne Netzwerk testbar. Kein Token wird
+  im Core, in der Datenbank, in Backups oder im Repo gespeichert.
+- **`HttpTransport` ist bewusst minimal** (`HttpRequest` → `HttpResponse`
+  inkl. Status). Ein Provider prüft `is_success()` selbst und erzeugt
+  anbieterspezifische Fehler; non-2xx wird also nicht vom Transport
+  verschluckt. Für mobile Plattformen kann später ein nativer Transport
+  (OkHttp / URLSession) denselben Trait implementieren.
 - **Events sind append-only**, Pflanzen/Arten LWW über `updated_at`. Das macht
   Sync idempotent und offline-fähig; Konflikte werden gemeldet statt
   geschluckt.
@@ -87,23 +96,30 @@ sortierbaren Präfix ist `list_backups()` (absteigend) = neuste zuerst.
 ## Neuen Cloud-Anbieter hinzufügen
 
 1. `ProviderKind` um ein Variant ergänzen (`id()`, `display_name()`,
-   `is_available()`).
-2. Einen Typ mit `impl CloudProvider` schreiben:
-   `list_backups`, `upload`, `download`, `delete`.
-3. In `create_provider` registrieren.
-4. Tests: `LocalFolderProvider`-Tests als Vorlage nehmen; mindestens
-   Upload → List → Download → Delete prüfen.
+   `is_available()`, `requires_token()`, `token_env_var()`).
+2. Einen Typ in `remote.rs` mit `impl CloudProvider` schreiben
+   (`list_backups`, `upload`, `download`, `delete`) — ausschließlich über
+   `HttpTransport::send` und `require_success`.
+3. `CloudCredentials` um das Token-Feld erweitern und den Anbieter in
+   `create_provider` registrieren.
+4. Tests mit `remote::tests::FakeTransport`: mindestens Request-Shape
+   (Methode, URL, Header, Body) und JSON-Antwort-Parsing prüfen — ohne
+   Netzwerk.
 
-Für Google Drive liegen die Endpunkte bereits in `cloud::google_drive`
-(`API_BASE`, `UPLOAD_BASE`, `OAUTH_SCOPES`, `LIST_FILES`, `UPLOAD_FILE`,
-`DOWNLOAD_FILE`, `DELETE_FILE`). Der nächste Schritt ist ein
-OAuth-2.0-PKCE-Flow in der App plus ein HTTP-Adapter, der den Bearer-Token
-in `GoogleDriveConfig.access_token` einspeist.
+Referenzimplementierungen: `GoogleDriveProvider` (Multipart-Upload),
+`DropboxProvider` (`Dropbox-API-Arg`-Header), `OneDriveProvider`
+(Microsoft Graph `approot`). Endpunkt-Konstanten für Drive liegen in
+`cloud::google_drive` (`API_BASE`, `UPLOAD_BASE`, `OAUTH_SCOPES`,
+`LIST_FILES`, `UPLOAD_FILE`, `DOWNLOAD_FILE`, `DELETE_FILE`).
+
+Der nächste Plattform-Schritt ist ein **OAuth-2.0-PKCE-Flow** in der App,
+der den Bearer-Token zur Laufzeit in `CloudCredentials` einspeist.
 
 ## Offene Punkte (Roadmap)
 
-- [ ] HTTP/OAuth-Adapter für Google Drive (und danach Dropbox, OneDrive,
-      WebDAV, S3)
+- [ ] OAuth-2.0-PKCE-Flow in der Mobile-App (Token-Beschaffung &
+      Refresh); die REST-Seite ist fertig
+- [ ] WebDAV (PROPFIND/XML) und S3-kompatible Provider (SigV4-Signierung)
 - [ ] UniFFI-Bindings + Kotlin/Swift-Beispielprojekte
 - [ ] Notifications / Hintergrund-Sync je Plattform
 - [ ] Fotos, Dünger-/Umtopf-Erinnerungen, saisonale Profile pro Pflanze

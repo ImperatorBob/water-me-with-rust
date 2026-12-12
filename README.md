@@ -16,11 +16,13 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 
 | Bereich | Stand |
 |---|---|
-| `water-me-core` (Modell, SQLite, Backup/Merge, Sync-Engine) | ✅ lauffähig, getestet |
+| `water-me-core` (Modell, SQLite, Backup/Merge, Sync-Engine, REST-Provider) | ✅ lauffähig, getestet |
+| `water-me-http` (synchroner `ureq`-Transport) | ✅ lauffähig |
 | `water-me` CLI | ✅ lauffähig |
 | Lokaler Cloud-Provider (Ordner) | ✅ vollständig |
-| Google Drive / Dropbox / OneDrive / WebDAV / S3 | 🧩 Schnittstelle + Gerüst, OAuth/HTTP offen |
-| Mobile-Bindings (UniFFI → Kotlin/Swift), UI, Notifications | ⏳ geplant |
+| Google Drive / Dropbox / OneDrive | ✅ echte REST-Implementierung, OAuth-Token nötig |
+| WebDAV / S3 | 🧩 geplant (`PlannedProvider`) |
+| Mobile-Bindings (UniFFI → Kotlin/Swift), UI, Notifications, E2E-Verschlüsselung | ⏳ geplant |
 
 ## Schnellstart
 
@@ -65,22 +67,31 @@ water-me cloud backup --provider local
 water-me cloud sync --provider local
 water-me cloud list --provider local
 water-me cloud restore --provider local
+
+# Echte Cloud-Anbieter (OAuth-Token aus der Plattform-App bzw. Env-Variable)
+$env:WATER_ME_GOOGLE_TOKEN = "<access-token>"
+water-me cloud sync --provider google-drive
+water-me cloud list --provider dropbox
+water-me cloud backup --provider onedrive
 ```
 
 Standardmäßig landen lokale Backups in `./backups/`; mit `cloud configure
 --path` wird der Ordner in den geräteeigenen Einstellungen gespeichert.
+`cloud providers` zeigt, welche Tokens gesetzt sind.
 
 ## Architektur
 
 ```
 crates/
-├── water-me-core/     # Bibliothek: kein UI, kein Async, keine OS-Abhängigkeit
+├── water-me-core/     # Bibliothek: kein UI, kein Async, keine Netzwerk-/OS-Abhängigkeit
 │   ├── model.rs       # Pflanzen, Gießpläne, Events, Arten-Katalog, Settings
 │   ├── store.rs       # SQLite (rusqlite, bundled) + Fälligkeitsberechnung
 │   ├── backup.rs       # portables JSON-Bundle + deterministische Merge-Policy
-│   ├── cloud.rs       # CloudProvider-Trait, ProviderKind, Local/Drive-Gerüst
+│   ├── cloud.rs       # CloudProvider/HttpTransport-Traits, Registry, lokaler Provider
+│   ├── remote.rs       # echte REST-Provider: Drive, Dropbox, OneDrive
 │   └── sync.rs        # backup / restore / zwei-Wege-Sync + Retention
-└── water-me-cli/      # clap-Frontend für den Kern
+├── water-me-http/      # UreqTransport (synchron, rustls) — einzige HTTP-Abhängigkeit
+└── water-me-cli/       # clap-Frontend für den Kern
 ```
 
 Ausführlich: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — inklusive
@@ -108,15 +119,33 @@ hochladen → alte Snapshots bis auf die letzten 10 entfernen.
 
 | Anbieter | ID | Status |
 |---|---|---|
-| Lokaler Ordner | `local` | ✅ Referenzimplementierung, voll funktionsfähig |
-| Google Drive | `google-drive` | 🧩 `GoogleDriveProvider` + Endpunkt-Konstanten (`cloud::google_drive`), OAuth/HTTP offen |
-| Dropbox | `dropbox` | 🧩 `PlannedProvider` |
-| OneDrive | `onedrive` | 🧩 `PlannedProvider` |
-| WebDAV | `webdav` | 🧩 `PlannedProvider` |
-| S3 / kompatibel | `s3` | 🧩 `PlannedProvider` |
+| Lokaler Ordner | `local` | ✅ Referenzimplementierung, vollständig |
+| Google Drive | `google-drive` | ✅ `files.list` / Multipart-Upload / `alt=media` / delete |
+| Dropbox | `dropbox` | ✅ `files/list_folder` / upload / download / delete_v2 |
+| OneDrive | `onedrive` | ✅ Microsoft Graph `approot` (PUT / GET / DELETE) |
+| WebDAV | `webdav` | 🧩 `PlannedProvider` (PROPFIND/XML noch offen) |
+| S3 / kompatibel | `s3` | 🧩 `PlannedProvider` (SigV4-Signierung noch offen) |
 
-Jeder weitere Anbieter ist **ein** `impl CloudProvider` plus ein
-`ProviderKind`-Variant — die Sync-Engine bleibt unverändert.
+### Authentifizierung
+
+Die Provider erwarten einen **Bearer-Token**, der von der Plattform-App per
+OAuth 2.0 (PKCE) beschafft und zur Laufzeit injiziert wird. Tokens werden
+**nicht** in der Datenbank, in Backups oder im Repo gespeichert
+(`CloudCredentials` ist flüchtig). Für die CLI:
+
+| Variable | Anbieter | Empfohlene Scopes |
+|---|---|---|
+| `WATER_ME_GOOGLE_TOKEN` | Google Drive | `drive.appdata`, `drive.file` |
+| `WATER_ME_DROPBOX_TOKEN` | Dropbox | `files.content.write`, `files.content.read` |
+| `WATER_ME_ONEDRIVE_TOKEN` | OneDrive | `Files.ReadWrite.AppFolder` |
+
+Fehlt der Token, scheitert der Aufruf mit einer klaren
+`ProviderNotConfigured`-Meldung statt still zu „syncen". Die komplette
+REST-Logik ist mit einem `FakeTransport` offline getestet.
+
+Jeder weitere Anbieter ist **ein** `impl CloudProvider` (auf Basis des
+`HttpTransport`-Traits) plus ein `ProviderKind`-Variant — die Sync-Engine
+bleibt unverändert.
 
 ## Prüfungen
 

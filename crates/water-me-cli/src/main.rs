@@ -222,9 +222,17 @@ fn one_plant(store: &Store, needle: &str) -> Result<Plant> {
 
 fn open_provider(kind: ProviderKind, store: &Store) -> Result<Box<dyn CloudProvider>> {
     let settings = store.settings()?;
+    let credentials = cloud::CloudCredentials::from_env();
+    let transport: Option<Box<dyn cloud::HttpTransport>> = if kind.requires_token() {
+        Some(Box::new(water_me_http::UreqTransport::new()))
+    } else {
+        None
+    };
     Ok(cloud::create_provider(
         kind,
         settings.local_backup_dir.as_deref(),
+        &credentials,
+        transport,
     )?)
 }
 
@@ -428,9 +436,29 @@ fn main() -> Result<()> {
 
         Command::Cloud(cmd) => match cmd.action {
             CloudAction::Providers => {
+                let credentials = cloud::CloudCredentials::from_env();
                 for (kind, status) in cloud::provider_catalog() {
-                    println!("{:<14} {:<9} {}", kind.id(), status, kind.display_name());
+                    let auth = if kind.requires_token() {
+                        if credentials.has(kind) {
+                            "Token gesetzt"
+                        } else {
+                            "Token fehlt"
+                        }
+                    } else {
+                        "-"
+                    };
+                    println!(
+                        "{:<14} {:<12} {:<14} {}",
+                        kind.id(),
+                        status,
+                        auth,
+                        kind.display_name()
+                    );
                 }
+                println!();
+                println!(
+                    "Tokens: WATER_ME_GOOGLE_TOKEN / WATER_ME_DROPBOX_TOKEN / WATER_ME_ONEDRIVE_TOKEN"
+                );
             }
             CloudAction::Configure { path } => {
                 let mut settings = store.settings()?;

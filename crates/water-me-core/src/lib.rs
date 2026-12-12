@@ -8,6 +8,7 @@ pub mod backup;
 pub mod cloud;
 pub mod error;
 pub mod model;
+pub mod remote;
 pub mod store;
 pub mod sync;
 
@@ -16,4 +17,5 @@ pub use model::{
     DuePlant, EventId, EventSource, LightLevel, Plant, PlantId, Season, SeasonalFactor, Settings,
     SpeciesProfile, UnitSystem, WateringEvent, WateringMethod, WateringSchedule,
 };
+pub use remote::{DropboxProvider, GoogleDriveProvider, OneDriveProvider};
 pub use store::Store;
