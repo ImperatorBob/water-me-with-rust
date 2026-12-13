@@ -28,7 +28,9 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         intervalDays: UInt? = null,
         amountMl: UInt? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
-        JSONObject(app.plantAdd(name, species, room, intervalDays, amountMl))
+        JSONObject(
+            app.plantAdd(name, species, room, intervalDays, amountMl, null, null, null)
+        )
     }
 
     suspend fun due(): JSONArray =
