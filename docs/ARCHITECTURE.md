@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 25 recherchierte Pflegeprofile, Vorschläge, Klima (Land/Monat/Hemisphäre) | — |
+| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre) | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
@@ -182,7 +182,7 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 - [x] Eigenes Pflanzenfoto direkt beim Hinzufügen, Arten-Vorschläge,
       Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat, Dünge-Erinnerung
       — siehe `docs/PLANT_CARE_RESEARCH.md`
-- [x] Katalog auf 25 Arten erweitert; Umtopfen als Hinweis in den Pflegehinweisen
+- [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
 - [ ] Saisonale Profile mit Topfgröße/Substrat, weitere Arten

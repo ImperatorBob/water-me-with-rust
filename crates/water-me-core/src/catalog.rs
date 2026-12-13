@@ -62,7 +62,267 @@ pub struct SpeciesCare {
     pub health_signs: &'static str,
 }
 
-/// The eight entries the app already knows.
+/// Growth form of a species. For the extended catalogue (entries 26-100) the
+/// care values are **conservative group defaults** derived from horticultural
+/// extension guidance for that growth form, not invented per-species numbers.
+/// Sources and the derivation rules are documented in
+/// `docs/PLANT_CARE_RESEARCH.md`. Every value stays user-overridable.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GrowthForm {
+    Foliage,
+    Aroid,
+    Succulent,
+    Cactus,
+    Carnivorous,
+    Herb,
+    Vegetable,
+    Bulb,
+    Citrus,
+    Fern,
+    Palm,
+    Orchid,
+    Flowering,
+    Woody,
+}
+
+struct CareDefaults {
+    light: LightLevel,
+    interval_days: u32,
+    amount_ml: u32,
+    summer: f64,
+    winter: f64,
+    fert: Option<u32>,
+    water: WaterQuality,
+    notes: &'static str,
+    signs: &'static str,
+}
+
+impl GrowthForm {
+    const fn defaults(self) -> CareDefaults {
+        match self {
+            GrowthForm::Foliage => CareDefaults {
+                light: LightLevel::Indirect,
+                interval_days: 7,
+                amount_ml: 250,
+                summer: 0.85,
+                winter: 1.7,
+                fert: Some(30),
+                water: WaterQuality::Tap,
+                notes: "Hell-indirekt, gleichmaessig leicht feucht halten; obere 1-2 cm antrocknen lassen, keine Staunaesse. Im Winter seltener giessen und nicht duengen. Alle 4 Wochen schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, eine Nummer groesser, lockere Erde.",
+                signs: "Gelbe Blaetter bei nasser Erde = Ueberwaesserung; braune Spitzen = trockene Luft oder Salze; haengende Blaetter = Durst; blasse Blaetter = zu wenig Licht.",
+            },
+            GrowthForm::Aroid => CareDefaults {
+                light: LightLevel::Indirect,
+                interval_days: 7,
+                amount_ml: 300,
+                summer: 0.85,
+                winter: 1.8,
+                fert: Some(30),
+                water: WaterQuality::Tap,
+                notes: "Hohe Luftfeuchte, Kletterhilfe oder Moosstab, Blaetter gelegentlich abwischen. Obere 1-2 cm antrocknen lassen, keine Staunaesse; im Winter seltener. Alle 4 Wochen schwach duengen. Umtopfen: alle 2 Jahre im Fruehjahr, grobe drainierende Erde und den Stab erneuern.",
+                signs: "Gelbe Blaetter = zu nass; braune Raender = trockene Luft; kleine, ungeteilte Blaetter = zu wenig Licht; schwarze weiche Stiele = Wurzelfaeule.",
+            },
+            GrowthForm::Succulent => CareDefaults {
+                light: LightLevel::Direct,
+                interval_days: 14,
+                amount_ml: 120,
+                summer: 0.7,
+                winter: 1.8,
+                fert: Some(90),
+                water: WaterQuality::Tap,
+                notes: "Substrat zwischen den Gaben komplett trocknen lassen; im Winter nur alle 4-6 Wochen. Sehr hell, keine Staunaesse (Faeulnis), kein Wasser in der Rosette. 2-3x in der Wachstumszeit mit Sukkulentenduenger. Umtopfen: alle 2-3 Jahre im Fruehjahr in Kakteenerde, flacher Topf, nur eine Nummer groesser; danach einige Tage trocken halten.",
+                signs: "Weiche, glasige Blaetter = Ueberwaesserung; geschrumpfte Blaetter = Durst; blasse, vergeilte Rosetten = zu wenig Licht; braune Spitzen = Sonnenbrand oder Salze.",
+            },
+            GrowthForm::Cactus => CareDefaults {
+                light: LightLevel::Direct,
+                interval_days: 21,
+                amount_ml: 100,
+                summer: 0.5,
+                winter: 1.5,
+                fert: Some(90),
+                water: WaterQuality::Tap,
+                notes: "Nur giessen, wenn das Substrat voellig trocken ist; Winterruhe fast ohne Wasser. Vollsonnig, mineralisches Substrat. 1-2x in der Wachstumszeit mit Kaktusduenger. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, mit Handschuhen; danach eine Woche trocken halten.",
+                signs: "Weiche oder schwarze Stellen = Faeule; geschrumpfte Haut = Durst; gelbes, langgezogenes Wachstum = zu wenig Licht; keine Blueten = fehlende Winterruhe.",
+            },
+            GrowthForm::Carnivorous => CareDefaults {
+                light: LightLevel::Bright,
+                interval_days: 3,
+                amount_ml: 100,
+                summer: 0.9,
+                winter: 1.3,
+                fert: None,
+                water: WaterQuality::Distilled,
+                notes: "NUR destilliertes Wasser oder Regenwasser - Leitungswasser toetet die Pflanze. Topf in 1-2 cm Wasser stellen, nie austrocknen lassen. Naehrstoffarmes Substrat (Torf/Kokos + Quarzsand), NIEMALS duengen, Fallen nicht zum Spass ausloesen. Sehr hell. Winterruhe kuehl und trockener. Umtopfen: alle 2-3 Jahre im zeitigen Fruehjahr in frisches naehrstoffarmes Substrat, keine Blumenerde.",
+                signs: "Schwarze, faulige Blaetter = zu nass oder falsches Wasser; braune Fallen = natuerliche Alterung oder zu trockene Luft; keine neuen Fallen = zu wenig Licht oder fehlende Winterruhe; bleiche Rosette = Mineralien im Wasser.",
+            },
+            GrowthForm::Herb => CareDefaults {
+                light: LightLevel::Bright,
+                interval_days: 3,
+                amount_ml: 150,
+                summer: 0.85,
+                winter: 1.3,
+                fert: Some(21),
+                water: WaterQuality::Tap,
+                notes: "Regelmaessig giessen, obere Schicht nie ganz austrocknen lassen, aber keine Staunaesse. Sonnig und warm, Triebspitzen regelmaessig ernten, damit die Pflanze buschig bleibt. Alle 2-3 Wochen schwach duengen. Umtopfen: bei Bedarf im Fruehjahr, eine Nummer groesser, lockere Kraeutererde; einjaehrige Arten jedes Jahr neu aussaeen.",
+                signs: "Welke Blaetter bei trockener Erde = Durst; gelbe Blaetter = Staunaesse oder Naehrstoffmangel; vergeilte, lange Triebe = zu wenig Licht; braune Blattspitzen = Sonnenbrand oder Salz.",
+            },
+            GrowthForm::Vegetable => CareDefaults {
+                light: LightLevel::Direct,
+                interval_days: 4,
+                amount_ml: 300,
+                summer: 0.8,
+                winter: 1.4,
+                fert: Some(14),
+                water: WaterQuality::Tap,
+                notes: "Gleichmaessig feucht, in Wachstums- und Fruchtphase eher mehr, aber keine Staunaesse. Vollsonnig, warm, alle 1-2 Wochen duengen. Umtopfen: Jungpflanzen in einen ausreichend grossen Topf/Kuebel setzen, eine Nummer groesser, nahrhafte lockere Erde; danach gruendlich angiessen.",
+                signs: "Gelbe Blaetter = Naehrstoffmangel oder zu nass; welk bei nasser Erde = Wurzelfaeule; braune Raender = Trockenheit oder Sonnenbrand; keine Fruechte = zu wenig Licht oder fehlende Bestaeubung.",
+            },
+            GrowthForm::Bulb => CareDefaults {
+                light: LightLevel::Direct,
+                interval_days: 7,
+                amount_ml: 200,
+                summer: 0.8,
+                winter: 1.5,
+                fert: Some(30),
+                water: WaterQuality::Tap,
+                notes: "Maessig giessen, obere Schicht antrocknen lassen - Zwiebeln vertragen keine Staunaesse. Wenn die Blaetter einziehen, Giessen einstellen (Ernte-/Ruhephase). Vollsonnig, alle 2-3 Wochen schwach duengen. Umtopfen: Zwiebeln oder Brutzwiebeln im Herbst/Fruehjahr in lockere, sandige Erde setzen, Spitze knapp ueber der Erde.",
+                signs: "Weiche, stinkende Zwiebel = Faeule durch Staunaesse; gelbe, schlaffe Blaetter = zu nass oder Naehrstoffmangel; vorzeitiges Schossen = Stress durch Trockenheit/Hitze; kleine Zwiebeln = zu wenig Licht oder zu dichter Stand.",
+            },
+            GrowthForm::Citrus => CareDefaults {
+                light: LightLevel::Direct,
+                interval_days: 5,
+                amount_ml: 400,
+                summer: 0.8,
+                winter: 1.6,
+                fert: Some(14),
+                water: WaterQuality::Filtered,
+                notes: "Sehr hell bis vollsonnig, im Sommer draussen, im Winter kuehl (5-10 C) und hell; Umzug langsam akklimatisieren. Gleichmaessig feucht, aber keine Staunaesse - obere 2 cm antrocknen lassen. Weiches/destilliertes Wasser (salzempfindlich). Maerz bis September alle 1-2 Wochen mit Zitrusduenger, im Winter stark reduzieren. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, Zitruserde, Wurzelhals nicht tiefer setzen.",
+                signs: "Gelbe Blaetter mit gruenen Adern = Eisenmangel durch hartes Wasser; Blattabwurf = Kaelte, Zugluft oder Standortwechsel; klebrige Blaetter = Blatt- oder Schildlaeuse; keine Fruechte = zu wenig Licht.",
+            },
+            GrowthForm::Fern => CareDefaults {
+                light: LightLevel::Indirect,
+                interval_days: 3,
+                amount_ml: 200,
+                summer: 0.8,
+                winter: 1.4,
+                fert: Some(30),
+                water: WaterQuality::Filtered,
+                notes: "Gleichmaessig feucht, nie ganz austrocknen; hohe Luftfeuchte, regelmaessig mit weichem Wasser bespruehen. Hell-indirekt, keine direkte Sonne. Alle 4-6 Wochen schwach duengen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Fruehjahr, humose lockere Erde; dabei laesst sich der Horst teilen.",
+                signs: "Braune, knusprige Fiederblaettchen = trockene Luft oder Salze; graue, schlaffe Wedel = komplett ausgetrocknet; gelbe Wedel = Staunaesse; Blattfall = zu dunkel oder Zugluft.",
+            },
+            GrowthForm::Palm => CareDefaults {
+                light: LightLevel::Indirect,
+                interval_days: 7,
+                amount_ml: 300,
+                summer: 0.8,
+                winter: 1.6,
+                fert: Some(30),
+                water: WaterQuality::Filtered,
+                notes: "Gleichmaessig feucht, vor dem naechsten Giessen die Oberflaeche antrocknen lassen und bis unten durchspuelen (spuelt Salze aus). Hell-indirekt, weiches Wasser, Wedel gelegentlich abduschen gegen Spinnmilben. Im Sommer alle 2-4 Wochen schwach duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, nur eine Nummer groesser, drainierende Palmenerde, nicht zu tief setzen - Palmen moegen keine Wurzelstoerung.",
+                signs: "Braune Blattspitzen = Salze/Fluorid, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Naehrstoffmangel; Gespinste und gesprenkelte Blaetter = Spinnmilben; braune untere Wedel = normal alternd.",
+            },
+            GrowthForm::Orchid => CareDefaults {
+                light: LightLevel::Indirect,
+                interval_days: 7,
+                amount_ml: 150,
+                summer: 0.85,
+                winter: 1.3,
+                fert: Some(14),
+                water: WaterQuality::Filtered,
+                notes: "In Rinde oder Sphagnum, NICHT in Blumenerde. Woechentlich mit lauwarmem, weichem Wasser gruendlich durchspuelen und gut abtropfen lassen; keine Eiswuerfel, kein enthaertetes Wasser, nie im Wasser stehen. Alle 2 Wochen schwach duengen. Umtopfen: alle 2-3 Jahre nach der Blüte in frische Rinde, sobald das Substrat verrottet und zu nass wird.",
+                signs: "Welke, ledrige Blaetter = Durst oder (haeufiger) Wurzelfaeule; gelbe Blaetter = zu viel direktes Licht; silbrig-graue feste Wurzeln = gesund, braun-matschig = faul; keine Blüte = zu wenig Licht oder fehlende Nachtabsenkung.",
+            },
+            GrowthForm::Flowering => CareDefaults {
+                light: LightLevel::Indirect,
+                interval_days: 5,
+                amount_ml: 150,
+                summer: 0.9,
+                winter: 1.3,
+                fert: Some(14),
+                water: WaterQuality::Filtered,
+                notes: "Gleichmaessig feucht, aber keine Staunaesse; hell-indirekt, keine direkte Mittagssonne. Waehrend der Blüte alle 1-2 Wochen schwach duengen, danach reduzieren. Verbluehtes regelmaessig entfernen. Umtopfen: alle 1-2 Jahre nach der Blüte/im Fruehjahr, eine Nummer groesser, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht duengen.",
+                signs: "Knospenabwurf = Trockenheit, Standortwechsel oder Zugluft; gelbe Blaetter = Staunaesse; blasse Blaetter und keine Blüten = zu wenig Licht; braune Blattränder = trockene Luft oder Duengersalze.",
+            },
+            GrowthForm::Woody => CareDefaults {
+                light: LightLevel::Bright,
+                interval_days: 9,
+                amount_ml: 350,
+                summer: 0.85,
+                winter: 1.8,
+                fert: Some(30),
+                water: WaterQuality::Tap,
+                notes: "Hell bis vollsonnig, vor Kaelte und Zugluft schuetzen. Maessig giessen, obere 2-3 cm antrocknen lassen; im Winter deutlich seltener und nicht duengen. Im Sommer alle 2-4 Wochen duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, eine Groesse groesser, schwere Erde fuer Standfestigkeit; Standortwechsel vermeiden (sonst Blattabwurf).",
+                signs: "Ploetzlicher Blattabwurf = Standortwechsel, Zugluft oder Kaelte; gelbe Blaetter = zu nass; braune, knusprige Raender = trockene Luft oder Sonnenbrand; kahle, lange Triebe = zu wenig Licht.",
+            },
+        }
+    }
+}
+
+/// Build a full `SpeciesCare` entry from a growth form; override methods below
+/// allow per-species deviations without repeating 13 fields.
+const fn grow(
+    key: &'static str,
+    display_name: &'static str,
+    botanical_name: &'static str,
+    aliases: &'static [&'static str],
+    form: GrowthForm,
+) -> SpeciesCare {
+    let defaults = form.defaults();
+    SpeciesCare {
+        key,
+        display_name,
+        botanical_name,
+        aliases,
+        light: defaults.light,
+        watering_interval_days: defaults.interval_days,
+        amount_ml: defaults.amount_ml,
+        summer_multiplier: defaults.summer,
+        winter_multiplier: defaults.winter,
+        fertilizer_interval_days: defaults.fert,
+        water_quality: defaults.water,
+        care_notes: defaults.notes,
+        health_signs: defaults.signs,
+    }
+}
+
+impl SpeciesCare {
+    const fn with_interval(mut self, days: u32) -> Self {
+        self.watering_interval_days = days;
+        self
+    }
+    const fn with_amount(mut self, ml: u32) -> Self {
+        self.amount_ml = ml;
+        self
+    }
+    const fn with_factors(mut self, summer: f64, winter: f64) -> Self {
+        self.summer_multiplier = summer;
+        self.winter_multiplier = winter;
+        self
+    }
+    const fn with_fert(mut self, days: Option<u32>) -> Self {
+        self.fertilizer_interval_days = days;
+        self
+    }
+    const fn with_water(mut self, quality: WaterQuality) -> Self {
+        self.water_quality = quality;
+        self
+    }
+    const fn with_light(mut self, light: LightLevel) -> Self {
+        self.light = light;
+        self
+    }
+    const fn with_notes(mut self, notes: &'static str) -> Self {
+        self.care_notes = notes;
+        self
+    }
+    const fn with_signs(mut self, signs: &'static str) -> Self {
+        self.health_signs = signs;
+        self
+    }
+}
+
+/// 100 researched / growth-form-derived care profiles. Entries 1-25 have
+/// per-species sources; 26-100 use `grow()` above. See the research doc.
 pub static CATALOG: &[SpeciesCare] = &[
     SpeciesCare {
         key: "monstera",
@@ -439,6 +699,178 @@ pub static CATALOG: &[SpeciesCare] = &[
         care_notes: "Gleichmaessig feucht, aber keine Staunaesse: vor dem naechsten Giessen die Oberflaeche antrocknen lassen und bis unten durchspuelen (spuelt Salze aus). Weiches Wasser, gelegentlich die Wedel abduschen - das beugt Spinnmilben vor. Vertraegt auch weniger Licht; fuer Haustiere ungiftig. Sparsam duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, nur eine Nummer groesser, lockere drainierende Erde und nicht zu tief setzen (Uebertopfen fuehrt zu Wurzelfaeule).",
         health_signs: "Braune Blattspitzen = Salze/Fluorid im Wasser, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Naehrstoffmangel; feine Gespinste und gesprenkelte Blaetter = Spinnmilben; braune untere Wedel = normal alternd.",
     },
+
+    // --- 26-35 Sukkulenten (Pflichtkategorie) -----------------------------
+    grow("echeveria", "Echeveria", "Echeveria elegans", &["Echeverie", "Rosettendickblatt", "Sukkulente", "Sukkulenten"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_notes("Rosetten-Sukkulente: kein Wasser in der Rosette stehen lassen (Faeulnis), nur von unten giessen. Sehr hell, im Winter kuehl und trocken. Kindel ('Kleine') lassen sich abtrennen. Umtopfen: alle 2 Jahre im Fruehjahr in mineralische Kakteenerde, flacher Topf."),
+    grow("haworthia", "Haworthia", "Haworthia fasciata", &["Zebra-Haworthie", "Zwergaloe", "Sukkulente"], GrowthForm::Succulent)
+        .with_light(LightLevel::Indirect)
+        .with_interval(18),
+    grow("lithops", "Lebende Steine", "Lithops spp.", &["Lithops", "Hottentottenpopo", "Sukkulente"], GrowthForm::Succulent)
+        .with_interval(21)
+        .with_amount(60)
+        .with_notes("Lebende Steine: extrem sparsam giessen. Waehrend der Blattwechsel-Phase im Fruehjahr und nach der Blüte gar nicht giessen, bis die alten Blaetter trocken sind. Sehr hell, mineralisches Substrat, tiefer Topf fuer die Pfahlwurzel. Umtopfen: alle 3-4 Jahre nach der Blüte, nur eine Nummer groesser."),
+    grow("kalanchoe", "Kalanchoe", "Kalanchoe blossfeldiana", &["Flammendes Kaethchen", "Kalanchoe", "Sukkulente"], GrowthForm::Succulent)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(30))
+        .with_light(LightLevel::Bright),
+    grow("sedum", "Fetthenne", "Sedum morganianum", &["Sedum", "Eselsschwanz", "Mauerpfeffer", "Sukkulente"], GrowthForm::Succulent)
+        .with_amount(100),
+    grow("sempervivum", "Hauswurz", "Sempervivum tectorum", &["Dachwurz", "Sempervivum", "Sukkulente"], GrowthForm::Succulent)
+        .with_interval(18)
+        .with_light(LightLevel::Direct),
+    grow("gasteria", "Gasteria", "Gasteria verrucosa", &["Ochsenzunge", "Sukkulente"], GrowthForm::Succulent)
+        .with_light(LightLevel::Indirect)
+        .with_interval(18),
+    grow("portulacaria", "Elefantenbusch", "Portulacaria afra", &["Portulacaria", "Geldbaum-Verwandter", "Sukkulente"], GrowthForm::Succulent)
+        .with_interval(12)
+        .with_amount(150),
+    grow("sternwurz", "Sternwurz", "Orostachys iwarenge", &["Orostachys", "Chinesische Narrenkappe", "Chinesischer Mauerpfeffer", "Sukkulente", "Sternwurz"], GrowthForm::Succulent)
+        .with_interval(14)
+        .with_notes("Sternwurz = Orostachys (Dickblattgewaechs), eine sukkulente Rosettenpflanze aus Ostasien. Sehr hell, kuehl und trocken ueberwintern; im Sommer maessig giessen. Monokarp: die Rosette blüht einmal, stirbt danach ab, bildet aber reichlich Kindel. Umtopfen: alle 2-3 Jahre im Fruehjahr in mineralisches Substrat; Kindel abtrennen und neu bewurzeln. Hinweis: historisch bezeichnet 'Sternwurz' auch die Bergaster (Aster amellus), die ebenfalls im Katalog steht."),
+    grow("graptopetalum", "Geisterpflanze", "Graptopetalum paraguayense", &["Graptopetalum", "Sukkulente"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright),
+
+    // --- 36-40 Karnivoren --------------------------------------------------
+    grow("venus-flytrap", "Venusfliegenfalle", "Dionaea muscipula", &["Dionaea", "Venus Flytrap", "Fleischfressende Pflanze"], GrowthForm::Carnivorous)
+        .with_notes("NUR destilliertes Wasser/Regenwasser/Umkehrosmose - Leitungswasser toetet sie (NC State, RHS, Iowa State). Topf im Sommer in 1-2 cm Wasser stellen, nie austrocknen lassen. Naehrstoffarmes Substrat, NIEMALS duengen, Fallen nicht zum Spass zufuettern/ausloesen. Vollsonnig. Winterruhe: 3-4 Monate kuehl (5-10 C), weniger Wasser, natuerlich kuerzere Tage. Umtopfen: alle 2-3 Jahre im zeitigen Fruehjahr in frisches Torf/Kokos-Quarzsand-Gemisch, keine Blumenerde.")
+        .with_signs("Schwarze Fallen = natuerliche Alterung, zu trockene Luft oder Mineralien im Wasser; keine neuen Fallen = fehlende Winterruhe oder zu wenig Licht; bleiche Rosette = Leitungswasser/Haerte; weiche schwarze Stellen = Staunaesse; keine Fallenbewegung = Pflanze in der Winterruhe oder geschwaecht."),
+    grow("nepenthes", "Kannenpflanze", "Nepenthes x hybrida", &["Nepenthes", "Karnivore"], GrowthForm::Carnivorous)
+        .with_interval(4)
+        .with_light(LightLevel::Bright),
+    grow("drosera", "Sonnentau", "Drosera capensis", &["Drosera", "Karnivore", "Taublatt"], GrowthForm::Carnivorous),
+    grow("sarracenia", "Schlauchpflanze", "Sarracenia leucophylla", &["Sarracenia", "Karnivore", "Trompetenpflanze"], GrowthForm::Carnivorous)
+        .with_interval(2),
+    grow("pinguicula", "Fettkraut", "Pinguicula vulgaris", &["Pinguicula", "Karnivore", "Butterkraut"], GrowthForm::Carnivorous),
+
+    // --- 41-48 Zitrus ------------------------------------------------------
+    grow("calamondin", "Calamondin", "x Citrofortunella microcarpa", &["Calamondinorange", "Zwergorange", "Citrus mitis", "Calamondin"], GrowthForm::Citrus)
+        .with_notes("Calamondin (Texas A&M, RHS): sehr hell, im Sommer draussen, im Winter kuehl (5-10 C) und hell ueberwintern; vor dem Umzug eine Woche langsam akklimatisieren (sonst Blattabwurf). Obere 2 cm Erde antrocknen lassen, dann gruendlich giessen, keine Staunaesse - Staunaesse toetet Zitrus. Weiches Wasser (salzempfindlich). Maerz-September alle 1-2 Wochen Zitrusduenger, im Winter halbe Dosis oder pausieren. Kleine saure Fruechte, ganz essbar. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, Zitruserde, Wurzelhals nicht tiefer setzen."),
+    grow("zitrone", "Zitrone", "Citrus limon", &["Zitronenbaum", "Citrus limon"], GrowthForm::Citrus),
+    grow("limette", "Limette", "Citrus aurantiifolia", &["Lime", "Citrus aurantiifolia"], GrowthForm::Citrus),
+    grow("orange", "Orange", "Citrus sinensis", &["Apfelsine", "Orangenbaum"], GrowthForm::Citrus),
+    grow("mandarine", "Mandarine", "Citrus reticulata", &["Clementine", "Mandarinenbaum", "Satsuma"], GrowthForm::Citrus),
+    grow("kumquat", "Kumquat", "Fortunella japonica", &["Zwergorange", "Fortunella", "Kumquatbaum"], GrowthForm::Citrus),
+    grow("grapefruit", "Grapefruit", "Citrus paradisi", &["Pampelmuse", "Citrus paradisi"], GrowthForm::Citrus),
+    grow("pomeranze", "Pomeranze", "Citrus aurantium", &["Bitterorange", "Sevilla-Orange", "Citrus aurantium"], GrowthForm::Citrus),
+
+    // --- 49-60 Kraeuter ----------------------------------------------------
+    grow("basilikum", "Basilikum", "Ocimum basilicum", &["Basil", "Basilienkraut", "Koennigskraut", "Basilikum"], GrowthForm::Herb)
+        .with_notes("Basilikum: warm (>15 C), sonnig, windgeschuetzt, gleichmaessig feucht aber keine Staunaesse - nie von oben auf die Blaetter giessen (Pilzkrankheiten). Regelmaessig Triebspitzen ueber dem Blattpaar schneiden, sonst schiesst es in die Blüte und wird bitter. Alle 2 Wochen schwach duengen. Einjaehrig. Umtopfen: nach dem Kauf in einen groesseren Topf mit lockere Kraeutererde, eine Nummer groesser; mehrfach im Jahr neu aussaeen."),
+    grow("minze", "Minze", "Mentha x piperita", &["Pfefferminze", "Mentha", "Nana-Minze", "Minze"], GrowthForm::Herb)
+        .with_notes("Minze ist sehr durstig und vertraegt keine Trockenheit; gleichmaessig feucht, aber keine Staunaesse. Bildet unterirdische Auslaeufer und wuchert stark - deshalb immer im eigenen Topf halten, im Garten in eine Wurzelsperre. Hell bis halbschattig. Alle 2-3 Wochen schwach duengen, regelmaessig ernten. Umtopfen: jaehrlich im Fruehjahr teilen, eine Nummer groesser, nahrhafte lockere Erde; im Winter zieht sie ein und treibt neu aus."),
+    grow("petersilie", "Petersilie", "Petroselinum crispum", &["Petersil", "Petroselinum"], GrowthForm::Herb)
+        .with_interval(4),
+    grow("schnittlauch", "Schnittlauch", "Allium schoenoprasum", &["Chives", "Allium schoenoprasum"], GrowthForm::Herb)
+        .with_interval(4),
+    grow("dill", "Dill", "Anethum graveolens", &["Dillkraut", "Anethum"], GrowthForm::Herb)
+        .with_interval(4),
+    grow("koriander", "Koriander", "Coriandrum sativum", &["Cilantro", "Wanzenkraut", "Coriandrum"], GrowthForm::Herb)
+        .with_interval(4),
+    grow("thymian", "Thymian", "Thymus vulgaris", &["Quendel", "Thymus", "Gartenthymian"], GrowthForm::Herb)
+        .with_interval(7)
+        .with_water(WaterQuality::Tap),
+    grow("rosmarin", "Rosmarin", "Salvia rosmarinus", &["Rosmarinus officinalis", "Rosmarin"], GrowthForm::Herb)
+        .with_interval(7)
+        .with_light(LightLevel::Direct),
+    grow("salbei", "Salbei", "Salvia officinalis", &["Gartensalbei", "Salvia"], GrowthForm::Herb)
+        .with_interval(7),
+    grow("oregano", "Oregano", "Origanum vulgare", &["Dost", "Wilder Majoran", "Origanum"], GrowthForm::Herb)
+        .with_interval(7),
+    grow("zitronenmelisse", "Zitronenmelisse", "Melissa officinalis", &["Melisse", "Melissa"], GrowthForm::Herb),
+    grow("majoran", "Majoran", "Origanum majorana", &["Wurstkraut", "Origanum majorana"], GrowthForm::Herb)
+        .with_interval(7),
+
+    // --- 61-72 Gemuese, Zwiebeln, Bulben ------------------------------------
+    grow("speisezwiebel", "Speisezwiebel", "Allium cepa", &["Zwiebel", "Kuechenzwiebel", "Sommerzwiebel", "Speisezwiebel"], GrowthForm::Bulb)
+        .with_notes("Speisezwiebel: sonnig, lockere sandige Erde, maessig giessen - Staunaesse laesst die Zwiebel faulen. Sobald sich die Blaetter gelb legen und umknicken, Giessen komplett einstellen, Zwiebeln ernten und trocken/kuehl lagern (Curieren). Alle 2-3 Wochen schwach duengen, gegen Ende nicht mehr. Umtopfen: Steckzwiebeln/Samen im Fruehjahr direkt in den Endtopf, flach setzen (Spitze knapp ueber der Erde), eine Nummer groesser; keine tiefen Gefaesse."),
+    grow("knoblauch", "Knoblauch", "Allium sativum", &["Knoblauchzehe", "Allium sativum"], GrowthForm::Bulb),
+    grow("lauch", "Lauch", "Allium porrum", &["Porree", "Allium porrum"], GrowthForm::Bulb)
+        .with_interval(5),
+    grow("schalotte", "Schalotte", "Allium cepa var. aggregatum", &["Eschlauch", "Schalottenzwiebel"], GrowthForm::Bulb),
+    grow("fruehlingszwiebel", "Fruehlingszwiebel", "Allium fistulosum", &["Lauchzwiebel", "Fruehlingslauch", "Allium fistulosum"], GrowthForm::Bulb)
+        .with_interval(4),
+    grow("tomate", "Tomate", "Solanum lycopersicum", &["Tomatenpflanze", "Paradeiser", "Solanum"], GrowthForm::Vegetable),
+    grow("paprika", "Paprika", "Capsicum annuum", &["Peperoni", "Gemuesepaprika", "Capsicum"], GrowthForm::Vegetable),
+    grow("gurke", "Gurke", "Cucumis sativus", &["Salatgurke", "Cucumis"], GrowthForm::Vegetable)
+        .with_interval(3),
+    grow("zucchini", "Zucchini", "Cucurbita pepo", &["Courgette", "Cucurbita"], GrowthForm::Vegetable)
+        .with_interval(3),
+    grow("karotte", "Karotte", "Daucus carota", &["Moehre", "Wurzel", "Daucus"], GrowthForm::Vegetable)
+        .with_amount(200),
+    grow("radieschen", "Radieschen", "Raphanus sativus", &["Radies", "Raphanus"], GrowthForm::Vegetable)
+        .with_interval(3),
+    grow("salat", "Salat", "Lactuca sativa", &["Kopfsalat", "Pflücksalat", "Lactuca"], GrowthForm::Vegetable)
+        .with_interval(2)
+        .with_light(LightLevel::Bright),
+
+    // --- 73-80 Begonien und Bluehpflanzen ---------------------------------
+    grow("begonia", "Begonie", "Begonia rex", &["Blattbegonie", "Koenigsbegonie", "Rex-Begonie", "Begonia"], GrowthForm::Flowering)
+        .with_notes("Begonien: hell-indirekt, gleichmaessig leicht feucht, aber empfindlich gegen Staunaesse und kaltes Wasser auf den Blaettern (Flecken, Mehltau). Rhizom-/Blattbegonien nicht zu tief setzen, lieber von unten giessen. Im Winter weniger giessen und nicht duengen. Alle 2 Wochen schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr in lockere, humose Erde, eher flacher Topf; Rhizome horizontal auf die Erde setzen."),
+    grow("knollenbegonie", "Knollenbegonie", "Begonia x tuberhybrida", &["Begonia tuberhybrida", "Knollenbegonie"], GrowthForm::Flowering)
+        .with_water(WaterQuality::Filtered),
+    grow("alpenveilchen", "Alpenveilchen", "Cyclamen persicum", &["Cyclamen", "Zyklame", "Alpenveilchen"], GrowthForm::Flowering)
+        .with_water(WaterQuality::Filtered),
+    grow("streptocarpus", "Drehfrucht", "Streptocarpus x hybridus", &["Streptocarpus", "Kapveilchen"], GrowthForm::Flowering)
+        .with_water(WaterQuality::Filtered),
+    grow("primel", "Primel", "Primula vulgaris", &["Schluesselblume", "Primula", "Primel"], GrowthForm::Flowering),
+    grow("weihnachtsstern", "Weihnachtsstern", "Euphorbia pulcherrima", &["Poinsettie", "Adventstern", "Euphorbia"], GrowthForm::Flowering)
+        .with_notes("Weihnachtsstern: hell-indirekt, maessig giessen, keine Staunaesse, nicht unter 15 C und keine Zugluft. Fuer die Rotfaerbung ab September ca. 6 Wochen 12-14 Stunden ununterbrochene Dunkelheit pro Tag (Kurztag). Milchsaft reizt Haut und Schleimhaeute. Umtopfen: alle 1-2 Jahre nach der Blüte im Fruehjahr, eine Nummer groesser, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht duengen."),
+    grow("amaryllis", "Amaryllis", "Hippeastrum x hybridum", &["Ritterstern", "Hippeastrum"], GrowthForm::Flowering)
+        .with_amount(200),
+    grow("bergaster", "Bergaster", "Aster amellus", &["Sternwurz", "Kalkaster", "Aster"], GrowthForm::Flowering)
+        .with_notes("Sternwurz (DWDS) bezeichnet historisch auch die Bergaster (Aster amellus) - eine mehrjaehrige, winterharte Gartenstaude mit blauen Sternchenblueten im Spätsommer. Sonnig, kalkhaltiger durchlaessiger Boden, maessig giessen, im Fruehjahr zurueckschneiden. Umtopfen: alle 2-3 Jahre im Fruehjahr teilen, eine Nummer groesser; Staude alle 3-4 Jahre verjuengen, sonst blüht sie weniger."),
+
+    // --- 81-85 Farne -------------------------------------------------------
+    grow("frauenhaarfarn", "Frauenhaarfarn", "Adiantum capillus-veneris", &["Adiantum", "Venushaarfarn", "Frauenhaar"], GrowthForm::Fern),
+    grow("saumfarn", "Saumfarn", "Pteris cretica", &["Pteris", "Streifenfarn", "Saumfarn"], GrowthForm::Fern),
+    grow("geweihfarn", "Geweihfarn", "Platycerium bifurcatum", &["Platycerium", "Hirschgeweihfarn", "Geweihfarn"], GrowthForm::Fern)
+        .with_interval(5),
+    grow("nestfarn", "Nestfarn", "Asplenium nidus", &["Asplenium", "Vogelnestfarn", "Nestfarn"], GrowthForm::Fern),
+    grow("davallia", "Hasenpfotenfarn", "Davallia fejeensis", &["Davallia", "Kaninchenpfoetchenfarn"], GrowthForm::Fern)
+        .with_interval(5),
+
+    // --- 86-95 Aroiden und Blattpflanzen -----------------------------------
+    grow("philodendron", "Philodendron", "Philodendron hederaceum", &["Baumfreund", "Herzblatt-Philodendron", "Philodendron"], GrowthForm::Aroid),
+    grow("dieffenbachie", "Dieffenbachie", "Dieffenbachia seguine", &["Dieffenbachia", "Schweigrohr", "Dieffenbachie"], GrowthForm::Aroid)
+        .with_notes("Dieffenbachie: hell-indirekt, gleichmaessig leicht feucht, im Winter seltener. Alle 4 Wochen schwach duengen. Blaetter gelegentlich abwischen. Der Milchsaft enthaelt Calciumoxalat und ist stark reizend/giftig - Handschuhe beim Schneiden, von Kindern und Haustieren fernhalten. Umtopfen: alle 2 Jahre im Fruehjahr, eine Groesse groesser, lockere Erde; nach dem Umtopfen eine Woche sparsam giessen."),
+    grow("alocasia", "Alocasia", "Alocasia amazonica", &["Elefantenohr", "Pfeilblatt", "Alocasia"], GrowthForm::Aroid)
+        .with_amount(300),
+    grow("aglaonema", "Kolbenfaden", "Aglaonema modestum", &["Aglaonema", "Zimmergruen", "Kolbenfaden"], GrowthForm::Foliage)
+        .with_interval(9),
+    grow("anthurium", "Flamingoblume", "Anthurium andraeanum", &["Anthurium", "Schweifblume", "Flamingoblume"], GrowthForm::Aroid)
+        .with_water(WaterQuality::Filtered),
+    grow("caladium", "Buntwurz", "Caladium bicolor", &["Caladium", "Engelsfluegel", "Buntwurz"], GrowthForm::Foliage)
+        .with_interval(5),
+    grow("fittonia", "Mosaikpflanze", "Fittonia albivenis", &["Fittonia", "Nervenpflanze", "Mosaikpflanze"], GrowthForm::Foliage)
+        .with_interval(4)
+        .with_water(WaterQuality::Filtered),
+    grow("peperomia", "Zwergpfeffer", "Peperomia obtusifolia", &["Peperomia", "Peperomie", "Zwergpfeffer"], GrowthForm::Foliage)
+        .with_interval(10)
+        .with_amount(120),
+    grow("strelitzia", "Paradiesvogelblume", "Strelitzia nicolai", &["Strelitzie", "Weisse Paradiesvogelblume", "Strelitzia"], GrowthForm::Foliage)
+        .with_interval(9)
+        .with_amount(500)
+        .with_light(LightLevel::Bright),
+    grow("kroton", "Kroton", "Codiaeum variegatum", &["Wunderstrauch", "Codiaeum", "Kroton"], GrowthForm::Woody)
+        .with_interval(7)
+        .with_light(LightLevel::Bright),
+
+    // --- 96-100 Gehoelze und Sonstige --------------------------------------
+    grow("yucca", "Yucca", "Yucca elephantipes", &["Palmlilie", "Riesenpalmlilie", "Yucca"], GrowthForm::Woody)
+        .with_interval(14)
+        .with_amount(250)
+        .with_light(LightLevel::Direct),
+    grow("cordyline", "Keulenlilie", "Cordyline fruticosa", &["Cordyline", "Ti-Pflanze", "Keulenlilie"], GrowthForm::Woody)
+        .with_water(WaterQuality::Filtered),
+    grow("schefflera", "Strahlenaralie", "Schefflera arboricola", &["Schefflera", "Zimmeraralie", "Strahlenaralie"], GrowthForm::Woody),
+    grow("zimmertanne", "Zimmertanne", "Araucaria heterophylla", &["Araucaria", "Norfolktanne", "Zimmertanne"], GrowthForm::Woody)
+        .with_light(LightLevel::Indirect),
+    grow("hibiskus", "Roseneibisch", "Hibiscus rosa-sinensis", &["Hibiscus", "Chinaroeschen", "Roseneibisch"], GrowthForm::Woody)
+        .with_interval(4)
+        .with_fert(Some(14))
+        .with_light(LightLevel::Direct),
 ];
 
 pub fn find(key: &str) -> Option<&'static SpeciesCare> {
@@ -651,11 +1083,36 @@ mod tests {
 
     #[test]
     fn catalogue_covers_all_species() {
-        assert_eq!(CATALOG.len(), 25);
+        assert_eq!(CATALOG.len(), 100);
         assert!(find("sansevieria").is_some());
         assert!(find("calathea").is_some());
         assert!(find("orchid").is_some());
         assert!(find("unknown").is_none());
+
+        // Must-have species from the specification.
+        for key in [
+            "calamondin",
+            "venus-flytrap",
+            "zz-plant",
+            "pothos",
+            "echeveria",
+            "basilikum",
+            "minze",
+            "speisezwiebel",
+            "sansevieria",
+            "begonia",
+            "sternwurz",
+            "bergaster",
+        ] {
+            assert!(find(key).is_some(), "missing must-have species: {key}");
+        }
+
+        // Keys must be unique.
+        let mut keys: Vec<&str> = CATALOG.iter().map(|entry| entry.key).collect();
+        keys.sort_unstable();
+        let before = keys.len();
+        keys.dedup();
+        assert_eq!(keys.len(), before, "duplicate species keys");
 
         // Every entry must be complete and contain repotting guidance in the
         // care notes (no separate reminder feature).
@@ -684,7 +1141,7 @@ mod tests {
         assert!(suggest("snake").iter().any(|c| c.key == "sansevieria"));
         assert!(suggest("orchidee").iter().any(|c| c.key == "orchid"));
         assert!(suggest("ufo").iter().any(|c| c.key == "pilea"));
-        assert_eq!(suggest("").len(), 25);
+        assert_eq!(suggest("").len(), 100);
     }
 
     #[test]

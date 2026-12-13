@@ -74,6 +74,58 @@ im Winter pausieren. Succulenten/Kakteen deutlich seltener.
 Jede Art hat eigene Aliase für die Vorschläge (z.B. „Ufopflanze", „Chinese Money
 Plant", „Pfannkuchenpflanze" → `pilea`; „Orchidee", „Phalaenopsis" → `orchid`).
 
+## Erweiterung auf 100 Einträge
+
+Von 25 auf **100** Arten (75 neue). Zwei Qualitätsstufen, bewusst transparent:
+
+- **Stufe A (25 + Pflichtarten)**: eigene recherchierte Werte pro Art (siehe
+  Tabellen oben und unten), mit eigenen Pflegehinweisen und Symptomen.
+- **Stufe B (restliche Erweiterung)**: **Wachstumsform-Profile**. Statt für 75
+  Arten Einzelwerte zu erfinden, werden konservative Gruppen-Startwerte aus der
+  jeweiligen Wuchsform abgeleitet (Tabelle unten). Die Herkunft der
+  Gruppenprinzipien ist belegt; alle Werte bleiben in der App vollständig
+  überschreibbar. Der Code dokumentiert das in `GrowthForm::defaults()` und
+  `grow()` in `catalog.rs`.
+
+### Pflichtarten (eigens recherchiert)
+
+| Art | Key | Besonderheit / Quelle |
+|---|---|---|
+| Calamondin | `calamondin` | Zitrus, Winterruhe 5–10 °C, langsame Akklimatisierung, salzempfindlich — **Texas A&M Aggie Horticulture**, **RHS** Zitrus-Guide |
+| Venusfliegenfalle | `venus-flytrap` | **ausschließlich** destilliertes/Regenwasser, nie düngen, nährstoffarmes Substrat, 3–4 Monate Winterruhe — **NC State Extension**, **RHS**, **NYBG**, **Iowa State Extension** |
+| Glücksfeder | `zz-plant` | bereits in Stufe A (Clemson, Brooklyn Botanic Garden) |
+| Efeutute | `pothos` | bereits in Stufe A (Clemson, Penn State) |
+| Sukkulenten | `echeveria`, `haworthia`, `lithops`, `kalanchoe`, `sedum`, `sempervivum`, `gasteria`, `portulacaria`, `sternwurz`, `graptopetalum` | 10 konkrete Arten + Alias „Sukkulenten"; Gruppenprinzipien nach **RHS**, **NC State**, **Wisconsin/SDSU Extension** |
+| Basilikum | `basilikum` | warm, nie Blätter nass machen, Triebspitzen ernten (sonst Blüte/bitter), einjährig — **UF/IFAS**, **Wisconsin Extension** |
+| Minze | `minze` | sehr durstig, wuchert über Ausläufer → eigener Topf/Wurzelsperre — **Iowa State / UF/IFAS** |
+| Speisezwiebel | `speisezwiebel` | Staunässe = Zwiebel faulen; Giessen einstellen wenn Blätter umknicken, trocken lagern — **Allium/Extension-Gemüseprinzipien** |
+| Bogenhanf | `sansevieria` | bereits in Stufe A |
+| Begonia | `begonia` | kein Wasser auf Blätter/Rhizom, flacher Topf, Rhizom horizontal setzen — **Clemson**, **RHS**, **Missouri Extension** |
+| Sternwurz | `sternwurz` + `bergaster` | **zwei Bedeutungen** aufgenommen: *Orostachys iwarenge* (sukkulente Rosette, Crassulaceae, monokarp) und historisch *Aster amellus* (Bergaster) — **DWDS**, **Mein schöner Garten**, **Wikipedia Orostachys** |
+
+### Wachstumsform-Profile (Stufe B)
+
+| `GrowthForm` | Basis | S/W | Düngen | Wasser | Licht | Gruppen |
+|---|---|---|---|---|---|---|
+| `Foliage` | 7 T | 0,85/1,7 | 30 T | Leitung | indirekt | Aglaonema, Fittonia, Caladium, Peperomia |
+| `Aroid` | 7 T | 0,85/1,8 | 30 T | Leitung | indirekt | Philodendron, Dieffenbachie, Alocasia, Anthurium |
+| `Succulent` | 14 T | 0,7/1,8 | 90 T | Leitung | direkt | Echeveria, Haworthia, Lithops, Sedum, Hauswurz, Sternwurz … |
+| `Cactus` | 21 T | 0,5/1,5 | 90 T | Leitung | direkt | (Kakteen-Grundprofil) |
+| `Carnivorous` | 3 T | 0,9/1,3 | **kein** | **destilliert** | hell | Dionaea, Nepenthes, Drosera, Sarracenia, Pinguicula |
+| `Herb` | 3 T | 0,85/1,3 | 21 T | Leitung | hell | Basilikum, Minze, Petersilie, Thymian, Rosmarin … |
+| `Vegetable` | 4 T | 0,8/1,4 | 14 T | Leitung | direkt | Tomate, Paprika, Gurke, Zucchini, Karotte, Salat … |
+| `Bulb` | 7 T | 0,8/1,5 | 30 T | Leitung | direkt | Speisezwiebel, Knoblauch, Lauch, Schalotte |
+| `Citrus` | 5 T | 0,8/1,6 | 14 T | gefiltert | direkt | Calamondin, Zitrone, Limette, Orange, Mandarine … |
+| `Fern` | 3 T | 0,8/1,4 | 30 T | gefiltert | indirekt | Frauenhaarfarn, Saumfarn, Geweihfarn, Nestfarn |
+| `Palm` | 7 T | 0,8/1,6 | 30 T | gefiltert | indirekt | (Palmen-Grundprofil, ergänzt Bergpalme aus Stufe A) |
+| `Orchid` | 7 T | 0,85/1,3 | 14 T | gefiltert | indirekt | (Orchideen-Grundprofil, ergänzt Phalaenopsis aus Stufe A) |
+| `Flowering` | 5 T | 0,9/1,3 | 14 T | gefiltert | indirekt | Begonie, Alpenveilchen, Primel, Weihnachtsstern … |
+| `Woody` | 9 T | 0,85/1,8 | 30 T | Leitung | hell | Yucca, Cordyline, Schefflera, Zimmertanne, Hibiskus, Kroton |
+
+Gruppenquellen für Gieß-/Dünge-/Licht-Grundsätze: **UF/IFAS** Caring for Houseplants, **University of Wisconsin Extension** Houseplant Care, **Iowa State Extension** Houseplant Care, **University of Maryland Extension** Houseplant Care, **Missouri Extension** G6510, **Smithsonian Gardens** Houseplant Care Sheets, **RHS** Growing Guides, **Clemson HGIC** Indoor Plants. Daraus abgeleitete Startwerte sind keine Messwerte — sie werden über `season_multiplier` (Frühling/Herbst als Mittelwert) und `Climate` (Land/Monat/Hitze) verfeinert.
+
+**Verteilung der 100 Einträge:** 25 Stufe A + 10 Sukkulenten + 5 Karnivoren + 8 Zitrus + 12 Kräuter + 12 Gemüse/Zwiebeln + 8 Begonien/Blühpflanzen + 5 Farne + 10 Aroiden/Blattpflanzen + 5 Gehölze = 100. `Store::migrate` verteilt neue Built-in-Arten über `catalog_version` automatisch an Bestandsdatenbanken; `speciesCatalog`/`speciesSuggest` liefern alle 100.
+
 ## Umtopfen
 
 Wunschgemäß **kein eigenes Erinnerungs-Feature**: Umtopfen steckt als
@@ -149,7 +201,7 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
 - **Keine eingebauten Pflanzenfotos.** Wie im Original fotografiert der
   Nutzer seine eigene Pflanze — aber **direkt im Hinzufügen-Dialog** (`TakePicture`
   + `FileProvider`), nicht erst danach. Es wird nur ein Pfad gespeichert.
-- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 25 Arten,
+- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 100 Arten,
   inkl. Aliasen: „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake
   Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … → `catalog::suggest()`.
 - **Umtopfen ohne eigenes Feature**: als Hinweis in `care_notes` (siehe oben).
@@ -163,9 +215,8 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
 
 ## Offen / nächste Schritte
 
-- Weitere Arten (Philodendron, Dieffenbachie, Alocasia, Strelitzia, Aglaonema,
-  Yucca, Schefflera, Anthurium …) — gleiche Datenstruktur, neue
-  `SpeciesCare`-Einträge; `catalog_version` verteilt sie automatisch
+- Stufe-B-Arten (Wachstumsform-Profile) mit eigenen Quellen und
+  artspezifischen Pflegehinweisen/Symptomen nachziehen, wo gewünscht
 - Echte Topfgröße / Substrat / Lichtmessung in die Intervallberechnung
 - Manuelles Umschalten des Landes in den Einstellungen (aktuell automatisch
   aus der Geräte-Locale)

@@ -104,7 +104,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Dünge-Erinnerung (`fertilizer_due`, „Düngen"-Button) | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
 | Umtopfen als Hinweis in den Pflegehinweisen | ✅ (kein eigenes Feature) |
-| Katalog auf 25 Arten erweitert | ✅ |
+| Katalog auf 100 Arten erweitert | ✅ |
 | 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
 | Weitere Arten (Philodendron, Alocasia …) | ⏳ offen |

@@ -630,7 +630,7 @@ mod tests {
         let app = WaterMeApp::in_memory().unwrap();
         let catalog: serde_json::Value =
             serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
-        assert_eq!(catalog.as_array().unwrap().len(), 25);
+        assert_eq!(catalog.as_array().unwrap().len(), 100);
         let winter = catalog[0]["recommended_interval_days"].as_u64().unwrap();
         let catalog_summer: serde_json::Value =
             serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();

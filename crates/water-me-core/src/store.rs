@@ -529,20 +529,20 @@ mod tests {
             std::env::temp_dir().join(format!("water-me-reseed-{}.db", uuid::Uuid::new_v4()));
         {
             let store = Store::open(&path).unwrap();
-            assert_eq!(store.species().unwrap().len(), 25);
-            // Simulate a database created with the old 8-species catalogue.
+            assert_eq!(store.species().unwrap().len(), 100);
+            // Simulate a database created with an older catalogue.
             store.set_meta("catalog_version", "8").unwrap();
             store
                 .conn
                 .execute("DELETE FROM species WHERE key = 'calathea'", [])
                 .unwrap();
-            assert_eq!(store.species().unwrap().len(), 24);
+            assert_eq!(store.species().unwrap().len(), 99);
         }
         {
             let reopened = Store::open(&path).unwrap();
             assert_eq!(
                 reopened.species().unwrap().len(),
-                25,
+                100,
                 "reopening must restore missing built-in species"
             );
             assert!(reopened.species_by_key("calathea").unwrap().is_some());

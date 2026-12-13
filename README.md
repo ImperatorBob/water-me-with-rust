@@ -30,7 +30,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Konflikt-UI, opt-in Release-Signing | ✅ |
 | Arten-Katalog, Autofill, Land + Monat, Dünge-Erinnerung, Foto beim Anlegen | ✅ |
 | Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
-| 25 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
+| 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Weitere Arten, Play-Store-Listing | ⏳ offen |
 
@@ -91,7 +91,7 @@ Standardmäßig landen lokale Backups in `./backups/`; mit `cloud configure
 
 ## Arten-Katalog & automatische Pflegewerte
 
-Beim Hinzufügen einer Pflanze schlägt die App **25 Arten** vor
+Beim Hinzufügen einer Pflanze schlägt die App **100 Arten** vor
 („Bogenhanf", „Grünlilie", „Monstera" … inkl. Aliase) und füllt **Gieß- und
 Düngeintervall, Wassermenge, Wasserqualität und Pflegehinweise** automatisch
 aus. **Land** (Geräte-Locale, kein GPS) und **Monat** fließen ein: auf der
