@@ -219,11 +219,9 @@ impl WaterMeApp {
             None => None,
         };
         let store = self.lock()?;
-        let climate = Climate::new(
-            store.settings().map_err(err)?.country.unwrap_or_default(),
-            chrono::Utc::now().month(),
-        );
-        let month = chrono::Utc::now().month();
+        let now = chrono::Utc::now();
+        let climate = store.climate_at(now).map_err(err)?;
+        let month = now.month();
         let mut plant = Plant::new(&name);
         plant.room = room.unwrap_or_default();
         plant.photo_path = photo_path;
@@ -280,7 +278,8 @@ impl WaterMeApp {
     /// Text fields follow the language set with `configure_language`; all
     /// care values are language-independent.
     pub fn species_catalog(&self, country: String, month: u32) -> FfiResult<String> {
-        let climate = Climate::new(country, month);
+        let air_conditioned = self.lock()?.settings().map_err(err)?.air_conditioned;
+        let climate = Climate::with_air_conditioning(country, month, air_conditioned);
         let language = self.lang()?;
         let list: Vec<_> = catalog::CATALOG
             .iter()
@@ -369,6 +368,19 @@ impl WaterMeApp {
         }))
     }
 
+    /// Enable/disable the air-conditioned-room model: with A/C the heat term
+    /// is zero, so only the light-driven seasonal profile changes intervals.
+    /// Device-local setting, recalculates all plant schedules immediately.
+    pub fn configure_air_conditioning(&self, enabled: bool) -> FfiResult<String> {
+        let store = self.lock()?;
+        store.set_air_conditioning(enabled).map_err(err)?;
+        let recalculated = store.refresh_schedules(chrono::Utc::now()).map_err(err)?;
+        to_json(&serde_json::json!({
+            "air_conditioned": enabled,
+            "recalculated": recalculated
+        }))
+    }
+
     /// Recalculate all plant intervals for the current country + month.
     /// Call this on app resume to cover month rollovers.
     pub fn refresh_schedules(&self) -> FfiResult<String> {
@@ -383,6 +395,67 @@ impl WaterMeApp {
     }
 
     pub fn plant_archive(&self, needle: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let mut plant = self.one_plant_for(&store, &needle)?;
+        plant.archived = true;
+        plant.touch();
+        store.upsert_plant(&plant).map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Edit an existing plant. Only supplied fields change: `None` keeps the
+    /// current value, an empty string clears a text field, `0` removes the
+    /// fertilizing interval. `touch()` keeps Last-Write-Wins correct.
+    #[allow(clippy::too_many_arguments)]
+    pub fn plant_update(
+        &self,
+        needle: String,
+        name: Option<String>,
+        room: Option<String>,
+        interval_days: Option<u32>,
+        amount_ml: Option<u32>,
+        fertilizer_interval_days: Option<u32>,
+        photo_path: Option<String>,
+        care_notes: Option<String>,
+    ) -> FfiResult<String> {
+        let store = self.lock()?;
+        let mut plant = self.one_plant_for(&store, &needle)?;
+        if let Some(value) = name {
+            if !value.trim().is_empty() {
+                plant.name = value.trim().to_string();
+            }
+        }
+        if let Some(value) = room {
+            plant.room = value;
+        }
+        if let Some(days) = interval_days {
+            plant.schedule.base_interval_days = Some(days);
+        }
+        if let Some(ml) = amount_ml {
+            plant.schedule.amount_ml = ml;
+        }
+        if let Some(days) = fertilizer_interval_days {
+            plant.fertilizer_interval_days = if days == 0 { None } else { Some(days) };
+        }
+        if let Some(path) = photo_path {
+            plant.photo_path = if path.is_empty() { None } else { Some(path) };
+        }
+        if let Some(notes) = care_notes {
+            plant.care_notes = notes;
+        }
+        // `interval_days` is derived; recompute from the (possibly new) base.
+        let now = chrono::Utc::now();
+        let climate = store.climate_at(now).map_err(err)?;
+        plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
+        plant.touch();
+        store.upsert_plant(&plant).map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Remove a plant from the list. Soft delete (archive): events stay
+    /// append-only and the plant remains in backups/sync, but `plant_list`
+    /// no longer shows it. A hard delete would break LWW sync.
+    pub fn plant_remove(&self, needle: String) -> FfiResult<String> {
         let store = self.lock()?;
         let mut plant = self.one_plant_for(&store, &needle)?;
         plant.archived = true;
@@ -547,11 +620,10 @@ impl WaterMeApp {
     pub fn stats(&self) -> FfiResult<String> {
         let store = self.lock()?;
         let settings = store.settings().map_err(err)?;
-        let climate = Climate::new(
-            settings.country.clone().unwrap_or_default(),
-            chrono::Utc::now().month(),
-        );
+        let now = chrono::Utc::now();
+        let climate = store.climate_at(now).map_err(err)?;
         to_json(&serde_json::json!({
+            "air_conditioned": settings.air_conditioned,
             "plants": store.plants(false).map_err(err)?.len(),
             "events": store.all_events().map_err(err)?.len(),
             "species": store.species().map_err(err)?.len(),
@@ -593,12 +665,9 @@ impl WaterMeApp {
                 plant.fertilizer_interval_days = care.fertilizer_interval_days;
                 plant.care_notes = text.care_notes.to_string();
                 plant.water_quality = care.water_quality;
-                let climate = Climate::new(
-                    store.settings().map_err(err)?.country.unwrap_or_default(),
-                    chrono::Utc::now().month(),
-                );
-                plant.schedule.interval_days =
-                    climate.effective_days(&plant.schedule, chrono::Utc::now().month());
+                let now = chrono::Utc::now();
+                let climate = store.climate_at(now).map_err(err)?;
+                plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
             }
             store.upsert_plant(&plant).map_err(err)?;
             let mut event = WateringEvent::new(plant.id, plant.schedule.amount_ml);
@@ -1110,5 +1179,98 @@ mod tests {
                 .any(|p| p["name"] == "Bad"),
             "a rejected date must not create a plant"
         );
+    }
+
+    #[test]
+    fn editing_and_removing_a_plant_work_over_ffi() {
+        let app = WaterMeApp::in_memory().unwrap();
+        app.plant_add(
+            "Monstera".into(),
+            Some("monstera".into()),
+            Some("Wohnzimmer".into()),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+
+        let updated: serde_json::Value = serde_json::from_str(
+            &app.plant_update(
+                "Monstera".into(),
+                Some("Monstera groß".into()),
+                Some("Büro".into()),
+                Some(10),
+                Some(500),
+                Some(0), // 0 clears the fertilizing interval
+                None,
+                Some("Neue Notiz".into()),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(updated["name"], "Monstera groß");
+        assert_eq!(updated["room"], "Büro");
+        assert_eq!(updated["care_notes"], "Neue Notiz");
+        assert_eq!(updated["schedule"]["base_interval_days"], 10);
+        assert_eq!(updated["schedule"]["amount_ml"], 500);
+        assert!(updated["fertilizer_interval_days"].is_null());
+
+        // `None` keeps fields untouched.
+        let kept: serde_json::Value = serde_json::from_str(
+            &app.plant_update(
+                "Monstera groß".into(),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(kept["name"], "Monstera groß");
+        assert_eq!(kept["care_notes"], "Neue Notiz");
+
+        let removed: serde_json::Value =
+            serde_json::from_str(&app.plant_remove("Monstera groß".into()).unwrap()).unwrap();
+        assert_eq!(removed["archived"], true);
+        let plants: serde_json::Value =
+            serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
+        assert!(plants.as_array().unwrap().is_empty());
+        // Soft delete: the plant is still present when including archived.
+        let all: serde_json::Value = serde_json::from_str(&app.plant_list(true).unwrap()).unwrap();
+        assert_eq!(all.as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn air_conditioning_is_persisted_and_changes_intervals() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let before: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();
+        let config: serde_json::Value =
+            serde_json::from_str(&app.configure_air_conditioning(true).unwrap()).unwrap();
+        assert_eq!(config["air_conditioned"], true);
+        assert!(config["recalculated"].as_u64().is_some());
+
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["air_conditioned"], true);
+
+        let after: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();
+        let warm = before[0]["recommended_interval_days"].as_u64().unwrap();
+        let cooled = after[0]["recommended_interval_days"].as_u64().unwrap();
+        assert!(
+            cooled >= warm,
+            "A/C rooms must not shorten intervals through summer heat"
+        );
+
+        let off: serde_json::Value =
+            serde_json::from_str(&app.configure_air_conditioning(false).unwrap()).unwrap();
+        assert_eq!(off["air_conditioned"], false);
     }
 }

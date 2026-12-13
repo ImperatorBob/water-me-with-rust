@@ -89,6 +89,31 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         )
     }
 
+    suspend fun updatePlant(
+        needle: String,
+        name: String? = null,
+        room: String? = null,
+        intervalDays: UInt? = null,
+        amountMl: UInt? = null,
+        fertilizerDays: UInt? = null,
+        photoPath: String? = null,
+        careNotes: String? = null,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(
+            app.plantUpdate(
+                needle, name, room, intervalDays, amountMl,
+                fertilizerDays, photoPath, careNotes,
+            )
+        )
+    }
+
+    /** Soft delete (archive): the plant leaves the list but stays in backups. */
+    suspend fun removePlant(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantRemove(needle)) }
+
+    suspend fun configureAirConditioning(enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureAirConditioning(enabled)) }
+
     suspend fun fertilize(name: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.fertilize(name, null)) }
 

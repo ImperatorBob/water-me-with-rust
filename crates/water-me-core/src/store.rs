@@ -140,8 +140,7 @@ impl Store {
     /// current country + month. Returns the number of changed plants. Does not
     /// touch `updated_at` (derived data, no sync churn).
     pub fn refresh_schedules(&self, now: DateTime<Utc>) -> Result<usize> {
-        let climate =
-            crate::catalog::Climate::new(self.settings()?.country.unwrap_or_default(), now.month());
+        let climate = self.climate_at(now)?;
         let mut changed = 0usize;
         for mut plant in self.plants(true)? {
             if plant.schedule.base_interval_days.is_none() {
@@ -392,8 +391,7 @@ impl Store {
     /// configured country + current month, so a country change takes effect
     /// immediately.
     pub fn due(&self, now: DateTime<Utc>) -> Result<Vec<DuePlant>> {
-        let climate =
-            crate::catalog::Climate::new(self.settings()?.country.unwrap_or_default(), now.month());
+        let climate = self.climate_at(now)?;
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             let last = self.last_watered(plant.id)?;
@@ -478,6 +476,25 @@ impl Store {
             params![data],
         )?;
         Ok(())
+    }
+
+    /// Climate context for the current device settings, including the
+    /// air-conditioning flag. Single source of truth for every interval
+    /// calculation (due list, refresh, catalogue recommendation).
+    pub fn climate_at(&self, now: DateTime<Utc>) -> Result<crate::catalog::Climate> {
+        let settings = self.settings()?;
+        Ok(crate::catalog::Climate::with_air_conditioning(
+            settings.country.unwrap_or_default(),
+            now.month(),
+            settings.air_conditioned,
+        ))
+    }
+
+    /// Persist the air-conditioning flag. Device-local, never exported.
+    pub fn set_air_conditioning(&self, enabled: bool) -> Result<()> {
+        let mut settings = self.settings()?;
+        settings.air_conditioned = enabled;
+        self.set_settings(&settings)
     }
 }
 

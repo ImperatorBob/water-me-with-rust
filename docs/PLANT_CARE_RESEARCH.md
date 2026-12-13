@@ -98,7 +98,7 @@ Von 25 auf **100** Arten (75 neue). Zwei Qualitätsstufen, bewusst transparent:
 | Sukkulenten | `echeveria`, `haworthia`, `lithops`, `kalanchoe`, `sedum`, `sempervivum`, `gasteria`, `portulacaria`, `sternwurz`, `graptopetalum` | 10 konkrete Arten + Alias „Sukkulenten"; Gruppenprinzipien nach **RHS**, **NC State**, **Wisconsin/SDSU Extension** |
 | Basilikum | `basilikum` | warm, nie Blätter nass machen, Triebspitzen ernten (sonst Blüte/bitter), einjährig — **UF/IFAS**, **Wisconsin Extension** |
 | Minze | `minze` | sehr durstig, wuchert über Ausläufer → eigener Topf/Wurzelsperre — **Iowa State / UF/IFAS** |
-| Speisezwiebel | `speisezwiebel` | Staunässe = Zwiebel faulen; Giessen einstellen wenn Blätter umknicken, trocken lagern — **Allium/Extension-Gemüseprinzipien** |
+| Speisezwiebel | `speisezwiebel` | Staunässe = Zwiebel faulen; Gießen einstellen wenn Blätter umknicken, trocken lagern — **Allium/Extension-Gemüseprinzipien** |
 | Bogenhanf | `sansevieria` | bereits in Stufe A |
 | Begonia | `begonia` | kein Wasser auf Blätter/Rhizom, flacher Topf, Rhizom horizontal setzen — **Clemson**, **RHS**, **Missouri Extension** |
 | Sternwurz | `sternwurz` + `bergaster` | **zwei Bedeutungen** aufgenommen: *Orostachys iwarenge* (sukkulente Rosette, Crassulaceae, monokarp) und historisch *Aster amellus* (Bergaster) — **DWDS**, **Mein schöner Garten**, **Wikipedia Orostachys** |
@@ -171,6 +171,32 @@ Ohne GPS und ohne Wetter-API (die App bleibt lokal und ohne Konto):
 konsistent bleibt. `speciesCatalog(country, month)` liefert die konkrete
 Empfehlung (`recommended_interval_days`) plus `spring_days` / `summer_days` /
 `autumn_days` / `winter_days` für die UI.
+
+### Klimatisierung (kühle Räume)
+
+In den Einstellungen lässt sich **Klimatisierung** aktivieren
+(`Settings.air_conditioned`, gerätelokal, nicht im Backup). Für Zimmerpflanzen
+in klimatisierten Räumen bleibt die Temperatur über das Jahr praktisch
+konstant — im Sommer wird es nicht wärmer, es ändern sich im Wesentlichen nur
+die **Lichtverhältnisse**. Deshalb setzt `Climate::heat_amplitude()` dann auf
+`0.0`: der Hitze-Term entfällt (`heat_factor = 1.0`), und das Intervall
+ergibt sich allein aus `Basis × Saisonfaktor`. Das lichtgetriebene
+4-Jahreszeiten-Profil bleibt also voll wirksam, die temperaturbedingte
+Verkürzung im Sommer entfällt. `configure_air_conditioning` speichert den
+Haken und berechnet alle Pflanzen sofort neu; `stats()` meldet den Zustand
+zurück. Die Auswahl des **Landes** erfolgt in der App über eine Liste
+(kein Freitext), da das Land Hemisphäre und Klimaband festlegt.
+
+### Deutsche Anzeigetexte
+
+Alle deutschen Pflegetexte und Artnamen im Katalog verwenden **ä/ö/ü/ß**
+(`gießen`, `Blätter`, `Frühjahr`, `Staunässe`, `Grünlilie`), keine
+ASCII-Umschreibungen wie `ae`/`oe`/`ue`/`ss`. Keys, Identifier und
+Code bleiben bewusst ASCII. `crates/water-me-core/tests/display_text.rs`
+prüft mit `fixtures/german-transliterations.txt`, dass keine bekannten
+Umschreibungen zurückkehren, dass der Katalog Umlaute enthält und dass die
+anderen Sprachdateien ihre Diakritika behalten. Bei neuen Umschreibungen
+die Fixture ergänzen.
 
 ## Saisonale Profile pro Pflanze & Neuberechnung
 
@@ -253,9 +279,10 @@ Kamatis, Gumamela.
 Tests in `catalog.rs`, `catalog/tier2.rs` und `water-me-ffi` sichern ab, dass
 alle 100 Keys in **allen sechs vollen Sprachen** vollständige Namen und
 Pflegetexte haben, die 37 artspezifischen Einträge in FR/ES/ZH/TL eigene
-Texte besitzen, keine deutschen Reste durchsickern (`Umtopfen` /
-`Staunaesse`), UI-only-Sprachen exakt den EN-Katalog liefern und alle
-Zahlenwerte identisch sind.
+Texte besitzen, keine deutschen Reste durchsickern (`Umtopfen` / deutsche
+ASCII-Umschreibungen), UI-only-Sprachen exakt den EN-Katalog liefern und alle
+Zahlenwerte identisch sind. Der Guard-Test `display_text.rs` verhindert
+außerdem, dass deutsche Anzeigetexte wieder auf `ae`/`oe`/`ue` zurückfallen.
 
 ## Offen / nächste Schritte
 

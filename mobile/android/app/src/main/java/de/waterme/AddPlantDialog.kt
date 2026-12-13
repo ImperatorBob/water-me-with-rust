@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -247,9 +249,13 @@ fun AddPlantDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.dialog_add_title)) },
         text = {
+            // Bounded height keeps Save/Cancel visible on small screens: the
+            // form scrolls inside this box instead of pushing buttons off.
+            val maxTextHeight = (LocalConfiguration.current.screenHeightDp * 0.58f).dp
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(max = maxTextHeight)
                     .verticalScroll(rememberScrollState())
             ) {
                 OutlinedTextField(

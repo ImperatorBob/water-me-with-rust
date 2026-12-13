@@ -75,4 +75,12 @@
     <string name="settings_notifications">Meldingen</string>
     <string name="settings_about">Over</string>
     <string name="settings_version">Versie %1$s</string>
+    <string name="action_edit">Bewerken</string>
+    <string name="action_delete">Verwijderen</string>
+    <string name="dialog_edit_title">Plant bewerken</string>
+    <string name="delete_confirm">Plant verwijderen? Deze wordt gearchiveerd en blijft in back-ups.</string>
+    <string name="settings_country_auto">Automatisch (apparaat)</string>
+    <string name="settings_air_conditioned">Airconditioning</string>
+    <string name="settings_air_conditioned_hint">Koele kamers: warmte verkort het interval niet; alleen licht en seizoen blijven over.</string>
+    <string name="oauth_not_configured">Cloudverbinding heeft uw eigen OAuth-client-ID nodig (zie README).</string>
 </resources>

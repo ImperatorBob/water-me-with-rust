@@ -21,8 +21,9 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land (Klima), Benachrichtigungen, Version |
-| `PlantListScreen.kt` | Pflanzenliste mit FAB, „Gießen"/„Düngen", lokalem Sync, Einstellungen |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungen, OAuth-Status, Version |
+| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen |
+| `PlantListScreen.kt` | Pflanzenliste mit FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie), „Zuletzt gegossen", editierbare Werte |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
 | `res/values/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund und Statusleiste passend zum Theme |
@@ -117,4 +118,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
 | Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |
 | Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
+| Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

@@ -65,4 +65,12 @@
     <string name="settings_notifications">通知</string>
     <string name="settings_about">アプリについて</string>
     <string name="settings_version">バージョン %1$s</string>
+    <string name="action_edit">編集</string>
+    <string name="action_delete">削除</string>
+    <string name="dialog_edit_title">植物を編集</string>
+    <string name="delete_confirm">植物を削除しますか？アーカイブされ、バックアップに残ります。</string>
+    <string name="settings_country_auto">自動（デバイス）</string>
+    <string name="settings_air_conditioned">エアコン</string>
+    <string name="settings_air_conditioned_hint">涼しい部屋では、暑さで間隔が短くなることはありません。光と季節のみが影響します。</string>
+    <string name="oauth_not_configured">クラウド接続には独自の OAuth クライアント ID が必要です（README を参照）。</string>
 </resources>

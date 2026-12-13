@@ -35,6 +35,9 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen (Sprache, Design Hell/Dunkel, Land, Benachrichtigungen), grünes Pflanzen-Theme | ✅ |
 | Foto: Wahl Kamera/Galerie, „zuletzt gegossen" startet den Gießzyklus | ✅ |
+| Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
+| Klimatisierungs-Haken (Hitze-Term entfällt), OAuth-Platzhalter abgefangen | ✅ |
+| Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | Katalog-Übersetzungen für die 16 UI-only-Sprachen, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
@@ -56,7 +59,7 @@ Ohne `--db` wird `water-me.db` im aktuellen Verzeichnis verwendet.
 
 ```powershell
 # Pflanze aus dem Arten-Katalog anlegen (übernimmt Gießplan)
-water-me plant add --name "Monstera Ecke" --species monstera --room Wohnzimmer --tags gross,gruen
+water-me plant add --name "Monstera Ecke" --species monstera --room Wohnzimmer --tags groß,grün
 water-me plant list
 water-me plant show "Monstera"
 
@@ -110,7 +113,17 @@ Anlegen** aufgenommen — wahlweise mit der **Kamera** oder **aus der Galerie**
 (`TakePicture`/`GetContent` + `FileProvider`), nicht erst danach. Ein optionales
 Datum **„Zuletzt gegossen"** erzeugt beim Anlegen ein append-only
 `WateringEvent`, sodass die Pflanze sofort im richtigen Zyklus startet statt
-sofort fällig zu sein.
+sofort fällig zu sein. In den **Einstellungen** lässt sich außerdem
+**Klimatisierung** aktivieren: In klimatisierten Räumen bleibt die Temperatur
+konstant, der Hitze-Term der Formel entfällt und nur noch das
+lichtgetriebene Saisonprofil verändert das Intervall. Das **Land** wird dort
+aus einer Liste gewählt (kein Freitext), weil es Hemisphäre und Klimazone
+bestimmt.
+
+Deutsche Anzeigetexte verwenden konsequent **ä/ö/ü/ß** (nicht `ae/oe/ue/ss`).
+`crates/water-me-core/tests/display_text.rs` prüft das samt
+`fixtures/german-transliterations.txt` und stellt zusätzlich sicher, dass die
+anderen Sprachdateien ihre Diakritika behalten.
 
 Die Datenbasis mit Quellen steht in
 [`docs/PLANT_CARE_RESEARCH.md`](docs/PLANT_CARE_RESEARCH.md) — u.a. RHS,

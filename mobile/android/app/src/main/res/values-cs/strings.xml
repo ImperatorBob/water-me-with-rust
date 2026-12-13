@@ -65,4 +65,12 @@
     <string name="settings_notifications">Oznámení</string>
     <string name="settings_about">O aplikaci</string>
     <string name="settings_version">Verze %1$s</string>
+    <string name="action_edit">Upravit</string>
+    <string name="action_delete">Smazat</string>
+    <string name="dialog_edit_title">Upravit rostlinu</string>
+    <string name="delete_confirm">Odebrat rostlinu? Bude archivována a zůstane v zálohách.</string>
+    <string name="settings_country_auto">Automaticky (zařízení)</string>
+    <string name="settings_air_conditioned">Klimatizace</string>
+    <string name="settings_air_conditioned_hint">Chladné místnosti: horko nezkracuje interval; zůstává jen světlo a roční období.</string>
+    <string name="oauth_not_configured">Cloudové připojení vyžaduje vlastní ID klienta OAuth (viz README).</string>
 </resources>

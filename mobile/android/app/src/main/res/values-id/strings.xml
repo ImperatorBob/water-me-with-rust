@@ -65,4 +65,12 @@
     <string name="settings_notifications">Notifikasi</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_version">Versi %1$s</string>
+    <string name="action_edit">Ubah</string>
+    <string name="action_delete">Hapus</string>
+    <string name="dialog_edit_title">Ubah tanaman</string>
+    <string name="delete_confirm">Hapus tanaman? Tanaman diarsipkan dan tetap ada di cadangan.</string>
+    <string name="settings_country_auto">Otomatis (perangkat)</string>
+    <string name="settings_air_conditioned">Pendingin ruangan</string>
+    <string name="settings_air_conditioned_hint">Ruangan sejuk: panas tidak mempersingkat interval; hanya cahaya dan musim yang berpengaruh.</string>
+    <string name="oauth_not_configured">Koneksi awan memerlukan ID klien OAuth Anda sendiri (lihat README).</string>
 </resources>

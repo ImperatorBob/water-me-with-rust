@@ -65,4 +65,12 @@
     <string name="settings_notifications">الإشعارات</string>
     <string name="settings_about">حول</string>
     <string name="settings_version">الإصدار %1$s</string>
+    <string name="action_edit">تحرير</string>
+    <string name="action_delete">حذف</string>
+    <string name="dialog_edit_title">تحرير النبات</string>
+    <string name="delete_confirm">إزالة النبات؟ سيتم أرشفته ويبقى في النسخ الاحتياطية.</string>
+    <string name="settings_country_auto">تلقائي (الجهاز)</string>
+    <string name="settings_air_conditioned">تكييف الهواء</string>
+    <string name="settings_air_conditioned_hint">الغرف الباردة: الحرارة لا تقصّر الفاصل؛ يبقى تأثير الضوء والموسم فقط.</string>
+    <string name="oauth_not_configured">يتطلب الاتصال بالسحابة معرّف عميل OAuth الخاص بك (راجع README).</string>
 </resources>

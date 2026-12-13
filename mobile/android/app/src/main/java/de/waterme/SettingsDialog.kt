@@ -2,7 +2,6 @@ package de.waterme
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,8 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,12 +25,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /** Every locale tag the app ships resources + catalogue support for. */
 val appLanguageTags = listOf(
@@ -60,12 +62,22 @@ val appLanguageTags = listOf(
     "vi" to "Tiếng Việt",
 )
 
+/** Curated country list covering all climate bands and both hemispheres. */
+val climateCountries = listOf(
+    "DE", "AT", "CH", "FR", "ES", "IT", "NL", "BE", "GB", "IE", "US", "CA",
+    "AU", "NZ", "ZA", "AR", "BR", "CL", "PE", "MX", "IN", "ID", "SG", "TH",
+    "CN", "JP", "KR", "VN", "PH", "AE", "SA", "EG", "MA", "NG", "KE", "RU",
+    "SE", "NO", "FI", "DK", "PL", "CZ", "HU", "RO", "GR", "PT", "TR",
+)
+
 @Composable
 fun SettingsDialog(
     repo: WaterMeRepository,
     version: String,
     themeMode: ThemeMode,
     currentLanguage: String,
+    oauthConfigured: Boolean,
+    onConnect: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onCountryChange: (String) -> Unit,
@@ -74,14 +86,18 @@ fun SettingsDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var country by remember { mutableStateOf("") }
+    var airConditioned by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
+    var showCountries by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         try {
-            country = repo.stats().optString("country", "")
+            val stats = repo.stats()
+            country = stats.optString("country", "")
+            airConditioned = stats.optBoolean("air_conditioned", false)
         } catch (_: Exception) {
-            // Settings are best-effort; the field stays editable.
+            // Settings are best-effort; fields stay editable.
         }
     }
 
@@ -91,15 +107,35 @@ fun SettingsDialog(
         context.startActivity(intent)
     }
 
+    fun applyCountry(code: String) {
+        scope.launch {
+            try {
+                // Empty code = back to the device country.
+                val chosen = code.ifBlank { effectiveCountry(context) }
+                repo.configureClimate(chosen)
+                onCountryChange(code)
+                country = chosen
+                showCountries = false
+                message = context.getString(R.string.sync_ok)
+            } catch (e: Exception) {
+                message = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    val displayLocale = Locale.forLanguageTag(currentLanguage)
+    val maxTextHeight = (LocalConfiguration.current.screenHeightDp * 0.58f).dp
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth(0.96f),
+        modifier = Modifier.fillMaxWidth(0.95f),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.action_settings)) },
         text = {
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(max = maxTextHeight)
                     .verticalScroll(rememberScrollState())
             ) {
                 // --- Language ---------------------------------------------
@@ -107,7 +143,7 @@ fun SettingsDialog(
                     stringResource(R.string.settings_language),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         appLanguageTags.firstOrNull { it.first == currentLanguage }?.second
                             ?: currentLanguage,
@@ -122,7 +158,7 @@ fun SettingsDialog(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 220.dp)
+                            .heightIn(max = 200.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
                         appLanguageTags.forEach { (tag, label) ->
@@ -141,30 +177,79 @@ fun SettingsDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                // --- Country / climate ------------------------------------
+                // --- Country / climate region (picker, no free text) --------
                 Text(
                     stringResource(R.string.settings_country),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                OutlinedTextField(
-                    value = country,
-                    onValueChange = { country = it.uppercase() },
-                    label = { Text(stringResource(R.string.settings_country)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                Button(onClick = {
-                    val code = country.trim().uppercase()
-                    scope.launch {
-                        try {
-                            repo.configureClimate(code)
-                            onCountryChange(code)
-                            message = context.getString(R.string.sync_ok)
-                        } catch (e: Exception) {
-                            message = context.getString(R.string.error_generic, e.message ?: "")
+                TextButton(onClick = { showCountries = !showCountries }) {
+                    val label = if (country.isBlank()) {
+                        stringResource(R.string.settings_country_auto)
+                    } else {
+                        Locale("", country).getDisplayName(displayLocale) + " ($country)"
+                    }
+                    Text(label)
+                }
+                if (showCountries) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 200.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        TextButton(
+                            onClick = { applyCountry("") },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                stringResource(R.string.settings_country_auto),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        climateCountries.forEach { code ->
+                            TextButton(
+                                onClick = { applyCountry(code) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                val label =
+                                    Locale("", code).getDisplayName(displayLocale) + " ($code)"
+                                Text(
+                                    if (code == country) "✓ $label" else label,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
                     }
-                }) { Text(stringResource(R.string.action_apply)) }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Air conditioning --------------------------------------
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = airConditioned,
+                        onCheckedChange = { enabled ->
+                            airConditioned = enabled
+                            scope.launch {
+                                try {
+                                    repo.configureAirConditioning(enabled)
+                                } catch (e: Exception) {
+                                    message = context.getString(
+                                        R.string.error_generic, e.message ?: ""
+                                    )
+                                }
+                            }
+                        },
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_air_conditioned))
+                        Text(
+                            stringResource(R.string.settings_air_conditioned_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
 
                 Spacer(Modifier.height(12.dp))
 
@@ -197,9 +282,20 @@ fun SettingsDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                // --- Notifications -----------------------------------------
+                // --- Notifications + cloud ---------------------------------
                 TextButton(onClick = ::openNotificationSettings) {
                     Text(stringResource(R.string.settings_notifications))
+                }
+                if (oauthConfigured) {
+                    TextButton(onClick = onConnect) {
+                        Text(stringResource(R.string.action_connect))
+                    }
+                } else {
+                    Text(
+                        stringResource(R.string.oauth_not_configured),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))

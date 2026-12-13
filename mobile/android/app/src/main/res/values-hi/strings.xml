@@ -65,4 +65,12 @@
     <string name="settings_notifications">सूचनाएँ</string>
     <string name="settings_about">परिचय</string>
     <string name="settings_version">संस्करण %1$s</string>
+    <string name="action_edit">संपादित करें</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="dialog_edit_title">पौधा संपादित करें</string>
+    <string name="delete_confirm">पौधा हटाएँ? इसे संग्रहीत किया जाएगा और बैकअप में बना रहेगा।</string>
+    <string name="settings_country_auto">स्वतः (डिवाइस)</string>
+    <string name="settings_air_conditioned">एयर कंडीशनिंग</string>
+    <string name="settings_air_conditioned_hint">ठंडे कमरे: गर्मी से अंतराल कम नहीं होता; केवल प्रकाश और मौसम प्रभावी रहते हैं।</string>
+    <string name="oauth_not_configured">क्लाउड कनेक्शन के लिए आपकी अपनी OAuth क्लाइंट ID चाहिए (README देखें)।</string>
 </resources>

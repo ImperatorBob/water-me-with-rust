@@ -75,4 +75,12 @@
     <string name="settings_notifications">Mga abiso</string>
     <string name="settings_about">Tungkol sa</string>
     <string name="settings_version">Bersyon %1$s</string>
+    <string name="action_edit">I-edit</string>
+    <string name="action_delete">Tanggalin</string>
+    <string name="dialog_edit_title">I-edit ang halaman</string>
+    <string name="delete_confirm">Tanggalin ang halaman? Ia-archive ito at mananatili sa mga backup.</string>
+    <string name="settings_country_auto">Awtomatiko (device)</string>
+    <string name="settings_air_conditioned">Aircon</string>
+    <string name="settings_air_conditioned_hint">Malamig na mga silid: hindi pinapaiikli ng init ang agwat; tanging liwanag at panahon ang nananatili.</string>
+    <string name="oauth_not_configured">Ang koneksyon sa cloud ay nangangailangan ng sariling OAuth client ID (tingnan ang README).</string>
 </resources>

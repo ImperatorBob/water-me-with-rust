@@ -75,4 +75,12 @@
     <string name="settings_notifications">通知</string>
     <string name="settings_about">关于</string>
     <string name="settings_version">版本 %1$s</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_delete">删除</string>
+    <string name="dialog_edit_title">编辑植物</string>
+    <string name="delete_confirm">移除植物？它会被归档并保留在备份中。</string>
+    <string name="settings_country_auto">自动（设备）</string>
+    <string name="settings_air_conditioned">空调</string>
+    <string name="settings_air_conditioned_hint">凉爽房间：高温不会缩短间隔，仅光照和季节仍然有效。</string>
+    <string name="oauth_not_configured">云端连接需要您自己的 OAuth 客户端 ID（见 README）。</string>
 </resources>

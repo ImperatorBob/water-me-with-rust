@@ -139,4 +139,5 @@ kopierten (überschreibbaren) Pflegetexte.
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen, Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
+| Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

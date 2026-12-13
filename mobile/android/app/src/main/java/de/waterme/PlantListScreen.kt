@@ -1,5 +1,6 @@
 package de.waterme
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,6 +48,7 @@ fun PlantListScreen(
     var message by remember { mutableStateOf("") }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAdd by remember { mutableStateOf(false) }
+    var selectedPlant by remember { mutableStateOf<JSONObject?>(null) }
     val scope = rememberCoroutineScope()
 
     // Captured once so they can be used inside coroutine callbacks.
@@ -159,6 +161,7 @@ fun PlantListScreen(
                 items(plants, key = { it.getString("id") }) { plant ->
                     val schedule = plant.getJSONObject("schedule")
                     ListItem(
+                        modifier = Modifier.clickable { selectedPlant = plant },
                         colors = ListItemDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.surface,
                         ),
@@ -221,6 +224,18 @@ fun PlantListScreen(
             onDismiss = { showAdd = false },
             onSaved = {
                 showAdd = false
+                scope.launch { reload() }
+            },
+        )
+    }
+
+    selectedPlant?.let { plant ->
+        EditPlantDialog(
+            plant = plant,
+            repo = repo,
+            onDismiss = { selectedPlant = null },
+            onSaved = {
+                selectedPlant = null
                 scope.launch { reload() }
             },
         )

@@ -74,4 +74,12 @@
     <string name="settings_notifications">Aviseringar</string>
     <string name="settings_about">Om</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="action_edit">Redigera</string>
+    <string name="action_delete">Ta bort</string>
+    <string name="dialog_edit_title">Redigera växt</string>
+    <string name="delete_confirm">Ta bort växten? Den arkiveras och finns kvar i säkerhetskopiorna.</string>
+    <string name="settings_country_auto">Automatiskt (enhet)</string>
+    <string name="settings_air_conditioned">Luftkonditionering</string>
+    <string name="settings_air_conditioned_hint">Svala rum: värme förkortar inte intervallet; bara ljus och årstid kvarstår.</string>
+    <string name="oauth_not_configured">Anslutningen till molnet kräver ett eget OAuth-klient-ID (se README).</string>
 </resources>

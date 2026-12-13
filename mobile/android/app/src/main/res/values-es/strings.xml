@@ -75,4 +75,12 @@
     <string name="settings_notifications">Notificaciones</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_version">Versión %1$s</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="dialog_edit_title">Editar planta</string>
+    <string name="delete_confirm">¿Retirar la planta? Se archiva y permanece en las copias de seguridad.</string>
+    <string name="settings_country_auto">Automático (dispositivo)</string>
+    <string name="settings_air_conditioned">Aire acondicionado</string>
+    <string name="settings_air_conditioned_hint">Habitaciones frescas: el calor no acorta el intervalo; solo quedan la luz y la estación.</string>
+    <string name="oauth_not_configured">La conexión en la nube necesita su propio ID de cliente OAuth (véase el README).</string>
 </resources>

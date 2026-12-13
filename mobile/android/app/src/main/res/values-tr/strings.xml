@@ -65,4 +65,12 @@
     <string name="settings_notifications">Bildirimler</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_version">Sürüm %1$s</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_delete">Sil</string>
+    <string name="dialog_edit_title">Bitkiyi düzenle</string>
+    <string name="delete_confirm">Bitkiyi kaldır? Arşivlenir ve yedeklerde kalır.</string>
+    <string name="settings_country_auto">Otomatik (cihaz)</string>
+    <string name="settings_air_conditioned">Klima</string>
+    <string name="settings_air_conditioned_hint">Serin odalar: yüksek sıcaklık aralığı kısaltmaz; yalnızca ışık ve mevsim kalır.</string>
+    <string name="oauth_not_configured">Bulut bağlantısı kendi OAuth istemci kimliğinizi gerektirir (bkz. README).</string>
 </resources>

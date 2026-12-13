@@ -65,4 +65,12 @@
     <string name="settings_notifications">Thông báo</string>
     <string name="settings_about">Giới thiệu</string>
     <string name="settings_version">Phiên bản %1$s</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_delete">Xóa</string>
+    <string name="dialog_edit_title">Sửa cây</string>
+    <string name="delete_confirm">Xóa cây? Cây được lưu trữ và vẫn nằm trong bản sao lưu.</string>
+    <string name="settings_country_auto">Tự động (thiết bị)</string>
+    <string name="settings_air_conditioned">Điều hòa</string>
+    <string name="settings_air_conditioned_hint">Phòng mát: nóng không rút ngắn khoảng cách; chỉ ánh sáng và mùa còn tác động.</string>
+    <string name="oauth_not_configured">Kết nối đám mây cần ID khách hàng OAuth của riêng bạn (xem README).</string>
 </resources>

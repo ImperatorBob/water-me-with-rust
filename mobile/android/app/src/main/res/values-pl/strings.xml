@@ -65,4 +65,12 @@
     <string name="settings_notifications">Powiadomienia</string>
     <string name="settings_about">O aplikacji</string>
     <string name="settings_version">Wersja %1$s</string>
+    <string name="action_edit">Edytuj</string>
+    <string name="action_delete">Usuń</string>
+    <string name="dialog_edit_title">Edytuj roślinę</string>
+    <string name="delete_confirm">Usunąć roślinę? Zostaje zarchiwizowana i pozostaje w kopiach zapasowych.</string>
+    <string name="settings_country_auto">Automatycznie (urządzenie)</string>
+    <string name="settings_air_conditioned">Klimatyzacja</string>
+    <string name="settings_air_conditioned_hint">Chłodne pomieszczenia: upał nie skraca interwału; pozostają tylko światło i pora roku.</string>
+    <string name="oauth_not_configured">Połączenie z chmurą wymaga własnego identyfikatora klienta OAuth (patrz README).</string>
 </resources>

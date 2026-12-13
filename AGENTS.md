@@ -87,7 +87,20 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   oder Galerie (`GetContent`, in `filesDir` kopieren). Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (66 Keys).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**74 Keys**).
+  `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
+  begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
+- Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
+  ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
+  bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`
+  prüfen das; bei neuen Umschreibungen Fixture ergänzen.
+- `plant_update` / `plant_remove` (Soft-Delete, `archived = true` + `touch()`)
+  für Bearbeiten/Entfernen; `configure_air_conditioning` setzt
+  `Settings.air_conditioned` → `Climate::heat_amplitude() = 0` (nur noch das
+  lichtgetriebene Saisonprofil). Alle drei über `Store::climate_at(now)` statt
+  `Climate::new`. Land in der App als **Auswahlliste**, kein Freitext.
+- „Verbinden" nur starten, wenn `BuildConfig.OAUTH_CLIENT_ID_GOOGLE` keine
+  Platzhalter-ID ist; sonst Toast mit Hinweis (sonst Autorisierungsfehler).
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE
   für Public Clients in `water-me-oauth`, Token-Store gehört in die Plattform-App.
 - Mehrsprachigkeit (6 volle + 16 UI-only): Deutsch ist kanonisch

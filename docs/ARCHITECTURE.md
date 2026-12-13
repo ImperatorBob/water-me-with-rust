@@ -235,8 +235,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Arten-Vorschläge, Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat,
       Dünge-Erinnerung — siehe `docs/PLANT_CARE_RESEARCH.md`
 - [x] Einstellungen (Sprache inkl. In-App-Wechsel, Design Hell/Dunkel/System,
-      Land-Override, Benachrichtigungen), grünes Pflanzen-Theme,
+      Land-Auswahl statt Freitext, Benachrichtigungen), grünes Pflanzen-Theme,
       „Zuletzt gegossen" als initiales `WateringEvent` beim Anlegen
+- [x] Pflanzen bearbeiten (`plant_update`) / entfernen (`plant_remove`,
+      Soft-Delete), Klimatisierungs-Haken (`Settings.air_conditioned` →
+      `Climate::heat_amplitude() = 0`), OAuth-Platzhalter abgefangen,
+      deutsche Umlaute/ß im Katalog + Guard-Test `display_text.rs`
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

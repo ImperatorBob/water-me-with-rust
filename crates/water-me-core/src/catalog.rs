@@ -144,8 +144,8 @@ impl GrowthForm {
                 winter: 1.7,
                 fert: Some(30),
                 water: WaterQuality::Tap,
-                notes: "Hell-indirekt, gleichmaessig leicht feucht halten; obere 1-2 cm antrocknen lassen, keine Staunaesse. Im Winter seltener giessen und nicht duengen. Alle 4 Wochen schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, eine Nummer groesser, lockere Erde.",
-                signs: "Gelbe Blaetter bei nasser Erde = Ueberwaesserung; braune Spitzen = trockene Luft oder Salze; haengende Blaetter = Durst; blasse Blaetter = zu wenig Licht.",
+                notes: "Hell-indirekt, gleichmäßig leicht feucht halten; obere 1-2 cm antrocknen lassen, keine Staunässe. Im Winter seltener gießen und nicht düngen. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere Erde.",
+                signs: "Gelbe Blätter bei nasser Erde = Überwässerung; braune Spitzen = trockene Luft oder Salze; hängende Blätter = Durst; blasse Blätter = zu wenig Licht.",
             },
             GrowthForm::Aroid => CareDefaults {
                 light: LightLevel::Indirect,
@@ -155,8 +155,8 @@ impl GrowthForm {
                 winter: 1.8,
                 fert: Some(30),
                 water: WaterQuality::Tap,
-                notes: "Hohe Luftfeuchte, Kletterhilfe oder Moosstab, Blaetter gelegentlich abwischen. Obere 1-2 cm antrocknen lassen, keine Staunaesse; im Winter seltener. Alle 4 Wochen schwach duengen. Umtopfen: alle 2 Jahre im Fruehjahr, grobe drainierende Erde und den Stab erneuern.",
-                signs: "Gelbe Blaetter = zu nass; braune Raender = trockene Luft; kleine, ungeteilte Blaetter = zu wenig Licht; schwarze weiche Stiele = Wurzelfaeule.",
+                notes: "Hohe Luftfeuchte, Kletterhilfe oder Moosstab, Blätter gelegentlich abwischen. Obere 1-2 cm antrocknen lassen, keine Staunässe; im Winter seltener. Alle 4 Wochen schwach düngen. Umtopfen: alle 2 Jahre im Frühjahr, grobe drainierende Erde und den Stab erneuern.",
+                signs: "Gelbe Blätter = zu nass; braune Ränder = trockene Luft; kleine, ungeteilte Blätter = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.",
             },
             GrowthForm::Succulent => CareDefaults {
                 light: LightLevel::Direct,
@@ -166,8 +166,8 @@ impl GrowthForm {
                 winter: 1.8,
                 fert: Some(90),
                 water: WaterQuality::Tap,
-                notes: "Substrat zwischen den Gaben komplett trocknen lassen; im Winter nur alle 4-6 Wochen. Sehr hell, keine Staunaesse (Faeulnis), kein Wasser in der Rosette. 2-3x in der Wachstumszeit mit Sukkulentenduenger. Umtopfen: alle 2-3 Jahre im Fruehjahr in Kakteenerde, flacher Topf, nur eine Nummer groesser; danach einige Tage trocken halten.",
-                signs: "Weiche, glasige Blaetter = Ueberwaesserung; geschrumpfte Blaetter = Durst; blasse, vergeilte Rosetten = zu wenig Licht; braune Spitzen = Sonnenbrand oder Salze.",
+                notes: "Substrat zwischen den Gaben komplett trocknen lassen; im Winter nur alle 4-6 Wochen. Sehr hell, keine Staunässe (Fäulnis), kein Wasser in der Rosette. 2-3x in der Wachstumszeit mit Sukkulentendünger. Umtopfen: alle 2-3 Jahre im Frühjahr in Kakteenerde, flacher Topf, nur eine Nummer größer; danach einige Tage trocken halten.",
+                signs: "Weiche, glasige Blätter = Überwässerung; geschrumpfte Blätter = Durst; blasse, vergeilte Rosetten = zu wenig Licht; braune Spitzen = Sonnenbrand oder Salze.",
             },
             GrowthForm::Cactus => CareDefaults {
                 light: LightLevel::Direct,
@@ -177,8 +177,8 @@ impl GrowthForm {
                 winter: 1.5,
                 fert: Some(90),
                 water: WaterQuality::Tap,
-                notes: "Nur giessen, wenn das Substrat voellig trocken ist; Winterruhe fast ohne Wasser. Vollsonnig, mineralisches Substrat. 1-2x in der Wachstumszeit mit Kaktusduenger. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, mit Handschuhen; danach eine Woche trocken halten.",
-                signs: "Weiche oder schwarze Stellen = Faeule; geschrumpfte Haut = Durst; gelbes, langgezogenes Wachstum = zu wenig Licht; keine Blueten = fehlende Winterruhe.",
+                notes: "Nur gießen, wenn das Substrat völlig trocken ist; Winterruhe fast ohne Wasser. Vollsonnig, mineralisches Substrat. 1-2x in der Wachstumszeit mit Kaktusdünger. Umtopfen: alle 3-4 Jahre im Frühjahr, nur eine Nummer größer, mit Handschuhen; danach eine Woche trocken halten.",
+                signs: "Weiche oder schwarze Stellen = Fäule; geschrumpfte Haut = Durst; gelbes, langgezogenes Wachstum = zu wenig Licht; keine Blüten = fehlende Winterruhe.",
             },
             GrowthForm::Carnivorous => CareDefaults {
                 light: LightLevel::Bright,
@@ -188,8 +188,8 @@ impl GrowthForm {
                 winter: 1.3,
                 fert: None,
                 water: WaterQuality::Distilled,
-                notes: "NUR destilliertes Wasser oder Regenwasser - Leitungswasser toetet die Pflanze. Topf in 1-2 cm Wasser stellen, nie austrocknen lassen. Naehrstoffarmes Substrat (Torf/Kokos + Quarzsand), NIEMALS duengen, Fallen nicht zum Spass ausloesen. Sehr hell. Winterruhe kuehl und trockener. Umtopfen: alle 2-3 Jahre im zeitigen Fruehjahr in frisches naehrstoffarmes Substrat, keine Blumenerde.",
-                signs: "Schwarze, faulige Blaetter = zu nass oder falsches Wasser; braune Fallen = natuerliche Alterung oder zu trockene Luft; keine neuen Fallen = zu wenig Licht oder fehlende Winterruhe; bleiche Rosette = Mineralien im Wasser.",
+                notes: "NUR destilliertes Wasser oder Regenwasser - Leitungswasser tötet die Pflanze. Topf in 1-2 cm Wasser stellen, nie austrocknen lassen. Nährstoffarmes Substrat (Torf/Kokos + Quarzsand), NIEMALS düngen, Fallen nicht zum Spaß auslösen. Sehr hell. Winterruhe kühl und trockener. Umtopfen: alle 2-3 Jahre im zeitigen Frühjahr in frisches nährstoffarmes Substrat, keine Blumenerde.",
+                signs: "Schwarze, faulige Blätter = zu nass oder falsches Wasser; braune Fallen = natürliche Alterung oder zu trockene Luft; keine neuen Fallen = zu wenig Licht oder fehlende Winterruhe; bleiche Rosette = Mineralien im Wasser.",
             },
             GrowthForm::Herb => CareDefaults {
                 light: LightLevel::Bright,
@@ -199,8 +199,8 @@ impl GrowthForm {
                 winter: 1.3,
                 fert: Some(21),
                 water: WaterQuality::Tap,
-                notes: "Regelmaessig giessen, obere Schicht nie ganz austrocknen lassen, aber keine Staunaesse. Sonnig und warm, Triebspitzen regelmaessig ernten, damit die Pflanze buschig bleibt. Alle 2-3 Wochen schwach duengen. Umtopfen: bei Bedarf im Fruehjahr, eine Nummer groesser, lockere Kraeutererde; einjaehrige Arten jedes Jahr neu aussaeen.",
-                signs: "Welke Blaetter bei trockener Erde = Durst; gelbe Blaetter = Staunaesse oder Naehrstoffmangel; vergeilte, lange Triebe = zu wenig Licht; braune Blattspitzen = Sonnenbrand oder Salz.",
+                notes: "Regelmäßig gießen, obere Schicht nie ganz austrocknen lassen, aber keine Staunässe. Sonnig und warm, Triebspitzen regelmäßig ernten, damit die Pflanze buschig bleibt. Alle 2-3 Wochen schwach düngen. Umtopfen: bei Bedarf im Frühjahr, eine Nummer größer, lockere Kräutererde; einjährige Arten jedes Jahr neu aussäen.",
+                signs: "Welke Blätter bei trockener Erde = Durst; gelbe Blätter = Staunässe oder Nährstoffmangel; vergeilte, lange Triebe = zu wenig Licht; braune Blattspitzen = Sonnenbrand oder Salz.",
             },
             GrowthForm::Vegetable => CareDefaults {
                 light: LightLevel::Direct,
@@ -210,8 +210,8 @@ impl GrowthForm {
                 winter: 1.4,
                 fert: Some(14),
                 water: WaterQuality::Tap,
-                notes: "Gleichmaessig feucht, in Wachstums- und Fruchtphase eher mehr, aber keine Staunaesse. Vollsonnig, warm, alle 1-2 Wochen duengen. Umtopfen: Jungpflanzen in einen ausreichend grossen Topf/Kuebel setzen, eine Nummer groesser, nahrhafte lockere Erde; danach gruendlich angiessen.",
-                signs: "Gelbe Blaetter = Naehrstoffmangel oder zu nass; welk bei nasser Erde = Wurzelfaeule; braune Raender = Trockenheit oder Sonnenbrand; keine Fruechte = zu wenig Licht oder fehlende Bestaeubung.",
+                notes: "Gleichmäßig feucht, in Wachstums- und Fruchtphase eher mehr, aber keine Staunässe. Vollsonnig, warm, alle 1-2 Wochen düngen. Umtopfen: Jungpflanzen in einen ausreichend großen Topf/Kübel setzen, eine Nummer größer, nahrhafte lockere Erde; danach gründlich angießen.",
+                signs: "Gelbe Blätter = Nährstoffmangel oder zu nass; welk bei nasser Erde = Wurzelfäule; braune Ränder = Trockenheit oder Sonnenbrand; keine Früchte = zu wenig Licht oder fehlende Bestäubung.",
             },
             GrowthForm::Bulb => CareDefaults {
                 light: LightLevel::Direct,
@@ -221,8 +221,8 @@ impl GrowthForm {
                 winter: 1.5,
                 fert: Some(30),
                 water: WaterQuality::Tap,
-                notes: "Maessig giessen, obere Schicht antrocknen lassen - Zwiebeln vertragen keine Staunaesse. Wenn die Blaetter einziehen, Giessen einstellen (Ernte-/Ruhephase). Vollsonnig, alle 2-3 Wochen schwach duengen. Umtopfen: Zwiebeln oder Brutzwiebeln im Herbst/Fruehjahr in lockere, sandige Erde setzen, Spitze knapp ueber der Erde.",
-                signs: "Weiche, stinkende Zwiebel = Faeule durch Staunaesse; gelbe, schlaffe Blaetter = zu nass oder Naehrstoffmangel; vorzeitiges Schossen = Stress durch Trockenheit/Hitze; kleine Zwiebeln = zu wenig Licht oder zu dichter Stand.",
+                notes: "Mäßig gießen, obere Schicht antrocknen lassen - Zwiebeln vertragen keine Staunässe. Wenn die Blätter einziehen, Gießen einstellen (Ernte-/Ruhephase). Vollsonnig, alle 2-3 Wochen schwach düngen. Umtopfen: Zwiebeln oder Brutzwiebeln im Herbst/Frühjahr in lockere, sandige Erde setzen, Spitze knapp über der Erde.",
+                signs: "Weiche, stinkende Zwiebel = Fäule durch Staunässe; gelbe, schlaffe Blätter = zu nass oder Nährstoffmangel; vorzeitiges Schossen = Stress durch Trockenheit/Hitze; kleine Zwiebeln = zu wenig Licht oder zu dichter Stand.",
             },
             GrowthForm::Citrus => CareDefaults {
                 light: LightLevel::Direct,
@@ -232,8 +232,8 @@ impl GrowthForm {
                 winter: 1.6,
                 fert: Some(14),
                 water: WaterQuality::Filtered,
-                notes: "Sehr hell bis vollsonnig, im Sommer draussen, im Winter kuehl (5-10 C) und hell; Umzug langsam akklimatisieren. Gleichmaessig feucht, aber keine Staunaesse - obere 2 cm antrocknen lassen. Weiches/destilliertes Wasser (salzempfindlich). Maerz bis September alle 1-2 Wochen mit Zitrusduenger, im Winter stark reduzieren. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, Zitruserde, Wurzelhals nicht tiefer setzen.",
-                signs: "Gelbe Blaetter mit gruenen Adern = Eisenmangel durch hartes Wasser; Blattabwurf = Kaelte, Zugluft oder Standortwechsel; klebrige Blaetter = Blatt- oder Schildlaeuse; keine Fruechte = zu wenig Licht.",
+                notes: "Sehr hell bis vollsonnig, im Sommer draußen, im Winter kühl (5-10 C) und hell; Umzug langsam akklimatisieren. Gleichmäßig feucht, aber keine Staunässe - obere 2 cm antrocknen lassen. Weiches/destilliertes Wasser (salzempfindlich). März bis September alle 1-2 Wochen mit Zitrusdünger, im Winter stark reduzieren. Umtopfen: alle 3-4 Jahre im Frühjahr, nur eine Nummer größer, Zitruserde, Wurzelhals nicht tiefer setzen.",
+                signs: "Gelbe Blätter mit grünen Adern = Eisenmangel durch hartes Wasser; Blattabwurf = Kälte, Zugluft oder Standortwechsel; klebrige Blätter = Blatt- oder Schildläuse; keine Früchte = zu wenig Licht.",
             },
             GrowthForm::Fern => CareDefaults {
                 light: LightLevel::Indirect,
@@ -243,8 +243,8 @@ impl GrowthForm {
                 winter: 1.4,
                 fert: Some(30),
                 water: WaterQuality::Filtered,
-                notes: "Gleichmaessig feucht, nie ganz austrocknen; hohe Luftfeuchte, regelmaessig mit weichem Wasser bespruehen. Hell-indirekt, keine direkte Sonne. Alle 4-6 Wochen schwach duengen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Fruehjahr, humose lockere Erde; dabei laesst sich der Horst teilen.",
-                signs: "Braune, knusprige Fiederblaettchen = trockene Luft oder Salze; graue, schlaffe Wedel = komplett ausgetrocknet; gelbe Wedel = Staunaesse; Blattfall = zu dunkel oder Zugluft.",
+                notes: "Gleichmäßig feucht, nie ganz austrocknen; hohe Luftfeuchte, regelmäßig mit weichem Wasser besprühen. Hell-indirekt, keine direkte Sonne. Alle 4-6 Wochen schwach düngen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Frühjahr, humose lockere Erde; dabei lässt sich der Horst teilen.",
+                signs: "Braune, knusprige Fiederblättchen = trockene Luft oder Salze; graue, schlaffe Wedel = komplett ausgetrocknet; gelbe Wedel = Staunässe; Blattfall = zu dunkel oder Zugluft.",
             },
             GrowthForm::Palm => CareDefaults {
                 light: LightLevel::Indirect,
@@ -254,8 +254,8 @@ impl GrowthForm {
                 winter: 1.6,
                 fert: Some(30),
                 water: WaterQuality::Filtered,
-                notes: "Gleichmaessig feucht, vor dem naechsten Giessen die Oberflaeche antrocknen lassen und bis unten durchspuelen (spuelt Salze aus). Hell-indirekt, weiches Wasser, Wedel gelegentlich abduschen gegen Spinnmilben. Im Sommer alle 2-4 Wochen schwach duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, nur eine Nummer groesser, drainierende Palmenerde, nicht zu tief setzen - Palmen moegen keine Wurzelstoerung.",
-                signs: "Braune Blattspitzen = Salze/Fluorid, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Naehrstoffmangel; Gespinste und gesprenkelte Blaetter = Spinnmilben; braune untere Wedel = normal alternd.",
+                notes: "Gleichmäßig feucht, vor dem nächsten Gießen die Oberfläche antrocknen lassen und bis unten durchspülen (spült Salze aus). Hell-indirekt, weiches Wasser, Wedel gelegentlich abduschen gegen Spinnmilben. Im Sommer alle 2-4 Wochen schwach düngen. Umtopfen: alle 2-3 Jahre im Frühjahr, nur eine Nummer größer, drainierende Palmenerde, nicht zu tief setzen - Palmen mögen keine Wurzelstörung.",
+                signs: "Braune Blattspitzen = Salze/Fluorid, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Nährstoffmangel; Gespinste und gesprenkelte Blätter = Spinnmilben; braune untere Wedel = normal alternd.",
             },
             GrowthForm::Orchid => CareDefaults {
                 light: LightLevel::Indirect,
@@ -265,8 +265,8 @@ impl GrowthForm {
                 winter: 1.3,
                 fert: Some(14),
                 water: WaterQuality::Filtered,
-                notes: "In Rinde oder Sphagnum, NICHT in Blumenerde. Woechentlich mit lauwarmem, weichem Wasser gruendlich durchspuelen und gut abtropfen lassen; keine Eiswuerfel, kein enthaertetes Wasser, nie im Wasser stehen. Alle 2 Wochen schwach duengen. Umtopfen: alle 2-3 Jahre nach der Blüte in frische Rinde, sobald das Substrat verrottet und zu nass wird.",
-                signs: "Welke, ledrige Blaetter = Durst oder (haeufiger) Wurzelfaeule; gelbe Blaetter = zu viel direktes Licht; silbrig-graue feste Wurzeln = gesund, braun-matschig = faul; keine Blüte = zu wenig Licht oder fehlende Nachtabsenkung.",
+                notes: "In Rinde oder Sphagnum, NICHT in Blumenerde. Wöchentlich mit lauwarmem, weichem Wasser gründlich durchspülen und gut abtropfen lassen; keine Eiswürfel, kein enthärtetes Wasser, nie im Wasser stehen. Alle 2 Wochen schwach düngen. Umtopfen: alle 2-3 Jahre nach der Blüte in frische Rinde, sobald das Substrat verrottet und zu nass wird.",
+                signs: "Welke, ledrige Blätter = Durst oder (häufiger) Wurzelfäule; gelbe Blätter = zu viel direktes Licht; silbrig-graue feste Wurzeln = gesund, braun-matschig = faul; keine Blüte = zu wenig Licht oder fehlende Nachtabsenkung.",
             },
             GrowthForm::Flowering => CareDefaults {
                 light: LightLevel::Indirect,
@@ -276,8 +276,8 @@ impl GrowthForm {
                 winter: 1.3,
                 fert: Some(14),
                 water: WaterQuality::Filtered,
-                notes: "Gleichmaessig feucht, aber keine Staunaesse; hell-indirekt, keine direkte Mittagssonne. Waehrend der Blüte alle 1-2 Wochen schwach duengen, danach reduzieren. Verbluehtes regelmaessig entfernen. Umtopfen: alle 1-2 Jahre nach der Blüte/im Fruehjahr, eine Nummer groesser, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht duengen.",
-                signs: "Knospenabwurf = Trockenheit, Standortwechsel oder Zugluft; gelbe Blaetter = Staunaesse; blasse Blaetter und keine Blüten = zu wenig Licht; braune Blattränder = trockene Luft oder Duengersalze.",
+                notes: "Gleichmäßig feucht, aber keine Staunässe; hell-indirekt, keine direkte Mittagssonne. Während der Blüte alle 1-2 Wochen schwach düngen, danach reduzieren. Verblühtes regelmäßig entfernen. Umtopfen: alle 1-2 Jahre nach der Blüte/im Frühjahr, eine Nummer größer, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht düngen.",
+                signs: "Knospenabwurf = Trockenheit, Standortwechsel oder Zugluft; gelbe Blätter = Staunässe; blasse Blätter und keine Blüten = zu wenig Licht; braune Blattränder = trockene Luft oder Düngersalze.",
             },
             GrowthForm::Woody => CareDefaults {
                 light: LightLevel::Bright,
@@ -287,8 +287,8 @@ impl GrowthForm {
                 winter: 1.8,
                 fert: Some(30),
                 water: WaterQuality::Tap,
-                notes: "Hell bis vollsonnig, vor Kaelte und Zugluft schuetzen. Maessig giessen, obere 2-3 cm antrocknen lassen; im Winter deutlich seltener und nicht duengen. Im Sommer alle 2-4 Wochen duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, eine Groesse groesser, schwere Erde fuer Standfestigkeit; Standortwechsel vermeiden (sonst Blattabwurf).",
-                signs: "Ploetzlicher Blattabwurf = Standortwechsel, Zugluft oder Kaelte; gelbe Blaetter = zu nass; braune, knusprige Raender = trockene Luft oder Sonnenbrand; kahle, lange Triebe = zu wenig Licht.",
+                notes: "Hell bis vollsonnig, vor Kälte und Zugluft schützen. Mäßig gießen, obere 2-3 cm antrocknen lassen; im Winter deutlich seltener und nicht düngen. Im Sommer alle 2-4 Wochen düngen. Umtopfen: alle 2-3 Jahre im Frühjahr, eine Größe größer, schwere Erde für Standfestigkeit; Standortwechsel vermeiden (sonst Blattabwurf).",
+                signs: "Plötzlicher Blattabwurf = Standortwechsel, Zugluft oder Kälte; gelbe Blätter = zu nass; braune, knusprige Ränder = trockene Luft oder Sonnenbrand; kahle, lange Triebe = zu wenig Licht.",
             },
         }
     }
@@ -372,13 +372,13 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 2.2,
         fertilizer_interval_days: Some(14),
         water_quality: WaterQuality::Tap,
-        care_notes: "Hell, aber keine direkte Sonne. Erst giessen, wenn die oberen 2-3 cm Erde trocken sind; dann gruendlich waessern und Staunaesse vermeiden. Im Winter deutlich seltener. Blaetter regelmaessig abwischen. Waehrend des Wachstums alle 2 Wochen haelbftig duengen. Umtopfen: alle 2 Jahre im Fruehjahr, eine Nummer groesser, grobe drainierende Erde und den Moosstab erneuern.",
-        health_signs: "Haengende oder eingerollte Blaetter = Durst; gelbe untere Blaetter bei feuchter Erde = zu viel Wasser; braune Spitzen = trockene Luft oder Salzrueckstaende; neue Blaetter ohne Schlitze = zu wenig Licht.",
+        care_notes: "Hell, aber keine direkte Sonne. Erst gießen, wenn die oberen 2-3 cm Erde trocken sind; dann gründlich wässern und Staunässe vermeiden. Im Winter deutlich seltener. Blätter regelmäßig abwischen. Während des Wachstums alle 2 Wochen hälftig düngen. Umtopfen: alle 2 Jahre im Frühjahr, eine Nummer größer, grobe drainierende Erde und den Moosstab erneuern.",
+        health_signs: "Hängende oder eingerollte Blätter = Durst; gelbe untere Blätter bei feuchter Erde = zu viel Wasser; braune Spitzen = trockene Luft oder Salzrückstände; neue Blätter ohne Schlitze = zu wenig Licht.",
     },
     SpeciesCare {
         key: "sansevieria",
         display_name: "Bogenhanf",
-        botanical_name: "Dracaena trifasciata (frueher Sansevieria)",
+        botanical_name: "Dracaena trifasciata (früher Sansevieria)",
         aliases: &["Sansevieria", "Schwiegermutterzunge", "Snake Plant", "Dracaena trifasciata"],
         light: LightLevel::Low,
         watering_interval_days: 21,
@@ -387,8 +387,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.9,
         fertilizer_interval_days: Some(60),
         water_quality: WaterQuality::Distilled,
-        care_notes: "Erst giessen, wenn das Substrat komplett durchgetrocknet ist; kein Wasser in der Blattrosette stehen lassen (Faeulnis). Vertraegt trockene Luft und wenig Licht. Im Winter nur alle 4-8 Wochen. Als Dracaena fluoridempfindlich: destilliertes Wasser oder Regenwasser verwenden. Nur in der Wachstumszeit duengen, halbe Dosis. Umtopfen: nur alle 3-4 Jahre im Fruehjahr, flacher Topf mit Kakteenerde; die Wurzeln duerfen ruhig eng stehen.",
-        health_signs: "Weiche, gelbe oder umknickende Blaetter = Ueberwaesserung/Wurzelfaeule; runzelige, eingerollte Blaetter = Durst; braune Spitzen = unregelmaessiges Giessen, Leitungswasser oder zu viel Duenger.",
+        care_notes: "Erst gießen, wenn das Substrat komplett durchgetrocknet ist; kein Wasser in der Blattrosette stehen lassen (Fäulnis). Verträgt trockene Luft und wenig Licht. Im Winter nur alle 4-8 Wochen. Als Dracaena fluoridempfindlich: destilliertes Wasser oder Regenwasser verwenden. Nur in der Wachstumszeit düngen, halbe Dosis. Umtopfen: nur alle 3-4 Jahre im Frühjahr, flacher Topf mit Kakteenerde; die Wurzeln dürfen ruhig eng stehen.",
+        health_signs: "Weiche, gelbe oder umknickende Blätter = Überwässerung/Wurzelfäule; runzelige, eingerollte Blätter = Durst; braune Spitzen = unregelmäßiges Gießen, Leitungswasser oder zu viel Dünger.",
     },
     SpeciesCare {
         key: "ficus",
@@ -402,8 +402,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.9,
         fertilizer_interval_days: Some(14),
         water_quality: WaterQuality::Tap,
-        care_notes: "Gleichmaessig leicht feucht halten, aber nicht nass: vor dem naechsten Giessen die oberen 2-3 cm antrocknen lassen. Hell-indirekt, vor Kaelte und Zugluft schuetzen. Blaetter gelegentlich feucht abwischen. Im Winter alle 2-3 Wochen giessen und nicht duengen. Milchsaft reizt die Haut und ist fuer Haustiere giftig. Umtopfen: alle 2 Jahre im Fruehjahr, eine Groesse groesser; danach 4-6 Wochen nicht duengen.",
-        health_signs: "Gelbe Blaetter bei nasser Erde = zu viel Wasser; Blattabwurf = zu wenig Licht, Kaelte oder Zugluft; eingerollte Blaetter = Durst; matte Blaetter = Staub oder Lichtmangel.",
+        care_notes: "Gleichmäßig leicht feucht halten, aber nicht nass: vor dem nächsten Gießen die oberen 2-3 cm antrocknen lassen. Hell-indirekt, vor Kälte und Zugluft schützen. Blätter gelegentlich feucht abwischen. Im Winter alle 2-3 Wochen gießen und nicht düngen. Milchsaft reizt die Haut und ist für Haustiere giftig. Umtopfen: alle 2 Jahre im Frühjahr, eine Größe größer; danach 4-6 Wochen nicht düngen.",
+        health_signs: "Gelbe Blätter bei nasser Erde = zu viel Wasser; Blattabwurf = zu wenig Licht, Kälte oder Zugluft; eingerollte Blätter = Durst; matte Blätter = Staub oder Lichtmangel.",
     },
     SpeciesCare {
         key: "pothos",
@@ -417,14 +417,14 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Tap,
-        care_notes: "Obere 1-2 cm Erde antrocknen lassen, dann gruendlich giessen; vertraegt gelegentliches Vergessen. Hell bis halbschattig, keine direkte Mittagssonne. Im Winter seltener. Alle 4-8 Wochen schwach duengen. Fuer Haustiere giftig. Umtopfen: alle 2 Jahre im Fruehjahr, eine Groesse groesser; Stecklinge bewurzeln leicht in Wasser.",
-        health_signs: "Gelbe Blaetter bei feuchter Erde = Ueberwaesserung; knusprig-braune Blaetter = zu trocken oder zu viel Sonne; blasse, kleine Blaetter = Naehrstoffmangel; schwarze, weiche Stiele = Wurzelfaeule.",
+        care_notes: "Obere 1-2 cm Erde antrocknen lassen, dann gründlich gießen; verträgt gelegentliches Vergessen. Hell bis halbschattig, keine direkte Mittagssonne. Im Winter seltener. Alle 4-8 Wochen schwach düngen. Für Haustiere giftig. Umtopfen: alle 2 Jahre im Frühjahr, eine Größe größer; Stecklinge bewurzeln leicht in Wasser.",
+        health_signs: "Gelbe Blätter bei feuchter Erde = Überwässerung; knusprig-braune Blätter = zu trocken oder zu viel Sonne; blasse, kleine Blätter = Nährstoffmangel; schwarze, weiche Stiele = Wurzelfäule.",
     },
     SpeciesCare {
         key: "spider-plant",
-        display_name: "Gruenlilie",
+        display_name: "Grünlilie",
         botanical_name: "Chlorophytum comosum",
-        aliases: &["Grünlilie", "Spider Plant", "Chlorophytum", "Fliegender Hollaender"],
+        aliases: &["Grünlilie", "Spider Plant", "Chlorophytum", "Fliegender Holländer"],
         light: LightLevel::Indirect,
         watering_interval_days: 7,
         amount_ml: 200,
@@ -432,8 +432,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.6,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Distilled,
-        care_notes: "Nur destilliertes Wasser oder Regenwasser: Fluorid/Chlor aus Leitungswasser verursacht braune Blattspitzen. Gleichmaessig leicht feucht halten, im Winter etwas trockener. Bildet an Auslaeufern Kindel. Nur schwach duengen - zu viel Duenger verursacht ebenfalls braune Spitzen. Umtopfen: etwa jaehrlich im Fruehjahr (die fleischigen Wurzeln sprengen sonst den Topf); Kindel dabei abtrennen.",
-        health_signs: "Braune Spitzen = Leitungswasser, trockene Heizungsluft oder zu viel Duenger; blasse/schlaffe Blaetter = Durst; gelbe, matschige Blaetter = Staunaesse; braune Streifen im Winter = zu viel Wasser waehrend der Ruhephase.",
+        care_notes: "Nur destilliertes Wasser oder Regenwasser: Fluorid/Chlor aus Leitungswasser verursacht braune Blattspitzen. Gleichmäßig leicht feucht halten, im Winter etwas trockener. Bildet an Ausläufern Kindel. Nur schwach düngen - zu viel Dünger verursacht ebenfalls braune Spitzen. Umtopfen: etwa jährlich im Frühjahr (die fleischigen Wurzeln sprengen sonst den Topf); Kindel dabei abtrennen.",
+        health_signs: "Braune Spitzen = Leitungswasser, trockene Heizungsluft oder zu viel Dünger; blasse/schlaffe Blätter = Durst; gelbe, matschige Blätter = Staunässe; braune Streifen im Winter = zu viel Wasser während der Ruhephase.",
     },
     SpeciesCare {
         key: "cactus",
@@ -447,8 +447,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.5,
         fertilizer_interval_days: Some(90),
         water_quality: WaterQuality::Tap,
-        care_notes: "Nur giessen, wenn das Substrat voellig trocken ist; dann durchdringend waessern und vollstaendig abtrocknen lassen. Vollsonnig. Winterruhe von Oktober bis Februar: fast kein Wasser und kein Duenger. 1-2x in der Wachstumszeit mit Kaktusduenger. Umtopfen: alle 3-4 Jahre im Fruehjahr in Kakteensubstrat, nur eine Nummer groesser; danach eine Woche trocken halten.",
-        health_signs: "Weiche, glasige oder schwarze Stellen = Faeule durch zu viel Wasser; geschrumpfte, eingefallene Haut = Durst; blasses, langgezogenes Wachstum (Vergeilen) = zu wenig Licht.",
+        care_notes: "Nur gießen, wenn das Substrat völlig trocken ist; dann durchdringend wässern und vollständig abtrocknen lassen. Vollsonnig. Winterruhe von Oktober bis Februar: fast kein Wasser und kein Dünger. 1-2x in der Wachstumszeit mit Kaktusdünger. Umtopfen: alle 3-4 Jahre im Frühjahr in Kakteensubstrat, nur eine Nummer größer; danach eine Woche trocken halten.",
+        health_signs: "Weiche, glasige oder schwarze Stellen = Fäule durch zu viel Wasser; geschrumpfte, eingefallene Haut = Durst; blasses, langgezogenes Wachstum (Vergeilen) = zu wenig Licht.",
     },
     SpeciesCare {
         key: "peace-lily",
@@ -462,8 +462,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.7,
         fertilizer_interval_days: Some(42),
         water_quality: WaterQuality::Distilled,
-        care_notes: "Gefiltertes oder destilliertes Wasser verwenden - Fluorid/Chlor verursacht braune Blattspitzen. Gleichmaessig feucht halten, hohe Luftfeuchte, keine direkte Sonne. Die weissen 'Blueten' sind Hochblaetter. Alle 6 Wochen schwach duengen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Fruehjahr, eine Groesse groesser; danach gruendlich angiessen.",
-        health_signs: "Dramatisch haengende Blaetter = akuter Durst (erholt sich schnell nach dem Giessen); braune Spitzen = Leitungswasser oder zu viel Duenger; gelbe Blaetter = Staunaesse; keine Blueten = zu wenig Licht.",
+        care_notes: "Gefiltertes oder destilliertes Wasser verwenden - Fluorid/Chlor verursacht braune Blattspitzen. Gleichmäßig feucht halten, hohe Luftfeuchte, keine direkte Sonne. Die weißen 'Blüten' sind Hochblätter. Alle 6 Wochen schwach düngen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Größe größer; danach gründlich angießen.",
+        health_signs: "Dramatisch hängende Blätter = akuter Durst (erholt sich schnell nach dem Gießen); braune Spitzen = Leitungswasser oder zu viel Dünger; gelbe Blätter = Staunässe; keine Blüten = zu wenig Licht.",
     },
     SpeciesCare {
         key: "aloe",
@@ -477,8 +477,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(180),
         water_quality: WaterQuality::Tap,
-        care_notes: "Substrat zwischen den Gaben komplett durchtrocknen lassen, dann gruendlich waessern. Sehr hell bis sonnig, nicht unter 10 C. Winterruhe: fast kein Wasser, nicht duengen. Hoechstens 1-2x pro Jahr im Fruehjahr/Sommer mit Sukkulentenduenger. Umtopfen: alle 2-3 Jahre im Fruehjahr in Sukkulentenerde, flacher Topf; Kindel koennen abgetrennt werden.",
-        health_signs: "Matschige, glasige Blaetter = Ueberwaesserung; duenne, eingefallene Blaetter = Durst; roetlich-braune Verfaerbung = zu viel Sonne oder Trockenstress; braune Spitzen = unregelmaessiges Giessen.",
+        care_notes: "Substrat zwischen den Gaben komplett durchtrocknen lassen, dann gründlich wässern. Sehr hell bis sonnig, nicht unter 10 C. Winterruhe: fast kein Wasser, nicht düngen. Höchstens 1-2x pro Jahr im Frühjahr/Sommer mit Sukkulentendünger. Umtopfen: alle 2-3 Jahre im Frühjahr in Sukkulentenerde, flacher Topf; Kindel können abgetrennt werden.",
+        health_signs: "Matschige, glasige Blätter = Überwässerung; dünne, eingefallene Blätter = Durst; rötlich-braune Verfärbung = zu viel Sonne oder Trockenstress; braune Spitzen = unregelmäßiges Gießen.",
     },
     SpeciesCare {
         key: "calathea",
@@ -492,8 +492,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.5,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Distilled,
-        care_notes: "Nur destilliertes Wasser oder Regenwasser (Fluorid/Salze -> braune Blattspitzen). Gleichmaessig feucht, aber keine Staunaesse; Luftfeuchte ueber 60 %, keine direkte Sonne. Blaetter rollen sich abends ein und strecken sich morgens - das ist normal. Alle 4 Wochen schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, lockere humose Erde, Topf nicht zu gross waehlen.",
-        health_signs: "Braune, knusprige Blattreander = trockene Luft oder Leitungswasser; tagsueber eingerollte Blaetter = Durst/Hitze; gelbe Blaetter = Staunaesse; keine Blattbewegung = zu wenig Licht oder Stress.",
+        care_notes: "Nur destilliertes Wasser oder Regenwasser (Fluorid/Salze -> braune Blattspitzen). Gleichmäßig feucht, aber keine Staunässe; Luftfeuchte über 60 %, keine direkte Sonne. Blätter rollen sich abends ein und strecken sich morgens - das ist normal. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, lockere humose Erde, Topf nicht zu groß wählen.",
+        health_signs: "Braune, knusprige Blattreander = trockene Luft oder Leitungswasser; tagsüber eingerollte Blätter = Durst/Hitze; gelbe Blätter = Staunässe; keine Blattbewegung = zu wenig Licht oder Stress.",
     },
     SpeciesCare {
         key: "maranta",
@@ -507,8 +507,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.5,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Distilled,
-        care_notes: "Wie die Calathea: destilliertes Wasser, gleichmaessig feucht, hohe Luftfeuchte. Die Blaetter falten sich abends zusammen ('Gebet') und oeffnen sich morgens. Hell-indirekt, keine direkte Sonne. Schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, eher flacher Topf mit lockerer Erde.",
-        health_signs: "Braune Spitzen = trockene Luft oder Salze im Wasser; blasse, ausgebleichte Blaetter = zu viel Sonne; schlaffe Blaetter = Durst oder Staunaesse; keine Blattbewegung = zu dunkel.",
+        care_notes: "Wie die Calathea: destilliertes Wasser, gleichmäßig feucht, hohe Luftfeuchte. Die Blätter falten sich abends zusammen ('Gebet') und öffnen sich morgens. Hell-indirekt, keine direkte Sonne. Schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eher flacher Topf mit lockerer Erde.",
+        health_signs: "Braune Spitzen = trockene Luft oder Salze im Wasser; blasse, ausgebleichte Blätter = zu viel Sonne; schlaffe Blätter = Durst oder Staunässe; keine Blattbewegung = zu dunkel.",
     },
     SpeciesCare {
         key: "fiddle-leaf-fig",
@@ -522,8 +522,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(14),
         water_quality: WaterQuality::Tap,
-        care_notes: "Obere 2-5 cm Erde antrocknen lassen, dann gruendlich giessen bis Wasser unten ablaeuft; Untersetzer leeren. Sehr hell, aber keine direkte Mittagssonne. Mag keine Standortwechsel und keine Zugluft. Im Sommer alle 2 Wochen duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, eine Groesse groesser, schwere Erde fuer Standfestigkeit.",
-        health_signs: "Braune Flecken und Blattabwurf bei nasser Erde = Ueberwaesserung; knusprige braune Raender = zu trocken; gelbe Blaetter = Naehrstoffmangel oder Zugluft; ploetzlicher Blattabwurf = Standortwechsel.",
+        care_notes: "Obere 2-5 cm Erde antrocknen lassen, dann gründlich gießen bis Wasser unten abläuft; Untersetzer leeren. Sehr hell, aber keine direkte Mittagssonne. Mag keine Standortwechsel und keine Zugluft. Im Sommer alle 2 Wochen düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Größe größer, schwere Erde für Standfestigkeit.",
+        health_signs: "Braune Flecken und Blattabwurf bei nasser Erde = Überwässerung; knusprige braune Ränder = zu trocken; gelbe Blätter = Nährstoffmangel oder Zugluft; plötzlicher Blattabwurf = Standortwechsel.",
     },
     SpeciesCare {
         key: "dragon-tree",
@@ -537,8 +537,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Distilled,
-        care_notes: "Fluoridempfindlich (wie alle Dracaena): destilliertes Wasser oder Regenwasser, sonst verfaerben sich die Blattspitzen. Obere ca. 5 cm Substrat trocknen lassen, dann gruendlich giessen; im Winter deutlich seltener. Hell-indirekt. Schwach duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, gut drainierende Erde mit wenig Perlit.",
-        health_signs: "Braune oder gelbe Blattspitzen = Fluorid/Salze im Leitungswasser oder trockene Luft; gelbe untere Blaetter = normal oder zu nass; weicher Stamm = Wurzelfaeule durch Staunaesse.",
+        care_notes: "Fluoridempfindlich (wie alle Dracaena): destilliertes Wasser oder Regenwasser, sonst verfärben sich die Blattspitzen. Obere ca. 5 cm Substrat trocknen lassen, dann gründlich gießen; im Winter deutlich seltener. Hell-indirekt. Schwach düngen. Umtopfen: alle 2-3 Jahre im Frühjahr, gut drainierende Erde mit wenig Perlit.",
+        health_signs: "Braune oder gelbe Blattspitzen = Fluorid/Salze im Leitungswasser oder trockene Luft; gelbe untere Blätter = normal oder zu nass; weicher Stamm = Wurzelfäule durch Staunässe.",
     },
     SpeciesCare {
         key: "zz-plant",
@@ -552,8 +552,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 2.0,
         fertilizer_interval_days: Some(60),
         water_quality: WaterQuality::Tap,
-        care_notes: "Erst giessen, wenn das Substrat komplett durchgetrocknet ist (Sommer alle 2-4 Wochen, Winter alle 4-6 Wochen). Die Rhizome speichern Wasser - Ueberwaesserung ist das groesste Risiko. Vertraegt auch wenig Licht. Selten schwach duengen. Milchsaft reizt die Haut und ist fuer Haustiere giftig. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, sehr drainierende Erde.",
-        health_signs: "Gelbe, weiche Blaetter = Ueberwaesserung/Wurzelfaeule; runzelige Blaettchen = Durst; kein Neuaustrieb = zu wenig Licht; braune Flecken = Kaelte oder Sonnenbrand.",
+        care_notes: "Erst gießen, wenn das Substrat komplett durchgetrocknet ist (Sommer alle 2-4 Wochen, Winter alle 4-6 Wochen). Die Rhizome speichern Wasser - Überwässerung ist das größte Risiko. Verträgt auch wenig Licht. Selten schwach düngen. Milchsaft reizt die Haut und ist für Haustiere giftig. Umtopfen: alle 3-4 Jahre im Frühjahr, nur eine Nummer größer, sehr drainierende Erde.",
+        health_signs: "Gelbe, weiche Blätter = Überwässerung/Wurzelfäule; runzelige Blättchen = Durst; kein Neuaustrieb = zu wenig Licht; braune Flecken = Kälte oder Sonnenbrand.",
     },
     SpeciesCare {
         key: "pilea",
@@ -567,8 +567,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.6,
         fertilizer_interval_days: Some(60),
         water_quality: WaterQuality::Tap,
-        care_notes: "Giessen, wenn die Erde trocken ist (Sommer woechentlich, Winter alle 2 Wochen). Hell-indirekt, Topf gelegentlich drehen, damit der Stiel gerade waechst. Bildet Ableger ('Pups'), die sich abtrennen lassen. Sparsam duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, eine Groesse groesser, gut drainierende Erde.",
-        health_signs: "Haengende, weiche Blaetter = Ueberwaesserung; blasse, vergeilte Stiele = zu wenig Licht; braune Flecken = direkte Mittagssonne; kleine Blaetter = Naehrstoffmangel.",
+        care_notes: "Gießen, wenn die Erde trocken ist (Sommer wöchentlich, Winter alle 2 Wochen). Hell-indirekt, Topf gelegentlich drehen, damit der Stiel gerade wächst. Bildet Ableger ('Pups'), die sich abtrennen lassen. Sparsam düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Größe größer, gut drainierende Erde.",
+        health_signs: "Hängende, weiche Blätter = Überwässerung; blasse, vergeilte Stiele = zu wenig Licht; braune Flecken = direkte Mittagssonne; kleine Blätter = Nährstoffmangel.",
     },
     SpeciesCare {
         key: "jade-plant",
@@ -582,8 +582,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 2.0,
         fertilizer_interval_days: Some(90),
         water_quality: WaterQuality::Tap,
-        care_notes: "Substrat zwischen den Gaben komplett trocknen lassen; im Winter nur etwa monatlich. Vollsonnig und eher kuehl im Winter. 2-3x in der Wachstumszeit mit Sukkulentenduenger. Umtopfen: alle 2-3 Jahre im Fruehjahr in Kakteenerde, schwerer Topf wegen der Standfestigkeit; danach einige Tage nicht giessen.",
-        health_signs: "Weiche, glasige oder durchscheinende Blaetter = Ueberwaesserung; geschrumpfte, runzelige Blaetter = Durst; Blattabwurf = Kaelte, Zugluft oder ploetzlicher Standortwechsel.",
+        care_notes: "Substrat zwischen den Gaben komplett trocknen lassen; im Winter nur etwa monatlich. Vollsonnig und eher kühl im Winter. 2-3x in der Wachstumszeit mit Sukkulentendünger. Umtopfen: alle 2-3 Jahre im Frühjahr in Kakteenerde, schwerer Topf wegen der Standfestigkeit; danach einige Tage nicht gießen.",
+        health_signs: "Weiche, glasige oder durchscheinende Blätter = Überwässerung; geschrumpfte, runzelige Blätter = Durst; Blattabwurf = Kälte, Zugluft oder plötzlicher Standortwechsel.",
     },
     SpeciesCare {
         key: "holiday-cactus",
@@ -597,8 +597,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.3,
         fertilizer_interval_days: Some(21),
         water_quality: WaterQuality::Tap,
-        care_notes: "Waehrend Knospen- und Bluetenzeit gleichmaessig feucht halten - Trockenheit laesst die Knospen abfallen; nach der Blüte weniger giessen. Fuer die Blütenbildung ab Herbst etwa 6 Wochen kuehler stellen und kurze Tage (keine kuenstliche Beleuchtung abends). Im Sommer alle 2 Wochen schwach duengen. Umtopfen: nur alle 3 Jahre im Fruehjahr, eine Nummer groesser, lockere Epiphyten-Erde (keine schwere Blumenerde).",
-        health_signs: "Knospenabwurf = Trockenheit, Standortwechsel oder Zugluft; weiche, glasige Glieder = Staunaesse; roetlich verfaerbte Glieder = zu viel direkte Sonne oder Naehrstoffmangel; keine Blueten = zu wenig Dunkelphase.",
+        care_notes: "Während Knospen- und Blütenzeit gleichmäßig feucht halten - Trockenheit lässt die Knospen abfallen; nach der Blüte weniger gießen. Für die Blütenbildung ab Herbst etwa 6 Wochen kühler stellen und kurze Tage (keine künstliche Beleuchtung abends). Im Sommer alle 2 Wochen schwach düngen. Umtopfen: nur alle 3 Jahre im Frühjahr, eine Nummer größer, lockere Epiphyten-Erde (keine schwere Blumenerde).",
+        health_signs: "Knospenabwurf = Trockenheit, Standortwechsel oder Zugluft; weiche, glasige Glieder = Staunässe; rötlich verfärbte Glieder = zu viel direkte Sonne oder Nährstoffmangel; keine Blüten = zu wenig Dunkelphase.",
     },
     SpeciesCare {
         key: "orchid",
@@ -612,8 +612,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.3,
         fertilizer_interval_days: Some(14),
         water_quality: WaterQuality::Filtered,
-        care_notes: "In Rinde oder Sphagnum, NICHT in normaler Blumenerde. Etwa woechentlich mit lauwarmem Wasser gruendlich durchspuelen und gut abtropfen lassen; nie im Wasser stehen, aber auch nie ganz austrocknen. Keine Eiswuerfel, kein enthaertetes/salzhaltiges Wasser. Alle 2 Wochen schwach duengen. Nach der Blüte den Bluetenstiel ueber dem dritten Knoten schneiden. Umtopfen: alle 2-3 Jahre nach der Blüte in frische Rinde, sobald das alte Substrat verrottet und zu nass wird.",
-        health_signs: "Welke, ledrige Blaetter = Durst oder (haeufiger) Wurzelfaeule durch Staunaesse; gelbe Blaetter = zu viel direktes Licht; silbrig-graue, feste Wurzeln = gesund, braun-matschige = faul; keine Blüte = zu wenig Licht oder fehlende Nachtabsenkung.",
+        care_notes: "In Rinde oder Sphagnum, NICHT in normaler Blumenerde. Etwa wöchentlich mit lauwarmem Wasser gründlich durchspülen und gut abtropfen lassen; nie im Wasser stehen, aber auch nie ganz austrocknen. Keine Eiswürfel, kein enthärtetes/salzhaltiges Wasser. Alle 2 Wochen schwach düngen. Nach der Blüte den Blütenstiel über dem dritten Knoten schneiden. Umtopfen: alle 2-3 Jahre nach der Blüte in frische Rinde, sobald das alte Substrat verrottet und zu nass wird.",
+        health_signs: "Welke, ledrige Blätter = Durst oder (häufiger) Wurzelfäule durch Staunässe; gelbe Blätter = zu viel direktes Licht; silbrig-graue, feste Wurzeln = gesund, braun-matschige = faul; keine Blüte = zu wenig Licht oder fehlende Nachtabsenkung.",
     },
     SpeciesCare {
         key: "boston-fern",
@@ -627,8 +627,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.4,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Filtered,
-        care_notes: "Gleichmaessig feucht halten, nie ganz austrocknen; hohe Luftfeuchte, gerne regelmaessig mit weichem Wasser bespruehen. Salzarmes/destilliertes Wasser - Salze verursachen braune Spitzen. Hell-indirekt, keine direkte Sonne. Im Sommer alle 4-6 Wochen schwach duengen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Fruehjahr, humose lockere Erde; dabei laesst sich der Horst teilen.",
-        health_signs: "Braune, knusprige Fiederblaettchen = trockene Luft oder Salzrueckstaende; graue, schlaffe Wedel = komplett ausgetrocknet; gelbe Wedel = Staunaesse; Blattfall = zu dunkel oder Zugluft.",
+        care_notes: "Gleichmäßig feucht halten, nie ganz austrocknen; hohe Luftfeuchte, gerne regelmäßig mit weichem Wasser besprühen. Salzarmes/destilliertes Wasser - Salze verursachen braune Spitzen. Hell-indirekt, keine direkte Sonne. Im Sommer alle 4-6 Wochen schwach düngen, im Winter gar nicht. Umtopfen: alle 1-2 Jahre im Frühjahr, humose lockere Erde; dabei lässt sich der Horst teilen.",
+        health_signs: "Braune, knusprige Fiederblättchen = trockene Luft oder Salzrückstände; graue, schlaffe Wedel = komplett ausgetrocknet; gelbe Wedel = Staunässe; Blattfall = zu dunkel oder Zugluft.",
     },
     SpeciesCare {
         key: "weeping-fig",
@@ -642,8 +642,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Tap,
-        care_notes: "Obere 2-5 cm Erde antrocknen lassen, dann gruendlich giessen; im Winter nur maessig feucht halten. Sehr hell, aber keine direkte Mittagssonne. Reagiert sehr empfindlich auf Standortwechsel, Zugluft und Kaelte - moeglichst nicht mehr umstellen. Blaetter gelegentlich mit lauwarmem Wasser abwischen. Umtopfen: alle 2-3 Jahre im Fruehjahr und nur wenn stark durchwurzelt, eine Groesse groesser.",
-        health_signs: "Ploetzlicher massiver Blattabwurf = Standortwechsel, Zugluft, Kaelte oder unregelmaessiges Giessen; gelbe Blaetter = zu nass; klebrige Blaetter/Gespinste = Blattlaeuse oder Spinnmilben bei trockener Heizungsluft.",
+        care_notes: "Obere 2-5 cm Erde antrocknen lassen, dann gründlich gießen; im Winter nur mäßig feucht halten. Sehr hell, aber keine direkte Mittagssonne. Reagiert sehr empfindlich auf Standortwechsel, Zugluft und Kälte - möglichst nicht mehr umstellen. Blätter gelegentlich mit lauwarmem Wasser abwischen. Umtopfen: alle 2-3 Jahre im Frühjahr und nur wenn stark durchwurzelt, eine Größe größer.",
+        health_signs: "Plötzlicher massiver Blattabwurf = Standortwechsel, Zugluft, Kälte oder unregelmäßiges Gießen; gelbe Blätter = zu nass; klebrige Blätter/Gespinste = Blattläuse oder Spinnmilben bei trockener Heizungsluft.",
     },
     SpeciesCare {
         key: "hoya",
@@ -657,8 +657,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Tap,
-        care_notes: "Erst giessen, wenn das Substrat fast durchgetrocknet ist - Trockenheit vertraegt sie besser als Naesse. Hell mit etwas Morgen-/Abendsonne; blüht am besten, wenn sie leicht beengt steht. Den Bluetenstand nach der Blüte NICHT entfernen, dort blüht sie wieder. Im Sommer schwach duengen. Umtopfen: nur alle 2-3 Jahre im Fruehjahr, eine Nummer groesser, sehr lockere Erde; danach 5-6 Wochen nicht duengen.",
-        health_signs: "Runzelige, leicht weiche Blaetter = Durst; gelbe, abfallende Blaetter = Staunaesse/Wurzelfaeule; keine Blüten = zu wenig Licht; klebrige Blaetter = Wolllaeuse oder Blattlaeuse.",
+        care_notes: "Erst gießen, wenn das Substrat fast durchgetrocknet ist - Trockenheit verträgt sie besser als Nässe. Hell mit etwas Morgen-/Abendsonne; blüht am besten, wenn sie leicht beengt steht. Den Blütenstand nach der Blüte NICHT entfernen, dort blüht sie wieder. Im Sommer schwach düngen. Umtopfen: nur alle 2-3 Jahre im Frühjahr, eine Nummer größer, sehr lockere Erde; danach 5-6 Wochen nicht düngen.",
+        health_signs: "Runzelige, leicht weiche Blätter = Durst; gelbe, abfallende Blätter = Staunässe/Wurzelfäule; keine Blüten = zu wenig Licht; klebrige Blätter = Wollläuse oder Blattläuse.",
     },
     SpeciesCare {
         key: "african-violet",
@@ -672,8 +672,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.3,
         fertilizer_interval_days: Some(14),
         water_quality: WaterQuality::Filtered,
-        care_notes: "Von UNTEN giessen (Untersetzer oder Docht): Wasser auf den behaarten Blaettern gibt Flecken, Wasser in der Blattrosette verursacht Kronenfaeule. Lauwarmes, weiches Wasser; gleichmaessig feucht, aber nie nass. Hell-indirekt, keine direkte Sonne (sonst bleiche Flecken). Sehr schwach, aber regelmaessig duengen. Umtopfen: alle 6-12 Monate in frische lockere Erde, die Krone muss ueber der Erde bleiben, Topf eher klein halten.",
-        health_signs: "Gelbe, matschige Blaetter = Ueberwaesserung oder Kronenfaeule; braune Flecken auf Blaettern = kaltes Wasser oder Sonne auf nassen Blaettern; blasse Blaetter und keine Blüten = zu wenig Licht; weisser Salbrand am Topfrand = zu viel Duenger.",
+        care_notes: "Von UNTEN gießen (Untersetzer oder Docht): Wasser auf den behaarten Blättern gibt Flecken, Wasser in der Blattrosette verursacht Kronenfäule. Lauwarmes, weiches Wasser; gleichmäßig feucht, aber nie nass. Hell-indirekt, keine direkte Sonne (sonst bleiche Flecken). Sehr schwach, aber regelmäßig düngen. Umtopfen: alle 6-12 Monate in frische lockere Erde, die Krone muss über der Erde bleiben, Topf eher klein halten.",
+        health_signs: "Gelbe, matschige Blätter = Überwässerung oder Kronenfäule; braune Flecken auf Blättern = kaltes Wasser oder Sonne auf nassen Blättern; blasse Blätter und keine Blüten = zu wenig Licht; weißer Salbrand am Topfrand = zu viel Dünger.",
     },
     SpeciesCare {
         key: "cast-iron-plant",
@@ -687,8 +687,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.8,
         fertilizer_interval_days: Some(90),
         water_quality: WaterQuality::Tap,
-        care_notes: "Sehr robust: vertraegt wenig Licht, trockene Heizungsluft und gelegentliches Vergessen. Giessen, wenn die oberen 2-3 cm trocken sind; im Winter sparsam. Keine direkte Sonne. Selten schwach duengen. Umtopfen: nur alle 4-5 Jahre im Fruehjahr, eine Nummer groesser - sie mag Wurzelstoerungen ueberhaupt nicht; dabei den Horst teilen.",
-        health_signs: "Braune Blattspitzen = trockene Luft, Salze oder zu viel Sonne; gelbe Blaetter = Staunaesse; blasse, ausgebleichte Blaetter = zu hell; eingerollte Blaetter = laengere Trockenheit.",
+        care_notes: "Sehr robust: verträgt wenig Licht, trockene Heizungsluft und gelegentliches Vergessen. Gießen, wenn die oberen 2-3 cm trocken sind; im Winter sparsam. Keine direkte Sonne. Selten schwach düngen. Umtopfen: nur alle 4-5 Jahre im Frühjahr, eine Nummer größer - sie mag Wurzelstörungen überhaupt nicht; dabei den Horst teilen.",
+        health_signs: "Braune Blattspitzen = trockene Luft, Salze oder zu viel Sonne; gelbe Blätter = Staunässe; blasse, ausgebleichte Blätter = zu hell; eingerollte Blätter = längere Trockenheit.",
     },
     SpeciesCare {
         key: "tradescantia",
@@ -702,8 +702,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.5,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Tap,
-        care_notes: "Maessig, aber regelmaessig giessen (oberer Zentimeter darf antrocknen), nicht komplett austrocknen lassen. Hell-indirekt - nur bei gutem Licht bleiben die Streifen kraeftig. Triebe regelmaessig einkneifen, sonst vergeilt sie; Stecklinge bewurzeln sehr leicht in Wasser. Alle 4-6 Wochen schwach duengen. Umtopfen: alle 1-3 Jahre im Fruehjahr, eine Groesse groesser; aeltere kahle Pflanzen einfach aus Stecklingen neu ziehen.",
-        health_signs: "Lange, kahle Triebe mit blassen Blaettern = zu wenig Licht (vergeilt); knusprige Blattspitzen = zu trocken; braune, matschige Blaetter = Staunaesse; Verlust der Streifen = zu dunkel.",
+        care_notes: "Mäßig, aber regelmäßig gießen (oberer Zentimeter darf antrocknen), nicht komplett austrocknen lassen. Hell-indirekt - nur bei gutem Licht bleiben die Streifen kräftig. Triebe regelmäßig einkneifen, sonst vergeilt sie; Stecklinge bewurzeln sehr leicht in Wasser. Alle 4-6 Wochen schwach düngen. Umtopfen: alle 1-3 Jahre im Frühjahr, eine Größe größer; ältere kahle Pflanzen einfach aus Stecklingen neu ziehen.",
+        health_signs: "Lange, kahle Triebe mit blassen Blättern = zu wenig Licht (vergeilt); knusprige Blattspitzen = zu trocken; braune, matschige Blätter = Staunässe; Verlust der Streifen = zu dunkel.",
     },
     SpeciesCare {
         key: "syngonium",
@@ -717,8 +717,8 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.6,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Tap,
-        care_notes: "Obere 1-2 cm antrocknen lassen, gleichmaessig leicht feucht halten, hohe Luftfeuchte. Junge Blaetter sind pfeilfoermig, adulte gelappt - beides ist normal. Triebe einkneifen fuer buschigen Wuchs. Milchsaft mit Calciumoxalat ist fuer Haustiere und Kinder giftig. Alle 4-8 Wochen schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr, eine Nummer groesser, lockere Erde; danach eine Woche sparsamer giessen.",
-        health_signs: "Gelbe untere Blaetter = Ueberwaesserung; braune, knusprige Blattreander = trockene Luft oder Kaelte; blasse, kleine Blaetter = zu wenig Licht; haengende Blaetter = Durst oder Wurzelfaeule.",
+        care_notes: "Obere 1-2 cm antrocknen lassen, gleichmäßig leicht feucht halten, hohe Luftfeuchte. Junge Blätter sind pfeilförmig, adulte gelappt - beides ist normal. Triebe einkneifen für buschigen Wuchs. Milchsaft mit Calciumoxalat ist für Haustiere und Kinder giftig. Alle 4-8 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere Erde; danach eine Woche sparsamer gießen.",
+        health_signs: "Gelbe untere Blätter = Überwässerung; braune, knusprige Blattreander = trockene Luft oder Kälte; blasse, kleine Blätter = zu wenig Licht; hängende Blätter = Durst oder Wurzelfäule.",
     },
     SpeciesCare {
         key: "parlor-palm",
@@ -732,22 +732,22 @@ pub static CATALOG: &[SpeciesCare] = &[
         winter_multiplier: 1.6,
         fertilizer_interval_days: Some(30),
         water_quality: WaterQuality::Filtered,
-        care_notes: "Gleichmaessig feucht, aber keine Staunaesse: vor dem naechsten Giessen die Oberflaeche antrocknen lassen und bis unten durchspuelen (spuelt Salze aus). Weiches Wasser, gelegentlich die Wedel abduschen - das beugt Spinnmilben vor. Vertraegt auch weniger Licht; fuer Haustiere ungiftig. Sparsam duengen. Umtopfen: alle 2-3 Jahre im Fruehjahr, nur eine Nummer groesser, lockere drainierende Erde und nicht zu tief setzen (Uebertopfen fuehrt zu Wurzelfaeule).",
-        health_signs: "Braune Blattspitzen = Salze/Fluorid im Wasser, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Naehrstoffmangel; feine Gespinste und gesprenkelte Blaetter = Spinnmilben; braune untere Wedel = normal alternd.",
+        care_notes: "Gleichmäßig feucht, aber keine Staunässe: vor dem nächsten Gießen die Oberfläche antrocknen lassen und bis unten durchspülen (spült Salze aus). Weiches Wasser, gelegentlich die Wedel abduschen - das beugt Spinnmilben vor. Verträgt auch weniger Licht; für Haustiere ungiftig. Sparsam düngen. Umtopfen: alle 2-3 Jahre im Frühjahr, nur eine Nummer größer, lockere drainierende Erde und nicht zu tief setzen (Übertöpfen führt zu Wurzelfäule).",
+        health_signs: "Braune Blattspitzen = Salze/Fluorid im Wasser, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Nährstoffmangel; feine Gespinste und gesprenkelte Blätter = Spinnmilben; braune untere Wedel = normal alternd.",
     },
 
     // --- 26-35 Sukkulenten (Pflichtkategorie) -----------------------------
     grow("echeveria", "Echeveria", "Echeveria elegans", &["Echeverie", "Rosettendickblatt", "Sukkulente", "Sukkulenten"], GrowthForm::Succulent)
         .with_light(LightLevel::Bright)
-        .with_notes("Rosetten-Sukkulente: kein Wasser in der Rosette stehen lassen (Faeulnis), nur von unten giessen. Sehr hell, im Winter kuehl und trocken. Kindel ('Kleine') lassen sich abtrennen. Umtopfen: alle 2 Jahre im Fruehjahr in mineralische Kakteenerde, flacher Topf."),
+        .with_notes("Rosetten-Sukkulente: kein Wasser in der Rosette stehen lassen (Fäulnis), nur von unten gießen. Sehr hell, im Winter kühl und trocken. Kindel ('Kleine') lassen sich abtrennen. Umtopfen: alle 2 Jahre im Frühjahr in mineralische Kakteenerde, flacher Topf."),
     grow("haworthia", "Haworthia", "Haworthia fasciata", &["Zebra-Haworthie", "Zwergaloe", "Sukkulente"], GrowthForm::Succulent)
         .with_light(LightLevel::Indirect)
         .with_interval(18),
     grow("lithops", "Lebende Steine", "Lithops spp.", &["Lithops", "Hottentottenpopo", "Sukkulente"], GrowthForm::Succulent)
         .with_interval(21)
         .with_amount(60)
-        .with_notes("Lebende Steine: extrem sparsam giessen. Waehrend der Blattwechsel-Phase im Fruehjahr und nach der Blüte gar nicht giessen, bis die alten Blaetter trocken sind. Sehr hell, mineralisches Substrat, tiefer Topf fuer die Pfahlwurzel. Umtopfen: alle 3-4 Jahre nach der Blüte, nur eine Nummer groesser."),
-    grow("kalanchoe", "Kalanchoe", "Kalanchoe blossfeldiana", &["Flammendes Kaethchen", "Kalanchoe", "Sukkulente"], GrowthForm::Succulent)
+        .with_notes("Lebende Steine: extrem sparsam gießen. Während der Blattwechsel-Phase im Frühjahr und nach der Blüte gar nicht gießen, bis die alten Blätter trocken sind. Sehr hell, mineralisches Substrat, tiefer Topf für die Pfahlwurzel. Umtopfen: alle 3-4 Jahre nach der Blüte, nur eine Nummer größer."),
+    grow("kalanchoe", "Kalanchoe", "Kalanchoe blossfeldiana", &["Flammendes Käthchen", "Kalanchoe", "Sukkulente"], GrowthForm::Succulent)
         .with_factors(0.8, 1.5)
         .with_fert(Some(30))
         .with_light(LightLevel::Bright),
@@ -764,14 +764,14 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_amount(150),
     grow("sternwurz", "Sternwurz", "Orostachys iwarenge", &["Orostachys", "Chinesische Narrenkappe", "Chinesischer Mauerpfeffer", "Sukkulente", "Sternwurz"], GrowthForm::Succulent)
         .with_interval(14)
-        .with_notes("Sternwurz = Orostachys (Dickblattgewaechs), eine sukkulente Rosettenpflanze aus Ostasien. Sehr hell, kuehl und trocken ueberwintern; im Sommer maessig giessen. Monokarp: die Rosette blüht einmal, stirbt danach ab, bildet aber reichlich Kindel. Umtopfen: alle 2-3 Jahre im Fruehjahr in mineralisches Substrat; Kindel abtrennen und neu bewurzeln. Hinweis: historisch bezeichnet 'Sternwurz' auch die Bergaster (Aster amellus), die ebenfalls im Katalog steht."),
+        .with_notes("Sternwurz = Orostachys (Dickblattgewächs), eine sukkulente Rosettenpflanze aus Ostasien. Sehr hell, kühl und trocken überwintern; im Sommer mäßig gießen. Monokarp: die Rosette blüht einmal, stirbt danach ab, bildet aber reichlich Kindel. Umtopfen: alle 2-3 Jahre im Frühjahr in mineralisches Substrat; Kindel abtrennen und neu bewurzeln. Hinweis: historisch bezeichnet 'Sternwurz' auch die Bergaster (Aster amellus), die ebenfalls im Katalog steht."),
     grow("graptopetalum", "Geisterpflanze", "Graptopetalum paraguayense", &["Graptopetalum", "Sukkulente"], GrowthForm::Succulent)
         .with_light(LightLevel::Bright),
 
     // --- 36-40 Karnivoren --------------------------------------------------
     grow("venus-flytrap", "Venusfliegenfalle", "Dionaea muscipula", &["Dionaea", "Venus Flytrap", "Fleischfressende Pflanze"], GrowthForm::Carnivorous)
-        .with_notes("NUR destilliertes Wasser/Regenwasser/Umkehrosmose - Leitungswasser toetet sie (NC State, RHS, Iowa State). Topf im Sommer in 1-2 cm Wasser stellen, nie austrocknen lassen. Naehrstoffarmes Substrat, NIEMALS duengen, Fallen nicht zum Spass zufuettern/ausloesen. Vollsonnig. Winterruhe: 3-4 Monate kuehl (5-10 C), weniger Wasser, natuerlich kuerzere Tage. Umtopfen: alle 2-3 Jahre im zeitigen Fruehjahr in frisches Torf/Kokos-Quarzsand-Gemisch, keine Blumenerde.")
-        .with_signs("Schwarze Fallen = natuerliche Alterung, zu trockene Luft oder Mineralien im Wasser; keine neuen Fallen = fehlende Winterruhe oder zu wenig Licht; bleiche Rosette = Leitungswasser/Haerte; weiche schwarze Stellen = Staunaesse; keine Fallenbewegung = Pflanze in der Winterruhe oder geschwaecht."),
+        .with_notes("NUR destilliertes Wasser/Regenwasser/Umkehrosmose - Leitungswasser tötet sie (NC State, RHS, Iowa State). Topf im Sommer in 1-2 cm Wasser stellen, nie austrocknen lassen. Nährstoffarmes Substrat, NIEMALS düngen, Fallen nicht zum Spaß zufüttern/auslösen. Vollsonnig. Winterruhe: 3-4 Monate kühl (5-10 C), weniger Wasser, natürlich kürzere Tage. Umtopfen: alle 2-3 Jahre im zeitigen Frühjahr in frisches Torf/Kokos-Quarzsand-Gemisch, keine Blumenerde.")
+        .with_signs("Schwarze Fallen = natürliche Alterung, zu trockene Luft oder Mineralien im Wasser; keine neuen Fallen = fehlende Winterruhe oder zu wenig Licht; bleiche Rosette = Leitungswasser/Härte; weiche schwarze Stellen = Staunässe; keine Fallenbewegung = Pflanze in der Winterruhe oder geschwächt."),
     grow("nepenthes", "Kannenpflanze", "Nepenthes x hybrida", &["Nepenthes", "Karnivore"], GrowthForm::Carnivorous)
         .with_interval(4)
         .with_light(LightLevel::Bright),
@@ -782,7 +782,7 @@ pub static CATALOG: &[SpeciesCare] = &[
 
     // --- 41-48 Zitrus ------------------------------------------------------
     grow("calamondin", "Calamondin", "x Citrofortunella microcarpa", &["Calamondinorange", "Zwergorange", "Citrus mitis", "Calamondin"], GrowthForm::Citrus)
-        .with_notes("Calamondin (Texas A&M, RHS): sehr hell, im Sommer draussen, im Winter kuehl (5-10 C) und hell ueberwintern; vor dem Umzug eine Woche langsam akklimatisieren (sonst Blattabwurf). Obere 2 cm Erde antrocknen lassen, dann gruendlich giessen, keine Staunaesse - Staunaesse toetet Zitrus. Weiches Wasser (salzempfindlich). Maerz-September alle 1-2 Wochen Zitrusduenger, im Winter halbe Dosis oder pausieren. Kleine saure Fruechte, ganz essbar. Umtopfen: alle 3-4 Jahre im Fruehjahr, nur eine Nummer groesser, Zitruserde, Wurzelhals nicht tiefer setzen."),
+        .with_notes("Calamondin (Texas A&M, RHS): sehr hell, im Sommer draußen, im Winter kühl (5-10 C) und hell überwintern; vor dem Umzug eine Woche langsam akklimatisieren (sonst Blattabwurf). Obere 2 cm Erde antrocknen lassen, dann gründlich gießen, keine Staunässe - Staunässe tötet Zitrus. Weiches Wasser (salzempfindlich). März-September alle 1-2 Wochen Zitrusdünger, im Winter halbe Dosis oder pausieren. Kleine saure Früchte, ganz essbar. Umtopfen: alle 3-4 Jahre im Frühjahr, nur eine Nummer größer, Zitruserde, Wurzelhals nicht tiefer setzen."),
     grow("zitrone", "Zitrone", "Citrus limon", &["Zitronenbaum", "Citrus limon"], GrowthForm::Citrus),
     grow("limette", "Limette", "Citrus aurantiifolia", &["Lime", "Citrus aurantiifolia"], GrowthForm::Citrus),
     grow("orange", "Orange", "Citrus sinensis", &["Apfelsine", "Orangenbaum"], GrowthForm::Citrus),
@@ -791,11 +791,11 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("grapefruit", "Grapefruit", "Citrus paradisi", &["Pampelmuse", "Citrus paradisi"], GrowthForm::Citrus),
     grow("pomeranze", "Pomeranze", "Citrus aurantium", &["Bitterorange", "Sevilla-Orange", "Citrus aurantium"], GrowthForm::Citrus),
 
-    // --- 49-60 Kraeuter ----------------------------------------------------
-    grow("basilikum", "Basilikum", "Ocimum basilicum", &["Basil", "Basilienkraut", "Koennigskraut", "Basilikum"], GrowthForm::Herb)
-        .with_notes("Basilikum: warm (>15 C), sonnig, windgeschuetzt, gleichmaessig feucht aber keine Staunaesse - nie von oben auf die Blaetter giessen (Pilzkrankheiten). Regelmaessig Triebspitzen ueber dem Blattpaar schneiden, sonst schiesst es in die Blüte und wird bitter. Alle 2 Wochen schwach duengen. Einjaehrig. Umtopfen: nach dem Kauf in einen groesseren Topf mit lockere Kraeutererde, eine Nummer groesser; mehrfach im Jahr neu aussaeen."),
+    // --- 49-60 Kräuter ----------------------------------------------------
+    grow("basilikum", "Basilikum", "Ocimum basilicum", &["Basil", "Basilienkraut", "Königskraut", "Basilikum"], GrowthForm::Herb)
+        .with_notes("Basilikum: warm (>15 C), sonnig, windgeschützt, gleichmäßig feucht aber keine Staunässe - nie von oben auf die Blätter gießen (Pilzkrankheiten). Regelmäßig Triebspitzen über dem Blattpaar schneiden, sonst schießt es in die Blüte und wird bitter. Alle 2 Wochen schwach düngen. Einjährig. Umtopfen: nach dem Kauf in einen größeren Topf mit lockere Kräutererde, eine Nummer größer; mehrfach im Jahr neu aussäen."),
     grow("minze", "Minze", "Mentha x piperita", &["Pfefferminze", "Mentha", "Nana-Minze", "Minze"], GrowthForm::Herb)
-        .with_notes("Minze ist sehr durstig und vertraegt keine Trockenheit; gleichmaessig feucht, aber keine Staunaesse. Bildet unterirdische Auslaeufer und wuchert stark - deshalb immer im eigenen Topf halten, im Garten in eine Wurzelsperre. Hell bis halbschattig. Alle 2-3 Wochen schwach duengen, regelmaessig ernten. Umtopfen: jaehrlich im Fruehjahr teilen, eine Nummer groesser, nahrhafte lockere Erde; im Winter zieht sie ein und treibt neu aus."),
+        .with_notes("Minze ist sehr durstig und verträgt keine Trockenheit; gleichmäßig feucht, aber keine Staunässe. Bildet unterirdische Ausläufer und wuchert stark - deshalb immer im eigenen Topf halten, im Garten in eine Wurzelsperre. Hell bis halbschattig. Alle 2-3 Wochen schwach düngen, regelmäßig ernten. Umtopfen: jährlich im Frühjahr teilen, eine Nummer größer, nahrhafte lockere Erde; im Winter zieht sie ein und treibt neu aus."),
     grow("petersilie", "Petersilie", "Petroselinum crispum", &["Petersil", "Petroselinum"], GrowthForm::Herb)
         .with_interval(4),
     grow("schnittlauch", "Schnittlauch", "Allium schoenoprasum", &["Chives", "Allium schoenoprasum"], GrowthForm::Herb)
@@ -818,22 +818,22 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("majoran", "Majoran", "Origanum majorana", &["Wurstkraut", "Origanum majorana"], GrowthForm::Herb)
         .with_interval(7),
 
-    // --- 61-72 Gemuese, Zwiebeln, Bulben ------------------------------------
-    grow("speisezwiebel", "Speisezwiebel", "Allium cepa", &["Zwiebel", "Kuechenzwiebel", "Sommerzwiebel", "Speisezwiebel"], GrowthForm::Bulb)
-        .with_notes("Speisezwiebel: sonnig, lockere sandige Erde, maessig giessen - Staunaesse laesst die Zwiebel faulen. Sobald sich die Blaetter gelb legen und umknicken, Giessen komplett einstellen, Zwiebeln ernten und trocken/kuehl lagern (Curieren). Alle 2-3 Wochen schwach duengen, gegen Ende nicht mehr. Umtopfen: Steckzwiebeln/Samen im Fruehjahr direkt in den Endtopf, flach setzen (Spitze knapp ueber der Erde), eine Nummer groesser; keine tiefen Gefaesse."),
+    // --- 61-72 Gemüse, Zwiebeln, Bulben ------------------------------------
+    grow("speisezwiebel", "Speisezwiebel", "Allium cepa", &["Zwiebel", "Küchenzwiebel", "Sommerzwiebel", "Speisezwiebel"], GrowthForm::Bulb)
+        .with_notes("Speisezwiebel: sonnig, lockere sandige Erde, mäßig gießen - Staunässe lässt die Zwiebel faulen. Sobald sich die Blätter gelb legen und umknicken, Gießen komplett einstellen, Zwiebeln ernten und trocken/kühl lagern (Curieren). Alle 2-3 Wochen schwach düngen, gegen Ende nicht mehr. Umtopfen: Steckzwiebeln/Samen im Frühjahr direkt in den Endtopf, flach setzen (Spitze knapp über der Erde), eine Nummer größer; keine tiefen Gefäße."),
     grow("knoblauch", "Knoblauch", "Allium sativum", &["Knoblauchzehe", "Allium sativum"], GrowthForm::Bulb),
     grow("lauch", "Lauch", "Allium porrum", &["Porree", "Allium porrum"], GrowthForm::Bulb)
         .with_interval(5),
     grow("schalotte", "Schalotte", "Allium cepa var. aggregatum", &["Eschlauch", "Schalottenzwiebel"], GrowthForm::Bulb),
-    grow("fruehlingszwiebel", "Fruehlingszwiebel", "Allium fistulosum", &["Lauchzwiebel", "Fruehlingslauch", "Allium fistulosum"], GrowthForm::Bulb)
+    grow("fruehlingszwiebel", "Fruehlingszwiebel", "Allium fistulosum", &["Lauchzwiebel", "Frühlingslauch", "Allium fistulosum"], GrowthForm::Bulb)
         .with_interval(4),
     grow("tomate", "Tomate", "Solanum lycopersicum", &["Tomatenpflanze", "Paradeiser", "Solanum"], GrowthForm::Vegetable),
-    grow("paprika", "Paprika", "Capsicum annuum", &["Peperoni", "Gemuesepaprika", "Capsicum"], GrowthForm::Vegetable),
+    grow("paprika", "Paprika", "Capsicum annuum", &["Peperoni", "Gemüsepaprika", "Capsicum"], GrowthForm::Vegetable),
     grow("gurke", "Gurke", "Cucumis sativus", &["Salatgurke", "Cucumis"], GrowthForm::Vegetable)
         .with_interval(3),
     grow("zucchini", "Zucchini", "Cucurbita pepo", &["Courgette", "Cucurbita"], GrowthForm::Vegetable)
         .with_interval(3),
-    grow("karotte", "Karotte", "Daucus carota", &["Moehre", "Wurzel", "Daucus"], GrowthForm::Vegetable)
+    grow("karotte", "Karotte", "Daucus carota", &["Möhre", "Wurzel", "Daucus"], GrowthForm::Vegetable)
         .with_amount(200),
     grow("radieschen", "Radieschen", "Raphanus sativus", &["Radies", "Raphanus"], GrowthForm::Vegetable)
         .with_interval(3),
@@ -841,22 +841,22 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(2)
         .with_light(LightLevel::Bright),
 
-    // --- 73-80 Begonien und Bluehpflanzen ---------------------------------
-    grow("begonia", "Begonie", "Begonia rex", &["Blattbegonie", "Koenigsbegonie", "Rex-Begonie", "Begonia"], GrowthForm::Flowering)
-        .with_notes("Begonien: hell-indirekt, gleichmaessig leicht feucht, aber empfindlich gegen Staunaesse und kaltes Wasser auf den Blaettern (Flecken, Mehltau). Rhizom-/Blattbegonien nicht zu tief setzen, lieber von unten giessen. Im Winter weniger giessen und nicht duengen. Alle 2 Wochen schwach duengen. Umtopfen: alle 1-2 Jahre im Fruehjahr in lockere, humose Erde, eher flacher Topf; Rhizome horizontal auf die Erde setzen."),
+    // --- 73-80 Begonien und Blühpflanzen ---------------------------------
+    grow("begonia", "Begonie", "Begonia rex", &["Blattbegonie", "Königsbegonie", "Rex-Begonie", "Begonia"], GrowthForm::Flowering)
+        .with_notes("Begonien: hell-indirekt, gleichmäßig leicht feucht, aber empfindlich gegen Staunässe und kaltes Wasser auf den Blättern (Flecken, Mehltau). Rhizom-/Blattbegonien nicht zu tief setzen, lieber von unten gießen. Im Winter weniger gießen und nicht düngen. Alle 2 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr in lockere, humose Erde, eher flacher Topf; Rhizome horizontal auf die Erde setzen."),
     grow("knollenbegonie", "Knollenbegonie", "Begonia x tuberhybrida", &["Begonia tuberhybrida", "Knollenbegonie"], GrowthForm::Flowering)
         .with_water(WaterQuality::Filtered),
     grow("alpenveilchen", "Alpenveilchen", "Cyclamen persicum", &["Cyclamen", "Zyklame", "Alpenveilchen"], GrowthForm::Flowering)
         .with_water(WaterQuality::Filtered),
     grow("streptocarpus", "Drehfrucht", "Streptocarpus x hybridus", &["Streptocarpus", "Kapveilchen"], GrowthForm::Flowering)
         .with_water(WaterQuality::Filtered),
-    grow("primel", "Primel", "Primula vulgaris", &["Schluesselblume", "Primula", "Primel"], GrowthForm::Flowering),
+    grow("primel", "Primel", "Primula vulgaris", &["Schlüsselblume", "Primula", "Primel"], GrowthForm::Flowering),
     grow("weihnachtsstern", "Weihnachtsstern", "Euphorbia pulcherrima", &["Poinsettie", "Adventstern", "Euphorbia"], GrowthForm::Flowering)
-        .with_notes("Weihnachtsstern: hell-indirekt, maessig giessen, keine Staunaesse, nicht unter 15 C und keine Zugluft. Fuer die Rotfaerbung ab September ca. 6 Wochen 12-14 Stunden ununterbrochene Dunkelheit pro Tag (Kurztag). Milchsaft reizt Haut und Schleimhaeute. Umtopfen: alle 1-2 Jahre nach der Blüte im Fruehjahr, eine Nummer groesser, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht duengen."),
+        .with_notes("Weihnachtsstern: hell-indirekt, mäßig gießen, keine Staunässe, nicht unter 15 C und keine Zugluft. Für die Rotfärbung ab September ca. 6 Wochen 12-14 Stunden ununterbrochene Dunkelheit pro Tag (Kurztag). Milchsaft reizt Haut und Schleimhäute. Umtopfen: alle 1-2 Jahre nach der Blüte im Frühjahr, eine Nummer größer, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht düngen."),
     grow("amaryllis", "Amaryllis", "Hippeastrum x hybridum", &["Ritterstern", "Hippeastrum"], GrowthForm::Flowering)
         .with_amount(200),
     grow("bergaster", "Bergaster", "Aster amellus", &["Sternwurz", "Kalkaster", "Aster"], GrowthForm::Flowering)
-        .with_notes("Sternwurz (DWDS) bezeichnet historisch auch die Bergaster (Aster amellus) - eine mehrjaehrige, winterharte Gartenstaude mit blauen Sternchenblueten im Spätsommer. Sonnig, kalkhaltiger durchlaessiger Boden, maessig giessen, im Fruehjahr zurueckschneiden. Umtopfen: alle 2-3 Jahre im Fruehjahr teilen, eine Nummer groesser; Staude alle 3-4 Jahre verjuengen, sonst blüht sie weniger."),
+        .with_notes("Sternwurz (DWDS) bezeichnet historisch auch die Bergaster (Aster amellus) - eine mehrjährige, winterharte Gartenstaude mit blauen Sternchenblüten im Spätsommer. Sonnig, kalkhaltiger durchlässiger Boden, mäßig gießen, im Frühjahr zurückschneiden. Umtopfen: alle 2-3 Jahre im Frühjahr teilen, eine Nummer größer; Staude alle 3-4 Jahre verjüngen, sonst blüht sie weniger."),
 
     // --- 81-85 Farne -------------------------------------------------------
     grow("frauenhaarfarn", "Frauenhaarfarn", "Adiantum capillus-veneris", &["Adiantum", "Venushaarfarn", "Frauenhaar"], GrowthForm::Fern),
@@ -864,20 +864,20 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("geweihfarn", "Geweihfarn", "Platycerium bifurcatum", &["Platycerium", "Hirschgeweihfarn", "Geweihfarn"], GrowthForm::Fern)
         .with_interval(5),
     grow("nestfarn", "Nestfarn", "Asplenium nidus", &["Asplenium", "Vogelnestfarn", "Nestfarn"], GrowthForm::Fern),
-    grow("davallia", "Hasenpfotenfarn", "Davallia fejeensis", &["Davallia", "Kaninchenpfoetchenfarn"], GrowthForm::Fern)
+    grow("davallia", "Hasenpfotenfarn", "Davallia fejeensis", &["Davallia", "Kaninchenpfötchenfarn"], GrowthForm::Fern)
         .with_interval(5),
 
     // --- 86-95 Aroiden und Blattpflanzen -----------------------------------
     grow("philodendron", "Philodendron", "Philodendron hederaceum", &["Baumfreund", "Herzblatt-Philodendron", "Philodendron"], GrowthForm::Aroid),
     grow("dieffenbachie", "Dieffenbachie", "Dieffenbachia seguine", &["Dieffenbachia", "Schweigrohr", "Dieffenbachie"], GrowthForm::Aroid)
-        .with_notes("Dieffenbachie: hell-indirekt, gleichmaessig leicht feucht, im Winter seltener. Alle 4 Wochen schwach duengen. Blaetter gelegentlich abwischen. Der Milchsaft enthaelt Calciumoxalat und ist stark reizend/giftig - Handschuhe beim Schneiden, von Kindern und Haustieren fernhalten. Umtopfen: alle 2 Jahre im Fruehjahr, eine Groesse groesser, lockere Erde; nach dem Umtopfen eine Woche sparsam giessen."),
+        .with_notes("Dieffenbachie: hell-indirekt, gleichmäßig leicht feucht, im Winter seltener. Alle 4 Wochen schwach düngen. Blätter gelegentlich abwischen. Der Milchsaft enthält Calciumoxalat und ist stark reizend/giftig - Handschuhe beim Schneiden, von Kindern und Haustieren fernhalten. Umtopfen: alle 2 Jahre im Frühjahr, eine Größe größer, lockere Erde; nach dem Umtopfen eine Woche sparsam gießen."),
     grow("alocasia", "Alocasia", "Alocasia amazonica", &["Elefantenohr", "Pfeilblatt", "Alocasia"], GrowthForm::Aroid)
         .with_amount(300),
-    grow("aglaonema", "Kolbenfaden", "Aglaonema modestum", &["Aglaonema", "Zimmergruen", "Kolbenfaden"], GrowthForm::Foliage)
+    grow("aglaonema", "Kolbenfaden", "Aglaonema modestum", &["Aglaonema", "Zimmergrün", "Kolbenfaden"], GrowthForm::Foliage)
         .with_interval(9),
     grow("anthurium", "Flamingoblume", "Anthurium andraeanum", &["Anthurium", "Schweifblume", "Flamingoblume"], GrowthForm::Aroid)
         .with_water(WaterQuality::Filtered),
-    grow("caladium", "Buntwurz", "Caladium bicolor", &["Caladium", "Engelsfluegel", "Buntwurz"], GrowthForm::Foliage)
+    grow("caladium", "Buntwurz", "Caladium bicolor", &["Caladium", "Engelsflügel", "Buntwurz"], GrowthForm::Foliage)
         .with_interval(5),
     grow("fittonia", "Mosaikpflanze", "Fittonia albivenis", &["Fittonia", "Nervenpflanze", "Mosaikpflanze"], GrowthForm::Foliage)
         .with_interval(4)
@@ -885,7 +885,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("peperomia", "Zwergpfeffer", "Peperomia obtusifolia", &["Peperomia", "Peperomie", "Zwergpfeffer"], GrowthForm::Foliage)
         .with_interval(10)
         .with_amount(120),
-    grow("strelitzia", "Paradiesvogelblume", "Strelitzia nicolai", &["Strelitzie", "Weisse Paradiesvogelblume", "Strelitzia"], GrowthForm::Foliage)
+    grow("strelitzia", "Paradiesvogelblume", "Strelitzia nicolai", &["Strelitzie", "Weiße Paradiesvogelblume", "Strelitzia"], GrowthForm::Foliage)
         .with_interval(9)
         .with_amount(500)
         .with_light(LightLevel::Bright),
@@ -893,7 +893,7 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(7)
         .with_light(LightLevel::Bright),
 
-    // --- 96-100 Gehoelze und Sonstige --------------------------------------
+    // --- 96-100 Gehölze und Sonstige --------------------------------------
     grow("yucca", "Yucca", "Yucca elephantipes", &["Palmlilie", "Riesenpalmlilie", "Yucca"], GrowthForm::Woody)
         .with_interval(14)
         .with_amount(250)
@@ -903,7 +903,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("schefflera", "Strahlenaralie", "Schefflera arboricola", &["Schefflera", "Zimmeraralie", "Strahlenaralie"], GrowthForm::Woody),
     grow("zimmertanne", "Zimmertanne", "Araucaria heterophylla", &["Araucaria", "Norfolktanne", "Zimmertanne"], GrowthForm::Woody)
         .with_light(LightLevel::Indirect),
-    grow("hibiskus", "Roseneibisch", "Hibiscus rosa-sinensis", &["Hibiscus", "Chinaroeschen", "Roseneibisch"], GrowthForm::Woody)
+    grow("hibiskus", "Roseneibisch", "Hibiscus rosa-sinensis", &["Hibiscus", "Chinaröschen", "Roseneibisch"], GrowthForm::Woody)
         .with_interval(4)
         .with_fert(Some(14))
         .with_light(LightLevel::Direct),
@@ -1181,10 +1181,16 @@ pub fn suggest(query: &str) -> Vec<&'static SpeciesCare> {
 
 /// Country/climate context. Country is an ISO 3166-1 alpha-2 code supplied by
 /// the platform locale (no GPS permission needed), month is 1-12.
+///
+/// `air_conditioned` models an indoor plant in a cooled room: summer heat no
+/// longer shortens the interval, so only the light-driven seasonal profile
+/// (summer/winter multipliers) changes the recommendation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Climate {
     pub country: String,
     pub month: u32,
+    #[serde(default)]
+    pub air_conditioned: bool,
 }
 
 const SOUTHERN: &[&str] = &[
@@ -1206,6 +1212,20 @@ impl Climate {
         Self {
             country: country.into().to_uppercase(),
             month: month.clamp(1, 12),
+            air_conditioned: false,
+        }
+    }
+
+    /// Climate for a room with air conditioning (constant temperature).
+    pub fn with_air_conditioning(
+        country: impl Into<String>,
+        month: u32,
+        air_conditioned: bool,
+    ) -> Self {
+        Self {
+            country: country.into().to_uppercase(),
+            month: month.clamp(1, 12),
+            air_conditioned,
         }
     }
 
@@ -1233,7 +1253,12 @@ impl Climate {
     }
 
     /// How strongly heat shortens the interval, per climate band.
+    /// In an air-conditioned room the temperature is roughly constant, so the
+    /// heat term is zero and only the seasonal (light-driven) profile remains.
     pub fn heat_amplitude(&self) -> f64 {
+        if self.air_conditioned {
+            return 0.0;
+        }
         match self.band() {
             ClimateBand::Temperate => 0.25,
             ClimateBand::Arid => 0.30,
@@ -1543,7 +1568,7 @@ mod tests {
                 care.key
             );
             assert!(
-                !english.health_signs.contains("Staunaesse"),
+                !english.health_signs.contains("Staunässe"),
                 "{} still has German health signs",
                 care.key
             );
@@ -1616,7 +1641,7 @@ mod tests {
                         care.key
                     );
                     assert!(
-                        !text.health_signs.contains("Staunaesse"),
+                        !text.health_signs.contains("Staunässe"),
                         "{language:?} {}: German signs leaked",
                         care.key
                     );

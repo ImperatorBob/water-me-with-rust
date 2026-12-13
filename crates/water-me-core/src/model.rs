@@ -271,6 +271,10 @@ pub struct Settings {
     /// ISO 3166-1 alpha-2, aus der Geraete-Locale (kein GPS noetig).
     #[serde(default)]
     pub country: Option<String>,
+    /// Klimatisierter Raum: Hitze verkuerzt das Intervall nicht, nur das
+    /// lichtgetriebene Saisonprofil bleibt wirksam.
+    #[serde(default)]
+    pub air_conditioned: bool,
 }
 
 impl Default for Settings {
@@ -282,6 +286,7 @@ impl Default for Settings {
             preferred_provider: Some("local".to_string()),
             last_sync_at: None,
             country: None,
+            air_conditioned: false,
         }
     }
 }

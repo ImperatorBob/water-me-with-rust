@@ -65,4 +65,12 @@
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_version">Версия %1$s</string>
+    <string name="action_edit">Редактировать</string>
+    <string name="action_delete">Удалить</string>
+    <string name="dialog_edit_title">Редактировать растение</string>
+    <string name="delete_confirm">Удалить растение? Оно будет архивировано и останется в резервных копиях.</string>
+    <string name="settings_country_auto">Автоматически (устройство)</string>
+    <string name="settings_air_conditioned">Кондиционирование</string>
+    <string name="settings_air_conditioned_hint">Прохладные комнаты: жара не сокращает интервал; остаются только свет и сезон.</string>
+    <string name="oauth_not_configured">Для подключения к облаку нужен собственный идентификатор клиента OAuth (см. README).</string>
 </resources>

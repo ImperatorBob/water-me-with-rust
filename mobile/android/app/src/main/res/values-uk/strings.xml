@@ -65,4 +65,12 @@
     <string name="settings_notifications">Сповіщення</string>
     <string name="settings_about">Про застосунок</string>
     <string name="settings_version">Версія %1$s</string>
+    <string name="action_edit">Редагувати</string>
+    <string name="action_delete">Видалити</string>
+    <string name="dialog_edit_title">Редагувати рослину</string>
+    <string name="delete_confirm">Видалити рослину? Її буде заархівовано і вона залишиться в резервних копіях.</string>
+    <string name="settings_country_auto">Автоматично (пристрій)</string>
+    <string name="settings_air_conditioned">Кондиціонування</string>
+    <string name="settings_air_conditioned_hint">Прохолодні кімнати: спека не скорочує інтервал; залишаються лише світло й пора року.</string>
+    <string name="oauth_not_configured">Для підключення до хмари потрібен власний ідентифікатор клієнта OAuth (див. README).</string>
 </resources>

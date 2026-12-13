@@ -65,4 +65,12 @@
     <string name="settings_notifications">알림</string>
     <string name="settings_about">앱 정보</string>
     <string name="settings_version">버전 %1$s</string>
+    <string name="action_edit">편집</string>
+    <string name="action_delete">삭제</string>
+    <string name="dialog_edit_title">식물 편집</string>
+    <string name="delete_confirm">식물을 삭제할까요? 보관 처리되며 백업에 남습니다.</string>
+    <string name="settings_country_auto">자동 (기기)</string>
+    <string name="settings_air_conditioned">에어컨</string>
+    <string name="settings_air_conditioned_hint">서늘한 방에서는 더위가 간격을 줄이지 않습니다. 빛과 계절만 반영됩니다.</string>
+    <string name="oauth_not_configured">클라우드 연결에는 자체 OAuth 클라이언트 ID가 필요합니다(README 참조).</string>
 </resources>
