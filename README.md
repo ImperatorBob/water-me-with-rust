@@ -31,7 +31,8 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Arten-Katalog, Autofill, Land + Monat, Dünge-Erinnerung, Foto beim Anlegen | ✅ |
 | Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
 | 25 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
-| Saisonale Profile, weitere Arten, Play-Store-Listing | ⏳ offen |
+| 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
+| Weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
 
@@ -95,10 +96,13 @@ Beim Hinzufügen einer Pflanze schlägt die App **25 Arten** vor
 Düngeintervall, Wassermenge, Wasserqualität und Pflegehinweise** automatisch
 aus. **Land** (Geräte-Locale, kein GPS) und **Monat** fließen ein: auf der
 Südhalbkugel sind die Jahreszeiten invertiert, Hitze verkürzt das Intervall.
-Alle Werte bleiben editierbar. **Umtopfen** steckt als Hinweis in den
-Pflegehinweisen (kein eigenes Erinnerungs-Feature). Das eigene Pflanzenfoto
-wird **direkt beim Anlegen** aufgenommen (`TakePicture` + `FileProvider`),
-nicht erst danach.
+Jede Pflanze hat ein **eigenes 4-Jahreszeiten-Profil** (Frühling/Sommer/
+Herbst/Winter) und ein stabiles **Basisintervall**; das effektive Intervall
+wird bei App-Start, Monatswechsel und **Landeswechsel** automatisch neu
+berechnet (Schema-v2-Migration für Bestandsdaten). Alle Werte bleiben
+editierbar. **Umtopfen** steckt als Hinweis in den Pflegehinweisen (kein
+eigenes Erinnerungs-Feature). Das eigene Pflanzenfoto wird **direkt beim
+Anlegen** aufgenommen (`TakePicture` + `FileProvider`), nicht erst danach.
 
 Die Datenbasis mit Quellen steht in
 [`docs/PLANT_CARE_RESEARCH.md`](docs/PLANT_CARE_RESEARCH.md) — u.a. RHS,

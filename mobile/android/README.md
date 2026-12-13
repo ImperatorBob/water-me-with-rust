@@ -105,4 +105,6 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
 | Umtopfen als Hinweis in den Pflegehinweisen | ✅ (kein eigenes Feature) |
 | Katalog auf 25 Arten erweitert | ✅ |
-| Saisonale Profile, weitere Arten (Philodendron, Alocasia …) | ⏳ offen |
+| 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
+| Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
+| Weitere Arten (Philodendron, Alocasia …) | ⏳ offen |

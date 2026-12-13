@@ -17,7 +17,7 @@ use water_me_core::backup::{self, BackupBundle};
 use water_me_core::catalog::{self, Climate};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
 use water_me_core::model::{
-    LightLevel, Plant, Season, SeasonalFactor, SpeciesProfile, WateringEvent, WateringSchedule,
+    LightLevel, Plant, Season, SpeciesProfile, WateringEvent, WateringSchedule,
 };
 use water_me_core::store::Store;
 use water_me_core::sync::SyncEngine;
@@ -160,6 +160,7 @@ impl WaterMeApp {
             store.settings().map_err(err)?.country.unwrap_or_default(),
             chrono::Utc::now().month(),
         );
+        let month = chrono::Utc::now().month();
         let mut plant = Plant::new(&name);
         plant.room = room.unwrap_or_default();
         plant.photo_path = photo_path;
@@ -169,21 +170,10 @@ impl WaterMeApp {
                 Some(care) => {
                     plant.species_key = Some(care.key.to_string());
                     plant.species_display = care.display_name.to_string();
-                    plant.schedule.interval_days = (care.watering_interval_days as f64
-                        * climate.heat_factor())
-                    .round()
-                    .max(1.0) as u32;
+                    // The four-season profile is the plant's own copy.
+                    plant.schedule.seasonal_factors = catalog::full_seasonal_factors(care);
+                    plant.schedule.base_interval_days = Some(care.watering_interval_days);
                     plant.schedule.amount_ml = care.amount_ml;
-                    plant.schedule.seasonal_factors = vec![
-                        SeasonalFactor {
-                            season: Season::Summer,
-                            interval_multiplier: care.summer_multiplier,
-                        },
-                        SeasonalFactor {
-                            season: Season::Winter,
-                            interval_multiplier: care.winter_multiplier,
-                        },
-                    ];
                     plant.fertilizer_interval_days = care.fertilizer_interval_days;
                     plant.care_notes = care.care_notes.to_string();
                     plant.water_quality = care.water_quality;
@@ -192,7 +182,7 @@ impl WaterMeApp {
             }
         }
         if let Some(days) = interval_days {
-            plant.schedule.interval_days = days;
+            plant.schedule.base_interval_days = Some(days);
         }
         if let Some(ml) = amount_ml {
             plant.schedule.amount_ml = ml;
@@ -203,6 +193,9 @@ impl WaterMeApp {
         if let Some(notes) = care_notes {
             plant.care_notes = notes;
         }
+        // `interval_days` is the derived, climate-adjusted value; the stable
+        // base lives in `base_interval_days` and is recalculated monthly.
+        plant.schedule.interval_days = climate.effective_days(&plant.schedule, month);
         store.upsert_plant(&plant).map_err(err)?;
         to_json(&plant)
     }
@@ -222,6 +215,10 @@ impl WaterMeApp {
                     "watering_interval_days": care.watering_interval_days,
                     "amount_ml": care.amount_ml,
                     "recommended_interval_days": climate.effective_interval(care),
+                    "spring_days": climate.season_days(care, Season::Spring),
+                    "summer_days": climate.season_days(care, Season::Summer),
+                    "autumn_days": climate.season_days(care, Season::Autumn),
+                    "winter_days": climate.season_days(care, Season::Winter),
                     "fertilizer_interval_days": care.fertilizer_interval_days,
                     "water_quality": format!("{:?}", care.water_quality).to_lowercase(),
                     "care_notes": care.care_notes,
@@ -252,16 +249,27 @@ impl WaterMeApp {
         to_json(&list)
     }
 
-    /// Store the device country (ISO 3166-1 alpha-2) for season/heat logic.
+    /// Store the device country (ISO 3166-1 alpha-2) and immediately
+    /// recalculate every plant's effective interval (country change).
     pub fn configure_climate(&self, country: String) -> FfiResult<String> {
         let store = self.lock()?;
         let mut settings = store.settings().map_err(err)?;
         settings.country = Some(country.to_uppercase());
         store.set_settings(&settings).map_err(err)?;
+        let recalculated = store.refresh_schedules(chrono::Utc::now()).map_err(err)?;
         to_json(&serde_json::json!({
             "country": settings.country,
-            "month": chrono::Utc::now().month()
+            "month": chrono::Utc::now().month(),
+            "recalculated": recalculated
         }))
+    }
+
+    /// Recalculate all plant intervals for the current country + month.
+    /// Call this on app resume to cover month rollovers.
+    pub fn refresh_schedules(&self) -> FfiResult<String> {
+        let store = self.lock()?;
+        let changed = store.refresh_schedules(chrono::Utc::now()).map_err(err)?;
+        to_json(&serde_json::json!({ "recalculated": changed }))
     }
 
     pub fn plant_show(&self, needle: String) -> FfiResult<String> {
@@ -434,6 +442,10 @@ impl WaterMeApp {
     pub fn stats(&self) -> FfiResult<String> {
         let store = self.lock()?;
         let settings = store.settings().map_err(err)?;
+        let climate = Climate::new(
+            settings.country.clone().unwrap_or_default(),
+            chrono::Utc::now().month(),
+        );
         to_json(&serde_json::json!({
             "plants": store.plants(false).map_err(err)?.len(),
             "events": store.all_events().map_err(err)?.len(),
@@ -442,6 +454,8 @@ impl WaterMeApp {
             "fertilizer_due": store.fertilizer_due(chrono::Utc::now()).map_err(err)?.len(),
             "country": settings.country,
             "month": chrono::Utc::now().month(),
+            "season": format!("{:?}", climate.season()).to_lowercase(),
+            "heat_factor": climate.heat_factor(),
             "device_id": settings.device_id,
             "last_sync_at": settings.last_sync_at,
             "schema_version": store.schema_version(),
@@ -466,21 +480,18 @@ impl WaterMeApp {
             if let Some(care) = catalog::find(key) {
                 plant.species_key = Some(care.key.to_string());
                 plant.species_display = care.display_name.to_string();
-                plant.schedule.interval_days = care.watering_interval_days;
+                plant.schedule.base_interval_days = Some(care.watering_interval_days);
                 plant.schedule.amount_ml = care.amount_ml;
-                plant.schedule.seasonal_factors = vec![
-                    SeasonalFactor {
-                        season: Season::Summer,
-                        interval_multiplier: care.summer_multiplier,
-                    },
-                    SeasonalFactor {
-                        season: Season::Winter,
-                        interval_multiplier: care.winter_multiplier,
-                    },
-                ];
+                plant.schedule.seasonal_factors = catalog::full_seasonal_factors(care);
                 plant.fertilizer_interval_days = care.fertilizer_interval_days;
                 plant.care_notes = care.care_notes.to_string();
                 plant.water_quality = care.water_quality;
+                let climate = Climate::new(
+                    store.settings().map_err(err)?.country.unwrap_or_default(),
+                    chrono::Utc::now().month(),
+                );
+                plant.schedule.interval_days =
+                    climate.effective_days(&plant.schedule, chrono::Utc::now().month());
             }
             store.upsert_plant(&plant).map_err(err)?;
             let mut event = WateringEvent::new(plant.id, plant.schedule.amount_ml);
@@ -649,11 +660,56 @@ mod tests {
         assert_eq!(plant["photo_path"], "/photos/1.jpg");
         assert!(plant["fertilizer_interval_days"].as_u64().is_some());
         assert!(plant["care_notes"].as_str().unwrap().len() > 40);
+        assert_eq!(
+            plant["schedule"]["base_interval_days"].as_u64().unwrap(),
+            21,
+            "the stable base comes from the catalogue"
+        );
+        assert_eq!(
+            plant["schedule"]["seasonal_factors"]
+                .as_array()
+                .unwrap()
+                .len(),
+            4
+        );
 
         let suggestions: serde_json::Value =
             serde_json::from_str(&app.species_suggest("bogen".into()).unwrap()).unwrap();
         assert_eq!(suggestions.as_array().unwrap().len(), 1);
         assert_eq!(suggestions[0]["key"], "sansevieria");
+    }
+
+    #[test]
+    fn climate_change_recalculates_plants_over_ffi() {
+        let app = WaterMeApp::in_memory().unwrap();
+        app.plant_add(
+            "Monstera".into(),
+            Some("monstera".into()),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        let before: serde_json::Value =
+            serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
+        let de_days = before[0]["schedule"]["interval_days"].as_u64().unwrap();
+
+        let config: serde_json::Value =
+            serde_json::from_str(&app.configure_climate("AU".into()).unwrap()).unwrap();
+        assert_eq!(config["country"], "AU");
+        assert!(config["recalculated"].as_u64().unwrap() >= 1);
+        let after: serde_json::Value =
+            serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
+        let au_days = after[0]["schedule"]["interval_days"].as_u64().unwrap();
+        assert_ne!(de_days, au_days, "country change must update stored plans");
+
+        // A second refresh with unchanged country/month is a no-op.
+        let again: serde_json::Value =
+            serde_json::from_str(&app.refresh_schedules().unwrap()).unwrap();
+        assert_eq!(again["recalculated"], 0);
     }
 
     #[test]

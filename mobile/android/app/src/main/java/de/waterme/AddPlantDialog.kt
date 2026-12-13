@@ -105,14 +105,20 @@ fun AddPlantDialog(
                 for (i in 0 until catalog.length()) {
                     val entry = catalog.getJSONObject(i)
                     if (entry.optString("key") != key) continue
-                    interval = entry.optInt("recommended_interval_days").toString()
+                    // Das Feld ist das stabile BASISINTERVALL; Land+Monat
+                    // werden jeden Monat automatisch neu berechnet.
+                    interval = entry.optInt("watering_interval_days").toString()
                     amount = entry.optInt("amount_ml").toString()
                     val fert = entry.optInt("fertilizer_interval_days", 0)
                     fertilizer = if (fert > 0) fert.toString() else ""
                     careNotes = entry.optString("care_notes")
                     climateInfo = "$country · Monat $month · ${entry.optString("season")} " +
-                        "· empfohlen ${entry.optInt("recommended_interval_days")} Tage " +
-                        "· ${entry.optString("water_quality")} Wasser"
+                        "· aktuell ${entry.optInt("recommended_interval_days")} Tage " +
+                        "· ${entry.optString("water_quality")} Wasser\n" +
+                        "Saisonprofil: Frühling ${entry.optInt("spring_days")} · " +
+                        "Sommer ${entry.optInt("summer_days")} · " +
+                        "Herbst ${entry.optInt("autumn_days")} · " +
+                        "Winter ${entry.optInt("winter_days")} Tage"
                     break
                 }
             } catch (e: Exception) {
@@ -169,7 +175,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = interval,
                     onValueChange = { interval = it },
-                    label = { Text("Gießintervall (Tage)") },
+                    label = { Text("Gießintervall Basis (Tage) — Klima passt es an") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )

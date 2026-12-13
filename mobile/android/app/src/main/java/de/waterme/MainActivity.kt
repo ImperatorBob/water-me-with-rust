@@ -35,6 +35,16 @@ class MainActivity : ComponentActivity() {
         )
         repo = WaterMeRepository(filesDir.resolve("water-me.db").absolutePath)
 
+        // Country + month recalculation on every app start. `configureClimate`
+        // stores the locale country and refreshes all plant schedules at once.
+        lifecycleScope.launch {
+            try {
+                repo.configureClimate(deviceCountry(this@MainActivity))
+            } catch (e: Exception) {
+                Log.w(TAG, "climate setup: ${e.message}")
+            }
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
@@ -52,6 +62,18 @@ class MainActivity : ComponentActivity() {
                     month = currentMonth(),
                     onConnect = { oauthFlow.start("google-drive") },
                 )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Month rollover while the app is running.
+        lifecycleScope.launch {
+            try {
+                repo.refreshSchedules()
+            } catch (e: Exception) {
+                Log.w(TAG, "schedule refresh: ${e.message}")
             }
         }
     }

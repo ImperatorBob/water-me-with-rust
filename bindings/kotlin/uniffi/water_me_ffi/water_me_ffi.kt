@@ -769,6 +769,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_show(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_species_add(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_species_catalog(
@@ -847,6 +849,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_list(`ptr`: Long,`includeArchived`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_show(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_refresh_schedules(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_species_add(`ptr`: Long,`key`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`intervalDays`: Int,`amountMl`: Int,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1016,7 +1020,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore() and 0xFFFF) != 61195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 56081) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 37987) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_demo() and 0xFFFF) != 5399) {
@@ -1041,6 +1045,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_show() and 0xFFFF) != 36189) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules() and 0xFFFF) != 7658) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_add() and 0xFFFF) != 18587) {
@@ -1454,7 +1461,8 @@ public interface WaterMeAppInterface {
     fun `cloudRestore`(`provider`: kotlin.String, `token`: kotlin.String?): kotlin.String
     
     /**
-     * Store the device country (ISO 3166-1 alpha-2) for season/heat logic.
+     * Store the device country (ISO 3166-1 alpha-2) and immediately
+     * recalculate every plant's effective interval (country change).
      */
     fun `configureClimate`(`country`: kotlin.String): kotlin.String
     
@@ -1485,6 +1493,12 @@ public interface WaterMeAppInterface {
     fun `plantList`(`includeArchived`: kotlin.Boolean): kotlin.String
     
     fun `plantShow`(`needle`: kotlin.String): kotlin.String
+    
+    /**
+     * Recalculate all plant intervals for the current country + month.
+     * Call this on app resume to cover month rollovers.
+     */
+    fun `refreshSchedules`(): kotlin.String
     
     fun `speciesAdd`(`key`: kotlin.String, `name`: kotlin.String, `intervalDays`: kotlin.UInt, `amountMl`: kotlin.UInt, `notes`: kotlin.String?): kotlin.String
     
@@ -1735,7 +1749,8 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
-     * Store the device country (ISO 3166-1 alpha-2) for season/heat logic.
+     * Store the device country (ISO 3166-1 alpha-2) and immediately
+     * recalculate every plant's effective interval (country change).
      */
     @Throws(WaterMeException::class)override fun `configureClimate`(`country`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -1884,6 +1899,24 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Recalculate all plant intervals for the current country + month.
+     * Call this on app resume to cover month rollovers.
+     */
+    @Throws(WaterMeException::class)override fun `refreshSchedules`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_refresh_schedules(
+        it,
+        _status)
 }
     }
     )

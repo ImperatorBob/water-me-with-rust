@@ -183,5 +183,8 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
       Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat, Dünge-Erinnerung
       — siehe `docs/PLANT_CARE_RESEARCH.md`
 - [x] Katalog auf 25 Arten erweitert; Umtopfen als Hinweis in den Pflegehinweisen
-- [ ] Saisonale Profile pro Pflanze, weitere Arten (Philodendron, Alocasia …)
+- [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
+      automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
+- [ ] Saisonale Profile mit Topfgröße/Substrat, weitere Arten
+      (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

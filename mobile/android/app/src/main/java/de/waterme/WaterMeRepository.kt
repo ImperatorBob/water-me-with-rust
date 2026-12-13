@@ -52,6 +52,10 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun configureClimate(country: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.configureClimate(country)) }
 
+    /** Monatliche Neuberechnung nach Monats-/Landeswechsel. */
+    suspend fun refreshSchedules(): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.refreshSchedules()) }
+
     suspend fun speciesCatalog(country: String, month: Int): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.speciesCatalog(country, month.toUInt())) }
 

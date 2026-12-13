@@ -19,6 +19,12 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
   Klima (Land/Monat/Hemisphäre); Quellen in `docs/PLANT_CARE_RESEARCH.md`.
 - Arten-/Klimadaten nie raten: Änderungen an Pflegewerten gehören in `catalog.rs`
   UND in die Recherche-Doku (mit Quelle). Alle Werte sind in der UI überschreibbar.
+- `WateringSchedule.base_interval_days` ist die stabile, nutzer-/artgewählte
+  Basis; `interval_days` ist abgeleitet und wird von `Store::refresh_schedules`
+  bei Monats-/Landeswechsel neu geschrieben. Neue Pflanzen IMMER beides setzen
+  (4 `seasonal_factors` via `catalog::full_seasonal_factors`). Schema-Änderung
+  = `SCHEMA_VERSION` erhöhen + Migration in `Store::migrate`.
+  `refresh_schedules` darf `updated_at` nicht antasten (kein Sync-Churn).
 - `crates/water-me-core/src/remote.rs` — 6 Provider (Drive, Dropbox, OneDrive,
   WebDAV, S3/SigV4), alle über `HttpTransport` offline testbar.
 - `crates/water-me-ffi` — UniFFI-Fassade (`WaterMeApp` + OAuth-Funktionen), JSON-API für Kotlin.

@@ -6,9 +6,9 @@ use chrono::{DateTime, Datelike, Duration, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 
-/// Bump this whenever the SQL schema changes and add an ordered migration in
-/// [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 1;
+/// Bump this whenever the SQL schema / plant shape changes and add an ordered
+/// migration in [`Store::migrate`].
+pub const SCHEMA_VERSION: u32 = 2;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -88,8 +88,34 @@ impl Store {
             .get_meta("schema_version")?
             .and_then(|s| s.parse::<u32>().ok())
             .unwrap_or(0);
+
+        // v2: give every existing plant a four-season profile and a stable
+        // base interval. Derived from the catalogue, user-added plants keep
+        // their stored interval as base.
+        if version < 2 {
+            let now = Utc::now();
+            let climate = crate::catalog::Climate::new(
+                self.settings()?.country.unwrap_or_default(),
+                now.month(),
+            );
+            for mut plant in self.plants(true)? {
+                if plant.schedule.base_interval_days.is_some() {
+                    continue;
+                }
+                let care = plant.species_key.as_deref().and_then(crate::catalog::find);
+                let base = care
+                    .map(|entry| entry.watering_interval_days)
+                    .unwrap_or(plant.schedule.interval_days);
+                if let Some(entry) = care {
+                    plant.schedule.seasonal_factors = crate::catalog::full_seasonal_factors(entry);
+                }
+                plant.schedule.base_interval_days = Some(base);
+                plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
+                self.upsert_plant(&plant)?;
+            }
+            self.set_meta("schema_version", "2")?;
+        }
         if version < SCHEMA_VERSION {
-            // Ordered migrations belong here, one per version step.
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
         }
 
@@ -103,7 +129,32 @@ impl Store {
             }
             self.set_meta("catalog_version", &expected)?;
         }
+
+        // Monthly recalculation on every open (app start): a new month or a
+        // changed country updates the effective interval of every plant.
+        self.refresh_schedules(Utc::now())?;
         Ok(())
+    }
+
+    /// Recompute `interval_days` from each plant's seasonal profile for the
+    /// current country + month. Returns the number of changed plants. Does not
+    /// touch `updated_at` (derived data, no sync churn).
+    pub fn refresh_schedules(&self, now: DateTime<Utc>) -> Result<usize> {
+        let climate =
+            crate::catalog::Climate::new(self.settings()?.country.unwrap_or_default(), now.month());
+        let mut changed = 0usize;
+        for mut plant in self.plants(true)? {
+            if plant.schedule.base_interval_days.is_none() {
+                continue; // legacy plant without a profile
+            }
+            let effective = climate.effective_days(&plant.schedule, now.month());
+            if plant.schedule.interval_days != effective {
+                plant.schedule.interval_days = effective;
+                self.upsert_plant(&plant)?;
+                changed += 1;
+            }
+        }
+        Ok(changed)
     }
 
     fn get_meta(&self, key: &str) -> Result<Option<String>> {
@@ -337,15 +388,17 @@ impl Store {
     }
 
     /// Plants whose next watering date has passed, sorted by due date.
-    /// The season is derived from the configured country (hemisphere).
+    /// The interval is recomputed from the plant's seasonal profile for the
+    /// configured country + current month, so a country change takes effect
+    /// immediately.
     pub fn due(&self, now: DateTime<Utc>) -> Result<Vec<DuePlant>> {
-        let hemisphere =
-            crate::catalog::Climate::new(self.settings()?.country.unwrap_or_default(), now.month())
-                .hemisphere();
+        let climate =
+            crate::catalog::Climate::new(self.settings()?.country.unwrap_or_default(), now.month());
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             let last = self.last_watered(plant.id)?;
-            let due_at = plant.schedule.next_due_in(last, now, hemisphere);
+            let days = i64::from(climate.effective_days(&plant.schedule, now.month()));
+            let due_at = last.map(|t| t + Duration::days(days)).unwrap_or(now);
             if due_at <= now {
                 out.push(DuePlant {
                     days_overdue: (now - due_at).num_days().max(0),
@@ -522,10 +575,19 @@ mod tests {
     fn due_respects_the_configured_hemisphere() {
         let store = Store::in_memory().unwrap();
         let mut p = plant("Monstera", 10);
+        p.schedule.base_interval_days = Some(10);
         p.schedule.seasonal_factors = vec![
+            crate::model::SeasonalFactor {
+                season: crate::model::Season::Spring,
+                interval_multiplier: 0.75,
+            },
             crate::model::SeasonalFactor {
                 season: crate::model::Season::Summer,
                 interval_multiplier: 0.5,
+            },
+            crate::model::SeasonalFactor {
+                season: crate::model::Season::Autumn,
+                interval_multiplier: 1.5,
             },
             crate::model::SeasonalFactor {
                 season: crate::model::Season::Winter,
@@ -548,6 +610,69 @@ mod tests {
         store.set_settings(&settings).unwrap();
         let south_due = store.due(jan).unwrap().len();
         assert_ne!(north_due, south_due, "hemisphere changes the season factor");
+    }
+
+    #[test]
+    fn country_change_and_month_change_recalculate_schedules() {
+        let store = Store::in_memory().unwrap();
+        let care = crate::catalog::find("monstera").unwrap();
+        let mut p = plant("Monstera", care.watering_interval_days);
+        p.species_key = Some("monstera".to_string());
+        p.schedule.base_interval_days = Some(care.watering_interval_days);
+        p.schedule.seasonal_factors = crate::catalog::full_seasonal_factors(care);
+        store.upsert_plant(&p).unwrap();
+
+        let january = chrono::DateTime::parse_from_rfc3339("2026-01-15T12:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let july = chrono::DateTime::parse_from_rfc3339("2026-07-15T12:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let mut settings = store.settings().unwrap();
+
+        settings.country = Some("DE".to_string());
+        store.set_settings(&settings).unwrap();
+        assert!(store.refresh_schedules(january).unwrap() >= 1);
+        let de_winter = store.plants(false).unwrap()[0].schedule.interval_days;
+        store.refresh_schedules(july).unwrap();
+        let de_summer = store.plants(false).unwrap()[0].schedule.interval_days;
+        assert!(de_summer < de_winter, "month change changes the interval");
+
+        // Back to northern winter before switching hemispheres (DE July and
+        // AU January happen to produce the same summer value).
+        store.refresh_schedules(january).unwrap();
+        settings.country = Some("AU".to_string());
+        store.set_settings(&settings).unwrap();
+        let changed = store.refresh_schedules(january).unwrap();
+        assert_eq!(changed, 1, "country change must recalculate the plant");
+        let au_january = store.plants(false).unwrap()[0].schedule.interval_days;
+        assert!(
+            au_january < de_winter,
+            "same month, opposite hemisphere -> different interval"
+        );
+    }
+
+    #[test]
+    fn migration_v2_backfills_profiles_for_legacy_plants() {
+        let path = std::env::temp_dir().join(format!("water-me-v2-{}.db", uuid::Uuid::new_v4()));
+        {
+            let store = Store::open(&path).unwrap();
+            let mut legacy = plant("Bogenhanf", 21);
+            legacy.species_key = Some("sansevieria".to_string());
+            legacy.schedule.base_interval_days = None;
+            store.upsert_plant(&legacy).unwrap();
+            // Simulate a v1 database.
+            store.set_meta("schema_version", "1").unwrap();
+        }
+        {
+            let reopened = Store::open(&path).unwrap();
+            assert_eq!(reopened.schema_version(), 2);
+            let mut all = reopened.plants(false).unwrap();
+            let p = all.remove(0);
+            assert!(p.schedule.base_interval_days.is_some());
+            assert_eq!(p.schedule.seasonal_factors.len(), 4);
+        }
+        std::fs::remove_file(path).ok();
     }
 
     #[test]

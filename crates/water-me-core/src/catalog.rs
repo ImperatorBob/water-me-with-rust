@@ -8,7 +8,7 @@
 //! Country + month influence the recommendation: the hemisphere flips the
 //! seasons, and a monthly heat index shortens the interval when it is hot.
 
-use crate::model::{LightLevel, Season};
+use crate::model::{LightLevel, Season, SeasonalFactor, WateringSchedule};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -445,6 +445,36 @@ pub fn find(key: &str) -> Option<&'static SpeciesCare> {
     CATALOG.iter().find(|entry| entry.key == key)
 }
 
+/// Multiplier for one of the four seasons. Spring/autumn are derived as the
+/// midpoint between neutral (1.0) and the researched summer/winter extreme —
+/// a documented derivation, not a guessed value.
+pub fn season_multiplier(care: &SpeciesCare, season: Season) -> f64 {
+    match season {
+        Season::Spring => (1.0 + care.summer_multiplier) / 2.0,
+        Season::Summer => care.summer_multiplier,
+        Season::Autumn => (1.0 + care.winter_multiplier) / 2.0,
+        Season::Winter => care.winter_multiplier,
+    }
+}
+
+/// The plant's own seasonal profile: four explicit multipliers (previously the
+/// catalogue only stored summer/winter). Each plant stores its own copy, so a
+/// user override never changes other plants.
+pub fn full_seasonal_factors(care: &SpeciesCare) -> Vec<SeasonalFactor> {
+    [
+        Season::Spring,
+        Season::Summer,
+        Season::Autumn,
+        Season::Winter,
+    ]
+    .into_iter()
+    .map(|season| SeasonalFactor {
+        season,
+        interval_multiplier: season_multiplier(care, season),
+    })
+    .collect()
+}
+
 /// Prefix/substring suggestions over the display name, botanical name and
 /// aliases (case-insensitive). Used for the "add plant" autocomplete.
 pub fn suggest(query: &str) -> Vec<&'static SpeciesCare> {
@@ -526,49 +556,77 @@ impl Climate {
         Season::for_month_in(self.month, self.hemisphere())
     }
 
+    /// How strongly heat shortens the interval, per climate band.
+    pub fn heat_amplitude(&self) -> f64 {
+        match self.band() {
+            ClimateBand::Temperate => 0.25,
+            ClimateBand::Arid => 0.30,
+            ClimateBand::Tropical => 0.08,
+        }
+    }
+
     /// 0.0 (cool) .. 1.0 (hot). Peaks in the local summer.
     pub fn heat_index(&self) -> f64 {
-        let peak = match self.hemisphere() {
-            Hemisphere::North => 7.0,
-            Hemisphere::South => 1.0,
-        };
-        let amplitude = match self.band() {
-            ClimateBand::Temperate => 1.0,
-            ClimateBand::Arid => 1.15,
-            ClimateBand::Tropical => 0.25,
-        };
-        let wave = 0.5 + 0.5 * ((self.month as f64 - peak) * std::f64::consts::PI / 6.0).cos();
-        (wave * amplitude).clamp(0.0, 1.0)
+        self.heat_index_at(self.month)
     }
 
     /// Hot weather shortens the interval (water more often).
     pub fn heat_factor(&self) -> f64 {
-        let amplitude = match self.band() {
-            ClimateBand::Temperate => 0.25,
-            ClimateBand::Arid => 0.30,
-            ClimateBand::Tropical => 0.08,
-        };
-        1.0 - amplitude * self.heat_index()
+        1.0 - self.heat_amplitude() * self.heat_index()
     }
 
-    /// Interval for the current country + month, including season and heat.
+    pub fn season_at(&self, month: u32) -> Season {
+        Season::for_month_in(month, self.hemisphere())
+    }
+
+    fn heat_at(&self, month: u32) -> f64 {
+        1.0 - self.heat_amplitude() * self.heat_index_at(month)
+    }
+
+    /// Interval for the current country + month, including all four seasons
+    /// and heat (catalogue recommendation).
     pub fn effective_interval(&self, care: &SpeciesCare) -> u32 {
         self.effective_interval_at(care, self.month)
     }
 
     pub fn effective_interval_at(&self, care: &SpeciesCare, month: u32) -> u32 {
-        let season_factor = match Season::for_month_in(month, self.hemisphere()) {
-            Season::Summer => care.summer_multiplier,
-            Season::Winter => care.winter_multiplier,
-            _ => 1.0,
+        let factor = season_multiplier(care, self.season_at(month));
+        let days = care.watering_interval_days as f64 * factor * self.heat_at(month);
+        days.round().max(1.0) as u32
+    }
+
+    /// Representative month of a season in the local hemisphere.
+    fn representative_month(&self, season: Season) -> u32 {
+        let north = match season {
+            Season::Spring => 4,
+            Season::Summer => 7,
+            Season::Autumn => 10,
+            Season::Winter => 1,
         };
-        let heat = 1.0
-            - match self.band() {
-                ClimateBand::Temperate => 0.25,
-                ClimateBand::Arid => 0.30,
-                ClimateBand::Tropical => 0.08,
-            } * self.heat_index_at(month);
-        let days = care.watering_interval_days as f64 * season_factor * heat;
+        match self.hemisphere() {
+            Hemisphere::North => north,
+            Hemisphere::South => ((north + 5) % 12) + 1,
+        }
+    }
+
+    /// One value per season for the UI ("seasonal profile").
+    pub fn season_days(&self, care: &SpeciesCare, season: Season) -> u32 {
+        self.effective_interval_at(care, self.representative_month(season))
+    }
+
+    /// Effective interval for **one plant's own schedule** in a given month.
+    /// Plants without a stored base (legacy data) keep their flat interval.
+    pub fn effective_days(&self, schedule: &WateringSchedule, month: u32) -> u32 {
+        let Some(base) = schedule.base_interval_days else {
+            return schedule.interval_days;
+        };
+        let factor = schedule
+            .seasonal_factors
+            .iter()
+            .find(|item| item.season == self.season_at(month))
+            .map(|item| item.interval_multiplier)
+            .unwrap_or(1.0);
+        let days = base as f64 * factor * self.heat_at(month);
         days.round().max(1.0) as u32
     }
 
@@ -647,6 +705,57 @@ mod tests {
         let winter = de.effective_interval(find("monstera").unwrap());
         let summer = de.effective_interval_at(find("monstera").unwrap(), 7);
         assert!(summer < winter, "hot months need shorter intervals");
+    }
+
+    #[test]
+    fn four_season_profiles_are_per_plant_and_month_aware() {
+        let care = find("monstera").unwrap();
+        let factors = full_seasonal_factors(care);
+        assert_eq!(factors.len(), 4);
+        assert_eq!(factors[0].season, Season::Spring);
+        assert_eq!(factors[3].season, Season::Winter);
+        assert!(
+            factors[0].interval_multiplier > factors[1].interval_multiplier,
+            "spring should be a milder version of summer"
+        );
+        assert!(
+            factors[2].interval_multiplier < factors[3].interval_multiplier,
+            "autumn should be a milder version of winter"
+        );
+
+        let mut schedule = WateringSchedule {
+            interval_days: care.watering_interval_days,
+            base_interval_days: Some(care.watering_interval_days),
+            seasonal_factors: full_seasonal_factors(care),
+            ..WateringSchedule::default()
+        };
+        let de = Climate::new("DE", 12);
+        let winter = de.effective_days(&schedule, 12);
+        let summer = de.effective_days(&schedule, 7);
+        assert!(summer < winter, "summer needs a shorter interval");
+
+        // Country change (northern winter -> southern summer).
+        let au = Climate::new("AU", 1);
+        assert_eq!(au.season_at(1), Season::Summer);
+        assert!(au.effective_days(&schedule, 1) < de.effective_days(&schedule, 1));
+
+        // A per-plant override changes only this plant's base.
+        schedule.base_interval_days = Some(14);
+        assert!(de.effective_days(&schedule, 12) > winter);
+    }
+
+    #[test]
+    fn season_days_covers_all_seasons() {
+        let care = find("monstera").unwrap();
+        let de = Climate::new("DE", 6);
+        let days = [
+            de.season_days(care, Season::Spring),
+            de.season_days(care, Season::Summer),
+            de.season_days(care, Season::Autumn),
+            de.season_days(care, Season::Winter),
+        ];
+        assert!(days.iter().all(|value| *value >= 1));
+        assert!(days[1] < days[3], "summer < winter");
     }
 
     #[test]

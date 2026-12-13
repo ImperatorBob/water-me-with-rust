@@ -115,9 +115,34 @@ Ohne GPS und ohne Wetter-API (die App bleibt lokal und ohne Konto):
    `Intervall = Basis × Saisonfaktor × (1 − Amplitude × Hitzeindex)`,
    minimum 1 Tag.
 
-`Store::due()` verwendet dieselbe Hemisphären-Logik, damit die Fälligkeit
-übers Jahr konsistent bleibt. `speciesCatalog(country, month)` liefert die
-konkrete Empfehlung (`recommended_interval_days`) für die UI.
+`Store::due()` verwendet dieselbe Klima-Logik, damit die Fälligkeit übers Jahr
+konsistent bleibt. `speciesCatalog(country, month)` liefert die konkrete
+Empfehlung (`recommended_interval_days`) plus `spring_days` / `summer_days` /
+`autumn_days` / `winter_days` für die UI.
+
+## Saisonale Profile pro Pflanze & Neuberechnung
+
+Früher hatte jede Pflanze nur zwei Faktoren (Sommer/Winter) und ein beim
+Anlegen **eingefrorenes** `interval_days`. Jetzt:
+
+- **4-Jahreszeiten-Profil pro Pflanze**: `WateringSchedule.seasonal_factors`
+  enthält Frühling, Sommer, Herbst, Winter. Frühling/Herbst sind als Mittelwert
+  zwischen neutral (1,0) und dem recherchierten Sommer-/Winter-Extrem
+  abgeleitet — dokumentierte Herleitung, keine geratenen Werte. Jede Pflanze
+  speichert ihre **eigene Kopie**, ein Override wirkt nie auf andere Pflanzen.
+- **Stabiles Basisintervall**: `base_interval_days` ist der vom Nutzer bzw. der
+  Art gewählte Wert. `interval_days` ist dagegen das **abgeleitete** effektive
+  Intervall für Land + aktuellem Monat — die UI zeigt dieses.
+- **Automatische Neuberechnung**: `Store::refresh_schedules(now)` schreibt
+  `interval_days` neu, wenn sich Monat oder Land geändert haben. Es läuft bei
+  jedem `Store::open` (App-Start), in `configureClimate(country)`
+  (Landeswechsel) und per `refreshSchedules()`-FFI bei `onResume`
+  (Monatswechsel bei laufender App). `due()` rechnet zusätzlich immer live aus
+  dem Profil, selbst wenn noch nicht neu geschrieben wurde.
+- **Schema v2**: Bestandsdatenbanken erhalten beim Öffnen automatisch ein Profil
+  (aus dem Katalog, falls `species_key` bekannt, sonst aus dem gespeicherten
+  Intervall). `refresh_schedules` berührt `updated_at` **nicht** — abgeleitete
+  Daten sollen keine Sync-Konflikte erzeugen.
 
 ## bewusste Entscheidungen
 
@@ -142,5 +167,6 @@ konkrete Empfehlung (`recommended_interval_days`) für die UI.
   Yucca, Schefflera, Anthurium …) — gleiche Datenstruktur, neue
   `SpeciesCare`-Einträge; `catalog_version` verteilt sie automatisch
 - Echte Topfgröße / Substrat / Lichtmessung in die Intervallberechnung
-- Monatliche Neuberechnung bestehender Pflanzen, wenn das Land wechselt
+- Manuelles Umschalten des Landes in den Einstellungen (aktuell automatisch
+  aus der Geräte-Locale)
 - Live-Validierung der Intervalle mit echten Gießprotokollen

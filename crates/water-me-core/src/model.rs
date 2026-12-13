@@ -55,7 +55,12 @@ pub struct SeasonalFactor {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WateringSchedule {
+    /// Effective interval for the current country + month (recalculated).
     pub interval_days: u32,
+    /// Stable, user/species-chosen base. `None` for legacy plants without a
+    /// seasonal profile: they keep their flat interval.
+    #[serde(default)]
+    pub base_interval_days: Option<u32>,
     pub amount_ml: u32,
     /// Preferred local wall-clock time for reminders, `"HH:MM"`.
     pub preferred_time: String,
@@ -67,6 +72,7 @@ impl Default for WateringSchedule {
     fn default() -> Self {
         Self {
             interval_days: 7,
+            base_interval_days: None,
             amount_ml: 250,
             preferred_time: "08:00".to_string(),
             seasonal_factors: Vec::new(),
@@ -302,17 +308,9 @@ pub fn builtin_species() -> Vec<SpeciesProfile> {
             light: care.light,
             default_schedule: WateringSchedule {
                 interval_days: care.watering_interval_days,
+                base_interval_days: Some(care.watering_interval_days),
                 amount_ml: care.amount_ml,
-                seasonal_factors: vec![
-                    SeasonalFactor {
-                        season: Season::Summer,
-                        interval_multiplier: care.summer_multiplier,
-                    },
-                    SeasonalFactor {
-                        season: Season::Winter,
-                        interval_multiplier: care.winter_multiplier,
-                    },
-                ],
+                seasonal_factors: crate::catalog::full_seasonal_factors(care),
                 ..WateringSchedule::default()
             },
             builtin: true,

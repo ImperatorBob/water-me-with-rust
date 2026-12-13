@@ -107,4 +107,5 @@ Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 | Arten-Katalog, Autofill (Land + Monat), Foto beim Anlegen, Düngen | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
 | 25 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
-| Saisonale Profile, weitere Arten | ⏳ offen |
+| 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
+| Weitere Arten | ⏳ offen |
