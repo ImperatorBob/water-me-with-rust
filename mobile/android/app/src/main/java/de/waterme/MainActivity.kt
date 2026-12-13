@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         tokenStore = TokenStore(this)
         oauthFlow = OAuthFlow(
             context = this,
-            clientIds = mapOf("google-drive" to getString(R.string.oauth_client_id_google)),
+            clientIds = mapOf("google-drive" to BuildConfig.OAUTH_CLIENT_ID_GOOGLE),
             redirectUri = REDIRECT_URI,
         )
         repo = WaterMeRepository(filesDir.resolve("water-me.db").absolutePath)

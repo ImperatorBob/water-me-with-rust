@@ -28,9 +28,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                         val flow = OAuthFlow(
                             applicationContext,
                             mapOf(
-                                "google-drive" to applicationContext.getString(
-                                    R.string.oauth_client_id_google
-                                )
+                                "google-drive" to BuildConfig.OAUTH_CLIENT_ID_GOOGLE
                             ),
                             MainActivity.REDIRECT_URI,
                         )

@@ -22,6 +22,9 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          # The action's default "tools" package no longer exists upstream.
+          packages: 'platform-tools'
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses > /dev/null || true
@@ -36,6 +39,8 @@ jobs:
           ./scripts/build-android.sh
 
       - name: Build debug APK
+        env:
+          WATER_ME_GOOGLE_CLIENT_ID: ${{ secrets.WATER_ME_GOOGLE_CLIENT_ID }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > mobile/android/local.properties
           cd mobile/android

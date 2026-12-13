@@ -41,11 +41,23 @@ nicht kopiert.
 
 ## OAuth / Client-ID
 
-`app/src/main/res/values/strings.xml` enthält
-`REPLACE_WITH_GOOGLE_CLIENT_ID`. Vor dem ersten echten Drive-Sync durch die
-eigene OAuth-Client-ID ersetzen und `de.waterme:/oauth2redirect` in der
-Provider-Konsole registrieren. Ohne gültige ID funktioniert der lokale Sync
-(`provider = "local"`) trotzdem.
+Die Client-ID wird **nicht eingecheckt**. Sie kommt zur Build-Zeit aus einer
+Gradle-Property oder einer Umgebungsvariable in `BuildConfig`:
+
+```powershell
+$env:WATER_ME_GOOGLE_CLIENT_ID = "<deine-client-id>"
+./scripts/build-android-app.ps1
+
+# oder als Gradle-Property
+cd mobile/android
+gradlew.bat assembleDebug -PWATER_ME_GOOGLE_CLIENT_ID=<deine-client-id>
+```
+
+Ohne Angabe bleibt der Platzhalter `REPLACE_WITH_GOOGLE_CLIENT_ID`. Zusätzlich
+`de.waterme:/oauth2redirect` in der Provider-Konsole registrieren. Ohne
+gültige ID funktioniert der lokale Sync (`provider = "local"`) trotzdem.
+Der CI-Workflow liest die ID optional aus dem Secret
+`WATER_ME_GOOGLE_CLIENT_ID`.
 
 ## CI
 

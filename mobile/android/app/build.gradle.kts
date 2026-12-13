@@ -4,6 +4,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Never commit real OAuth credentials. Supply them via
+//   ./gradlew assembleDebug -PWATER_ME_GOOGLE_CLIENT_ID=...
+// or the WATER_ME_GOOGLE_CLIENT_ID environment variable.
+val oauthClientId: String =
+    (findProperty("WATER_ME_GOOGLE_CLIENT_ID") as? String)
+        ?: System.getenv("WATER_ME_GOOGLE_CLIENT_ID")
+        ?: "REPLACE_WITH_GOOGLE_CLIENT_ID"
+
 android {
     namespace = "de.waterme"
     compileSdk = 35
@@ -14,6 +22,11 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+
+        val escapedClientId = oauthClientId
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+        buildConfigField("String", "OAUTH_CLIENT_ID_GOOGLE", "\"$escapedClientId\"")
     }
 
     buildTypes {
@@ -33,6 +46,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     sourceSets {
