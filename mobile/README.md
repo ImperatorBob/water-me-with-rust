@@ -129,5 +129,7 @@ Bindings sind **vollständig implementiert und getestet**. Die Beispiel-App-
 Projekte unter `android/` und `swift/` sind **Templates**: Compose- und
 SwiftUI-Views, OAuth-Flow, Hinweise zu WorkManager/BGTaskScheduler. Sie
 enthalten noch kein fertiges Gradle-/Xcode-Projekt, keinen Token-Store und
-keinen Notification-Code — hier ist kein Android SDK, JDK oder Xcode
-installiert, um sie zu kompilieren.
+keinen Notification-Code. Die Android-Toolchain (JDK/SDK/NDK/Gradle) ist
+inzwischen projektlokal vorhanden und der Rust-Cross-Build ist verifiziert;
+Xcode fehlt hier weiterhin. Die Kotlin-/Swift-Templates selbst sind daher
+nach wie vor nicht kompiliert.
