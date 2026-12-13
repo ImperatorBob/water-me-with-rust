@@ -83,4 +83,11 @@
     <string name="settings_air_conditioned">Aire acondicionado</string>
     <string name="settings_air_conditioned_hint">Habitaciones frescas: el calor no acorta el intervalo; solo quedan la luz y la estación.</string>
     <string name="oauth_not_configured">La conexión en la nube necesita su propio ID de cliente OAuth (véase el README).</string>
+    <string name="label_last_fertilized">Último abonado</string>
+    <string name="hint_last_fertilized">Inicia el ciclo de abono en esta fecha.</string>
+    <string name="filter_all">Todas</string>
+    <string name="sort_default">Predeterminado</string>
+    <string name="sort_due">Vencimiento</string>
+    <string name="sort_interval_short">Intervalo ↑</string>
+    <string name="sort_interval_long">Intervalo ↓</string>
 </resources>

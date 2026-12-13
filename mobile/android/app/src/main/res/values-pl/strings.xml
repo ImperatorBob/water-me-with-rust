@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Klimatyzacja</string>
     <string name="settings_air_conditioned_hint">Chłodne pomieszczenia: upał nie skraca interwału; pozostają tylko światło i pora roku.</string>
     <string name="oauth_not_configured">Połączenie z chmurą wymaga własnego identyfikatora klienta OAuth (patrz README).</string>
+    <string name="label_last_fertilized">Ostatnie nawożenie</string>
+    <string name="hint_last_fertilized">Rozpoczyna cykl nawożenia od tej daty.</string>
+    <string name="filter_all">Wszystkie</string>
+    <string name="sort_default">Domyślne</string>
+    <string name="sort_due">Termin podlania</string>
+    <string name="sort_interval_short">Interwał ↑</string>
+    <string name="sort_interval_long">Interwał ↓</string>
 </resources>

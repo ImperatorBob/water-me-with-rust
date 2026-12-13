@@ -83,4 +83,11 @@
     <string name="settings_air_conditioned">Climatisation</string>
     <string name="settings_air_conditioned_hint">Pièces fraîches : la chaleur ne raccourcit pas cet intervalle ; seuls la lumière et la saison comptent.</string>
     <string name="oauth_not_configured">La connexion cloud requiert votre propre ID client OAuth (voir le README).</string>
+    <string name="label_last_fertilized">Dernière fertilisation</string>
+    <string name="hint_last_fertilized">Démarre le cycle de fertilisation à cette date.</string>
+    <string name="filter_all">Toutes</string>
+    <string name="sort_default">Par défaut</string>
+    <string name="sort_due">Échéance</string>
+    <string name="sort_interval_short">Intervalle ↑</string>
+    <string name="sort_interval_long">Intervalle ↓</string>
 </resources>

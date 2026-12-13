@@ -119,4 +119,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |
 | Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
+| „Zuletzt gedüngt", Überfällig rot, Zimmer-Filter + Sortier-Chips | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

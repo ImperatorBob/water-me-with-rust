@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Кондиционирование</string>
     <string name="settings_air_conditioned_hint">Прохладные комнаты: жара не сокращает интервал; остаются только свет и сезон.</string>
     <string name="oauth_not_configured">Для подключения к облаку нужен собственный идентификатор клиента OAuth (см. README).</string>
+    <string name="label_last_fertilized">Последняя подкормка</string>
+    <string name="hint_last_fertilized">Начинает цикл подкормки с этой даты.</string>
+    <string name="filter_all">Все</string>
+    <string name="sort_default">По умолчанию</string>
+    <string name="sort_due">Срок полива</string>
+    <string name="sort_interval_short">Интервал ↑</string>
+    <string name="sort_interval_long">Интервал ↓</string>
 </resources>

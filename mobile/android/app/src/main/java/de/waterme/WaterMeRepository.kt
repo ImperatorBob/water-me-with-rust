@@ -114,6 +114,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun configureAirConditioning(enabled: Boolean): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.configureAirConditioning(enabled)) }
 
+    /** Seed an initial "last fertilized" date for a just-created plant. */
+    suspend fun seedFertilization(needle: String, date: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantSeedFertilization(needle, date)) }
+
+    /** Due date + overdue days per plant (for red highlighting and sorting). */
+    suspend fun plantSchedule(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.plantSchedule()) }
+
     suspend fun fertilize(name: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.fertilize(name, null)) }
 

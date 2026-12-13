@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Кондиціонування</string>
     <string name="settings_air_conditioned_hint">Прохолодні кімнати: спека не скорочує інтервал; залишаються лише світло й пора року.</string>
     <string name="oauth_not_configured">Для підключення до хмари потрібен власний ідентифікатор клієнта OAuth (див. README).</string>
+    <string name="label_last_fertilized">Останнє підживлення</string>
+    <string name="hint_last_fertilized">Починає цикл підживлення з цієї дати.</string>
+    <string name="filter_all">Усі</string>
+    <string name="sort_default">За замовчуванням</string>
+    <string name="sort_due">Термін поливу</string>
+    <string name="sort_interval_short">Інтервал ↑</string>
+    <string name="sort_interval_long">Інтервал ↓</string>
 </resources>

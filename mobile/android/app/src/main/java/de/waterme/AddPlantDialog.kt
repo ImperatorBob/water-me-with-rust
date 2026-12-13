@@ -72,6 +72,8 @@ fun AddPlantDialog(
     val actionGallery = stringResource(R.string.action_gallery)
     val labelLastWatered = stringResource(R.string.label_last_watered)
     val hintLastWatered = stringResource(R.string.hint_last_watered)
+    val labelLastFertilized = stringResource(R.string.label_last_fertilized)
+    val hintLastFertilized = stringResource(R.string.hint_last_fertilized)
     val actionPickDate = stringResource(R.string.action_pick_date)
     val nameRequired = stringResource(R.string.error_name_required)
     val seasonSpring = stringResource(R.string.season_spring)
@@ -94,6 +96,7 @@ fun AddPlantDialog(
     var climateInfo by remember { mutableStateOf("") }
     var photoPath by remember { mutableStateOf<String?>(null) }
     var lastWateredAt by remember { mutableStateOf<String?>(null) }
+    var lastFertilizedAt by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf("") }
 
     // Absolute path of the file the camera is currently writing. A
@@ -153,12 +156,12 @@ fun AddPlantDialog(
         }
     }
 
-    fun showDatePicker() {
+    fun showDatePicker(onPicked: (String) -> Unit) {
         val cal = Calendar.getInstance()
         DatePickerDialog(
             context,
             { _, year, monthOfYear, dayOfMonth ->
-                lastWateredAt = "%04d-%02d-%02d".format(year, monthOfYear + 1, dayOfMonth)
+                onPicked("%04d-%02d-%02d".format(year, monthOfYear + 1, dayOfMonth))
             },
             cal.get(Calendar.YEAR),
             cal.get(Calendar.MONTH),
@@ -347,8 +350,23 @@ fun AddPlantDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(onClick = ::showDatePicker) {
+                TextButton(onClick = { showDatePicker { lastWateredAt = it } }) {
                     Text(lastWateredAt ?: actionPickDate)
+                }
+
+                // --- Last fertilization: seeds a separate append-only event
+                Text(
+                    labelLastFertilized,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Text(
+                    hintLastFertilized,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { showDatePicker { lastFertilizedAt = it } }) {
+                    Text(lastFertilizedAt ?: actionPickDate)
                 }
 
                 // --- Photo: explicit camera / gallery choice ---------------
@@ -393,7 +411,7 @@ fun AddPlantDialog(
                 }
                 scope.launch {
                     try {
-                        repo.addPlant(
+                        val created = repo.addPlant(
                             name = name.trim(),
                             speciesKey = selectedKey,
                             room = room.ifBlank { null },
@@ -404,6 +422,14 @@ fun AddPlantDialog(
                             careNotes = careNotes.ifBlank { null },
                             lastWateredAt = lastWateredAt,
                         )
+                        // Separate append-only event: a fertilizing record is
+                        // not a watering and must not reset the water cycle.
+                        if (lastFertilizedAt != null) {
+                            repo.seedFertilization(
+                                created.getString("id"),
+                                lastFertilizedAt!!,
+                            )
+                        }
                         onSaved()
                     } catch (e: Exception) {
                         error = context.getString(R.string.error_save, e.message ?: "")

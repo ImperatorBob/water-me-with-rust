@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">エアコン</string>
     <string name="settings_air_conditioned_hint">涼しい部屋では、暑さで間隔が短くなることはありません。光と季節のみが影響します。</string>
     <string name="oauth_not_configured">クラウド接続には独自の OAuth クライアント ID が必要です（README を参照）。</string>
+    <string name="label_last_fertilized">最後の施肥</string>
+    <string name="hint_last_fertilized">この日付から施肥周期が始まります。</string>
+    <string name="filter_all">すべて</string>
+    <string name="sort_default">既定</string>
+    <string name="sort_due">期日</string>
+    <string name="sort_interval_short">間隔 ↑</string>
+    <string name="sort_interval_long">間隔 ↓</string>
 </resources>

@@ -1,14 +1,20 @@
 package de.waterme
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -32,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
+private enum class SortMode { Default, Due, IntervalShort, IntervalLong }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantListScreen(
@@ -43,18 +51,26 @@ fun PlantListScreen(
 ) {
     val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var schedule by remember { mutableStateOf<Map<String, JSONObject>>(emptyMap()) }
     var due by remember { mutableStateOf(0) }
     var fertilizerDue by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf("") }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAdd by remember { mutableStateOf(false) }
     var selectedPlant by remember { mutableStateOf<JSONObject?>(null) }
+    var sortMode by remember { mutableStateOf(SortMode.Default) }
+    var roomFilter by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     // Captured once so they can be used inside coroutine callbacks.
     val syncOk = stringResource(R.string.sync_ok)
     val conflictTitle = stringResource(R.string.conflict_title)
     val acknowledge = stringResource(R.string.action_acknowledge)
+    val filterAll = stringResource(R.string.filter_all)
+    val sortDefault = stringResource(R.string.sort_default)
+    val sortDue = stringResource(R.string.sort_due)
+    val sortIntervalShort = stringResource(R.string.sort_interval_short)
+    val sortIntervalLong = stringResource(R.string.sort_interval_long)
 
     suspend fun reload() {
         try {
@@ -62,12 +78,46 @@ fun PlantListScreen(
             plants = (0 until array.length()).map { array.getJSONObject(it) }
             due = repo.due().length()
             fertilizerDue = repo.stats().optInt("fertilizer_due", 0)
+            val sched = repo.plantSchedule()
+            val map = HashMap<String, JSONObject>()
+            for (i in 0 until sched.length()) {
+                val entry = sched.getJSONObject(i)
+                map[entry.getString("id")] = entry
+            }
+            schedule = map
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
         }
     }
 
     LaunchedEffect(Unit) { reload() }
+
+    fun isOverdue(plant: JSONObject): Boolean =
+        (schedule[plant.optString("id")]?.optInt("days_overdue", 0) ?: 0) > 0
+
+    val rooms = plants
+        .map { it.optString("room", "") }
+        .filter { it.isNotBlank() }
+        .distinct()
+        .sorted()
+
+    val displayPlants = plants
+        .filter { roomFilter == null || it.optString("room", "") == roomFilter }
+        .let { list ->
+            when (sortMode) {
+                SortMode.Default -> list
+                SortMode.Due -> list.sortedBy {
+                    schedule[it.optString("id")]?.optString("due_at") ?: ""
+                }
+                SortMode.IntervalShort -> list.sortedBy {
+                    it.optJSONObject("schedule")?.optInt("interval_days", Int.MAX_VALUE)
+                        ?: Int.MAX_VALUE
+                }
+                SortMode.IntervalLong -> list.sortedByDescending {
+                    it.optJSONObject("schedule")?.optInt("interval_days", 0) ?: 0
+                }
+            }
+        }
 
     Scaffold(
         topBar = {
@@ -117,12 +167,53 @@ fun PlantListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAdd = true }) {
-                Text("+")
-            }
+            FloatingActionButton(onClick = { showAdd = true }) { Text("+") }
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
+            // --- Sofortfunktionen: Zimmer-Filter -----------------------------
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FilterChip(
+                    selected = roomFilter == null,
+                    onClick = { roomFilter = null },
+                    label = { Text(filterAll) },
+                )
+                rooms.forEach { room ->
+                    FilterChip(
+                        selected = roomFilter == room,
+                        onClick = { roomFilter = room },
+                        label = { Text(room) },
+                    )
+                }
+            }
+            // --- Sofortfunktionen: Sortierung --------------------------------
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                listOf(
+                    SortMode.Default to sortDefault,
+                    SortMode.Due to sortDue,
+                    SortMode.IntervalShort to sortIntervalShort,
+                    SortMode.IntervalLong to sortIntervalLong,
+                ).forEach { (mode, label) ->
+                    FilterChip(
+                        selected = sortMode == mode,
+                        onClick = { sortMode = mode },
+                        label = { Text(label) },
+                    )
+                }
+            }
+
             if (message.isNotEmpty()) {
                 Text(
                     message,
@@ -158,28 +249,38 @@ fun PlantListScreen(
                 }
             }
             LazyColumn {
-                items(plants, key = { it.getString("id") }) { plant ->
-                    val schedule = plant.getJSONObject("schedule")
+                items(displayPlants, key = { it.getString("id") }) { plant ->
+                    val plantSchedule = plant.optJSONObject("schedule")
+                    val overdue = isOverdue(plant)
+                    val container = if (overdue) {
+                        MaterialTheme.colorScheme.errorContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    }
+                    val content = if (overdue) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
                     ListItem(
                         modifier = Modifier.clickable { selectedPlant = plant },
-                        colors = ListItemDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
+                        colors = ListItemDefaults.colors(containerColor = container),
                         headlineContent = {
                             Text(
                                 plant.getString("name"),
                                 style = MaterialTheme.typography.titleMedium,
+                                color = content,
                             )
                         },
                         supportingContent = {
                             Text(
                                 stringResource(
                                     R.string.schedule_summary,
-                                    schedule.getInt("interval_days"),
-                                    schedule.getInt("amount_ml"),
+                                    plantSchedule?.optInt("interval_days", 0) ?: 0,
+                                    plantSchedule?.optInt("amount_ml", 0) ?: 0,
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = content,
                             )
                         },
                         trailingContent = {
@@ -196,18 +297,21 @@ fun PlantListScreen(
                                         }
                                     }
                                 }) { Text(stringResource(R.string.action_water)) }
-                                TextButton(onClick = {
-                                    scope.launch {
-                                        try {
-                                            repo.fertilize(plant.getString("name"))
-                                            reload()
-                                        } catch (e: Exception) {
-                                            message = context.getString(
-                                                R.string.error_fertilize, e.message ?: ""
-                                            )
+                                // Only offer fertilizing when an interval is set.
+                                if (plant.optInt("fertilizer_interval_days", 0) > 0) {
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            try {
+                                                repo.fertilize(plant.getString("name"))
+                                                reload()
+                                            } catch (e: Exception) {
+                                                message = context.getString(
+                                                    R.string.error_fertilize, e.message ?: ""
+                                                )
+                                            }
                                         }
-                                    }
-                                }) { Text(stringResource(R.string.action_fertilize)) }
+                                    }) { Text(stringResource(R.string.action_fertilize)) }
+                                }
                             }
                         }
                     )

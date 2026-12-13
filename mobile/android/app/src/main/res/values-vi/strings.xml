@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Điều hòa</string>
     <string name="settings_air_conditioned_hint">Phòng mát: nóng không rút ngắn khoảng cách; chỉ ánh sáng và mùa còn tác động.</string>
     <string name="oauth_not_configured">Kết nối đám mây cần ID khách hàng OAuth của riêng bạn (xem README).</string>
+    <string name="label_last_fertilized">Lần bón phân cuối</string>
+    <string name="hint_last_fertilized">Chu kỳ bón phân bắt đầu từ ngày này.</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="sort_default">Mặc định</string>
+    <string name="sort_due">Ngày đến hạn</string>
+    <string name="sort_interval_short">Khoảng cách ↑</string>
+    <string name="sort_interval_long">Khoảng cách ↓</string>
 </resources>

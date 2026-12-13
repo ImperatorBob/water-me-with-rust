@@ -87,7 +87,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   oder Galerie (`GetContent`, in `filesDir` kopieren). Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**74 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**81 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
@@ -99,6 +99,12 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `Settings.air_conditioned` → `Climate::heat_amplitude() = 0` (nur noch das
   lichtgetriebene Saisonprofil). Alle drei über `Store::climate_at(now)` statt
   `Climate::new`. Land in der App als **Auswahlliste**, kein Freitext.
+- `plant_seed_fertilization(needle, JJJJ-MM-TT)` legt ein append-only
+  Dünge-Event an; `Store::last_watered` schließt `fertilized = true` aus
+  (Düngen ist kein Gießen). `plant_schedule()` liefert `due_at` +
+  `days_overdue` pro Pflanze für rote Markierung/Sortierung — Klimaformel
+  **nicht** in Kotlin nachbauen. Düngen-Button nur bei
+  `fertilizer_interval_days > 0` anzeigen.
 - „Verbinden" nur starten, wenn `BuildConfig.OAUTH_CLIENT_ID_GOOGLE` keine
   Platzhalter-ID ist; sonst Toast mit Hinweis (sonst Autorisierungsfehler).
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE

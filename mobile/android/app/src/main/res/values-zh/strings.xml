@@ -83,4 +83,11 @@
     <string name="settings_air_conditioned">空调</string>
     <string name="settings_air_conditioned_hint">凉爽房间：高温不会缩短间隔，仅光照和季节仍然有效。</string>
     <string name="oauth_not_configured">云端连接需要您自己的 OAuth 客户端 ID（见 README）。</string>
+    <string name="label_last_fertilized">上次施肥</string>
+    <string name="hint_last_fertilized">以此日期开始施肥周期。</string>
+    <string name="filter_all">全部</string>
+    <string name="sort_default">默认</string>
+    <string name="sort_due">到期日</string>
+    <string name="sort_interval_short">间隔 ↑</string>
+    <string name="sort_interval_long">间隔 ↓</string>
 </resources>

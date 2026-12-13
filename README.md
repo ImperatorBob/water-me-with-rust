@@ -38,6 +38,8 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
 | Klimatisierungs-Haken (Hitze-Term entfällt), OAuth-Platzhalter abgefangen | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
+| „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
+| Sofortfunktionen: Zimmer-Filter, Sortierung nach Fälligkeit / Intervall | ✅ |
 | Katalog-Übersetzungen für die 16 UI-only-Sprachen, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart

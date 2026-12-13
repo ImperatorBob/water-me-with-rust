@@ -341,12 +341,16 @@ impl Store {
         Ok(out)
     }
 
+    /// Last real watering. Fertilizing-only events (`fertilized = true`) are
+    /// excluded: they do not wet the soil and must not reset the watering
+    /// cycle, so an initial "last fertilized" date stays independent.
     pub fn last_watered(&self, plant_id: PlantId) -> Result<Option<DateTime<Utc>>> {
         let value: Option<String> = self
             .conn
             .query_row(
                 "SELECT occurred_at FROM events WHERE plant_id = ?1
-                 ORDER BY occurred_at DESC LIMIT 1",
+                    AND COALESCE(json_extract(data, '$.fertilized'), 0) = 0
+                  ORDER BY occurred_at DESC LIMIT 1",
                 params![plant_id.to_string()],
                 |r| r.get(0),
             )
@@ -586,6 +590,28 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn fertilizing_does_not_reset_the_watering_cycle() {
+        let store = Store::in_memory().unwrap();
+        let p = plant("Monstera", 7);
+        store.upsert_plant(&p).unwrap();
+
+        let mut water = WateringEvent::new(p.id, 250);
+        water.occurred_at = Utc::now() - Duration::days(1);
+        store.add_event(&water).unwrap();
+
+        let mut feed = WateringEvent::new(p.id, 0);
+        feed.fertilized = true;
+        store.add_event(&feed).unwrap();
+
+        assert_eq!(
+            store.last_watered(p.id).unwrap(),
+            Some(water.occurred_at),
+            "a fertilizing-only event must not count as watering"
+        );
+        assert!(store.last_fertilized(p.id).unwrap().is_some());
     }
 
     #[test]

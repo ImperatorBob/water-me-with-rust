@@ -55,6 +55,8 @@ Der PKCE-Flow selbst ist App-Code (noch nicht Teil dieses Templates).
 | `configureLanguage(code)` | `configure_language` — 6 volle + 16 UI-only-Sprachen; liefert `language`, `catalogue_language`, `supported`, `ui_only` |
 | `plantUpdate(needle, …)` / `plantRemove(needle)` | `plant_update` / `plant_remove` (Soft-Delete) |
 | `configureAirConditioning(enabled)` | `configure_air_conditioning` — Hitze-Term aus, sofortige Neuberechnung |
+| `plantSeedFertilization(needle, date)` | `plant_seed_fertilization` — initiales Dünge-Datum (`JJJJ-MM-TT`) |
+| `plantSchedule()` | `plant_schedule` — `due_at` + `days_overdue` je Pflanze |
 | `plantList(includeArchived)` | `plant_list` |
 | `plantAdd(name, species, room, intervalDays, amountMl, fertilizerDays, photoPath, careNotes, lastWateredAt)` | `plant_add` (`lastWateredAt` = `JJJJ-MM-TT`, setzt initiales Gieß-Event) |
 | `water(name, amountMl, notes)` | `water` |

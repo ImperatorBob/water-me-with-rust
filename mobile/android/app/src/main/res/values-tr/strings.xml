@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Klima</string>
     <string name="settings_air_conditioned_hint">Serin odalar: yüksek sıcaklık aralığı kısaltmaz; yalnızca ışık ve mevsim kalır.</string>
     <string name="oauth_not_configured">Bulut bağlantısı kendi OAuth istemci kimliğinizi gerektirir (bkz. README).</string>
+    <string name="label_last_fertilized">Son gübreleme</string>
+    <string name="hint_last_fertilized">Gübreleme döngüsünü bu tarihte başlatır.</string>
+    <string name="filter_all">Tümü</string>
+    <string name="sort_default">Varsayılan</string>
+    <string name="sort_due">Sulama tarihi</string>
+    <string name="sort_interval_short">Aralık ↑</string>
+    <string name="sort_interval_long">Aralık ↓</string>
 </resources>

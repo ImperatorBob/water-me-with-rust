@@ -83,4 +83,11 @@
     <string name="settings_air_conditioned">Aria condizionata</string>
     <string name="settings_air_conditioned_hint">Stanze fresche: il calore non accorcia questo intervallo; restano solo luce e stagione.</string>
     <string name="oauth_not_configured">La connessione cloud richiede il proprio ID client OAuth (vedi README).</string>
+    <string name="label_last_fertilized">Ultima concimazione</string>
+    <string name="hint_last_fertilized">Avvia il ciclo di concimazione in questa data.</string>
+    <string name="filter_all">Tutte</string>
+    <string name="sort_default">Predefinito</string>
+    <string name="sort_due">Scadenza</string>
+    <string name="sort_interval_short">Intervallo ↑</string>
+    <string name="sort_interval_long">Intervallo ↓</string>
 </resources>

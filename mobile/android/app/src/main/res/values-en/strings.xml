@@ -85,4 +85,11 @@
     <string name="settings_air_conditioned">Air conditioning</string>
     <string name="settings_air_conditioned_hint">Cool rooms: heat does not shorten the interval; only light and season remain.</string>
     <string name="oauth_not_configured">Cloud connection needs your own OAuth client ID (see README).</string>
+    <string name="label_last_fertilized">Last fertilized</string>
+    <string name="hint_last_fertilized">Starts the fertilizing cycle on this date.</string>
+    <string name="filter_all">All</string>
+    <string name="sort_default">Default</string>
+    <string name="sort_due">Due date</string>
+    <string name="sort_interval_short">Interval ↑</string>
+    <string name="sort_interval_long">Interval ↓</string>
 </resources>

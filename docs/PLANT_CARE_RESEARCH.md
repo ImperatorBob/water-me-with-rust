@@ -187,6 +187,22 @@ Haken und berechnet alle Pflanzen sofort neu; `stats()` meldet den Zustand
 zurück. Die Auswahl des **Landes** erfolgt in der App über eine Liste
 (kein Freitext), da das Land Hemisphäre und Klimaband festlegt.
 
+### Anfangsdaten, Düngung und Fälligkeit
+
+Beim Anlegen lassen sich **„Zuletzt gegossen"** und **„Zuletzt gedüngt"**
+als Datum angeben. Beide erzeugen je ein append-only `WateringEvent` an diesem
+Tag, damit die Pflanze sofort im richtigen Zyklus startet statt als sofort
+fällig zu gelten. Wichtig: `Store::last_watered()` schließt Events mit
+`fertilized = true` aus — Düngen ist kein Gießen und darf den Gießzyklus nicht
+zurücksetzen. `Store::last_fertilized()` wertet genau diese Events aus.
+
+`plant_schedule()` berechnet für jede aktive Pflanze `due_at` (aus letztem
+Gießen + aktuellem Klima-Intervall) und `days_overdue`. Die UI markiert
+überfällige Pflanzen damit **rot**, bietet Sofortfunktionen zum Filtern nach
+**Zimmer** und Sortieren nach **nächster Fälligkeit** bzw. **kürzestem /
+längstem Gießintervall**, und zeigt den **Düngen**-Button nur, wenn überhaupt
+ein `fertilizer_interval_days` hinterlegt ist.
+
 ### Deutsche Anzeigetexte
 
 Alle deutschen Pflegetexte und Artnamen im Katalog verwenden **ä/ö/ü/ß**

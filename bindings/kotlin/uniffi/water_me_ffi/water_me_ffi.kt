@@ -773,6 +773,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_remove(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_schedule(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_seed_fertilization(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_show(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_update(
@@ -861,6 +865,10 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_list(`ptr`: Long,`includeArchived`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_remove(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_schedule(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_seed_fertilization(`ptr`: Long,`needle`: RustBuffer.ByValue,`date`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_show(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1067,6 +1075,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_remove() and 0xFFFF) != 59719) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_schedule() and 0xFFFF) != 50646) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_seed_fertilization() and 0xFFFF) != 17644) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_show() and 0xFFFF) != 36189) {
@@ -1546,6 +1560,21 @@ public interface WaterMeAppInterface {
      */
     fun `plantRemove`(`needle`: kotlin.String): kotlin.String
     
+    /**
+     * Next watering date and overdue days for every active plant. Lets the
+     * UI highlight overdue plants in red and sort by due date without
+     * duplicating the climate formula in Kotlin.
+     */
+    fun `plantSchedule`(): kotlin.String
+    
+    /**
+     * Seed an initial "last fertilized" date (`YYYY-MM-DD`) as an
+     * append-only fertilizing event. Used right after `plant_add` (and can
+     * also correct the history of an existing plant). The event does NOT
+     * count as a watering (`Store::last_watered` skips fertilized events).
+     */
+    fun `plantSeedFertilization`(`needle`: kotlin.String, `date`: kotlin.String): kotlin.String
+    
     fun `plantShow`(`needle`: kotlin.String): kotlin.String
     
     /**
@@ -2014,6 +2043,47 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Next watering date and overdue days for every active plant. Lets the
+     * UI highlight overdue plants in red and sort by due date without
+     * duplicating the climate formula in Kotlin.
+     */
+    @Throws(WaterMeException::class)override fun `plantSchedule`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_schedule(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Seed an initial "last fertilized" date (`YYYY-MM-DD`) as an
+     * append-only fertilizing event. Used right after `plant_add` (and can
+     * also correct the history of an existing plant). The event does NOT
+     * count as a watering (`Store::last_watered` skips fertilized events).
+     */
+    @Throws(WaterMeException::class)override fun `plantSeedFertilization`(`needle`: kotlin.String, `date`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_seed_fertilization(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`date`),_status)
 }
     }
     )

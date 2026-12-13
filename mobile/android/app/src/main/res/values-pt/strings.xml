@@ -82,4 +82,11 @@
     <string name="settings_air_conditioned">Ar condicionado</string>
     <string name="settings_air_conditioned_hint">Divisões frescas: o calor não encurta o intervalo; apenas a luz e a estação do ano permanecem.</string>
     <string name="oauth_not_configured">A ligação à nuvem necessita do seu próprio ID de cliente OAuth (consulte o README).</string>
+    <string name="label_last_fertilized">Última fertilização</string>
+    <string name="hint_last_fertilized">Inicia o ciclo de fertilização nesta data.</string>
+    <string name="filter_all">Todas</string>
+    <string name="sort_default">Padrão</string>
+    <string name="sort_due">Vencimento</string>
+    <string name="sort_interval_short">Intervalo ↑</string>
+    <string name="sort_interval_long">Intervalo ↓</string>
 </resources>

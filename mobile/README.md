@@ -140,4 +140,5 @@ kopierten (überschreibbaren) Pflegetexte.
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen, Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
+| „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter + Sortierung | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

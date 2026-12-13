@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Pendingin ruangan</string>
     <string name="settings_air_conditioned_hint">Ruangan sejuk: panas tidak mempersingkat interval; hanya cahaya dan musim yang berpengaruh.</string>
     <string name="oauth_not_configured">Koneksi awan memerlukan ID klien OAuth Anda sendiri (lihat README).</string>
+    <string name="label_last_fertilized">Terakhir dipupuk</string>
+    <string name="hint_last_fertilized">Siklus pemupukan dimulai pada tanggal ini.</string>
+    <string name="filter_all">Semua</string>
+    <string name="sort_default">Standar</string>
+    <string name="sort_due">Jatuh tempo</string>
+    <string name="sort_interval_short">Interval ↑</string>
+    <string name="sort_interval_long">Interval ↓</string>
 </resources>

@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">تكييف الهواء</string>
     <string name="settings_air_conditioned_hint">الغرف الباردة: الحرارة لا تقصّر الفاصل؛ يبقى تأثير الضوء والموسم فقط.</string>
     <string name="oauth_not_configured">يتطلب الاتصال بالسحابة معرّف عميل OAuth الخاص بك (راجع README).</string>
+    <string name="label_last_fertilized">آخر تسميد</string>
+    <string name="hint_last_fertilized">تبدأ دورة التسميد من هذا التاريخ.</string>
+    <string name="filter_all">الكل</string>
+    <string name="sort_default">الافتراضي</string>
+    <string name="sort_due">تاريخ الاستحقاق</string>
+    <string name="sort_interval_short">الفاصل ↑</string>
+    <string name="sort_interval_long">الفاصل ↓</string>
 </resources>

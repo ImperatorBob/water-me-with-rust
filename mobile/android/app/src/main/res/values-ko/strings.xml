@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">에어컨</string>
     <string name="settings_air_conditioned_hint">서늘한 방에서는 더위가 간격을 줄이지 않습니다. 빛과 계절만 반영됩니다.</string>
     <string name="oauth_not_configured">클라우드 연결에는 자체 OAuth 클라이언트 ID가 필요합니다(README 참조).</string>
+    <string name="label_last_fertilized">마지막 비료 주기</string>
+    <string name="hint_last_fertilized">이 날짜부터 비료 주기가 시작됩니다.</string>
+    <string name="filter_all">전체</string>
+    <string name="sort_default">기본</string>
+    <string name="sort_due">예정일</string>
+    <string name="sort_interval_short">간격 ↑</string>
+    <string name="sort_interval_long">간격 ↓</string>
 </resources>

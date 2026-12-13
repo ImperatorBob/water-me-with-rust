@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">Klimatizace</string>
     <string name="settings_air_conditioned_hint">Chladné místnosti: horko nezkracuje interval; zůstává jen světlo a roční období.</string>
     <string name="oauth_not_configured">Cloudové připojení vyžaduje vlastní ID klienta OAuth (viz README).</string>
+    <string name="label_last_fertilized">Poslední hnojení</string>
+    <string name="hint_last_fertilized">Spouští cyklus hnojení od tohoto data.</string>
+    <string name="filter_all">Vše</string>
+    <string name="sort_default">Výchozí</string>
+    <string name="sort_due">Termín zálivky</string>
+    <string name="sort_interval_short">Interval ↑</string>
+    <string name="sort_interval_long">Interval ↓</string>
 </resources>

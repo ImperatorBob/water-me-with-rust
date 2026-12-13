@@ -83,4 +83,11 @@
     <string name="settings_air_conditioned">Airconditioning</string>
     <string name="settings_air_conditioned_hint">Koele kamers: warmte verkort het interval niet; alleen licht en seizoen blijven over.</string>
     <string name="oauth_not_configured">Cloudverbinding heeft uw eigen OAuth-client-ID nodig (zie README).</string>
+    <string name="label_last_fertilized">Laatst bemest</string>
+    <string name="hint_last_fertilized">Start de bemestingscyclus op deze datum.</string>
+    <string name="filter_all">Alle</string>
+    <string name="sort_default">Standaard</string>
+    <string name="sort_due">Vervaldatum</string>
+    <string name="sort_interval_short">Interval ↑</string>
+    <string name="sort_interval_long">Interval ↓</string>
 </resources>

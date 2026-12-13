@@ -73,4 +73,11 @@
     <string name="settings_air_conditioned">एयर कंडीशनिंग</string>
     <string name="settings_air_conditioned_hint">ठंडे कमरे: गर्मी से अंतराल कम नहीं होता; केवल प्रकाश और मौसम प्रभावी रहते हैं।</string>
     <string name="oauth_not_configured">क्लाउड कनेक्शन के लिए आपकी अपनी OAuth क्लाइंट ID चाहिए (README देखें)।</string>
+    <string name="label_last_fertilized">आखिरी खाद</string>
+    <string name="hint_last_fertilized">इस तारीख से खाद देने का चक्र शुरू होता है।</string>
+    <string name="filter_all">सभी</string>
+    <string name="sort_default">डिफ़ॉल्ट</string>
+    <string name="sort_due">नियत तारीख</string>
+    <string name="sort_interval_short">अंतराल ↑</string>
+    <string name="sort_interval_long">अंतराल ↓</string>
 </resources>

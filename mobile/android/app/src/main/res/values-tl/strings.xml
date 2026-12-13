@@ -83,4 +83,11 @@
     <string name="settings_air_conditioned">Aircon</string>
     <string name="settings_air_conditioned_hint">Malamig na mga silid: hindi pinapaiikli ng init ang agwat; tanging liwanag at panahon ang nananatili.</string>
     <string name="oauth_not_configured">Ang koneksyon sa cloud ay nangangailangan ng sariling OAuth client ID (tingnan ang README).</string>
+    <string name="label_last_fertilized">Huling pagpapataba</string>
+    <string name="hint_last_fertilized">Sisimulan ang siklo ng pagpapataba sa petsang ito.</string>
+    <string name="filter_all">Lahat</string>
+    <string name="sort_default">Default</string>
+    <string name="sort_due">Takdang petsa</string>
+    <string name="sort_interval_short">Agwat ↑</string>
+    <string name="sort_interval_long">Agwat ↓</string>
 </resources>
