@@ -13,12 +13,9 @@ import uniffi.water_me_ffi.oauthRefresh
 /**
  * OAuth 2.0 PKCE flow for Android.
  *
- * The crypto + token exchange live in Rust (`water-me-oauth`), exposed via
+ * Crypto and token exchange live in Rust (`water-me-oauth`), exposed via
  * UniFFI. The app only opens the URL in a Chrome Custom Tab, receives the
- * redirect and hands the code back.
- *
- * Template: `TokenStore` (EncryptedSharedPreferences / Keystore) and the
- * deep-link handling in the Activity are app wiring, not library code.
+ * redirect and hands the code back. No client secret (public client).
  */
 class OAuthFlow(
     private val context: Context,
@@ -49,19 +46,21 @@ class OAuthFlow(
     }
 
     /** Call from the Activity's deep-link Intent. Verifies `state` (CSRF). */
-    suspend fun handleRedirect(uri: Uri): String = withContext(Dispatchers.IO) {
+    suspend fun handleRedirect(uri: Uri): JSONObject = withContext(Dispatchers.IO) {
         val session = checkNotNull(pending) { "kein laufender OAuth-Flow" }
         check(uri.getQueryParameter("state") == session.state) { "state mismatch" }
         val code = checkNotNull(uri.getQueryParameter("code")) { "kein code im Redirect" }
         val json = JSONObject(
             oauthExchangeCode(
-                session.provider, session.clientId, redirectUri, code, session.verifier
+                session.provider,
+                session.clientId,
+                redirectUri,
+                code,
+                session.verifier,
             )
         )
         pending = null
-        // Zugriffstoken (und json.optString("refresh_token")) verschlüsselt in
-        // EncryptedSharedPreferences / Android Keystore ablegen.
-        json.getString("access_token")
+        json
     }
 
     suspend fun refresh(provider: String, refreshToken: String): String =

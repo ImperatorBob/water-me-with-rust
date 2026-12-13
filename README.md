@@ -5,7 +5,7 @@
 Dieses Repo ist der **Rust-Neuaufbau** der Flutter-App *Water Me*
 (Fork von [`abertschi/water-me`](https://github.com/abertschi/water-me)).
 Ziel ist eine plattform-unabhängige, FFI-freundliche Kernbibliothek als
-Fundament für eine spätere **Android-/iOS-App**, mit einer deutlich
+Fundament für eine spätere **Android-App**, mit einer deutlich
 umfangreicheren Gieß-Datenbank sowie Backup & Synchronisierung über Google
 Drive und weitere Cloud-Dienste.
 
@@ -20,12 +20,13 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | `water-me-http` (synchroner `ureq`-Transport) | ✅ lauffähig |
 | `water-me-oauth` (OAuth 2.0 PKCE + Token-Refresh) | ✅ lauffähig, offline getestet |
 | `water-me-ffi` (UniFFI-Fassade inkl. OAuth-Funktionen) | ✅ lauffähig, Rust-Tests grün |
-| Generierte Kotlin-/Swift-Bindings + App-Templates | ✅ eingecheckt unter `bindings/` und `mobile/` |
+| Generierte Kotlin-Bindings + App-Templates | ✅ eingecheckt unter `bindings/` und `mobile/` |
 | `water-me` CLI | ✅ lauffähig |
 | Lokaler Cloud-Provider (Ordner) | ✅ vollständig |
 | Google Drive / Dropbox / OneDrive | ✅ echte REST-Implementierung, OAuth-Token nötig |
 | WebDAV / S3 | 🧩 geplant (`PlannedProvider`) |
-| Fertige Android-/iOS-App (UI, Token-Store, Notifications), E2E-Verschlüsselung | ⏳ geplant |
+| Debug-APK (Compose-UI, Token-Store, OAuth, WorkManager, Notifications) | ✅ gebaut, 24,2 MB |
+| Live-Sync mit echter Client-ID, E2E-Verschlüsselung | ⏳ geplant |
 
 ## Schnellstart
 
@@ -95,12 +96,12 @@ crates/
 │   └── sync.rs        # backup / restore / zwei-Wege-Sync + Retention
 ├── water-me-http/      # UreqTransport (synchron, rustls) — einzige HTTP-Abhängigkeit
 ├── water-me-oauth/     # OAuth 2.0 PKCE: Verifier/Challenge, Token-Exchange, Refresh
-├── water-me-ffi/       # UniFFI-Fassade (JSON-API) → cdylib/staticlib für Mobile
+├── water-me-ffi/       # UniFFI-Fassade (JSON-API) → cdylib/staticlib für Android
 └── water-me-cli/       # clap-Frontend für den Kern
 ```
 
 Ausführlich: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — inklusive
-Mobile-Bindung, Schema-Versionierung und Anleitung für neue Cloud-Anbieter.
+Android-Bindung, Schema-Versionierung und Anleitung für neue Cloud-Anbieter.
 
 ### Backup & Merge
 
@@ -137,8 +138,8 @@ hochladen → alte Snapshots bis auf die letzten 10 entfernen.
 FFI exportiert): `oauthBegin` erzeugt Verifier/Challenge (S256) und die
 Authorization-URL, `oauthExchangeCode` tauscht den Code gegen Tokens,
 `oauthRefresh` erneuert abgelaufene Tokens. Die App muss nur den Browser-Teil
-(Chrome Custom Tabs / `ASWebAuthenticationSession`), den Deep-Link und den
-verschlüsselten Token-Speicher (Keystore/Keychain) übernehmen — **Public
+(Chrome Custom Tabs), den Deep-Link und den
+verschlüsselten Token-Speicher (Android Keystore) übernehmen — **Public
 Clients ohne Client Secret**.
 
 Die Provider erwarten einen **Bearer-Token**, der zur Laufzeit injiziert wird.
@@ -159,9 +160,9 @@ Jeder weitere Anbieter ist **ein** `impl CloudProvider` (auf Basis des
 `HttpTransport`-Traits) plus ein `ProviderKind`-Variant — die Sync-Engine
 bleibt unverändert.
 
-## Mobile-Bindings (UniFFI)
+## Android-Bindings (UniFFI)
 
-`crates/water-me-ffi` stellt **ein** Objekt `WaterMeApp` für Kotlin und Swift
+`crates/water-me-ffi` stellt **ein** Objekt `WaterMeApp` für Kotlin
 bereit. Bewusst geben alle Methoden **JSON-Strings** zurück und nehmen nur
 Primitive — das vermeidet Typ-Mapping für `chrono`/`uuid`/Enums und hält die
 Grenze stabil.
@@ -174,18 +175,16 @@ Grenze stabil.
 | Artefakt | Pfad |
 |---|---|
 | Kotlin-Binding (JNA, Package `uniffi.water_me_ffi`) | `bindings/kotlin/uniffi/water_me_ffi/water_me_ffi.kt` |
-| Swift-Binding + FFI-Header/Modulemap | `bindings/swift/` |
-| Android-/iOS-Integration & Build-Kommandos | [`mobile/README.md`](mobile/README.md) |
+| Android-Integration & Build-Kommandos | [`mobile/README.md`](mobile/README.md) |
 | Kotlin-Beispiel (`WaterMeRepository`, JVM-Demo) | [`mobile/kotlin/`](mobile/kotlin/README.md) |
-| Android-Templates (OAuth-Flow, Compose-UI) | [`mobile/android/`](mobile/android/README.md) |
-| Swift-Beispiel (OAuth-Flow, SwiftUI-View) | [`mobile/swift/`](mobile/swift/README.md) |
+| Android-App (Gradle, Compose, OAuth, WorkManager) | [`mobile/android/`](mobile/android/README.md) |
 
 Zusätzlich zu `WaterMeApp` sind drei OAuth-Funktionen exportiert:
 `oauthBegin`, `oauthExchangeCode`, `oauthRefresh`. Der Token wird zur Laufzeit
 an `sync(provider, token)` übergeben, nicht gespeichert. Alle Methoden sind
-**blocking** → auf Mobile immer auf einem Hintergrund-Thread aufrufen.
+**blocking** → auf Android immer auf einem Hintergrund-Thread aufrufen.
 
-Die App-Templates sind **Vorlagen** (kein Xcode zum Kompilieren); die Rust-
+Das Android-Projekt baut erfolgreich ein Debug-APK (24,2 MB); die Rust-
 und FFI-Seite ist vollständig getestet.
 
 ## Android-Toolchain (projektlokal)
@@ -197,6 +196,7 @@ systemweit auf `C:\` installiert. Einmalig einrichten:
 ./scripts/setup-android.ps1       # JDK 17, SDK/NDK, Gradle, cargo-ndk, Rust-Targets
 . ./scripts/android-env.ps1        # Umgebung in die aktuelle Shell laden
 ./scripts/build-android.ps1        # baut libwater_me_ffi.so für alle ABIs
+./scripts/build-android-app.ps1    # baut das Debug-APK
 ```
 
 | Komponente | Version | Pfad |

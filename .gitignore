@@ -23,9 +23,7 @@ mobile/kotlin/.gradle/
 # Native Bibliotheken (werden lokal gebaut, nicht eingecheckt)
 *.dll
 *.so
-*.dylib
 *.a
-*.xcframework/
 
 # Projektlokale Android-Toolchain (JDK, SDK/NDK, Gradle, cargo-ndk, Rust-Targets)
 # Wird von scripts/setup-android.ps1 heruntergeladen, nie eingecheckt.

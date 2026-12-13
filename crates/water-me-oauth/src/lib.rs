@@ -4,7 +4,7 @@
 //! fully unit-testable offline). The mobile app only has to:
 //!
 //! 1. call [`begin`] → get `auth_url`, `code_verifier`, `state`;
-//! 2. open `auth_url` in a system browser / `ASWebAuthenticationSession`
+//! 2. open `auth_url` in a system browser  (Chrome Custom Tabs)
 //!    and capture the `code` from the redirect (verify `state`!);
 //! 3. call [`OAuthClient::exchange_code`] with the code + verifier;
 //! 4. pass the resulting `access_token` to `WaterMeApp.sync(provider, token)`.
@@ -138,7 +138,7 @@ fn build_form(pairs: &[(&str, &str)]) -> String {
 pub struct AuthChallenge {
     /// Provider id to pass back to `WaterMeApp.sync(...)`.
     pub provider: String,
-    /// Open this in a system browser / ASWebAuthenticationSession.
+    /// Open this in a system browser (Chrome Custom Tabs).
     pub auth_url: String,
     /// Keep in memory until the code exchange; never log it.
     pub code_verifier: String,

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Water Me</string>
+
+    <!-- Replace with your own OAuth 2.0 client id (Android / "Web application"
+         type works with PKCE and no client secret). Register the redirect URI
+         de.waterme:/oauth2redirect in the provider console. -->
+    <string name="oauth_client_id_google">REPLACE_WITH_GOOGLE_CLIENT_ID</string>
+</resources>

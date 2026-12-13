@@ -19,7 +19,7 @@ gradle run -Djava.library.path=../../target/debug
 ```
 
 `JNA` lädt `water_me_ffi` → auf Windows `target/debug/water_me_ffi.dll`,
-auf Linux `libwater_me_ffi.so`, auf macOS `libwater_me_ffi.dylib`.
+auf Linux `libwater_me_ffi.so`.
 Alternativ `-Djna.library.path=...` setzen.
 
 Das `build.gradle.kts` nimmt `../../bindings/kotlin` als zusätzliches

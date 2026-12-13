@@ -3,7 +3,7 @@
 ## Projekt
 
 Rust-Rewrite der Flutter-App *Water Me* (Fork `abertschi/water-me`), als
-plattform-unabhängiger Kern für eine spätere Android-/iOS-App. Der
+plattform-unabhängiger Kern für eine spätere Android-App. Der
 Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 
 ## Layout
@@ -14,13 +14,14 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
   `HttpTransport`-Trait.
 - `crates/water-me-http` — `UreqTransport`, die einzige HTTP/TLS-Abhängigkeit.
 - `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
-- `crates/water-me-ffi` — UniFFI-Fassade (`WaterMeApp` + OAuth-Funktionen), JSON-API für Kotlin/Swift.
+- `crates/water-me-ffi` — UniFFI-Fassade (`WaterMeApp` + OAuth-Funktionen), JSON-API für Kotlin.
 - `crates/water-me-cli` — clap-CLI (`water-me`), Consument des Kerns.
-- `bindings/` — generierte Kotlin-/Swift-Bindings (eingecheckt, nicht editieren).
-- `mobile/` — Android-/iOS-Integrationstemplates; `docs/ARCHITECTURE.md` — Zielbild, Schema, Merge-Policy.
+- `bindings/` — generierte Kotlin-Bindings (eingecheckt, nicht editieren).
+- `mobile/` — Android-App (Gradle-Projekt) + JVM-Demo; `docs/ARCHITECTURE.md` — Zielbild, Schema, Merge-Policy.
 - `.android-tools/` — **gitignorierte** projektlokale Android-Toolchain (JDK 17, SDK/NDK r27,
   Gradle 8.11.1, cargo-ndk). Nie einchecken. `scripts/setup-android.ps1` richtet sie ein,
   `scripts/android-env.ps1` lädt die Umgebung, `scripts/build-android.ps1` baut die `.so`.
+- `scripts/build-android-app.ps1` baut das Debug-APK; `.github/workflows/android.yml` ist ein manueller APK-Workflow.
 
 ## Pflichtbefehle (vor Commit / nach Mehrfach-Änderungen)
 

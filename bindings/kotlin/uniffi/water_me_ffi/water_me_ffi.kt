@@ -1402,7 +1402,7 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
 
 
 /**
- * The single object exposed to Kotlin/Swift. Thread-safe (all calls are
+ * The single object exposed to Kotlin. Thread-safe (all calls are
  * serialized through a mutex), so it can be shared from any thread.
  */
 public interface WaterMeAppInterface {
@@ -1462,7 +1462,7 @@ public interface WaterMeAppInterface {
 }
 
 /**
- * The single object exposed to Kotlin/Swift. Thread-safe (all calls are
+ * The single object exposed to Kotlin. Thread-safe (all calls are
  * serialized through a mutex), so it can be shared from any thread.
  */
 open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
@@ -1950,10 +1950,10 @@ sealed class WaterMeException: kotlin.Exception() {
     
     class Generic(
         
-        val `message`: kotlin.String
+        val `detail`: kotlin.String
         ) : WaterMeException() {
         override val message
-            get() = "message=${ `message` }"
+            get() = "detail=${ `detail` }"
     }
     
 
@@ -1987,7 +1987,7 @@ public object FfiConverterTypeWaterMeError : FfiConverterRustBuffer<WaterMeExcep
             is WaterMeException.Generic -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
-                + FfiConverterString.allocationSize(value.`message`)
+                + FfiConverterString.allocationSize(value.`detail`)
             )
         }
     }
@@ -1996,7 +1996,7 @@ public object FfiConverterTypeWaterMeError : FfiConverterRustBuffer<WaterMeExcep
         when(value) {
             is WaterMeException.Generic -> {
                 buf.putInt(1)
-                FfiConverterString.write(value.`message`, buf)
+                FfiConverterString.write(value.`detail`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

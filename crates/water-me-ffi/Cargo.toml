@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "UniFFI mobile bindings (Kotlin/Swift) for the Water Me core"
+description = "UniFFI mobile bindings (Kotlin) for the Water Me core"
 
 [lib]
 name = "water_me_ffi"

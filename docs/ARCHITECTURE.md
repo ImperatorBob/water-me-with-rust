@@ -3,29 +3,29 @@
 ## Zielbild
 
 ```
-┌──────────────────────────────┐  ┌──────────────────────────────┐
-│ Android (Kotlin / Compose)  │  │ iOS (Swift / SwiftUI)        │
-│  • OAuth (Drive, Dropbox…)   │  │  • OAuth (Drive, Dropbox…)   │
-│  • Notifications / WorkMgr   │  │  • Notifications / BGTask    │
-└──────────────┬───────────────┘  └──────────────┬───────────────┘
-               │  UniFFI / FFI (geplant)         │
-               └──────────────┬───────────────────┘
-                            ▼
-                ┌────────────────────────┐
-                │    water-me-core       │  ← dieses Repo, heute
-                │  model/store/backup/  │
-                │  cloud/sync           │
-                └───────────┬────────────┘
-                            ▼
-                ┌────────────────────────┐
-                │  SQLite (bundled)     │
-                │  + BackupBundle JSON  │
-                └────────────────────────┘
+        ┌──────────────────────────────┐
+        │ Android (Kotlin / Compose)   │
+        │  • OAuth (Drive, Dropbox…)   │
+        │  • WorkManager / Notify     │
+        │  • UniFFI-Bindings + JNA     │
+        └──────────────┬───────────────┘
+                       │  UniFFI / FFI
+                       ▼
+             ┌────────────────────────┐
+             │    water-me-core       │  ← dieses Repo, heute
+             │  model/store/backup/   │
+             │  cloud/sync            │
+             └───────────┬────────────┘
+                         ▼
+             ┌────────────────────────┐
+             │  SQLite (bundled)      │
+             │  + BackupBundle JSON   │
+             └────────────────────────┘
 ```
 
 `water-me-core` hat bewusst **kein UI, keinen Async-Runtime, keine
 plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
-(NDK) und iOS cross-kompilierbar und über eine dünne FFI-Schicht
+(NDK) cross-kompilierbar und über eine dünne FFI-Schicht
 (z.B. [UniFFI](https://mozilla.github.io/uniffi-rs/)) anbindbar. Die
 `water-me`-CLI ist nur der erste Consument und gleichzeitig Integrations-test.
 
@@ -127,17 +127,16 @@ Refresh — jeweils über denselben injizierbaren `HttpTransport`, also offline
 testbar. **Public Clients ohne Client Secret**; kein Token wird persistiert.
 
 Die App übernimmt nur: System-Browser öffnen, `state` am Redirect prüfen,
-Code zurückgeben, Token verschlüsselt in Keystore/Keychain ablegen. Über die
+Code zurückgeben, Token verschlüsselt im Android Keystore ablegen. Über die
 FFI exportiert als `oauthBegin`, `oauthExchangeCode`, `oauthRefresh`;
-Vorlagen unter `mobile/android/OAuthFlow.kt` und
-`mobile/swift/Sources/WaterMeExample/OAuthFlow.swift`.
+Vorlagen unter `mobile/android/OAuthFlow.kt`.
 
-## Mobile-Bindung
+## Android-Bindung
 
 `water-me-ffi` ist eine **JSON-Fassade**: alle exportierten Methoden geben
 `String` (JSON) zurück und nehmen nur `String`, `bool`, `u32`, `Option<…>`.
 Damit müssen `DateTime<Utc>`, `Uuid` und die Domänen-Enums nicht über die
-FFI-Grenze gemappt werden; Kotlin/Swift deserialisieren mit ihren eigenen
+FFI-Grenze gemappt werden; Kotlin deserialisiert mit seinen eigenen
 JSON-Tools. `WaterMeApp` hält den `Store` in einem `Mutex` und ist damit
 thread-safe.
 
@@ -147,10 +146,11 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 
 ## Offene Punkte (Roadmap)
 
-- [ ] App-seitige OAuth-Verdrahtung (Browser, Deep-Link, verschlüsselter
-      Token-Store); die Rust-/FFI-Seite ist fertig
-- [ ] Echte Android-/iOS-App mit UI, Notifications und Hintergrund-Sync
-      (aktuell nur Integrationstemplates unter `mobile/`, nicht kompiliert)
+- [x] App-seitige OAuth-Verdrahtung (Browser, Deep-Link, verschlüsselter
+      Token-Store) — `TokenStore.kt` + `MainActivity`-Deep-Link
+- [x] Android-App mit UI, Notifications und Hintergrund-Sync
+      (Debug-APK via `gradle assembleDebug` verifiziert, 24,2 MB)
+- [ ] Android-APK-Workflow (`.github/workflows/android.yml`) auf GitHub Actions verifizieren
 - [ ] WebDAV (PROPFIND/XML) und S3-kompatible Provider (SigV4-Signierung)
 - [ ] Fotos, Dünger-/Umtopf-Erinnerungen, saisonale Profile pro Pflanze
 - [ ] Konflikt-Auflösungs-UI (aktuell: Konflikte werden nur gemeldet)

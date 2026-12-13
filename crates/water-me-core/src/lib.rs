@@ -1,7 +1,7 @@
 //! Platform-independent core of Water Me.
 //!
 //! This crate deliberately has no UI, no async runtime and no OS-specific
-//! dependencies, so it can be embedded in Android/iOS apps through a thin FFI
+//! dependencies, so it can be embedded in Android apps through a thin FFI
 //! layer (e.g. UniFFI) as well as in the `water-me` CLI.
 
 pub mod backup;

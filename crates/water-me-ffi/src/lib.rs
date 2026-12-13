@@ -1,13 +1,13 @@
 //! UniFFI facade for the Water Me core.
 //!
-//! The mobile apps talk to Rust through a deliberately small surface:
+//! The Android app talks to Rust through a deliberately small surface:
 //! every method returns a **JSON string** and takes only primitives
 //! (`String`, `bool`, `u32`, `Option<…>`). That avoids UniFFI type-mapping
-//! issues for `chrono`/`uuid`/enum types and lets Kotlin/Swift deserialize
-//! with their own JSON tooling.
+//! issues for `chrono`/`uuid`/enum types and lets Kotlin deserialize
+//! with its own JSON tooling.
 //!
 //! All blocking work (SQLite, HTTP sync) happens in this layer; call it from a
-//! background thread / coroutine on the mobile side.
+//! background thread / coroutine on Android.
 
 uniffi::setup_scaffolding!();
 
@@ -23,15 +23,15 @@ use water_me_http::UreqTransport;
 /// human-readable message so foreign code has one stable error type.
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum WaterMeError {
-    #[error("{message}")]
-    Generic { message: String },
+    #[error("{detail}")]
+    Generic { detail: String },
 }
 
 type FfiResult<T> = Result<T, WaterMeError>;
 
 fn err<E: std::fmt::Display>(error: E) -> WaterMeError {
     WaterMeError::Generic {
-        message: error.to_string(),
+        detail: error.to_string(),
     }
 }
 
@@ -39,7 +39,7 @@ fn to_json<T: serde::Serialize>(value: &T) -> FfiResult<String> {
     serde_json::to_string(value).map_err(err)
 }
 
-/// The single object exposed to Kotlin/Swift. Thread-safe (all calls are
+/// The single object exposed to Kotlin. Thread-safe (all calls are
 /// serialized through a mutex), so it can be shared from any thread.
 #[derive(uniffi::Object)]
 pub struct WaterMeApp {
@@ -59,11 +59,11 @@ impl WaterMeApp {
         let matches = store.find_plant(needle).map_err(err)?;
         match matches.len() {
             0 => Err(WaterMeError::Generic {
-                message: format!("keine Pflanze gefunden für '{needle}'"),
+                detail: format!("keine Pflanze gefunden für '{needle}'"),
             }),
             1 => Ok(matches.into_iter().next().expect("exactly one match")),
             _ => Err(WaterMeError::Generic {
-                message: format!("mehrdeutig: {} Treffer für '{needle}'", matches.len()),
+                detail: format!("mehrdeutig: {} Treffer für '{needle}'", matches.len()),
             }),
         }
     }

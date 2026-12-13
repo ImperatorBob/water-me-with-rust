@@ -13,8 +13,4 @@ Write-Host "Generating Kotlin bindings ..."
 cargo run -q -p water-me-ffi --bin uniffi-bindgen -- generate $Library -l kotlin -o (Join-Path $OutDir "kotlin") -n
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "Generating Swift bindings ..."
-cargo run -q -p water-me-ffi --bin uniffi-bindgen -- generate $Library -l swift -o (Join-Path $OutDir "swift") -n
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
 Write-Host "Done. Output: $OutDir"
