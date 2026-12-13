@@ -223,7 +223,7 @@ fn one_plant(store: &Store, needle: &str) -> Result<Plant> {
 fn open_provider(kind: ProviderKind, store: &Store) -> Result<Box<dyn CloudProvider>> {
     let settings = store.settings()?;
     let credentials = cloud::CloudCredentials::from_env();
-    let transport: Option<Box<dyn cloud::HttpTransport>> = if kind.requires_token() {
+    let transport: Option<Box<dyn cloud::HttpTransport>> = if kind.needs_transport() {
         Some(Box::new(water_me_http::UreqTransport::new()))
     } else {
         None
@@ -438,11 +438,11 @@ fn main() -> Result<()> {
             CloudAction::Providers => {
                 let credentials = cloud::CloudCredentials::from_env();
                 for (kind, status) in cloud::provider_catalog() {
-                    let auth = if kind.requires_token() {
+                    let auth = if kind.needs_transport() {
                         if credentials.has(kind) {
-                            "Token gesetzt"
+                            "Credentials OK"
                         } else {
-                            "Token fehlt"
+                            "Credentials fehlen"
                         }
                     } else {
                         "-"
@@ -457,7 +457,7 @@ fn main() -> Result<()> {
                 }
                 println!();
                 println!(
-                    "Tokens: WATER_ME_GOOGLE_TOKEN / WATER_ME_DROPBOX_TOKEN / WATER_ME_ONEDRIVE_TOKEN"
+                    "Credentials: WATER_ME_*_TOKEN / WATER_ME_WEBDAV_* / WATER_ME_S3_* / WATER_ME_BACKUP_KEY"
                 );
             }
             CloudAction::Configure { path } => {

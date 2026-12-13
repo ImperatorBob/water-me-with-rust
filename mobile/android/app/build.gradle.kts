@@ -12,6 +12,18 @@ val oauthClientId: String =
         ?: System.getenv("WATER_ME_GOOGLE_CLIENT_ID")
         ?: "REPLACE_WITH_GOOGLE_CLIENT_ID"
 
+// Release signing is opt-in; never commit a keystore or its passwords.
+fun secret(name: String): String? =
+    (findProperty(name) as? String) ?: System.getenv(name)
+
+val releaseKeystore = secret("WATER_ME_KEYSTORE")
+val releaseStorePassword = secret("WATER_ME_KEYSTORE_PASSWORD")
+val releaseKeyAlias = secret("WATER_ME_KEY_ALIAS")
+val releaseKeyPassword = secret("WATER_ME_KEY_PASSWORD")
+val releaseSigningReady = listOf(
+    releaseKeystore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "de.waterme"
     compileSdk = 35
@@ -29,9 +41,23 @@ android {
         buildConfigField("String", "OAUTH_CLIENT_ID_GOOGLE", "\"$escapedClientId\"")
     }
 
+    signingConfigs {
+        if (releaseSigningReady) {
+            create("release") {
+                storeFile = file(releaseKeystore!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            if (releaseSigningReady) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

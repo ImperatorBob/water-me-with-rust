@@ -6,6 +6,7 @@
 
 pub mod backup;
 pub mod cloud;
+pub mod crypto;
 pub mod error;
 pub mod model;
 pub mod remote;

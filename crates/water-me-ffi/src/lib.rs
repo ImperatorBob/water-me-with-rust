@@ -89,7 +89,7 @@ impl WaterMeApp {
         token: Option<String>,
     ) -> FfiResult<Box<dyn CloudProvider>> {
         let settings = store.settings().map_err(err)?;
-        let transport: Option<Box<dyn HttpTransport>> = if kind.requires_token() {
+        let transport: Option<Box<dyn HttpTransport>> = if kind.needs_transport() {
             Some(Box::new(UreqTransport::new()))
         } else {
             None
@@ -271,6 +271,7 @@ impl WaterMeApp {
                     "display_name": kind.display_name(),
                     "status": status,
                     "requires_token": kind.requires_token(),
+                    "needs_transport": kind.needs_transport(),
                     "token_env_var": kind.token_env_var(),
                     "token_present": credentials.has(kind),
                 })

@@ -59,6 +59,28 @@ gültige ID funktioniert der lokale Sync (`provider = "local"`) trotzdem.
 Der CI-Workflow liest die ID optional aus dem Secret
 `WATER_ME_GOOGLE_CLIENT_ID`.
 
+## Release / Signing
+
+Signing ist **optional und nie eingecheckt**. Für `assembleRelease` die
+folgenden Gradle-Properties oder Umgebungsvariablen setzen:
+
+```
+WATER_ME_KEYSTORE=<pfad-zum-.jks>
+WATER_ME_KEYSTORE_PASSWORD=...
+WATER_ME_KEY_ALIAS=...
+WATER_ME_KEY_PASSWORD=...
+```
+
+Sind alle vier gesetzt, erzeugt `app/build.gradle.kts` automatisch die
+`release`-Signing-Config; ohne sie bleibt das Release-Build unsigniert.
+`*.jks`, `*.keystore` und `keystore.properties` sind gitignoriert.
+
+## Konflikte
+
+`MergeReport.conflicts` wird nach einem Sync in der Compose-UI als Karte
+angezeigt und kann quittiert werden. Die Merge-Policy behält bei identischem
+Zeitstempel immer die lokale Version (kein stiller Datenverlust).
+
 ## CI
 
 `.github/workflows/android.yml` baut auf Ubuntu das gleiche APK
@@ -73,5 +95,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Generierte Bindings eingebunden (JNA) | ✅ |
 | Token-Store, OAuth-Deep-Link | ✅ |
 | WorkManager + Notifications | ✅ |
+| Konflikt-Anzeige / Quittierung | ✅ |
+| Release-Signing (opt-in) | ✅ konfiguriert |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
-| WebDAV / S3, E2E-Verschlüsselung, Konflikt-UI | ⏳ offen |
+| Fotos, Dünger-/Umtopf-Erinnerungen | ⏳ offen |

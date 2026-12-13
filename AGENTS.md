@@ -14,6 +14,9 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
   `HttpTransport`-Trait.
 - `crates/water-me-http` — `UreqTransport`, die einzige HTTP/TLS-Abhängigkeit.
 - `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
+- `crates/water-me-core/src/crypto.rs` — AES-256-GCM E2E-Backup-Verschlüsselung.
+- `crates/water-me-core/src/remote.rs` — 6 Provider (Drive, Dropbox, OneDrive,
+  WebDAV, S3/SigV4), alle über `HttpTransport` offline testbar.
 - `crates/water-me-ffi` — UniFFI-Fassade (`WaterMeApp` + OAuth-Funktionen), JSON-API für Kotlin.
 - `crates/water-me-cli` — clap-CLI (`water-me`), Consument des Kerns.
 - `bindings/` — generierte Kotlin-Bindings (eingecheckt, nicht editieren).
@@ -49,9 +52,10 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `CloudCredentials` + Registrierung in `create_provider`. Tests mit
   `remote::tests::FakeTransport` (offline). Keine Tokens/Credentials in Core,
   DB, Backups oder Repo; OAuth gehört in die Plattform-App.
-- Tokens kommen zur Laufzeit aus `CloudCredentials::from_env()` (CLI) bzw.
-  dem Plattform-OAuth: `WATER_ME_GOOGLE_TOKEN`, `WATER_ME_DROPBOX_TOKEN`,
-  `WATER_ME_ONEDRIVE_TOKEN`.
+- Credentials kommen zur Laufzeit aus `CloudCredentials::from_env()` (CLI) bzw.
+  dem Plattform-OAuth/Keystore: `WATER_ME_*_TOKEN`, `WATER_ME_WEBDAV_URL` (+ `_USER`/`_PASSWORD`),
+  `WATER_ME_S3_BUCKET`/`_ACCESS_KEY`/`_SECRET_KEY` (optional `_ENDPOINT`/`_REGION`),
+  `WATER_ME_BACKUP_KEY` (64 Hex-Zeichen, E2E). Alle sechs Provider sind implementiert.
 - Tests nutzen `Store::in_memory()` und temporäre Verzeichnisse, niemals die
   echte `water-me.db`.
 - Nach Änderungen an `crates/water-me-ffi/src/lib.rs` (exportierte Methoden)

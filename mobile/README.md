@@ -100,7 +100,9 @@ Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 | Bindings eingebunden, Compose-UI | ✅ |
 | Token-Store, OAuth-Deep-Link | ✅ |
 | WorkManager + Notifications | ✅ |
-| Debug-APK (24,2 MB, 3 ABIs + JNA) | ✅ |
+| Debug-APK (3 ABIs + JNA) | ✅ |
 | Manueller APK-Workflow (android.yml) | ✅ vorhanden, auf GitHub noch nicht ausgeführt |
+| Konflikt-UI, opt-in Release-Signing | ✅ |
+| WebDAV / S3, E2E-Verschlüsselung (Rust-Seite) | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
-| WebDAV / S3, E2E-Verschlüsselung, Konflikt-UI | ⏳ offen |
+| Fotos, Dünger-/Umtopf-Erinnerungen | ⏳ offen |

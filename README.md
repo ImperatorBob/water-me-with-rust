@@ -24,9 +24,12 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | `water-me` CLI | ✅ lauffähig |
 | Lokaler Cloud-Provider (Ordner) | ✅ vollständig |
 | Google Drive / Dropbox / OneDrive | ✅ echte REST-Implementierung, OAuth-Token nötig |
-| WebDAV / S3 | 🧩 geplant (`PlannedProvider`) |
-| Debug-APK (Compose-UI, Token-Store, OAuth, WorkManager, Notifications) | ✅ gebaut, 24,2 MB |
-| Live-Sync mit echter Client-ID, E2E-Verschlüsselung | ⏳ geplant |
+| WebDAV / S3 (SigV4) | ✅ implementiert & offline getestet |
+| E2E-Verschlüsselung (AES-256-GCM) | ✅ implementiert & getestet |
+| Debug-APK (Compose-UI, Token-Store, OAuth, WorkManager, Notifications) | ✅ gebaut |
+| Konflikt-UI, opt-in Release-Signing | ✅ |
+| Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
+| Fotos, Dünger-/Umtopf-Erinnerungen, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
 
@@ -129,8 +132,23 @@ hochladen → alte Snapshots bis auf die letzten 10 entfernen.
 | Google Drive | `google-drive` | ✅ `files.list` / Multipart-Upload / `alt=media` / delete |
 | Dropbox | `dropbox` | ✅ `files/list_folder` / upload / download / delete_v2 |
 | OneDrive | `onedrive` | ✅ Microsoft Graph `approot` (PUT / GET / DELETE) |
-| WebDAV | `webdav` | 🧩 `PlannedProvider` (PROPFIND/XML noch offen) |
-| S3 / kompatibel | `s3` | 🧩 `PlannedProvider` (SigV4-Signierung noch offen) |
+| WebDAV | `webdav` | ✅ PROPFIND (`Depth: 1`), MKCOL, PUT / GET / DELETE, Basic-Auth |
+| S3 / kompatibel | `s3` | ✅ AWS SigV4 (HMAC-SHA256), `ListObjectsV2`, PUT / GET / DELETE |
+
+Alle Provider laufen über denselben injizierbaren `HttpTransport` und sind
+damit offline testbar; `SyncEngine` bleibt unverändert.
+
+### E2E-Verschlüsselung
+
+Mit `WATER_ME_BACKUP_KEY` (64 Hex-Zeichen = 256 Bit) werden **alle
+Cloud-Uploads** vor dem Verlassen des Geräts mit **AES-256-GCM** verschlüsselt:
+`crate::crypto::BackupCipher` erzeugt pro Upload eine frische 12-Byte-Nonce,
+`EncryptedCloudProvider` dekoriert den Provider transparent. Envelope:
+`WATERME1` ‖ Nonce ‖ Ciphertext+Tag. Falscher Schlüssel oder Manipulation
+führen zu einem klaren Fehler. Alte unverschlüsselte Backups bleiben lesbar,
+neue Uploads sind immer verschlüsselt. Der Schlüssel wird **nie** in DB,
+Backup oder Repo gespeichert (auf Android: Keystore). Lokale Ordner-Backups
+bleiben absichtlich im Klartext.
 
 ### Authentifizierung
 
@@ -151,10 +169,15 @@ Tokens werden **nicht** in der Datenbank, in Backups oder im Repo gespeichert
 | `WATER_ME_GOOGLE_TOKEN` | Google Drive | `drive.appdata`, `drive.file` |
 | `WATER_ME_DROPBOX_TOKEN` | Dropbox | `files.content.write`, `files.content.read` |
 | `WATER_ME_ONEDRIVE_TOKEN` | OneDrive | `Files.ReadWrite.AppFolder` |
+| `WATER_ME_WEBDAV_URL` (+ `_USER`, `_PASSWORD`) | WebDAV | Collection-URL |
+| `WATER_ME_S3_BUCKET`, `_ACCESS_KEY`, `_SECRET_KEY` (optional `_ENDPOINT`, `_REGION`) | S3 | Bucket + Keys |
+| `WATER_ME_BACKUP_KEY` | alle Cloud-Provider | 64 Hex-Zeichen, E2E-Verschlüsselung |
 
-Fehlt der Token, scheitert der Aufruf mit einer klaren
+Fehlen Credentials, scheitert der Aufruf mit einer klaren
 `ProviderNotConfigured`-Meldung statt still zu „syncen". Die komplette
-REST-Logik ist mit einem `FakeTransport` offline getestet.
+REST-Logik (inkl. SigV4 und XML-Parsing) ist mit einem `FakeTransport`
+offline getestet — bisher **nicht gegen Live-APIs** (dafür eigene Tokens
+nötig, s. Punkt 2 der Roadmap).
 
 Jeder weitere Anbieter ist **ein** `impl CloudProvider` (auf Basis des
 `HttpTransport`-Traits) plus ein `ProviderKind`-Variant — die Sync-Engine

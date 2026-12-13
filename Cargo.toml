@@ -22,5 +22,10 @@ uuid = { version = "1", features = ["v4", "serde"] }
 thiserror = "2"
 rusqlite = { version = "0.32", features = ["bundled"] }
 ureq = { version = "2", default-features = false, features = ["tls"] }
+quick-xml = "0.37"
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+aes-gcm = "0.10"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

@@ -37,7 +37,8 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
-| `remote` | echte REST-Provider: Google Drive, Dropbox, OneDrive | `HttpTransport` (injiziert) |
+| `remote` | 6 REST-Provider: Drive, Dropbox, OneDrive, WebDAV, S3 (SigV4) | `HttpTransport` (injiziert) |
+| `crypto` | AES-256-GCM E2E-Verschlüsselung + Provider-Dekorator | aes-gcm |
 | `sync` | Orchestrierung: backup / restore / sync / Retention | backup + cloud |
 | `water-me-http` | `UreqTransport`: synchrones HTTP über rustls | ureq (einzige Netzwerk-Abhängigkeit) |
 | `water-me-oauth` | OAuth 2.0 PKCE: Verifier/Challenge, Authorization-URL, Token-Exchange, Refresh | sha2, base64, `HttpTransport` |
@@ -131,6 +132,24 @@ Code zurückgeben, Token verschlüsselt im Android Keystore ablegen. Über die
 FFI exportiert als `oauthBegin`, `oauthExchangeCode`, `oauthRefresh`;
 Vorlagen unter `mobile/android/OAuthFlow.kt`.
 
+## Weitere Cloud-Provider & E2E
+
+`remote.rs` enthält sechs Provider. WebDAV nutzt `PROPFIND` (`Depth: 1`) mit
+einem minimalen Multistatus-Parser (quick-xml; `local_name()` ignoriert
+Namespace-Präfixe), `MKCOL` zum Anlegen der Collection sowie PUT/GET/DELETE
+und optional Basic-Auth. S3-kompatible Dienste werden mit **AWS Signature V4**
+signiert (HMAC-SHA256-Kette, kanonische Anfrage, `x-amz-date`,
+`x-amz-content-sha256`); Objekte liegen unter `water-me/`, Listing über
+`ListObjectsV2`. Beide nutzen denselben `HttpTransport` wie Drive/Dropbox/
+OneDrive und sind damit offline testbar.
+
+`crypto.rs` stellt `BackupCipher` (AES-256-GCM, frische 12-Byte-Nonce pro
+Upload, Envelope `WATERME1` ‖ Nonce ‖ Ciphertext+Tag) und den Dekorator
+`EncryptedCloudProvider` bereit. `create_provider` umhüllt damit jeden
+Remote-Provider, sobald `WATER_ME_BACKUP_KEY` gesetzt ist — `SyncEngine`
+bleibt unverändert. Alte Klartext-Snapshots bleiben lesbar, neue Uploads sind
+immer verschlüsselt. Der Schlüssel wird nie persistiert.
+
 ## Android-Bindung
 
 `water-me-ffi` ist eine **JSON-Fassade**: alle exportierten Methoden geben
@@ -150,8 +169,13 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
       Token-Store) — `TokenStore.kt` + `MainActivity`-Deep-Link
 - [x] Android-App mit UI, Notifications und Hintergrund-Sync
       (Debug-APK via `gradle assembleDebug` verifiziert, 24,2 MB)
+- [x] WebDAV (PROPFIND/MKCOL/PUT/GET/DELETE) und S3-kompatible Provider
+      (AWS SigV4, `ListObjectsV2`) in `remote.rs`, offline getestet
+- [x] E2E-Verschlüsselung der Cloud-Backups (AES-256-GCM, `crypto.rs`)
+- [x] Konflikt-Anzeige + Quittierung in der Compose-UI
+      (Merge-Policy behält lokal, kein stiller Datenverlust)
+- [x] Release-Signing opt-in über Gradle-Properties / Env (Keystore gitignoriert)
 - [ ] Android-APK-Workflow (`.github/workflows/android.yml`) auf GitHub Actions verifizieren
-- [ ] WebDAV (PROPFIND/XML) und S3-kompatible Provider (SigV4-Signierung)
+- [ ] Live-Sync gegen echte Provider-APIs mit gültigen Tokens
 - [ ] Fotos, Dünger-/Umtopf-Erinnerungen, saisonale Profile pro Pflanze
-- [ ] Konflikt-Auflösungs-UI (aktuell: Konflikte werden nur gemeldet)
-- [ ] Verschlüsselung der Backups vor dem Upload (E2E)
+- [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

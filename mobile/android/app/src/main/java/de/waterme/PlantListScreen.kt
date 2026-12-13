@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
@@ -29,6 +30,7 @@ fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var due by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf("") }
+    var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     val scope = rememberCoroutineScope()
 
     suspend fun reload() {
@@ -52,8 +54,22 @@ fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
                     TextButton(onClick = {
                         scope.launch {
                             try {
-                                repo.sync("local", null)
-                                message = "Lokaler Sync erfolgreich"
+                                val report = repo.sync("local", null)
+                                val array = report
+                                    .optJSONObject("merge")
+                                    ?.optJSONArray("conflicts")
+                                conflicts = array?.let { items ->
+                                    (0 until items.length()).map { index ->
+                                        val item = items.getJSONObject(index)
+                                        "${item.optString("entity")} ${item.optString("id")}: " +
+                                            item.optString("detail")
+                                    }
+                                } ?: emptyList()
+                                message = if (conflicts.isEmpty()) {
+                                    "Lokaler Sync erfolgreich"
+                                } else {
+                                    "${conflicts.size} Konflikt(e) gemeldet"
+                                }
                                 reload()
                             } catch (e: Exception) {
                                 message = "Sync: ${e.message}"
@@ -67,6 +83,19 @@ fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
         Column(Modifier.padding(padding)) {
             if (message.isNotEmpty()) {
                 Text(message, modifier = Modifier.padding(8.dp))
+            }
+            if (conflicts.isNotEmpty()) {
+                Card(Modifier.padding(8.dp)) {
+                    Column(Modifier.padding(8.dp)) {
+                        Text("Konflikte — lokale Version wurde behalten")
+                        conflicts.forEach { conflict ->
+                            Text("• $conflict")
+                        }
+                        TextButton(onClick = { conflicts = emptyList() }) {
+                            Text("Quittieren")
+                        }
+                    }
+                }
             }
             LazyColumn {
                 items(plants, key = { it.getString("id") }) { plant ->

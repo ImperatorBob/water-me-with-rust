@@ -45,6 +45,9 @@ pub enum HttpMethod {
     Put,
     Delete,
     Patch,
+    Head,
+    Propfind,
+    Mkcol,
 }
 
 impl HttpMethod {
@@ -55,6 +58,9 @@ impl HttpMethod {
             Self::Put => "PUT",
             Self::Delete => "DELETE",
             Self::Patch => "PATCH",
+            Self::Head => "HEAD",
+            Self::Propfind => "PROPFIND",
+            Self::Mkcol => "MKCOL",
         }
     }
 }
@@ -174,16 +180,19 @@ impl ProviderKind {
             .ok_or_else(|| Error::Invalid(format!("unknown cloud provider '{value}'")))
     }
 
-    /// Fully implemented providers (a token may still be required at runtime).
+    /// All six providers are implemented now.
     pub fn is_available(self) -> bool {
-        matches!(
-            self,
-            Self::Local | Self::GoogleDrive | Self::Dropbox | Self::OneDrive
-        )
+        true
     }
 
+    /// OAuth bearer-token providers (PKCE).
     pub fn requires_token(self) -> bool {
         matches!(self, Self::GoogleDrive | Self::Dropbox | Self::OneDrive)
+    }
+
+    /// Every provider except the local folder needs an HTTP transport.
+    pub fn needs_transport(self) -> bool {
+        !matches!(self, Self::Local)
     }
 
     pub fn token_env_var(self) -> Option<&'static str> {
@@ -191,18 +200,34 @@ impl ProviderKind {
             Self::GoogleDrive => Some("WATER_ME_GOOGLE_TOKEN"),
             Self::Dropbox => Some("WATER_ME_DROPBOX_TOKEN"),
             Self::OneDrive => Some("WATER_ME_ONEDRIVE_TOKEN"),
-            _ => None,
+            Self::WebDav => Some("WATER_ME_WEBDAV_URL"),
+            Self::S3 => Some("WATER_ME_S3_BUCKET"),
+            Self::Local => None,
         }
     }
 }
 
-/// Runtime credentials. Tokens are supplied by the platform (OAuth) or by
-/// environment variables for the CLI; they are never persisted by the core.
+/// Runtime credentials. Tokens/keys are supplied by the platform (OAuth /
+/// Keystore) or by environment variables for the CLI; they are **never**
+/// persisted by the core, in the database or in backups.
 #[derive(Debug, Clone, Default)]
 pub struct CloudCredentials {
     pub google_drive_token: Option<String>,
     pub dropbox_token: Option<String>,
     pub onedrive_token: Option<String>,
+
+    pub webdav_url: Option<String>,
+    pub webdav_username: Option<String>,
+    pub webdav_password: Option<String>,
+
+    pub s3_endpoint: Option<String>,
+    pub s3_bucket: Option<String>,
+    pub s3_region: Option<String>,
+    pub s3_access_key: Option<String>,
+    pub s3_secret_key: Option<String>,
+
+    /// 32-byte hex key for optional end-to-end backup encryption.
+    pub backup_key: Option<String>,
 }
 
 impl CloudCredentials {
@@ -211,15 +236,33 @@ impl CloudCredentials {
             google_drive_token: env_token("WATER_ME_GOOGLE_TOKEN"),
             dropbox_token: env_token("WATER_ME_DROPBOX_TOKEN"),
             onedrive_token: env_token("WATER_ME_ONEDRIVE_TOKEN"),
+
+            webdav_url: env_token("WATER_ME_WEBDAV_URL"),
+            webdav_username: env_token("WATER_ME_WEBDAV_USER"),
+            webdav_password: env_token("WATER_ME_WEBDAV_PASSWORD"),
+
+            s3_endpoint: env_token("WATER_ME_S3_ENDPOINT"),
+            s3_bucket: env_token("WATER_ME_S3_BUCKET"),
+            s3_region: env_token("WATER_ME_S3_REGION"),
+            s3_access_key: env_token("WATER_ME_S3_ACCESS_KEY"),
+            s3_secret_key: env_token("WATER_ME_S3_SECRET_KEY"),
+
+            backup_key: env_token("WATER_ME_BACKUP_KEY"),
         }
     }
 
     pub fn has(&self, kind: ProviderKind) -> bool {
         match kind {
+            ProviderKind::Local => true,
             ProviderKind::GoogleDrive => self.google_drive_token.is_some(),
             ProviderKind::Dropbox => self.dropbox_token.is_some(),
             ProviderKind::OneDrive => self.onedrive_token.is_some(),
-            _ => true,
+            ProviderKind::WebDav => self.webdav_url.is_some(),
+            ProviderKind::S3 => {
+                self.s3_bucket.is_some()
+                    && self.s3_access_key.is_some()
+                    && self.s3_secret_key.is_some()
+            }
         }
     }
 }
@@ -416,17 +459,24 @@ pub fn create_provider(
     credentials: &CloudCredentials,
     transport: Option<Box<dyn HttpTransport>>,
 ) -> Result<Box<dyn CloudProvider>> {
-    match kind {
-        ProviderKind::Local => Ok(Box::new(LocalFolderProvider::new(
+    fn need_transport(
+        kind: ProviderKind,
+        transport: Option<Box<dyn HttpTransport>>,
+    ) -> Result<Box<dyn HttpTransport>> {
+        transport.ok_or_else(|| {
+            Error::ProviderNotConfigured(
+                kind.id().to_string(),
+                "no HTTP transport configured".to_string(),
+            )
+        })
+    }
+
+    let provider: Box<dyn CloudProvider> = match kind {
+        ProviderKind::Local => Box::new(LocalFolderProvider::new(
             local_root.unwrap_or(DEFAULT_LOCAL_DIR),
-        )?)),
+        )?),
         ProviderKind::GoogleDrive | ProviderKind::Dropbox | ProviderKind::OneDrive => {
-            let transport = transport.ok_or_else(|| {
-                Error::ProviderNotConfigured(
-                    kind.id().to_string(),
-                    "no HTTP transport configured".to_string(),
-                )
-            })?;
+            let transport = need_transport(kind, transport)?;
             let token = match kind {
                 ProviderKind::GoogleDrive => credentials.google_drive_token.clone(),
                 ProviderKind::Dropbox => credentials.dropbox_token.clone(),
@@ -434,23 +484,86 @@ pub fn create_provider(
                 _ => unreachable!(),
             };
             match kind {
-                ProviderKind::GoogleDrive => Ok(Box::new(crate::remote::GoogleDriveProvider::new(
-                    token, transport,
-                ))),
-                ProviderKind::Dropbox => Ok(Box::new(crate::remote::DropboxProvider::new(
-                    token, transport,
-                ))),
-                ProviderKind::OneDrive => Ok(Box::new(crate::remote::OneDriveProvider::new(
-                    token, transport,
-                ))),
+                ProviderKind::GoogleDrive => {
+                    Box::new(crate::remote::GoogleDriveProvider::new(token, transport))
+                }
+                ProviderKind::Dropbox => {
+                    Box::new(crate::remote::DropboxProvider::new(token, transport))
+                }
+                ProviderKind::OneDrive => {
+                    Box::new(crate::remote::OneDriveProvider::new(token, transport))
+                }
                 _ => unreachable!(),
             }
         }
-        other => Ok(Box::new(PlannedProvider::new(
-            other,
-            "OAuth/HTTP adapter not implemented yet; add an impl CloudProvider",
-        ))),
+        ProviderKind::WebDav => {
+            let transport = need_transport(kind, transport)?;
+            let url = credentials.webdav_url.clone().ok_or_else(|| {
+                Error::ProviderNotConfigured(
+                    "webdav".to_string(),
+                    "set WATER_ME_WEBDAV_URL (collection URL)".to_string(),
+                )
+            })?;
+            Box::new(crate::remote::WebDavProvider::new(
+                crate::remote::WebDavConfig {
+                    url,
+                    username: credentials.webdav_username.clone(),
+                    password: credentials.webdav_password.clone(),
+                },
+                transport,
+            )?)
+        }
+        ProviderKind::S3 => {
+            let transport = need_transport(kind, transport)?;
+            let bucket = credentials.s3_bucket.clone().ok_or_else(|| {
+                Error::ProviderNotConfigured(
+                    "s3".to_string(),
+                    "set WATER_ME_S3_BUCKET / _ACCESS_KEY / _SECRET_KEY".to_string(),
+                )
+            })?;
+            let access_key = credentials.s3_access_key.clone().ok_or_else(|| {
+                Error::ProviderNotConfigured(
+                    "s3".to_string(),
+                    "set WATER_ME_S3_ACCESS_KEY".to_string(),
+                )
+            })?;
+            let secret_key = credentials.s3_secret_key.clone().ok_or_else(|| {
+                Error::ProviderNotConfigured(
+                    "s3".to_string(),
+                    "set WATER_ME_S3_SECRET_KEY".to_string(),
+                )
+            })?;
+            Box::new(crate::remote::S3Provider::new(
+                crate::remote::S3Config {
+                    endpoint: credentials
+                        .s3_endpoint
+                        .clone()
+                        .unwrap_or_else(|| "https://s3.amazonaws.com".to_string()),
+                    bucket,
+                    region: credentials
+                        .s3_region
+                        .clone()
+                        .unwrap_or_else(|| "us-east-1".to_string()),
+                    access_key,
+                    secret_key,
+                    prefix: "water-me/".to_string(),
+                },
+                transport,
+            ))
+        }
+    };
+
+    // E2E: encrypt everything that leaves the device when a key is configured.
+    // Local-folder backups stay plaintext for easy manual inspection.
+    if kind != ProviderKind::Local {
+        if let Some(key) = &credentials.backup_key {
+            let cipher = crate::crypto::BackupCipher::from_hex(key)?;
+            return Ok(Box::new(crate::crypto::EncryptedCloudProvider::new(
+                provider, cipher,
+            )));
+        }
     }
+    Ok(provider)
 }
 
 pub fn provider_catalog() -> Vec<(ProviderKind, &'static str)> {
@@ -491,26 +604,139 @@ mod tests {
     }
 
     #[test]
-    fn planned_providers_fail_loudly() {
-        let credentials = CloudCredentials::default();
-        for kind in ProviderKind::ALL
-            .iter()
-            .copied()
-            .filter(|k| !k.is_available())
-        {
-            let provider = create_provider(kind, None, &credentials, None).unwrap();
-            assert!(!provider.is_ready());
-            assert!(matches!(
-                provider.list_backups(),
-                Err(Error::ProviderNotConfigured(..))
-            ));
+    fn all_providers_are_implemented() {
+        assert_eq!(ProviderKind::ALL.len(), 6);
+        for kind in ProviderKind::ALL.iter().copied() {
+            assert!(kind.is_available(), "{} should be implemented", kind.id());
         }
+        assert!(!ProviderKind::Local.needs_transport());
+        assert!(ProviderKind::WebDav.needs_transport());
+        assert!(ProviderKind::S3.needs_transport());
     }
 
     #[test]
     fn credentials_report_missing_tokens() {
+        let empty = CloudCredentials::default();
+        assert!(!empty.has(ProviderKind::GoogleDrive));
+        assert!(!empty.has(ProviderKind::WebDav));
+        assert!(!empty.has(ProviderKind::S3));
+        assert!(empty.has(ProviderKind::Local));
+
+        let configured = CloudCredentials {
+            webdav_url: Some("https://dav.example.com/".to_string()),
+            s3_bucket: Some("bucket".to_string()),
+            s3_access_key: Some("ak".to_string()),
+            s3_secret_key: Some("sk".to_string()),
+            ..Default::default()
+        };
+        assert!(configured.has(ProviderKind::WebDav));
+        assert!(configured.has(ProviderKind::S3));
+    }
+
+    #[test]
+    fn missing_credentials_fail_loudly() {
         let credentials = CloudCredentials::default();
-        assert!(!credentials.has(ProviderKind::GoogleDrive));
-        assert!(credentials.has(ProviderKind::Local));
+        for kind in [ProviderKind::WebDav, ProviderKind::S3] {
+            let result = create_provider(kind, None, &credentials, None);
+            assert!(
+                matches!(result, Err(Error::ProviderNotConfigured(..))),
+                "{} should report missing credentials",
+                kind.id()
+            );
+        }
+    }
+
+    #[derive(Clone, Default)]
+    struct CaptureTransport {
+        sent: std::sync::Arc<std::sync::Mutex<Vec<Vec<u8>>>>,
+    }
+
+    impl HttpTransport for CaptureTransport {
+        fn send(&self, request: &HttpRequest) -> Result<HttpResponse> {
+            self.sent.lock().unwrap().push(request.body.clone());
+            Ok(HttpResponse {
+                status: 200,
+                body: br#"{"id":"d1","name":"x.json"}"#.to_vec(),
+            })
+        }
+    }
+
+    fn capture() -> Box<dyn HttpTransport> {
+        Box::new(CaptureTransport::default())
+    }
+
+    #[test]
+    fn webdav_and_s3_providers_can_be_built() {
+        let credentials = CloudCredentials {
+            webdav_url: Some("https://dav.example.com/water-me/".to_string()),
+            s3_bucket: Some("bucket".to_string()),
+            s3_access_key: Some("ak".to_string()),
+            s3_secret_key: Some("sk".to_string()),
+            ..Default::default()
+        };
+
+        assert_eq!(
+            create_provider(ProviderKind::WebDav, None, &credentials, Some(capture()))
+                .unwrap()
+                .id(),
+            "webdav"
+        );
+        assert_eq!(
+            create_provider(ProviderKind::S3, None, &credentials, Some(capture()))
+                .unwrap()
+                .id(),
+            "s3"
+        );
+    }
+
+    #[test]
+    fn backup_key_encrypts_cloud_uploads() {
+        let credentials = CloudCredentials {
+            google_drive_token: Some("tok".to_string()),
+            backup_key: Some("00".repeat(32)),
+            ..Default::default()
+        };
+        let transport = CaptureTransport::default();
+
+        let provider = create_provider(
+            ProviderKind::GoogleDrive,
+            None,
+            &credentials,
+            Some(Box::new(transport.clone())),
+        )
+        .unwrap();
+        provider.upload("x.json", b"plaintext-backup").unwrap();
+        {
+            // The Drive provider wraps the payload in a multipart body, so
+            // check that the encrypted envelope is present and the plaintext
+            // is not.
+            let sent = transport.sent.lock().unwrap();
+            let payload = sent.last().unwrap();
+            assert!(payload
+                .windows(crate::crypto::ENCRYPTED_MAGIC.len())
+                .any(|window| window == crate::crypto::ENCRYPTED_MAGIC));
+            assert!(!payload
+                .windows(b"plaintext".len())
+                .any(|window| window == b"plaintext"));
+        }
+
+        // Without a key, uploads stay plaintext (backwards compatible).
+        let no_key = CloudCredentials {
+            google_drive_token: Some("tok".to_string()),
+            ..Default::default()
+        };
+        let plain = create_provider(
+            ProviderKind::GoogleDrive,
+            None,
+            &no_key,
+            Some(Box::new(transport.clone())),
+        )
+        .unwrap();
+        plain.upload("y.json", b"plaintext-backup").unwrap();
+        let sent = transport.sent.lock().unwrap();
+        let payload = sent.last().unwrap();
+        assert!(payload
+            .windows(b"plaintext-backup".len())
+            .any(|window| window == b"plaintext-backup"));
     }
 }
