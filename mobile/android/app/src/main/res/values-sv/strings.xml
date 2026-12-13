@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Water Me · %1$d att vattna · %2$d att gödsla</string>
+    <string name="title_due">Vattna: %1$d\nGödsla: %2$d</string>
     <string name="action_add_plant">+ Växt</string>
     <string name="action_connect">Anslut</string>
     <string name="action_sync">Synkronisera</string>

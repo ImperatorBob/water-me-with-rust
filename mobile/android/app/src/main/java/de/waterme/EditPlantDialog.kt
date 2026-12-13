@@ -1,5 +1,6 @@
 package de.waterme
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,12 +29,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.util.Calendar
 
-/** Edit or remove an existing plant. Every value stays overridable. */
+/** Edit or remove an existing plant. Every value stays overridable.
+ * `lastDates` is the plant's entry from `plant_schedule()` (last watered /
+ * fertilized dates) and may be null when the schedule is unavailable. */
 @Composable
 fun EditPlantDialog(
     plant: JSONObject,
     repo: WaterMeRepository,
+    lastDates: JSONObject? = null,
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
 ) {
@@ -67,14 +72,46 @@ fun EditPlantDialog(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
 
+    // "Last watered" / "last fertilized" are corrected by adding append-only
+    // events. The due date and the current cycle then follow automatically.
+    fun dateOf(key: String): String? {
+        val value = lastDates?.opt(key) ?: return null
+        return (value as? String)?.takeIf { it.length >= 10 }?.substring(0, 10)
+    }
+    var lastWateredAt by remember { mutableStateOf(dateOf("last_watered_at")) }
+    var lastFertilizedAt by remember { mutableStateOf(dateOf("last_fertilized_at")) }
+
     val labelInterval = stringResource(R.string.label_interval_base)
     val hintInterval = stringResource(R.string.hint_interval_base)
     val deleteConfirm = stringResource(R.string.delete_confirm)
     val nameRequired = stringResource(R.string.error_name_required)
+    val labelLastWatered = stringResource(R.string.label_last_watered)
+    val hintLastWatered = stringResource(R.string.hint_last_watered)
+    val labelLastFertilized = stringResource(R.string.label_last_fertilized)
+    val hintLastFertilized = stringResource(R.string.hint_last_fertilized)
+    val actionPickDate = stringResource(R.string.action_pick_date)
+
+    fun showDatePicker(onPicked: (String) -> Unit) {
+        val cal = Calendar.getInstance()
+        DatePickerDialog(
+            context,
+            { _, year, monthOfYear, dayOfMonth ->
+                onPicked("%04d-%02d-%02d".format(year, monthOfYear + 1, dayOfMonth))
+            },
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH),
+            cal.get(Calendar.DAY_OF_MONTH),
+        ).apply {
+            datePicker.maxDate = System.currentTimeMillis()
+            show()
+        }
+    }
 
     fun save() {
         scope.launch {
             try {
+                val originalWatered = dateOf("last_watered_at")
+                val originalFed = dateOf("last_fertilized_at")
                 repo.updatePlant(
                     needle = needle,
                     name = name.trim(),
@@ -85,6 +122,12 @@ fun EditPlantDialog(
                     fertilizerDays = fertilizer.toUIntOrNull() ?: 0u,
                     careNotes = careNotes,
                 )
+                if (lastWateredAt != null && lastWateredAt != originalWatered) {
+                    repo.recordWateringAt(needle, lastWateredAt!!)
+                }
+                if (lastFertilizedAt != null && lastFertilizedAt != originalFed) {
+                    repo.seedFertilization(needle, lastFertilizedAt!!)
+                }
                 onSaved()
             } catch (e: Exception) {
                 error = context.getString(R.string.error_save, e.message ?: "")
@@ -160,6 +203,34 @@ fun EditPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                 )
+
+                // --- Last watering / fertilizing: new append-only events ----
+                Text(
+                    labelLastWatered,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Text(
+                    hintLastWatered,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { showDatePicker { lastWateredAt = it } }) {
+                    Text(lastWateredAt ?: actionPickDate)
+                }
+                Text(
+                    labelLastFertilized,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Text(
+                    hintLastFertilized,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { showDatePicker { lastFertilizedAt = it } }) {
+                    Text(lastFertilizedAt ?: actionPickDate)
+                }
 
                 if (showDeleteConfirm) {
                     Text(

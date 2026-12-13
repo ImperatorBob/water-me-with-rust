@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Water Me · %1$d sulanacak · %2$d gübrelenecek</string>
+    <string name="title_due">Sula: %1$d\nGübrele: %2$d</string>
     <string name="action_add_plant">+ Bitki</string>
     <string name="action_connect">Bağlan</string>
     <string name="action_sync">Eşitle</string>

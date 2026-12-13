@@ -5,7 +5,7 @@
          or the WATER_ME_GOOGLE_CLIENT_ID environment variable. -->
 
     <!-- Plant list -->
-    <string name="title_due">Water Me · %1$d fällig · %2$d düngen</string>
+    <string name="title_due">Gießen: %1$d\nDüngen: %2$d</string>
     <string name="action_add_plant">+ Pflanze</string>
     <string name="action_connect">Verbinden</string>
     <string name="action_sync">Sync</string>

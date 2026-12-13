@@ -245,6 +245,11 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       nicht als Gießen), `plant_schedule` für Fälligkeitsdaten, rote
       Überfällig-Markierung, Düngen-Button nur bei Intervall,
       Sofortfunktionen (Zimmer-Filter + Sortierung)
+- [x] Letzte Gieß-/Düngedaten auch im Bearbeiten-Dialog korrigierbar
+      (`plant_record_watering_at` + `plant_seed_fertilization`, append-only;
+      `plant_schedule` liefert beide Daten zur Vorbefüllung), Kopfzeile
+      `Gießen: N / Düngen: N` in allen 23 Sprachen, blaue Gieß- und braune
+      Dünge-Buttons
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

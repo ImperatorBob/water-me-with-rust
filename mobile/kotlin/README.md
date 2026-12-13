@@ -56,7 +56,8 @@ Der PKCE-Flow selbst ist App-Code (noch nicht Teil dieses Templates).
 | `plantUpdate(needle, …)` / `plantRemove(needle)` | `plant_update` / `plant_remove` (Soft-Delete) |
 | `configureAirConditioning(enabled)` | `configure_air_conditioning` — Hitze-Term aus, sofortige Neuberechnung |
 | `plantSeedFertilization(needle, date)` | `plant_seed_fertilization` — initiales Dünge-Datum (`JJJJ-MM-TT`) |
-| `plantSchedule()` | `plant_schedule` — `due_at` + `days_overdue` je Pflanze |
+| `plantSchedule()` | `plant_schedule` — `due_at`, `days_overdue`, `last_watered_at`, `last_fertilized_at` |
+| `plantRecordWateringAt(needle, date)` | `plant_record_watering_at` — letztes Gießdatum korrigieren (`JJJJ-MM-TT`) |
 | `plantList(includeArchived)` | `plant_list` |
 | `plantAdd(name, species, room, intervalDays, amountMl, fertilizerDays, photoPath, careNotes, lastWateredAt)` | `plant_add` (`lastWateredAt` = `JJJJ-MM-TT`, setzt initiales Gieß-Event) |
 | `water(name, amountMl, notes)` | `water` |

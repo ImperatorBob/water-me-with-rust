@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- 植物列表 -->
-    <string name="title_due">Water Me · %1$d 株待浇水 · %2$d 株待施肥</string>
+    <string name="title_due">浇水: %1$d\n施肥: %2$d</string>
     <string name="action_add_plant">+ 添加植物</string>
     <string name="action_connect">连接</string>
     <string name="action_sync">同步</string>

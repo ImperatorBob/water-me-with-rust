@@ -425,6 +425,29 @@ impl WaterMeApp {
         to_json(&event)
     }
 
+    /// Record a watering at a chosen past date (`YYYY-MM-DD`) for an existing
+    /// plant. Append-only, like every event. The next due date / overdue state
+    /// (the current cycle) follows from this new last-watered date, and
+    /// `refresh_schedules` refreshes the derived `interval_days` as well.
+    pub fn plant_record_watering_at(&self, needle: String, date: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let naive = chrono::NaiveDate::parse_from_str(date.trim(), "%Y-%m-%d")
+            .map_err(|e| WaterMeError::Generic {
+                detail: format!("invalid watering date '{date}': {e}"),
+            })?
+            .and_hms_opt(12, 0, 0)
+            .ok_or_else(|| WaterMeError::Generic {
+                detail: format!("invalid watering date '{date}'"),
+            })?;
+        let mut event = WateringEvent::new(plant.id, plant.schedule.amount_ml);
+        event.occurred_at = naive.and_utc().min(chrono::Utc::now());
+        store.add_event(&event).map_err(err)?;
+        // Derived values follow the corrected history.
+        store.refresh_schedules(chrono::Utc::now()).map_err(err)?;
+        to_json(&event)
+    }
+
     /// Next watering date and overdue days for every active plant. Lets the
     /// UI highlight overdue plants in red and sort by due date without
     /// duplicating the climate formula in Kotlin.
@@ -438,6 +461,7 @@ impl WaterMeApp {
             .iter()
             .map(|plant| {
                 let last = store.last_watered(plant.id).ok().flatten();
+                let last_fed = store.last_fertilized(plant.id).ok().flatten();
                 let days = i64::from(climate.effective_days(&plant.schedule, now.month()));
                 let due_at = last
                     .map(|t| t + chrono::Duration::days(days))
@@ -446,6 +470,8 @@ impl WaterMeApp {
                     "id": plant.id.to_string(),
                     "due_at": due_at.to_rfc3339(),
                     "days_overdue": (now - due_at).num_days().max(0),
+                    "last_watered_at": last.map(|t| t.to_rfc3339()),
+                    "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
                 })
             })
             .collect();
@@ -1419,6 +1445,62 @@ mod tests {
             assert!(!entry["id"].as_str().unwrap().is_empty());
             assert!(entry["due_at"].as_str().is_some());
             assert!(entry["days_overdue"].as_i64().is_some());
+            assert!(entry["last_watered_at"].is_null() || entry["last_watered_at"].is_string());
+            assert!(
+                entry["last_fertilized_at"].is_null() || entry["last_fertilized_at"].is_string()
+            );
         }
+    }
+
+    #[test]
+    fn correcting_last_dates_adapts_the_current_cycle() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let today = chrono::Utc::now()
+            .date_naive()
+            .format("%Y-%m-%d")
+            .to_string();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Monstera".into(),
+                Some("monstera".into()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+
+        // No watering yet -> immediately due.
+        let before: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert_eq!(before.as_array().unwrap().len(), 1);
+
+        // Correcting "last watered" to today moves the due date.
+        app.plant_record_watering_at(id.clone(), today.clone())
+            .unwrap();
+        let after: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert!(after.as_array().unwrap().is_empty());
+
+        app.plant_seed_fertilization(id.clone(), today).unwrap();
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["fertilizer_due"], 0);
+
+        // Both dates are exposed for the edit dialog.
+        let list: serde_json::Value = serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let entry = &list.as_array().unwrap()[0];
+        assert!(entry["last_watered_at"].as_str().is_some());
+        assert!(entry["last_fertilized_at"].as_str().is_some());
+
+        // Bad dates fail cleanly.
+        assert!(app
+            .plant_record_watering_at(id, "not-a-date".into())
+            .unwrap_err()
+            .to_string()
+            .contains("invalid watering date"));
     }
 }

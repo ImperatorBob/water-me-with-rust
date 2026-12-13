@@ -40,6 +40,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
 | Sofortfunktionen: Zimmer-Filter, Sortierung nach Fälligkeit / Intervall | ✅ |
+| letzte Gieß-/Düngedaten auch beim Bearbeiten korrigierbar, Kopfzeile `Gießen: N / Düngen: N`, blaue/braune Aktionsbuttons | ✅ |
 | Katalog-Übersetzungen für die 16 UI-only-Sprachen, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart

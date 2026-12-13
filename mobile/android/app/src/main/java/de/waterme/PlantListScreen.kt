@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -126,7 +128,7 @@ fun PlantListScreen(
                     Text(
                         stringResource(R.string.title_due, due, fertilizerDue),
                         maxLines = 2,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -285,32 +287,44 @@ fun PlantListScreen(
                         },
                         trailingContent = {
                             Column {
-                                Button(onClick = {
-                                    scope.launch {
-                                        try {
-                                            repo.water(plant.getString("name"))
-                                            reload()
-                                        } catch (e: Exception) {
-                                            message = context.getString(
-                                                R.string.error_generic, e.message ?: ""
-                                            )
-                                        }
-                                    }
-                                }) { Text(stringResource(R.string.action_water)) }
-                                // Only offer fertilizing when an interval is set.
-                                if (plant.optInt("fertilizer_interval_days", 0) > 0) {
-                                    TextButton(onClick = {
+                                Button(
+                                    onClick = {
                                         scope.launch {
                                             try {
-                                                repo.fertilize(plant.getString("name"))
+                                                repo.water(plant.getString("name"))
                                                 reload()
                                             } catch (e: Exception) {
                                                 message = context.getString(
-                                                    R.string.error_fertilize, e.message ?: ""
+                                                    R.string.error_generic, e.message ?: ""
                                                 )
                                             }
                                         }
-                                    }) { Text(stringResource(R.string.action_fertilize)) }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = WaterBlue,
+                                        contentColor = Color.White,
+                                    ),
+                                ) { Text(stringResource(R.string.action_water)) }
+                                // Only offer fertilizing when an interval is set.
+                                if (plant.optInt("fertilizer_interval_days", 0) > 0) {
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                try {
+                                                    repo.fertilize(plant.getString("name"))
+                                                    reload()
+                                                } catch (e: Exception) {
+                                                    message = context.getString(
+                                                        R.string.error_fertilize, e.message ?: ""
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = FertilizeBrown,
+                                            contentColor = Color.White,
+                                        ),
+                                    ) { Text(stringResource(R.string.action_fertilize)) }
                                 }
                             }
                         }
@@ -337,6 +351,7 @@ fun PlantListScreen(
         EditPlantDialog(
             plant = plant,
             repo = repo,
+            lastDates = schedule[plant.optString("id")],
             onDismiss = { selectedPlant = null },
             onSaved = {
                 selectedPlant = null

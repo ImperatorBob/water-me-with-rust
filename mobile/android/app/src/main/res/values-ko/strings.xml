@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Water Me · 물주기 %1$d · 비료 %2$d</string>
+    <string name="title_due">물주기: %1$d\n비료 주기: %2$d</string>
     <string name="action_add_plant">+ 식물</string>
     <string name="action_connect">연결</string>
     <string name="action_sync">동기화</string>

@@ -65,6 +65,10 @@ private val WaterMeTypography = Typography(
     labelLarge = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp),
 )
 
+/** Action colours: watering = blue, fertilizing = earthy brown. */
+val WaterBlue = Color(0xFF1565C0)
+val FertilizeBrown = Color(0xFF6D4C41)
+
 /** Persisted in SharedPreferences by [MainActivity]. */
 enum class ThemeMode { System, Light, Dark }
 

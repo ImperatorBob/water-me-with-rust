@@ -771,6 +771,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_list(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_record_watering_at(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_remove(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_schedule(
@@ -863,6 +865,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_archive(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_list(`ptr`: Long,`includeArchived`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_record_watering_at(`ptr`: Long,`needle`: RustBuffer.ByValue,`date`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_remove(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1072,6 +1076,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_list() and 0xFFFF) != 51164) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_record_watering_at() and 0xFFFF) != 60088) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_remove() and 0xFFFF) != 59719) {
@@ -1554,6 +1561,14 @@ public interface WaterMeAppInterface {
     fun `plantList`(`includeArchived`: kotlin.Boolean): kotlin.String
     
     /**
+     * Record a watering at a chosen past date (`YYYY-MM-DD`) for an existing
+     * plant. Append-only, like every event. The next due date / overdue state
+     * (the current cycle) follows from this new last-watered date, and
+     * `refresh_schedules` refreshes the derived `interval_days` as well.
+     */
+    fun `plantRecordWateringAt`(`needle`: kotlin.String, `date`: kotlin.String): kotlin.String
+    
+    /**
      * Remove a plant from the list. Soft delete (archive): events stay
      * append-only and the plant remains in backups/sync, but `plant_list`
      * no longer shows it. A hard delete would break LWW sync.
@@ -2023,6 +2038,28 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterBoolean.lower(`includeArchived`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Record a watering at a chosen past date (`YYYY-MM-DD`) for an existing
+     * plant. Append-only, like every event. The next due date / overdue state
+     * (the current cycle) follows from this new last-watered date, and
+     * `refresh_schedules` refreshes the derived `interval_days` as well.
+     */
+    @Throws(WaterMeException::class)override fun `plantRecordWateringAt`(`needle`: kotlin.String, `date`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_record_watering_at(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`date`),_status)
 }
     }
     )

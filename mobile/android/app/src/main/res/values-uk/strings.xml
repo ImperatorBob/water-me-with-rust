@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Water Me · %1$d до поливу · %2$d до підживлення</string>
+    <string name="title_due">Полити: %1$d\nПідживити: %2$d</string>
     <string name="action_add_plant">+ Рослина</string>
     <string name="action_connect">Підключити</string>
     <string name="action_sync">Синхронізувати</string>

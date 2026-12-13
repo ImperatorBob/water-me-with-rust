@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Listahan ng halaman -->
-    <string name="title_due">Water Me · %1$d ang kailangang diligin · %2$d ang kailangang patabaan</string>
+    <string name="title_due">Diligin: %1$d\nPatabaan: %2$d</string>
     <string name="action_add_plant">+ Halaman</string>
     <string name="action_connect">Ikonekta</string>
     <string name="action_sync">I-sync</string>

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Water Me · %1$d perlu disiram · %2$d perlu dipupuk</string>
+    <string name="title_due">Siram: %1$d\nBeri pupuk: %2$d</string>
     <string name="action_add_plant">+ Tanaman</string>
     <string name="action_connect">Hubungkan</string>
     <string name="action_sync">Sinkron</string>

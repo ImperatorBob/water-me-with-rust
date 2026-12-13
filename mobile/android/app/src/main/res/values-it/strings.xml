@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Water Me · %1$d da annaffiare · %2$d da concimare</string>
+    <string name="title_due">Annaffia: %1$d\nConcima: %2$d</string>
     <string name="action_add_plant">+ Pianta</string>
     <string name="action_connect">Connetti</string>
     <string name="action_sync">Sincronizza</string>

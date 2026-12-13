@@ -101,10 +101,16 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `Climate::new`. Land in der App als **Auswahlliste**, kein Freitext.
 - `plant_seed_fertilization(needle, JJJJ-MM-TT)` legt ein append-only
   Dünge-Event an; `Store::last_watered` schließt `fertilized = true` aus
-  (Düngen ist kein Gießen). `plant_schedule()` liefert `due_at` +
-  `days_overdue` pro Pflanze für rote Markierung/Sortierung — Klimaformel
-  **nicht** in Kotlin nachbauen. Düngen-Button nur bei
+  (Düngen ist kein Gießen). `plant_schedule()` liefert `due_at`,
+  `days_overdue`, `last_watered_at`, `last_fertilized_at` pro Pflanze für rote
+  Markierung/Sortierung/Vorbefüllung — Klimaformel **nicht** in Kotlin
+  nachbauen. `plant_record_watering_at` korrigiert das letzte Gießdatum
+  (append-only, `refresh_schedules` danach). Düngen-Button nur bei
   `fertilizer_interval_days > 0` anzeigen.
+- Kopfzeile `title_due` ist immer `"<action_water>: %1$d\n<action_fertilize>: %2$d"`
+  (zwei Zeilen, Label zuerst, kein „Water Me"). Bei neuen Sprachen aus den
+  vorhandenen `action_water`/`action_fertilize`-Werten bilden. Gieß-Button
+  blau (`WaterBlue`), Dünge-Button bräunlich (`FertilizeBrown`).
 - „Verbinden" nur starten, wenn `BuildConfig.OAUTH_CLIENT_ID_GOOGLE` keine
   Platzhalter-ID ist; sonst Toast mit Hinweis (sonst Autorisierungsfehler).
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE

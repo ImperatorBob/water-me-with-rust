@@ -120,4 +120,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
 | „Zuletzt gedüngt", Überfällig rot, Zimmer-Filter + Sortier-Chips | ✅ |
+| Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

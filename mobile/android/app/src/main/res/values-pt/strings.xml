@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Water Me · %1$d a regar · %2$d a fertilizar</string>
+    <string name="title_due">Regar: %1$d\nFertilizar: %2$d</string>
     <string name="action_add_plant">+ Planta</string>
     <string name="action_connect">Ligar</string>
     <string name="action_sync">Sincronizar</string>

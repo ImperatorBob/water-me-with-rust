@@ -197,11 +197,24 @@ fällig zu gelten. Wichtig: `Store::last_watered()` schließt Events mit
 zurücksetzen. `Store::last_fertilized()` wertet genau diese Events aus.
 
 `plant_schedule()` berechnet für jede aktive Pflanze `due_at` (aus letztem
-Gießen + aktuellem Klima-Intervall) und `days_overdue`. Die UI markiert
-überfällige Pflanzen damit **rot**, bietet Sofortfunktionen zum Filtern nach
-**Zimmer** und Sortieren nach **nächster Fälligkeit** bzw. **kürzestem /
-längstem Gießintervall**, und zeigt den **Düngen**-Button nur, wenn überhaupt
-ein `fertilizer_interval_days` hinterlegt ist.
+Gießen + aktuellem Klima-Intervall), `days_overdue` sowie
+`last_watered_at` / `last_fertilized_at` zur Vorbefüllung des
+Bearbeiten-Dialogs. Die UI markiert überfällige Pflanzen damit **rot**, bietet
+Sofortfunktionen zum Filtern nach **Zimmer** und Sortieren nach **nächster
+Fälligkeit** bzw. **kürzestem / längstem Gießintervall**, und zeigt den
+**Düngen**-Button nur, wenn überhaupt ein `fertilizer_interval_days`
+hinterlegt ist.
+
+Die beiden Anfangsdaten lassen sich auch **beim Bearbeiten** korrigieren:
+`plant_record_watering_at` bzw. `plant_seed_fertilization` legen dazu je ein
+append-only Event am gewählten Datum an; `refresh_schedules` aktualisiert das
+abgeleitete `interval_days`, und Fälligkeit/Überfälligkeit folgen automatisch
+aus dem neuen letzten Datum (der „aktuelle Zyklus" passt sich an). Da die
+Events nach `occurred_at` ausgewertet werden, bestimmt das **späteste** Datum
+den Zyklus.
+
+Die Kopfzeile zeigt in allen Sprachen zwei Zeilen `Gießen: N` / `Düngen: N`
+(ohne App-Namen). Gießen ist **blau**, Düngen **bräunlich** eingefärbt.
 
 ### Deutsche Anzeigetexte
 

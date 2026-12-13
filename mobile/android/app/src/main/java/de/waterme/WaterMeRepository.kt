@@ -118,6 +118,10 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun seedFertilization(needle: String, date: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantSeedFertilization(needle, date)) }
 
+    /** Correct the last watering date of an existing plant (append-only event). */
+    suspend fun recordWateringAt(needle: String, date: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantRecordWateringAt(needle, date)) }
+
     /** Due date + overdue days per plant (for red highlighting and sorting). */
     suspend fun plantSchedule(): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.plantSchedule()) }
