@@ -11,10 +11,14 @@
 
 uniffi::setup_scaffolding!();
 
+use chrono::Datelike;
 use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
+use water_me_core::catalog::{self, Climate};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
-use water_me_core::model::{LightLevel, Plant, SpeciesProfile, WateringEvent, WateringSchedule};
+use water_me_core::model::{
+    LightLevel, Plant, Season, SeasonalFactor, SpeciesProfile, WateringEvent, WateringSchedule,
+};
 use water_me_core::store::Store;
 use water_me_core::sync::SyncEngine;
 use water_me_http::UreqTransport;
@@ -135,6 +139,11 @@ impl WaterMeApp {
         to_json(&store.plants(include_archived).map_err(err)?)
     }
 
+    /// Add a plant. When a species key is given, watering/fertilizing
+    /// intervals and care notes are auto-filled from the researched catalogue
+    /// and adjusted for country + month. Every value can be overridden.
+    /// `photo_path` is captured by the app *during* this add flow.
+    #[allow(clippy::too_many_arguments)]
     pub fn plant_add(
         &self,
         name: String,
@@ -142,16 +151,42 @@ impl WaterMeApp {
         room: Option<String>,
         interval_days: Option<u32>,
         amount_ml: Option<u32>,
+        fertilizer_interval_days: Option<u32>,
+        photo_path: Option<String>,
+        care_notes: Option<String>,
     ) -> FfiResult<String> {
         let store = self.lock()?;
+        let climate = Climate::new(
+            store.settings().map_err(err)?.country.unwrap_or_default(),
+            chrono::Utc::now().month(),
+        );
         let mut plant = Plant::new(&name);
         plant.room = room.unwrap_or_default();
+        plant.photo_path = photo_path;
+
         if let Some(key) = species {
-            match store.species_by_key(&key).map_err(err)? {
-                Some(profile) => {
-                    plant.species_key = Some(profile.key.clone());
-                    plant.species_display = profile.display_name.clone();
-                    plant.schedule = profile.default_schedule.clone();
+            match catalog::find(&key) {
+                Some(care) => {
+                    plant.species_key = Some(care.key.to_string());
+                    plant.species_display = care.display_name.to_string();
+                    plant.schedule.interval_days = (care.watering_interval_days as f64
+                        * climate.heat_factor())
+                    .round()
+                    .max(1.0) as u32;
+                    plant.schedule.amount_ml = care.amount_ml;
+                    plant.schedule.seasonal_factors = vec![
+                        SeasonalFactor {
+                            season: Season::Summer,
+                            interval_multiplier: care.summer_multiplier,
+                        },
+                        SeasonalFactor {
+                            season: Season::Winter,
+                            interval_multiplier: care.winter_multiplier,
+                        },
+                    ];
+                    plant.fertilizer_interval_days = care.fertilizer_interval_days;
+                    plant.care_notes = care.care_notes.to_string();
+                    plant.water_quality = care.water_quality;
                 }
                 None => plant.species_display = key,
             }
@@ -162,8 +197,71 @@ impl WaterMeApp {
         if let Some(ml) = amount_ml {
             plant.schedule.amount_ml = ml;
         }
+        if let Some(days) = fertilizer_interval_days {
+            plant.fertilizer_interval_days = Some(days);
+        }
+        if let Some(notes) = care_notes {
+            plant.care_notes = notes;
+        }
         store.upsert_plant(&plant).map_err(err)?;
         to_json(&plant)
+    }
+
+    /// Full researched catalogue with climate-adjusted recommendations.
+    pub fn species_catalog(&self, country: String, month: u32) -> FfiResult<String> {
+        let climate = Climate::new(country, month);
+        let list: Vec<_> = catalog::CATALOG
+            .iter()
+            .map(|care| {
+                serde_json::json!({
+                    "key": care.key,
+                    "display_name": care.display_name,
+                    "botanical_name": care.botanical_name,
+                    "aliases": care.aliases,
+                    "light": format!("{:?}", care.light).to_lowercase(),
+                    "watering_interval_days": care.watering_interval_days,
+                    "amount_ml": care.amount_ml,
+                    "recommended_interval_days": climate.effective_interval(care),
+                    "fertilizer_interval_days": care.fertilizer_interval_days,
+                    "water_quality": format!("{:?}", care.water_quality).to_lowercase(),
+                    "care_notes": care.care_notes,
+                    "health_signs": care.health_signs,
+                    "season": format!("{:?}", climate.season()).to_lowercase(),
+                    "hemisphere": format!("{:?}", climate.hemisphere()).to_lowercase(),
+                    "climate_band": format!("{:?}", climate.band()).to_lowercase(),
+                    "heat_factor": climate.heat_factor(),
+                })
+            })
+            .collect();
+        to_json(&list)
+    }
+
+    /// Autocomplete suggestions for the add-plant screen.
+    pub fn species_suggest(&self, query: String) -> FfiResult<String> {
+        let list: Vec<_> = catalog::suggest(&query)
+            .iter()
+            .map(|care| {
+                serde_json::json!({
+                    "key": care.key,
+                    "display_name": care.display_name,
+                    "botanical_name": care.botanical_name,
+                    "aliases": care.aliases,
+                })
+            })
+            .collect();
+        to_json(&list)
+    }
+
+    /// Store the device country (ISO 3166-1 alpha-2) for season/heat logic.
+    pub fn configure_climate(&self, country: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let mut settings = store.settings().map_err(err)?;
+        settings.country = Some(country.to_uppercase());
+        store.set_settings(&settings).map_err(err)?;
+        to_json(&serde_json::json!({
+            "country": settings.country,
+            "month": chrono::Utc::now().month()
+        }))
     }
 
     pub fn plant_show(&self, needle: String) -> FfiResult<String> {
@@ -191,6 +289,17 @@ impl WaterMeApp {
         let store = self.lock()?;
         let plant = Self::one_plant(&store, &needle)?;
         let mut event = WateringEvent::new(plant.id, amount_ml.unwrap_or(plant.schedule.amount_ml));
+        event.notes = notes.unwrap_or_default();
+        store.add_event(&event).map_err(err)?;
+        to_json(&event)
+    }
+
+    /// Record a fertilizing event (advances the fertilizer reminder).
+    pub fn fertilize(&self, needle: String, notes: Option<String>) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = Self::one_plant(&store, &needle)?;
+        let mut event = WateringEvent::new(plant.id, 0);
+        event.fertilized = true;
         event.notes = notes.unwrap_or_default();
         store.add_event(&event).map_err(err)?;
         to_json(&event)
@@ -330,6 +439,9 @@ impl WaterMeApp {
             "events": store.all_events().map_err(err)?.len(),
             "species": store.species().map_err(err)?.len(),
             "due": store.due(chrono::Utc::now()).map_err(err)?.len(),
+            "fertilizer_due": store.fertilizer_due(chrono::Utc::now()).map_err(err)?.len(),
+            "country": settings.country,
+            "month": chrono::Utc::now().month(),
             "device_id": settings.device_id,
             "last_sync_at": settings.last_sync_at,
             "schema_version": store.schema_version(),
@@ -351,10 +463,24 @@ impl WaterMeApp {
             }
             let mut plant = Plant::new(name);
             plant.room = room.to_string();
-            if let Some(profile) = store.species_by_key(key).map_err(err)? {
-                plant.species_key = Some(profile.key.clone());
-                plant.species_display = profile.display_name.clone();
-                plant.schedule = profile.default_schedule.clone();
+            if let Some(care) = catalog::find(key) {
+                plant.species_key = Some(care.key.to_string());
+                plant.species_display = care.display_name.to_string();
+                plant.schedule.interval_days = care.watering_interval_days;
+                plant.schedule.amount_ml = care.amount_ml;
+                plant.schedule.seasonal_factors = vec![
+                    SeasonalFactor {
+                        season: Season::Summer,
+                        interval_multiplier: care.summer_multiplier,
+                    },
+                    SeasonalFactor {
+                        season: Season::Winter,
+                        interval_multiplier: care.winter_multiplier,
+                    },
+                ];
+                plant.fertilizer_interval_days = care.fertilizer_interval_days;
+                plant.care_notes = care.care_notes.to_string();
+                plant.water_quality = care.water_quality;
             }
             store.upsert_plant(&plant).map_err(err)?;
             let mut event = WateringEvent::new(plant.id, plant.schedule.amount_ml);
@@ -446,6 +572,9 @@ mod tests {
                 Some("Wohnzimmer".into()),
                 None,
                 None,
+                None,
+                None,
+                None,
             )
             .unwrap(),
         )
@@ -483,6 +612,60 @@ mod tests {
         let catalog: serde_json::Value =
             serde_json::from_str(&app.cloud_providers().unwrap()).unwrap();
         assert_eq!(catalog.as_array().unwrap().len(), 6);
+    }
+
+    #[test]
+    fn species_catalog_autofill_and_suggestions() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let catalog: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+        assert_eq!(catalog.as_array().unwrap().len(), 8);
+        let winter = catalog[0]["recommended_interval_days"].as_u64().unwrap();
+        let catalog_summer: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();
+        assert!(
+            catalog_summer[0]["recommended_interval_days"]
+                .as_u64()
+                .unwrap()
+                < winter
+        );
+
+        let plant: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Bogenhanf".into(),
+                Some("sansevieria".into()),
+                Some("Wohnzimmer".into()),
+                None,
+                None,
+                None,
+                Some("/photos/1.jpg".into()),
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(plant["species_key"], "sansevieria");
+        assert_eq!(plant["water_quality"], "distilled");
+        assert_eq!(plant["photo_path"], "/photos/1.jpg");
+        assert!(plant["fertilizer_interval_days"].as_u64().is_some());
+        assert!(plant["care_notes"].as_str().unwrap().len() > 40);
+
+        let suggestions: serde_json::Value =
+            serde_json::from_str(&app.species_suggest("bogen".into()).unwrap()).unwrap();
+        assert_eq!(suggestions.as_array().unwrap().len(), 1);
+        assert_eq!(suggestions[0]["key"], "sansevieria");
+    }
+
+    #[test]
+    fn southern_hemisphere_catalog_inverts_season() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let north: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 1).unwrap()).unwrap();
+        let south: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("AU".into(), 1).unwrap()).unwrap();
+        assert_ne!(north[0]["season"], south[0]["season"]);
+        assert_eq!(north[0]["hemisphere"], "north");
+        assert_eq!(south[0]["hemisphere"], "south");
     }
 
     #[test]

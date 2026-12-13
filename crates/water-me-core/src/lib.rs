@@ -5,6 +5,7 @@
 //! layer (e.g. UniFFI) as well as in the `water-me` CLI.
 
 pub mod backup;
+pub mod catalog;
 pub mod cloud;
 pub mod crypto;
 pub mod error;

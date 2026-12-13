@@ -28,7 +28,9 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         intervalDays: UInt? = null,
         amountMl: UInt? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
-        JSONObject(app.plantAdd(name, species, room, intervalDays, amountMl))
+        JSONObject(
+            app.plantAdd(name, species, room, intervalDays, amountMl, null, null, null)
+        )
     }
 
     suspend fun due(): JSONArray =
@@ -44,6 +46,38 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
 
     suspend fun stats(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.stats()) }
+
+    // --- Researched species catalogue --------------------------------------
+
+    suspend fun configureClimate(country: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureClimate(country)) }
+
+    suspend fun speciesCatalog(country: String, month: Int): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.speciesCatalog(country, month.toUInt())) }
+
+    suspend fun speciesSuggest(query: String): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.speciesSuggest(query)) }
+
+    suspend fun addPlant(
+        name: String,
+        speciesKey: String?,
+        room: String?,
+        intervalDays: UInt?,
+        amountMl: UInt?,
+        fertilizerDays: UInt?,
+        photoPath: String?,
+        careNotes: String?,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(
+            app.plantAdd(
+                name, speciesKey, room, intervalDays, amountMl,
+                fertilizerDays, photoPath, careNotes,
+            )
+        )
+    }
+
+    suspend fun fertilize(name: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.fertilize(name, null)) }
 
     suspend fun backupExport(): String =
         withContext(Dispatchers.IO) { app.backupExport() }

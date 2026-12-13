@@ -2,7 +2,7 @@ use crate::error::{Error, Result};
 use crate::model::{
     builtin_species, DuePlant, EventId, Plant, PlantId, Settings, SpeciesProfile, WateringEvent,
 };
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Datelike, Duration, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 
@@ -302,12 +302,48 @@ impl Store {
         value.map(|v| parse_dt(&v)).transpose()
     }
 
+    /// Last event that included fertilizing.
+    pub fn last_fertilized(&self, plant_id: PlantId) -> Result<Option<DateTime<Utc>>> {
+        let value: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT occurred_at FROM events WHERE plant_id = ?1
+                   AND json_extract(data, '$.fertilized') = 1
+                 ORDER BY occurred_at DESC LIMIT 1",
+                params![plant_id.to_string()],
+                |r| r.get(0),
+            )
+            .optional()?;
+        value.map(|v| parse_dt(&v)).transpose()
+    }
+
+    /// Plants whose fertilizing interval has elapsed (never fertilized = due).
+    pub fn fertilizer_due(&self, now: DateTime<Utc>) -> Result<Vec<Plant>> {
+        let mut out = Vec::new();
+        for plant in self.plants(false)? {
+            if let Some(days) = plant.fertilizer_interval_days {
+                let last = self.last_fertilized(plant.id)?;
+                let due = last
+                    .map(|t| t + Duration::days(i64::from(days)))
+                    .unwrap_or(now);
+                if due <= now {
+                    out.push(plant);
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// Plants whose next watering date has passed, sorted by due date.
+    /// The season is derived from the configured country (hemisphere).
     pub fn due(&self, now: DateTime<Utc>) -> Result<Vec<DuePlant>> {
+        let hemisphere =
+            crate::catalog::Climate::new(self.settings()?.country.unwrap_or_default(), now.month())
+                .hemisphere();
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             let last = self.last_watered(plant.id)?;
-            let due_at = plant.schedule.next_due(last, now);
+            let due_at = plant.schedule.next_due_in(last, now, hemisphere);
             if due_at <= now {
                 out.push(DuePlant {
                     days_overdue: (now - due_at).num_days().max(0),
@@ -430,6 +466,59 @@ mod tests {
         s.unit = UnitSystem::Imperial;
         store.set_settings(&s).unwrap();
         assert_eq!(store.settings().unwrap().unit, UnitSystem::Imperial);
+    }
+
+    #[test]
+    fn fertilizer_due_tracks_fertilizing_events() {
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Monstera", 7);
+        p.fertilizer_interval_days = Some(30);
+        store.upsert_plant(&p).unwrap();
+        assert_eq!(store.fertilizer_due(Utc::now()).unwrap().len(), 1);
+
+        let mut event = WateringEvent::new(p.id, 0);
+        event.fertilized = true;
+        store.add_event(&event).unwrap();
+        assert!(store.fertilizer_due(Utc::now()).unwrap().is_empty());
+        assert_eq!(
+            store
+                .fertilizer_due(Utc::now() + Duration::days(31))
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn due_respects_the_configured_hemisphere() {
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Monstera", 10);
+        p.schedule.seasonal_factors = vec![
+            crate::model::SeasonalFactor {
+                season: crate::model::Season::Summer,
+                interval_multiplier: 0.5,
+            },
+            crate::model::SeasonalFactor {
+                season: crate::model::Season::Winter,
+                interval_multiplier: 2.0,
+            },
+        ];
+        store.upsert_plant(&p).unwrap();
+        let jan = chrono::DateTime::parse_from_rfc3339("2026-01-15T12:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let mut event = WateringEvent::new(p.id, 100);
+        event.occurred_at = jan - Duration::days(7);
+        store.add_event(&event).unwrap();
+
+        let mut settings = store.settings().unwrap();
+        settings.country = Some("DE".to_string());
+        store.set_settings(&settings).unwrap();
+        let north_due = store.due(jan).unwrap().len();
+        settings.country = Some("AU".to_string());
+        store.set_settings(&settings).unwrap();
+        let south_due = store.due(jan).unwrap().len();
+        assert_ne!(north_due, south_due, "hemisphere changes the season factor");
     }
 
     #[test]

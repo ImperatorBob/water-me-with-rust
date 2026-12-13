@@ -34,6 +34,15 @@ impl Season {
             _ => Season::Winter,
         }
     }
+
+    /// Season in the given hemisphere (southern seasons are shifted by 6 months).
+    pub fn for_month_in(month: u32, hemisphere: crate::catalog::Hemisphere) -> Self {
+        let shifted = match hemisphere {
+            crate::catalog::Hemisphere::North => month,
+            crate::catalog::Hemisphere::South => ((month + 5) % 12) + 1,
+        };
+        Self::for_month(shifted)
+    }
 }
 
 /// Optional per-season adjustment to the base watering interval.
@@ -68,7 +77,16 @@ impl Default for WateringSchedule {
 
 impl WateringSchedule {
     pub fn effective_interval_days(&self, month: u32) -> u32 {
-        let season = Season::for_month(month);
+        self.effective_interval_days_in(month, crate::catalog::Hemisphere::North)
+    }
+
+    /// Season-aware interval for the given hemisphere.
+    pub fn effective_interval_days_in(
+        &self,
+        month: u32,
+        hemisphere: crate::catalog::Hemisphere,
+    ) -> u32 {
+        let season = Season::for_month_in(month, hemisphere);
         let factor = self
             .seasonal_factors
             .iter()
@@ -80,8 +98,21 @@ impl WateringSchedule {
 
     /// A plant that has never been watered is due immediately.
     pub fn next_due(&self, last: Option<DateTime<Utc>>, now: DateTime<Utc>) -> DateTime<Utc> {
+        self.next_due_in(last, now, crate::catalog::Hemisphere::North)
+    }
+
+    pub fn next_due_in(
+        &self,
+        last: Option<DateTime<Utc>>,
+        now: DateTime<Utc>,
+        hemisphere: crate::catalog::Hemisphere,
+    ) -> DateTime<Utc> {
         match last {
-            Some(t) => t + Duration::days(i64::from(self.effective_interval_days(now.month()))),
+            Some(t) => {
+                t + Duration::days(i64::from(
+                    self.effective_interval_days_in(now.month(), hemisphere),
+                ))
+            }
             None => now,
         }
     }
@@ -133,6 +164,14 @@ pub struct Plant {
     pub photo_path: Option<String>,
     pub acquired_on: Option<NaiveDate>,
     pub schedule: WateringSchedule,
+    /// `None` = kein Duenge-Rhythmus hinterlegt.
+    #[serde(default)]
+    pub fertilizer_interval_days: Option<u32>,
+    /// Vorausgefuellte Pflegehinweise (aus dem Arten-Katalog, editierbar).
+    #[serde(default)]
+    pub care_notes: String,
+    #[serde(default)]
+    pub water_quality: crate::catalog::WaterQuality,
     pub archived: bool,
     pub created_at: DateTime<Utc>,
     /// Last logical modification; used for last-write-wins conflict resolution.
@@ -156,6 +195,9 @@ impl Plant {
             photo_path: None,
             acquired_on: None,
             schedule: WateringSchedule::default(),
+            fertilizer_interval_days: None,
+            care_notes: String::new(),
+            water_quality: crate::catalog::WaterQuality::default(),
             archived: false,
             created_at: now,
             updated_at: now,
@@ -220,6 +262,9 @@ pub struct Settings {
     pub local_backup_dir: Option<String>,
     pub preferred_provider: Option<String>,
     pub last_sync_at: Option<DateTime<Utc>>,
+    /// ISO 3166-1 alpha-2, aus der Geraete-Locale (kein GPS noetig).
+    #[serde(default)]
+    pub country: Option<String>,
 }
 
 impl Default for Settings {
@@ -230,6 +275,7 @@ impl Default for Settings {
             local_backup_dir: None,
             preferred_provider: Some("local".to_string()),
             last_sync_at: None,
+            country: None,
         }
     }
 }
@@ -242,116 +288,37 @@ pub struct DuePlant {
     pub days_overdue: i64,
 }
 
-/// Seed catalogue: a small, extensible "Giess-Datenbank" of care presets.
+/// Seed catalogue. The single source of truth is the researched
+/// [`crate::catalog::CATALOG`]; this maps it into the persisted shape.
 pub fn builtin_species() -> Vec<SpeciesProfile> {
     let now = Utc::now();
-    let make = |key: &str,
-                name: &str,
-                botanical: &str,
-                days: u32,
-                ml: u32,
-                notes: &str,
-                light: LightLevel| {
-        SpeciesProfile {
-            key: key.to_string(),
-            display_name: name.to_string(),
-            botanical_name: Some(botanical.to_string()),
-            water_notes: notes.to_string(),
-            light,
+    crate::catalog::CATALOG
+        .iter()
+        .map(|care| SpeciesProfile {
+            key: care.key.to_string(),
+            display_name: care.display_name.to_string(),
+            botanical_name: Some(care.botanical_name.to_string()),
+            water_notes: care.care_notes.to_string(),
+            light: care.light,
             default_schedule: WateringSchedule {
-                interval_days: days,
-                amount_ml: ml,
+                interval_days: care.watering_interval_days,
+                amount_ml: care.amount_ml,
                 seasonal_factors: vec![
                     SeasonalFactor {
                         season: Season::Summer,
-                        interval_multiplier: 0.75,
+                        interval_multiplier: care.summer_multiplier,
                     },
                     SeasonalFactor {
                         season: Season::Winter,
-                        interval_multiplier: 1.5,
+                        interval_multiplier: care.winter_multiplier,
                     },
                 ],
                 ..WateringSchedule::default()
             },
             builtin: true,
             updated_at: now,
-        }
-    };
-
-    vec![
-        make(
-            "monstera",
-            "Monstera",
-            "Monstera deliciosa",
-            7,
-            400,
-            "Erst giessen, wenn die obere Erdschicht trocken ist; keine Staunaesse.",
-            LightLevel::Indirect,
-        ),
-        make(
-            "sansevieria",
-            "Bogenhanf",
-            "Dracaena trifasciata",
-            21,
-            200,
-            "Sehr sparsam giessen, im Winter noch seltener.",
-            LightLevel::Low,
-        ),
-        make(
-            "ficus",
-            "Gummibaum",
-            "Ficus elastica",
-            9,
-            350,
-            "Gleichmaessig feucht halten, aber nicht nass.",
-            LightLevel::Bright,
-        ),
-        make(
-            "pothos",
-            "Efeutute",
-            "Epipremnum aureum",
-            8,
-            250,
-            "Antrocknen lassen, vertraegt gelegentliches Vergessen.",
-            LightLevel::Indirect,
-        ),
-        make(
-            "spider-plant",
-            "Gruenlilie",
-            "Chlorophytum comosum",
-            7,
-            200,
-            "Mag gleichmaessige Feuchtigkeit und gelegentliches Bespruehen.",
-            LightLevel::Indirect,
-        ),
-        make(
-            "cactus",
-            "Kaktus",
-            "Cactaceae",
-            30,
-            120,
-            "Nur bei komplett trockenem Substrat giessen.",
-            LightLevel::Direct,
-        ),
-        make(
-            "peace-lily",
-            "Einblatt",
-            "Spathiphyllum wallisii",
-            6,
-            300,
-            "Zeigt Durst durch haengende Blaetter; mag hohe Luftfeuchte.",
-            LightLevel::Indirect,
-        ),
-        make(
-            "aloe",
-            "Aloe Vera",
-            "Aloe barbadensis",
-            21,
-            150,
-            "Sukkulente: durchtrocknen lassen, im Winter fast nicht giessen.",
-            LightLevel::Bright,
-        ),
-    ]
+        })
+        .collect()
 }
 
 #[cfg(test)]

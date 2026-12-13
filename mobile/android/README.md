@@ -15,7 +15,9 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` |
 | `app/src/main/res/values/` | App-Name, Theme, Platzhalter für OAuth-Client-ID |
 | `MainActivity.kt` | Compose-Host, Notification-Permission, Deep-Link-Handling |
-| `PlantListScreen.kt` | Pflanzenliste mit „Gießen", lokalem Sync, „Verbinden" |
+| `PlantListScreen.kt` | Pflanzenliste mit „Gießen"/„Düngen", lokalem Sync, „Verbinden", „+ Pflanze" |
+| `AddPlantDialog.kt` | Hinzufügen mit Arten-Vorschlägen, Autofill, editierbaren Werten und Kamera direkt beim Anlegen |
+| `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange |
 | `TokenStore.kt` | `EncryptedSharedPreferences` + Android Keystore |
@@ -97,5 +99,8 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | WorkManager + Notifications | ✅ |
 | Konflikt-Anzeige / Quittierung | ✅ |
 | Release-Signing (opt-in) | ✅ konfiguriert |
+| Eigenes Foto direkt beim Hinzufügen (Kamera + FileProvider) | ✅ |
+| Arten-Vorschläge, Autofill Gießen/Düngen/Pflegehinweise, Land + Monat | ✅ |
+| Dünge-Erinnerung (`fertilizer_due`, „Düngen"-Button) | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
-| Fotos, Dünger-/Umtopf-Erinnerungen | ⏳ offen |
+| Umtopf-Erinnerung, weitere Arten (Calathea, Orchidee …) | ⏳ offen |

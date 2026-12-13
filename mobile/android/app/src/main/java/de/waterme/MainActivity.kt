@@ -48,6 +48,8 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 PlantListScreen(
                     repo = repo,
+                    country = deviceCountry(this@MainActivity),
+                    month = currentMonth(),
                     onConnect = { oauthFlow.start("google-drive") },
                 )
             }

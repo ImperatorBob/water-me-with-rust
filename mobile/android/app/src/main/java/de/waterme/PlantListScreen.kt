@@ -26,11 +26,18 @@ import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
+fun PlantListScreen(
+    repo: WaterMeRepository,
+    country: String,
+    month: Int,
+    onConnect: () -> Unit,
+) {
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var due by remember { mutableStateOf(0) }
+    var fertilizerDue by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf("") }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showAdd by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     suspend fun reload() {
@@ -38,6 +45,7 @@ fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
             val array = repo.plants()
             plants = (0 until array.length()).map { array.getJSONObject(it) }
             due = repo.due().length()
+            fertilizerDue = repo.stats().optInt("fertilizer_due", 0)
         } catch (e: Exception) {
             message = "Fehler: ${e.message}"
         }
@@ -48,8 +56,9 @@ fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Water Me · $due fällig") },
+                title = { Text("Water Me · $due fällig · $fertilizerDue düngen") },
                 actions = {
+                    TextButton(onClick = { showAdd = true }) { Text("+ Pflanze") }
                     TextButton(onClick = onConnect) { Text("Verbinden") }
                     TextButton(onClick = {
                         scope.launch {
@@ -109,20 +118,45 @@ fun PlantListScreen(repo: WaterMeRepository, onConnect: () -> Unit) {
                             )
                         },
                         trailingContent = {
-                            Button(onClick = {
-                                scope.launch {
-                                    try {
-                                        repo.water(plant.getString("name"))
-                                        reload()
-                                    } catch (e: Exception) {
-                                        message = "Fehler: ${e.message}"
+                            Column {
+                                Button(onClick = {
+                                    scope.launch {
+                                        try {
+                                            repo.water(plant.getString("name"))
+                                            reload()
+                                        } catch (e: Exception) {
+                                            message = "Fehler: ${e.message}"
+                                        }
                                     }
-                                }
-                            }) { Text("Gießen") }
+                                }) { Text("Gießen") }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        try {
+                                            repo.fertilize(plant.getString("name"))
+                                            reload()
+                                        } catch (e: Exception) {
+                                            message = "Düngen: ${e.message}"
+                                        }
+                                    }
+                                }) { Text("Düngen") }
+                            }
                         }
                     )
                 }
             }
         }
+    }
+
+    if (showAdd) {
+        AddPlantDialog(
+            repo = repo,
+            country = country,
+            month = month,
+            onDismiss = { showAdd = false },
+            onSaved = {
+                showAdd = false
+                scope.launch { reload() }
+            },
+        )
     }
 }

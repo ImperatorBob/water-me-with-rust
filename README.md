@@ -16,7 +16,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 
 | Bereich | Stand |
 |---|---|
-| `water-me-core` (Modell, SQLite, Backup/Merge, Sync-Engine, REST-Provider) | ✅ lauffähig, getestet |
+| `water-me-core` (Modell, recherchierter Arten-Katalog, SQLite, Backup/Merge, Sync-Engine, REST-Provider) | ✅ lauffähig, getestet |
 | `water-me-http` (synchroner `ureq`-Transport) | ✅ lauffähig |
 | `water-me-oauth` (OAuth 2.0 PKCE + Token-Refresh) | ✅ lauffähig, offline getestet |
 | `water-me-ffi` (UniFFI-Fassade inkl. OAuth-Funktionen) | ✅ lauffähig, Rust-Tests grün |
@@ -28,8 +28,9 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | E2E-Verschlüsselung (AES-256-GCM) | ✅ implementiert & getestet |
 | Debug-APK (Compose-UI, Token-Store, OAuth, WorkManager, Notifications) | ✅ gebaut |
 | Konflikt-UI, opt-in Release-Signing | ✅ |
+| Arten-Katalog, Autofill, Land + Monat, Dünge-Erinnerung, Foto beim Anlegen | ✅ |
 | Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
-| Fotos, Dünger-/Umtopf-Erinnerungen, Play-Store-Listing | ⏳ offen |
+| Umtopf-Erinnerung, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
 
@@ -85,6 +86,22 @@ water-me cloud backup --provider onedrive
 Standardmäßig landen lokale Backups in `./backups/`; mit `cloud configure
 --path` wird der Ordner in den geräteeigenen Einstellungen gespeichert.
 `cloud providers` zeigt, welche Tokens gesetzt sind.
+
+## Arten-Katalog & automatische Pflegewerte
+
+Beim Hinzufügen einer Pflanze schlägt die App die **8 bekannten Arten** vor
+(„Bogenhanf", „Grünlilie", „Monstera" … inkl. Aliase) und füllt **Gieß- und
+Düngeintervall, Wassermenge, Wasserqualität und Pflegehinweise** automatisch
+aus. **Land** (Geräte-Locale, kein GPS) und **Monat** fließen ein: auf der
+Südhalbkugel sind die Jahreszeiten invertiert, Hitze verkürzt das Intervall.
+Alle Werte bleiben editierbar. Das eigene Pflanzenfoto wird **direkt beim
+Anlegen** aufgenommen (`TakePicture` + `FileProvider`), nicht erst danach.
+
+Die Datenbasis mit Quellen steht in
+[`docs/PLANT_CARE_RESEARCH.md`](docs/PLANT_CARE_RESEARCH.md) — u.a. RHS,
+NYBG, Iowa State, Clemson, Wisconsin/Colorado Extension. Wichtigste
+Erkenntnis: Bogenhanf (*Dracaena trifasciata*), Grünlilie und Einblatt sind
+**fluoridempfindlich** und brauchen destilliertes Wasser / Regenwasser.
 
 ## Architektur
 

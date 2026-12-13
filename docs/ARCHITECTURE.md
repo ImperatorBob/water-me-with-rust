@@ -34,6 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
+| `catalog` | 8 recherchierte Pflegeprofile, Vorschläge, Klima (Land/Monat/Hemisphäre) | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
@@ -175,7 +176,11 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 - [x] Konflikt-Anzeige + Quittierung in der Compose-UI
       (Merge-Policy behält lokal, kein stiller Datenverlust)
 - [x] Release-Signing opt-in über Gradle-Properties / Env (Keystore gitignoriert)
-- [ ] Android-APK-Workflow (`.github/workflows/android.yml`) auf GitHub Actions verifizieren
+- [x] Android-APK-Workflow (`.github/workflows/android.yml`) auf GitHub Actions
+      verifiziert — grün, Artefakt `water-me-debug-apk`
 - [ ] Live-Sync gegen echte Provider-APIs mit gültigen Tokens
-- [ ] Fotos, Dünger-/Umtopf-Erinnerungen, saisonale Profile pro Pflanze
+- [x] Eigenes Pflanzenfoto direkt beim Hinzufügen, Arten-Vorschläge,
+      Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat, Dünge-Erinnerung
+      — siehe `docs/PLANT_CARE_RESEARCH.md`
+- [ ] Umtopf-Erinnerung, saisonale Profile pro Pflanze, weitere Arten
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)
