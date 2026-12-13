@@ -231,9 +231,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 - [x] Android-APK-Workflow (`.github/workflows/android.yml`) auf GitHub Actions
       verifiziert — grün, Artefakt `water-me-debug-apk`
 - [ ] Live-Sync gegen echte Provider-APIs mit gültigen Tokens
-- [x] Eigenes Pflanzenfoto direkt beim Hinzufügen, Arten-Vorschläge,
-      Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat, Dünge-Erinnerung
-      — siehe `docs/PLANT_CARE_RESEARCH.md`
+- [x] Eigenes Pflanzenfoto direkt beim Hinzufügen (Kamera **oder** Galerie),
+      Arten-Vorschläge, Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat,
+      Dünge-Erinnerung — siehe `docs/PLANT_CARE_RESEARCH.md`
+- [x] Einstellungen (Sprache inkl. In-App-Wechsel, Design Hell/Dunkel/System,
+      Land-Override, Benachrichtigungen), grünes Pflanzen-Theme,
+      „Zuletzt gegossen" als initiales `WateringEvent` beim Anlegen
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

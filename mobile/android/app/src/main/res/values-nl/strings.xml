@@ -24,7 +24,7 @@
     <string name="label_name">Naam</string>
     <string name="label_species">Soort (suggesties)</string>
     <string name="label_room">Kamer</string>
-    <string name="label_interval_base">Basisinterval voor bewatering (dagen) — klimaat past het aan</string>
+    <string name="label_interval_base">Basisinterval voor bewatering (dagen)</string>
     <string name="label_amount_ml">Hoeveelheid water (ml)</string>
     <string name="label_fertilizer_days">Bemestingsinterval (dagen, optioneel)</string>
     <string name="label_care_notes">Verzorgingsnotities</string>
@@ -54,4 +54,25 @@
     <string name="notification_channel_name">Water geven</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d planten hebben water nodig</string>
+
+    <string name="hint_interval_base">Basisinterval; klimaat past het maandelijks aan.</string>
+    <string name="hint_last_watered">Start de watergeefcyclus op deze datum.</string>
+    <string name="label_last_watered">Laatst bewaterd</string>
+    <string name="action_pick_date">Datum kiezen</string>
+    <string name="last_watered_value">Laatst bewaterd op %1$s</string>
+    <string name="action_camera">📷 Camera</string>
+    <string name="action_gallery">🖼️ Galerij</string>
+    <string name="photo_source_title">Fotobron kiezen</string>
+    <string name="action_settings">Instellingen</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_change">Wijzigen</string>
+    <string name="settings_country">Land (klimaat)</string>
+    <string name="action_apply">Toepassen</string>
+    <string name="settings_theme">Thema</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="theme_system">Systeem</string>
+    <string name="settings_notifications">Meldingen</string>
+    <string name="settings_about">Over</string>
+    <string name="settings_version">Versie %1$s</string>
 </resources>

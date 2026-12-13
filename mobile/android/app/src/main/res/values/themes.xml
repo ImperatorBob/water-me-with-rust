@@ -1,3 +1,10 @@
 <resources>
-    <style name="Theme.WaterMe" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Window background shown before Compose draws; keep it in the same
+         plant-green family as Theme.kt (light palette). -->
+    <style name="Theme.WaterMe" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/wm_background_light</item>
+        <item name="android:statusBarColor">@color/wm_primary_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">@color/wm_primary</item>
+    </style>
 </resources>

@@ -19,7 +19,7 @@
     <string name="label_name">Nazwa</string>
     <string name="label_species">Gatunek (podpowiedzi)</string>
     <string name="label_room">Pomieszczenie</string>
-    <string name="label_interval_base">Podstawowy interwał podlewania (dni) — klimat go dostosowuje</string>
+    <string name="label_interval_base">Podstawowy interwał podlewania (dni)</string>
     <string name="label_amount_ml">Ilość wody (ml)</string>
     <string name="label_fertilizer_days">Interwał nawożenia (dni, opcjonalnie)</string>
     <string name="label_care_notes">Notatki o pielęgnacji</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">Podlewanie</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d roślin wymaga podlania</string>
+    <string name="hint_interval_base">Interwał bazowy; klimat dostosowuje go co miesiąc.</string>
+    <string name="hint_last_watered">Rozpoczyna cykl podlewania od tej daty.</string>
+    <string name="label_last_watered">Ostatnie podlanie</string>
+    <string name="action_pick_date">Wybierz datę</string>
+    <string name="last_watered_value">Ostatnio podlano %1$s</string>
+    <string name="action_camera">📷 Aparat</string>
+    <string name="action_gallery">🖼️ Galeria</string>
+    <string name="photo_source_title">Wybierz źródło zdjęcia</string>
+    <string name="action_settings">Ustawienia</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_language_change">Zmień</string>
+    <string name="settings_country">Kraj (klimat)</string>
+    <string name="action_apply">Zastosuj</string>
+    <string name="settings_theme">Motyw</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="theme_system">Systemowy</string>
+    <string name="settings_notifications">Powiadomienia</string>
+    <string name="settings_about">O aplikacji</string>
+    <string name="settings_version">Wersja %1$s</string>
 </resources>

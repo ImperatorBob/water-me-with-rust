@@ -19,7 +19,7 @@
     <string name="label_name">Название</string>
     <string name="label_species">Вид (подсказки)</string>
     <string name="label_room">Комната</string>
-    <string name="label_interval_base">Базовый интервал полива (дни) — климат корректирует его</string>
+    <string name="label_interval_base">Базовый интервал полива (дни)</string>
     <string name="label_amount_ml">Объём воды (мл)</string>
     <string name="label_fertilizer_days">Интервал подкормки (дни, необязательно)</string>
     <string name="label_care_notes">Заметки по уходу</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">Полив</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d растений нужно полить</string>
+    <string name="hint_interval_base">Базовый интервал; климат корректирует его ежемесячно.</string>
+    <string name="hint_last_watered">Начинает цикл полива с этой даты.</string>
+    <string name="label_last_watered">Последний полив</string>
+    <string name="action_pick_date">Выбрать дату</string>
+    <string name="last_watered_value">Последний полив %1$s</string>
+    <string name="action_camera">📷 Камера</string>
+    <string name="action_gallery">🖼️ Галерея</string>
+    <string name="photo_source_title">Выбрать источник фото</string>
+    <string name="action_settings">Настройки</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_change">Изменить</string>
+    <string name="settings_country">Страна (климат)</string>
+    <string name="action_apply">Применить</string>
+    <string name="settings_theme">Тема</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_system">Системная</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Версия %1$s</string>
 </resources>

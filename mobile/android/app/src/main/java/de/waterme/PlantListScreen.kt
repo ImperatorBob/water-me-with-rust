@@ -6,12 +6,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +38,7 @@ fun PlantListScreen(
     country: String,
     month: Int,
     onConnect: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -64,11 +70,18 @@ fun PlantListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_due, due, fertilizerDue)) },
+                title = {
+                    Text(
+                        stringResource(R.string.title_due, due, fertilizerDue),
+                        maxLines = 2,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
                 actions = {
-                    TextButton(onClick = { showAdd = true }) {
-                        Text(stringResource(R.string.action_add_plant))
-                    }
                     TextButton(onClick = onConnect) {
                         Text(stringResource(R.string.action_connect))
                     }
@@ -97,20 +110,44 @@ fun PlantListScreen(
                             }
                         }
                     }) { Text(stringResource(R.string.action_sync)) }
+                    TextButton(onClick = onSettings) { Text("⚙") }
                 }
             )
-        }
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showAdd = true }) {
+                Text("+")
+            }
+        },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             if (message.isNotEmpty()) {
-                Text(message, modifier = Modifier.padding(8.dp))
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(8.dp),
+                )
             }
             if (conflicts.isNotEmpty()) {
-                Card(Modifier.padding(8.dp)) {
-                    Column(Modifier.padding(8.dp)) {
-                        Text(conflictTitle)
+                Card(
+                    Modifier.padding(8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                    ),
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(
+                            conflictTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
                         conflicts.forEach { conflict ->
-                            Text(context.getString(R.string.conflict_item, conflict))
+                            Text(
+                                context.getString(R.string.conflict_item, conflict),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
                         }
                         TextButton(onClick = { conflicts = emptyList() }) {
                             Text(acknowledge)
@@ -122,14 +159,24 @@ fun PlantListScreen(
                 items(plants, key = { it.getString("id") }) { plant ->
                     val schedule = plant.getJSONObject("schedule")
                     ListItem(
-                        headlineContent = { Text(plant.getString("name")) },
+                        colors = ListItemDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                        headlineContent = {
+                            Text(
+                                plant.getString("name"),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        },
                         supportingContent = {
                             Text(
                                 stringResource(
                                     R.string.schedule_summary,
                                     schedule.getInt("interval_days"),
                                     schedule.getInt("amount_ml"),
-                                )
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         },
                         trailingContent = {

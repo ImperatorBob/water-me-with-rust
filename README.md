@@ -33,6 +33,8 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
+| Einstellungen (Sprache, Design Hell/Dunkel, Land, Benachrichtigungen), grünes Pflanzen-Theme | ✅ |
+| Foto: Wahl Kamera/Galerie, „zuletzt gegossen" startet den Gießzyklus | ✅ |
 | Katalog-Übersetzungen für die 16 UI-only-Sprachen, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
@@ -104,7 +106,11 @@ wird bei App-Start, Monatswechsel und **Landeswechsel** automatisch neu
 berechnet (Schema-v2-Migration für Bestandsdaten). Alle Werte bleiben
 editierbar. **Umtopfen** steckt als Hinweis in den Pflegehinweisen (kein
 eigenes Erinnerungs-Feature). Das eigene Pflanzenfoto wird **direkt beim
-Anlegen** aufgenommen (`TakePicture` + `FileProvider`), nicht erst danach.
+Anlegen** aufgenommen — wahlweise mit der **Kamera** oder **aus der Galerie**
+(`TakePicture`/`GetContent` + `FileProvider`), nicht erst danach. Ein optionales
+Datum **„Zuletzt gegossen"** erzeugt beim Anlegen ein append-only
+`WateringEvent`, sodass die Pflanze sofort im richtigen Zyklus startet statt
+sofort fällig zu sein.
 
 Die Datenbasis mit Quellen steht in
 [`docs/PLANT_CARE_RESEARCH.md`](docs/PLANT_CARE_RESEARCH.md) — u.a. RHS,

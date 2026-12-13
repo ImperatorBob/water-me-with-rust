@@ -19,7 +19,7 @@
     <string name="label_name">الاسم</string>
     <string name="label_species">النوع (اقتراحات)</string>
     <string name="label_room">الغرفة</string>
-    <string name="label_interval_base">فاصل الري الأساسي (أيام) — يضبطه المناخ</string>
+    <string name="label_interval_base">فاصل الري الأساسي (أيام)</string>
     <string name="label_amount_ml">كمية الماء (مل)</string>
     <string name="label_fertilizer_days">فاصل التسميد (أيام، اختياري)</string>
     <string name="label_care_notes">ملاحظات العناية</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">الري</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d نباتًا تحتاج إلى الري</string>
+    <string name="hint_interval_base">الفاصل الأساسي؛ يضبطه المناخ شهريًا.</string>
+    <string name="hint_last_watered">تبدأ دورة الري من هذا التاريخ.</string>
+    <string name="label_last_watered">آخر ري</string>
+    <string name="action_pick_date">اختر تاريخًا</string>
+    <string name="last_watered_value">آخر ري في %1$s</string>
+    <string name="action_camera">📷 الكاميرا</string>
+    <string name="action_gallery">🖼️ المعرض</string>
+    <string name="photo_source_title">اختر مصدر الصورة</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_change">تغيير</string>
+    <string name="settings_country">البلد (المناخ)</string>
+    <string name="action_apply">تطبيق</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_system">النظام</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_version">الإصدار %1$s</string>
 </resources>

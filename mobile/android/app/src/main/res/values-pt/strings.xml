@@ -24,7 +24,7 @@
     <string name="label_name">Nome</string>
     <string name="label_species">Espécie (sugestões)</string>
     <string name="label_room">Divisão</string>
-    <string name="label_interval_base">Intervalo de rega base (dias) — o clima ajusta-o</string>
+    <string name="label_interval_base">Intervalo de rega base (dias)</string>
     <string name="label_amount_ml">Quantidade de água (ml)</string>
     <string name="label_fertilizer_days">Intervalo de fertilização (dias, opcional)</string>
     <string name="label_care_notes">Notas de cuidados</string>
@@ -54,4 +54,24 @@
     <string name="notification_channel_name">Rega</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d plantas precisam de água</string>
+    <string name="hint_interval_base">Intervalo base; o clima ajusta-o mensalmente.</string>
+    <string name="hint_last_watered">Inicia o ciclo de rega nesta data.</string>
+    <string name="label_last_watered">Última rega</string>
+    <string name="action_pick_date">Escolher data</string>
+    <string name="last_watered_value">Última rega em %1$s</string>
+    <string name="action_camera">📷 Câmara</string>
+    <string name="action_gallery">🖼️ Galeria</string>
+    <string name="photo_source_title">Escolher origem da fotografia</string>
+    <string name="action_settings">Definições</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_change">Alterar</string>
+    <string name="settings_country">País (clima)</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_system">Sistema</string>
+    <string name="settings_notifications">Notificações</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_version">Versão %1$s</string>
 </resources>

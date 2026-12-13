@@ -24,7 +24,7 @@
     <string name="label_name">Namn</string>
     <string name="label_species">Art (förslag)</string>
     <string name="label_room">Rum</string>
-    <string name="label_interval_base">Grundintervall för vattning (dagar) — klimatet justerar det</string>
+    <string name="label_interval_base">Grundintervall för vattning (dagar)</string>
     <string name="label_amount_ml">Vattenmängd (ml)</string>
     <string name="label_fertilizer_days">Gödslingsintervall (dagar, valfritt)</string>
     <string name="label_care_notes">Skötselanteckningar</string>
@@ -54,4 +54,24 @@
     <string name="notification_channel_name">Vattning</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d växter behöver vatten</string>
+    <string name="hint_interval_base">Grundintervall; klimatet justerar det varje månad.</string>
+    <string name="hint_last_watered">Startar vattningscykeln detta datum.</string>
+    <string name="label_last_watered">Senast vattnad</string>
+    <string name="action_pick_date">Välj datum</string>
+    <string name="last_watered_value">Senast vattnad den %1$s</string>
+    <string name="action_camera">📷 Kamera</string>
+    <string name="action_gallery">🖼️ Galleri</string>
+    <string name="photo_source_title">Välj fotokälla</string>
+    <string name="action_settings">Inställningar</string>
+    <string name="settings_language">Språk</string>
+    <string name="settings_language_change">Ändra</string>
+    <string name="settings_country">Land (klimat)</string>
+    <string name="action_apply">Tillämpa</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Ljust</string>
+    <string name="theme_dark">Mörkt</string>
+    <string name="theme_system">System</string>
+    <string name="settings_notifications">Aviseringar</string>
+    <string name="settings_about">Om</string>
+    <string name="settings_version">Version %1$s</string>
 </resources>

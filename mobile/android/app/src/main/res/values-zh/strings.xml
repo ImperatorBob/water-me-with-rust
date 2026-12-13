@@ -24,7 +24,7 @@
     <string name="label_name">名称</string>
     <string name="label_species">品种（建议）</string>
     <string name="label_room">房间</string>
-    <string name="label_interval_base">基础浇水间隔（天）— 气候会自动调整</string>
+    <string name="label_interval_base">基础浇水间隔（天）</string>
     <string name="label_amount_ml">水量（毫升）</string>
     <string name="label_fertilizer_days">施肥间隔（天，可选）</string>
     <string name="label_care_notes">养护提示</string>
@@ -54,4 +54,25 @@
     <string name="notification_channel_name">浇水提醒</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d 株植物需要浇水</string>
+
+    <string name="hint_interval_base">基础间隔；气候每月会自动调整。</string>
+    <string name="hint_last_watered">以此日期开始浇水周期。</string>
+    <string name="label_last_watered">上次浇水</string>
+    <string name="action_pick_date">选择日期</string>
+    <string name="last_watered_value">上次浇水于 %1$s</string>
+    <string name="action_camera">📷 相机</string>
+    <string name="action_gallery">🖼️ 图库</string>
+    <string name="photo_source_title">选择照片来源</string>
+    <string name="action_settings">设置</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_change">更改</string>
+    <string name="settings_country">国家（气候）</string>
+    <string name="action_apply">应用</string>
+    <string name="settings_theme">主题</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_system">系统</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_version">版本 %1$s</string>
 </resources>

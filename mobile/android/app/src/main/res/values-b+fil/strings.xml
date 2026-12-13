@@ -24,7 +24,7 @@
     <string name="label_name">Pangalan</string>
     <string name="label_species">Uri (mga mungkahi)</string>
     <string name="label_room">Silid</string>
-    <string name="label_interval_base">Batayang agwat ng pagdidilig (araw) — inaayos ng klima</string>
+    <string name="label_interval_base">Batayang agwat ng pagdidilig (araw)</string>
     <string name="label_amount_ml">Dami ng tubig (ml)</string>
     <string name="label_fertilizer_days">Agwat ng pagpapataba (araw, opsyonal)</string>
     <string name="label_care_notes">Mga tagubilin sa pag-aalaga</string>
@@ -54,4 +54,25 @@
     <string name="notification_channel_name">Pagdidilig</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d halaman ang kailangang diligin</string>
+
+    <string name="hint_interval_base">Batayang agwat; inaayos ito ng klima buwan-buwan.</string>
+    <string name="hint_last_watered">Sisimulan ang siklo ng pagdidilig sa petsang ito.</string>
+    <string name="label_last_watered">Huling pagdidilig</string>
+    <string name="action_pick_date">Pumili ng petsa</string>
+    <string name="last_watered_value">Huling diniligan noong %1$s</string>
+    <string name="action_camera">📷 Kamera</string>
+    <string name="action_gallery">🖼️ Galerya</string>
+    <string name="photo_source_title">Pumili ng pinagmumulan ng larawan</string>
+    <string name="action_settings">Mga setting</string>
+    <string name="settings_language">Wika</string>
+    <string name="settings_language_change">Baguhin</string>
+    <string name="settings_country">Bansa (klima)</string>
+    <string name="action_apply">Ilapat</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Maliwanag</string>
+    <string name="theme_dark">Madilim</string>
+    <string name="theme_system">Sistema</string>
+    <string name="settings_notifications">Mga abiso</string>
+    <string name="settings_about">Tungkol sa</string>
+    <string name="settings_version">Bersyon %1$s</string>
 </resources>

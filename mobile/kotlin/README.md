@@ -54,7 +54,7 @@ Der PKCE-Flow selbst ist App-Code (noch nicht Teil dieses Templates).
 | `WaterMeApp(dbPath)` / `WaterMeApp.inMemory()` | Konstruktoren |
 | `configureLanguage(code)` | `configure_language` — 6 volle + 16 UI-only-Sprachen; liefert `language`, `catalogue_language`, `supported`, `ui_only` |
 | `plantList(includeArchived)` | `plant_list` |
-| `plantAdd(name, species, room, intervalDays, amountMl)` | `plant_add` |
+| `plantAdd(name, species, room, intervalDays, amountMl, fertilizerDays, photoPath, careNotes, lastWateredAt)` | `plant_add` (`lastWateredAt` = `JJJJ-MM-TT`, setzt initiales Gieß-Event) |
 | `water(name, amountMl, notes)` | `water` |
 | `due()` / `history(needle, limit)` | `due` / `history` |
 | `backupExport()` / `backupImport(json)` | `backup_export` / `backup_import` |

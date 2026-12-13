@@ -19,10 +19,13 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
 | `app/src/main/res/xml/locales_config.xml` | 23 Locale-Tags für die App-Sprachen-Auswahl ab Android 13 (`android:localeConfig`) |
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
-| `MainActivity.kt` | Compose-Host, `configureLanguage`, Notification-Permission, Deep-Link-Handling |
-| `PlantListScreen.kt` | Pflanzenliste mit „Gießen"/„Düngen", lokalem Sync, „Verbinden", „+ Pflanze" |
-| `AddPlantDialog.kt` | Hinzufügen mit Arten-Vorschlägen, Autofill, editierbaren Werten und Kamera direkt beim Anlegen |
+| `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link |
+| `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land (Klima), Benachrichtigungen, Version |
+| `PlantListScreen.kt` | Pflanzenliste mit FAB, „Gießen"/„Düngen", lokalem Sync, Einstellungen |
+| `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie), „Zuletzt gegossen", editierbare Werte |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
+| `res/values/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund und Statusleiste passend zum Theme |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange |
 | `TokenStore.kt` | `EncryptedSharedPreferences` + Android Keystore |
@@ -104,7 +107,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | WorkManager + Notifications | ✅ |
 | Konflikt-Anzeige / Quittierung | ✅ |
 | Release-Signing (opt-in) | ✅ konfiguriert |
-| Eigenes Foto direkt beim Hinzufügen (Kamera + FileProvider) | ✅ |
+| Eigenes Foto direkt beim Hinzufügen (Kamera **oder** Galerie + FileProvider) | ✅ |
 | Arten-Vorschläge, Autofill Gießen/Düngen/Pflegehinweise, Land + Monat | ✅ |
 | Dünge-Erinnerung (`fertilizer_due`, „Düngen"-Button) | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
@@ -113,4 +116,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
 | Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |
+| Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

@@ -19,7 +19,7 @@
     <string name="label_name">이름</string>
     <string name="label_species">종 (추천)</string>
     <string name="label_room">방</string>
-    <string name="label_interval_base">기본 물주기 간격(일) — 기후에 따라 조정됩니다</string>
+    <string name="label_interval_base">기본 물주기 간격(일)</string>
     <string name="label_amount_ml">물의 양(ml)</string>
     <string name="label_fertilizer_days">비료 간격(일, 선택)</string>
     <string name="label_care_notes">관리 메모</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">물주기</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">식물 %1$d개에 물이 필요합니다</string>
+    <string name="hint_interval_base">기본 간격이며 기후에 따라 매월 조정됩니다.</string>
+    <string name="hint_last_watered">이 날짜부터 물주기 주기가 시작됩니다.</string>
+    <string name="label_last_watered">마지막 물주기</string>
+    <string name="action_pick_date">날짜 선택</string>
+    <string name="last_watered_value">마지막 물주기: %1$s</string>
+    <string name="action_camera">📷 카메라</string>
+    <string name="action_gallery">🖼️ 갤러리</string>
+    <string name="photo_source_title">사진 출처 선택</string>
+    <string name="action_settings">설정</string>
+    <string name="settings_language">언어</string>
+    <string name="settings_language_change">변경</string>
+    <string name="settings_country">국가 (기후)</string>
+    <string name="action_apply">적용</string>
+    <string name="settings_theme">테마</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="theme_system">시스템</string>
+    <string name="settings_notifications">알림</string>
+    <string name="settings_about">앱 정보</string>
+    <string name="settings_version">버전 %1$s</string>
 </resources>

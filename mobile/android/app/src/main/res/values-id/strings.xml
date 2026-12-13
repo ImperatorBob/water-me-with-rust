@@ -19,7 +19,7 @@
     <string name="label_name">Nama</string>
     <string name="label_species">Spesies (saran)</string>
     <string name="label_room">Ruangan</string>
-    <string name="label_interval_base">Interval penyiraman dasar (hari) — disesuaikan iklim</string>
+    <string name="label_interval_base">Interval penyiraman dasar (hari)</string>
     <string name="label_amount_ml">Jumlah air (ml)</string>
     <string name="label_fertilizer_days">Interval pemupukan (hari, opsional)</string>
     <string name="label_care_notes">Catatan perawatan</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">Penyiraman</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d tanaman perlu disiram</string>
+    <string name="hint_interval_base">Interval dasar; iklim menyesuaikannya tiap bulan.</string>
+    <string name="hint_last_watered">Siklus penyiraman dimulai pada tanggal ini.</string>
+    <string name="label_last_watered">Terakhir disiram</string>
+    <string name="action_pick_date">Pilih tanggal</string>
+    <string name="last_watered_value">Terakhir disiram pada %1$s</string>
+    <string name="action_camera">📷 Kamera</string>
+    <string name="action_gallery">🖼️ Galeri</string>
+    <string name="photo_source_title">Pilih sumber foto</string>
+    <string name="action_settings">Pengaturan</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_language_change">Ubah</string>
+    <string name="settings_country">Negara (iklim)</string>
+    <string name="action_apply">Terapkan</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_system">Sistem</string>
+    <string name="settings_notifications">Notifikasi</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_version">Versi %1$s</string>
 </resources>

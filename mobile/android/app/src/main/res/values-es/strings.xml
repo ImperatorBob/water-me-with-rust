@@ -24,7 +24,7 @@
     <string name="label_name">Nombre</string>
     <string name="label_species">Especie (sugerencias)</string>
     <string name="label_room">Habitación</string>
-    <string name="label_interval_base">Intervalo de riego base (días) — el clima lo ajusta</string>
+    <string name="label_interval_base">Intervalo de riego base (días)</string>
     <string name="label_amount_ml">Cantidad de agua (ml)</string>
     <string name="label_fertilizer_days">Intervalo de abono (días, opcional)</string>
     <string name="label_care_notes">Consejos de cuidado</string>
@@ -54,4 +54,25 @@
     <string name="notification_channel_name">Riego</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d plantas necesitan riego</string>
+
+    <string name="hint_interval_base">Intervalo base; el clima lo ajusta cada mes.</string>
+    <string name="hint_last_watered">Inicia el ciclo de riego en esta fecha.</string>
+    <string name="label_last_watered">Último riego</string>
+    <string name="action_pick_date">Elegir fecha</string>
+    <string name="last_watered_value">Último riego el %1$s</string>
+    <string name="action_camera">📷 Cámara</string>
+    <string name="action_gallery">🖼️ Galería</string>
+    <string name="photo_source_title">Elegir origen de la foto</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_change">Cambiar</string>
+    <string name="settings_country">País (clima)</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_system">Sistema</string>
+    <string name="settings_notifications">Notificaciones</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
 </resources>

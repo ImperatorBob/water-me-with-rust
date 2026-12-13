@@ -1,0 +1,6 @@
+<resources>
+    <color name="wm_primary">#FF2E7D32</color>
+    <color name="wm_primary_dark">#FF1B5E20</color>
+    <color name="wm_background_light">#FFF5FAF2</color>
+    <color name="wm_background_dark">#FF111A11</color>
+</resources>

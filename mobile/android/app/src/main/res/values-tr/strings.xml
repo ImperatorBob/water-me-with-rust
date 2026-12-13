@@ -19,7 +19,7 @@
     <string name="label_name">Ad</string>
     <string name="label_species">Tür (öneriler)</string>
     <string name="label_room">Oda</string>
-    <string name="label_interval_base">Temel sulama aralığı (gün) — iklim bunu ayarlar</string>
+    <string name="label_interval_base">Temel sulama aralığı (gün)</string>
     <string name="label_amount_ml">Su miktarı (ml)</string>
     <string name="label_fertilizer_days">Gübreleme aralığı (gün, isteğe bağlı)</string>
     <string name="label_care_notes">Bakım notları</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">Sulama</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d bitki sulanmalı</string>
+    <string name="hint_interval_base">Temel aralık; iklim bunu her ay ayarlar.</string>
+    <string name="hint_last_watered">Sulama döngüsünü bu tarihte başlatır.</string>
+    <string name="label_last_watered">Son sulama</string>
+    <string name="action_pick_date">Tarih seç</string>
+    <string name="last_watered_value">Son sulama %1$s</string>
+    <string name="action_camera">📷 Kamera</string>
+    <string name="action_gallery">🖼️ Galeri</string>
+    <string name="photo_source_title">Fotoğraf kaynağını seç</string>
+    <string name="action_settings">Ayarlar</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_change">Değiştir</string>
+    <string name="settings_country">Ülke (iklim)</string>
+    <string name="action_apply">Uygula</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_system">Sistem</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_version">Sürüm %1$s</string>
 </resources>

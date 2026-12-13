@@ -19,7 +19,7 @@
     <string name="label_name">Název</string>
     <string name="label_species">Druh (návrhy)</string>
     <string name="label_room">Místnost</string>
-    <string name="label_interval_base">Základní interval zálivky (dny) — upravuje ho klima</string>
+    <string name="label_interval_base">Základní interval zálivky (dny)</string>
     <string name="label_amount_ml">Množství vody (ml)</string>
     <string name="label_fertilizer_days">Interval hnojení (dny, volitelné)</string>
     <string name="label_care_notes">Poznámky k péči</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">Zálivka</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d rostlin potřebuje zalít</string>
+    <string name="hint_interval_base">Základní interval; klima ho upravuje každý měsíc.</string>
+    <string name="hint_last_watered">Spouští cyklus zálivky od tohoto data.</string>
+    <string name="label_last_watered">Poslední zálivka</string>
+    <string name="action_pick_date">Vybrat datum</string>
+    <string name="last_watered_value">Naposledy zalito %1$s</string>
+    <string name="action_camera">📷 Fotoaparát</string>
+    <string name="action_gallery">🖼️ Galerie</string>
+    <string name="photo_source_title">Vybrat zdroj fotky</string>
+    <string name="action_settings">Nastavení</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_change">Změnit</string>
+    <string name="settings_country">Země (klima)</string>
+    <string name="action_apply">Použít</string>
+    <string name="settings_theme">Motiv</string>
+    <string name="theme_light">Světlý</string>
+    <string name="theme_dark">Tmavý</string>
+    <string name="theme_system">Systém</string>
+    <string name="settings_notifications">Oznámení</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_version">Verze %1$s</string>
 </resources>

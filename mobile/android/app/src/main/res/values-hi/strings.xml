@@ -19,7 +19,7 @@
     <string name="label_name">नाम</string>
     <string name="label_species">प्रजाति (सुझाव)</string>
     <string name="label_room">कमरा</string>
-    <string name="label_interval_base">आधार पानी अंतराल (दिन) — जलवायु इसे समायोजित करती है</string>
+    <string name="label_interval_base">आधार पानी अंतराल (दिन)</string>
     <string name="label_amount_ml">पानी की मात्रा (मिली)</string>
     <string name="label_fertilizer_days">खाद अंतराल (दिन, वैकल्पिक)</string>
     <string name="label_care_notes">देखभाल नोट्स</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">पानी देना</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d पौधों को पानी चाहिए</string>
+    <string name="hint_interval_base">आधार अंतराल; जलवायु इसे हर महीने समायोजित करती है।</string>
+    <string name="hint_last_watered">इस तारीख से पानी देने का चक्र शुरू होता है।</string>
+    <string name="label_last_watered">आखिरी पानी</string>
+    <string name="action_pick_date">तारीख चुनें</string>
+    <string name="last_watered_value">आखिरी पानी: %1$s</string>
+    <string name="action_camera">📷 कैमरा</string>
+    <string name="action_gallery">🖼️ गैलरी</string>
+    <string name="photo_source_title">फ़ोटो स्रोत चुनें</string>
+    <string name="action_settings">सेटिंग्स</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_change">बदलें</string>
+    <string name="settings_country">देश (जलवायु)</string>
+    <string name="action_apply">लागू करें</string>
+    <string name="settings_theme">थीम</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+    <string name="theme_system">सिस्टम</string>
+    <string name="settings_notifications">सूचनाएँ</string>
+    <string name="settings_about">परिचय</string>
+    <string name="settings_version">संस्करण %1$s</string>
 </resources>

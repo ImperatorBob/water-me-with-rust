@@ -24,7 +24,7 @@
     <string name="label_name">Nom</string>
     <string name="label_species">Espèce (suggestions)</string>
     <string name="label_room">Pièce</string>
-    <string name="label_interval_base">Intervalle d\'arrosage de base (jours) — le climat l\'ajuste</string>
+    <string name="label_interval_base">Intervalle d\'arrosage (jours)</string>
     <string name="label_amount_ml">Quantité d\'eau (ml)</string>
     <string name="label_fertilizer_days">Intervalle d\'engrais (jours, facultatif)</string>
     <string name="label_care_notes">Conseils d\'entretien</string>
@@ -54,4 +54,25 @@
     <string name="notification_channel_name">Arrosage</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d plantes doivent être arrosées</string>
+
+    <string name="hint_interval_base">Intervalle de base ; le climat l\'ajuste chaque mois.</string>
+    <string name="hint_last_watered">Démarre le cycle d\'arrosage à cette date.</string>
+    <string name="label_last_watered">Dernier arrosage</string>
+    <string name="action_pick_date">Choisir une date</string>
+    <string name="last_watered_value">Dernier arrosage le %1$s</string>
+    <string name="action_camera">📷 Appareil photo</string>
+    <string name="action_gallery">🖼️ Galerie</string>
+    <string name="photo_source_title">Choisir la source de la photo</string>
+    <string name="action_settings">Paramètres</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_change">Modifier</string>
+    <string name="settings_country">Pays (climat)</string>
+    <string name="action_apply">Appliquer</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_system">Système</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version %1$s</string>
 </resources>

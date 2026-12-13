@@ -185,6 +185,9 @@ impl WaterMeApp {
     /// intervals and care notes are auto-filled from the researched catalogue
     /// and adjusted for country + month. Every value can be overridden.
     /// `photo_path` is captured by the app *during* this add flow.
+    /// `last_watered_at` (`YYYY-MM-DD`) seeds an append-only initial watering
+    /// event so a newly added plant starts in the correct cycle instead of
+    /// being immediately due.
     #[allow(clippy::too_many_arguments)]
     pub fn plant_add(
         &self,
@@ -196,8 +199,25 @@ impl WaterMeApp {
         fertilizer_interval_days: Option<u32>,
         photo_path: Option<String>,
         care_notes: Option<String>,
+        last_watered_at: Option<String>,
     ) -> FfiResult<String> {
         let language = self.lang()?;
+        // Validate the optional date up front: a malformed value must not
+        // leave a half-created plant behind.
+        let initial_watering = match last_watered_at {
+            Some(date) => {
+                let naive = chrono::NaiveDate::parse_from_str(date.trim(), "%Y-%m-%d")
+                    .map_err(|e| WaterMeError::Generic {
+                        detail: format!("invalid last_watered_at '{date}': {e}"),
+                    })?
+                    .and_hms_opt(12, 0, 0)
+                    .ok_or_else(|| WaterMeError::Generic {
+                        detail: format!("invalid last_watered_at '{date}'"),
+                    })?;
+                Some(naive.and_utc().min(chrono::Utc::now()))
+            }
+            None => None,
+        };
         let store = self.lock()?;
         let climate = Climate::new(
             store.settings().map_err(err)?.country.unwrap_or_default(),
@@ -244,6 +264,15 @@ impl WaterMeApp {
         // base lives in `base_interval_days` and is recalculated monthly.
         plant.schedule.interval_days = climate.effective_days(&plant.schedule, month);
         store.upsert_plant(&plant).map_err(err)?;
+
+        // Seed the initial watering event. Events are append-only; this one
+        // carries the date the user last watered so `due()` computes the next
+        // watering from the real cycle start.
+        if let Some(occurred_at) = initial_watering {
+            let mut event = WateringEvent::new(plant.id, plant.schedule.amount_ml);
+            event.occurred_at = occurred_at;
+            store.add_event(&event).map_err(err)?;
+        }
         to_json(&plant)
     }
 
@@ -664,6 +693,7 @@ mod tests {
                 None,
                 None,
                 None,
+                None,
             )
             .unwrap(),
         )
@@ -729,6 +759,7 @@ mod tests {
                 None,
                 Some("/photos/1.jpg".into()),
                 None,
+                None,
             )
             .unwrap(),
         )
@@ -763,6 +794,7 @@ mod tests {
         app.plant_add(
             "Monstera".into(),
             Some("monstera".into()),
+            None,
             None,
             None,
             None,
@@ -874,6 +906,7 @@ mod tests {
             &app.plant_add(
                 "My snake plant".into(),
                 Some("sansevieria".into()),
+                None,
                 None,
                 None,
                 None,
@@ -992,5 +1025,90 @@ mod tests {
             serde_json::from_str(&app.configure_language("pt-BR".into()).unwrap()).unwrap();
         assert_eq!(br["language"], "pt-BR");
         assert_eq!(br["catalogue_language"], "en");
+    }
+
+    #[test]
+    fn initial_watering_event_starts_the_cycle() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let today = chrono::Utc::now().date_naive();
+        let recent = (today - chrono::Duration::days(2))
+            .format("%Y-%m-%d")
+            .to_string();
+        app.plant_add(
+            "Monstera".into(),
+            Some("monstera".into()),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(recent),
+        )
+        .unwrap();
+
+        // A recent initial watering means the plant is NOT immediately due.
+        let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert!(
+            due.as_array().unwrap().is_empty(),
+            "recently watered plant must not be due"
+        );
+
+        // The seeded event is append-only history, never a plant mutation.
+        let history: serde_json::Value =
+            serde_json::from_str(&app.history("Monstera".into(), 10).unwrap()).unwrap();
+        assert_eq!(history.as_array().unwrap().len(), 1);
+        assert_eq!(history[0]["fertilized"], false);
+
+        // An old initial date makes the plant due right away.
+        let old = (today - chrono::Duration::days(60))
+            .format("%Y-%m-%d")
+            .to_string();
+        app.plant_add(
+            "Ficus".into(),
+            Some("ficus".into()),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(old),
+        )
+        .unwrap();
+        let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert!(
+            due.as_array()
+                .unwrap()
+                .iter()
+                .any(|d| d["plant"]["name"] == "Ficus"),
+            "old initial watering must make the plant due"
+        );
+
+        // Malformed dates fail cleanly and leave no half-created plant.
+        let err = app
+            .plant_add(
+                "Bad".into(),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some("not-a-date".into()),
+            )
+            .unwrap_err();
+        assert!(err.to_string().contains("invalid last_watered_at"));
+        let plants: serde_json::Value =
+            serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
+        assert!(
+            !plants
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|p| p["name"] == "Bad"),
+            "a rejected date must not create a plant"
+        );
     }
 }

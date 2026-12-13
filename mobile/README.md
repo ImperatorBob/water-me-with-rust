@@ -138,4 +138,5 @@ kopierten (überschreibbaren) Pflegetexte.
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
+| Einstellungen, Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

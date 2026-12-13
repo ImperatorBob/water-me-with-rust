@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.WaterMe" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wm_background_dark</item>
+        <item name="android:statusBarColor">@color/wm_background_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">@color/wm_primary</item>
+    </style>
+</resources>

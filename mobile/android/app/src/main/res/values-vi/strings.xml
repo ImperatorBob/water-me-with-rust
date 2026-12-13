@@ -19,7 +19,7 @@
     <string name="label_name">Tên</string>
     <string name="label_species">Loài (gợi ý)</string>
     <string name="label_room">Phòng</string>
-    <string name="label_interval_base">Khoảng cách tưới cơ bản (ngày) — khí hậu sẽ điều chỉnh</string>
+    <string name="label_interval_base">Khoảng cách tưới cơ bản (ngày)</string>
     <string name="label_amount_ml">Lượng nước (ml)</string>
     <string name="label_fertilizer_days">Khoảng cách bón phân (ngày, tùy chọn)</string>
     <string name="label_care_notes">Ghi chú chăm sóc</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">Tưới nước</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d cây cần tưới nước</string>
+    <string name="hint_interval_base">Khoảng cách cơ bản; khí hậu điều chỉnh hằng tháng.</string>
+    <string name="hint_last_watered">Chu kỳ tưới bắt đầu từ ngày này.</string>
+    <string name="label_last_watered">Lần tưới cuối</string>
+    <string name="action_pick_date">Chọn ngày</string>
+    <string name="last_watered_value">Tưới lần cuối vào %1$s</string>
+    <string name="action_camera">📷 Máy ảnh</string>
+    <string name="action_gallery">🖼️ Thư viện</string>
+    <string name="photo_source_title">Chọn nguồn ảnh</string>
+    <string name="action_settings">Cài đặt</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_language_change">Thay đổi</string>
+    <string name="settings_country">Quốc gia (khí hậu)</string>
+    <string name="action_apply">Áp dụng</string>
+    <string name="settings_theme">Chủ đề</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_system">Hệ thống</string>
+    <string name="settings_notifications">Thông báo</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="settings_version">Phiên bản %1$s</string>
 </resources>

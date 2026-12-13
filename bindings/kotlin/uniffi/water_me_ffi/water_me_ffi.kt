@@ -846,7 +846,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_history(`ptr`: Long,`needle`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`name`: RustBuffer.ByValue,`species`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`name`: RustBuffer.ByValue,`species`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`lastWateredAt`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_archive(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1042,7 +1042,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_history() and 0xFFFF) != 15105) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 35216) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 620) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_archive() and 0xFFFF) != 64585) {
@@ -1501,8 +1501,11 @@ public interface WaterMeAppInterface {
      * intervals and care notes are auto-filled from the researched catalogue
      * and adjusted for country + month. Every value can be overridden.
      * `photo_path` is captured by the app *during* this add flow.
+     * `last_watered_at` (`YYYY-MM-DD`) seeds an append-only initial watering
+     * event so a newly added plant starts in the correct cycle instead of
+     * being immediately due.
      */
-    fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?): kotlin.String
+    fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?): kotlin.String
     
     fun `plantArchive`(`needle`: kotlin.String): kotlin.String
     
@@ -1879,8 +1882,11 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
      * intervals and care notes are auto-filled from the researched catalogue
      * and adjusted for country + month. Every value can be overridden.
      * `photo_path` is captured by the app *during* this add flow.
+     * `last_watered_at` (`YYYY-MM-DD`) seeds an append-only initial watering
+     * event so a newly added plant starts in the correct cycle instead of
+     * being immediately due.
      */
-    @Throws(WaterMeException::class)override fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?): kotlin.String {
+    @Throws(WaterMeException::class)override fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
@@ -1894,7 +1900,8 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         FfiConverterOptionalUInt.lower(`amountMl`),
         FfiConverterOptionalUInt.lower(`fertilizerIntervalDays`),
         FfiConverterOptionalString.lower(`photoPath`),
-        FfiConverterOptionalString.lower(`careNotes`),_status)
+        FfiConverterOptionalString.lower(`careNotes`),
+        FfiConverterOptionalString.lower(`lastWateredAt`),_status)
 }
     }
     )

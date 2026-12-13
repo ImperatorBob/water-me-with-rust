@@ -24,7 +24,7 @@
     <string name="label_name">Nome</string>
     <string name="label_species">Specie (suggerimenti)</string>
     <string name="label_room">Stanza</string>
-    <string name="label_interval_base">Intervallo di annaffiatura base (giorni) — il clima lo adatta</string>
+    <string name="label_interval_base">Intervallo di annaffiatura base (giorni)</string>
     <string name="label_amount_ml">Quantità di acqua (ml)</string>
     <string name="label_fertilizer_days">Intervallo di concimazione (giorni, facoltativo)</string>
     <string name="label_care_notes">Note di cura</string>
@@ -54,4 +54,25 @@
     <string name="notification_channel_name">Annaffiatura</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d piante da annaffiare</string>
+
+    <string name="hint_interval_base">Intervallo base; il clima lo adatta ogni mese.</string>
+    <string name="hint_last_watered">Avvia il ciclo di annaffiatura in questa data.</string>
+    <string name="label_last_watered">Ultima annaffiatura</string>
+    <string name="action_pick_date">Scegli data</string>
+    <string name="last_watered_value">Ultima annaffiatura il %1$s</string>
+    <string name="action_camera">📷 Fotocamera</string>
+    <string name="action_gallery">🖼️ Galleria</string>
+    <string name="photo_source_title">Scegli la fonte della foto</string>
+    <string name="action_settings">Impostazioni</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_change">Modifica</string>
+    <string name="settings_country">Paese (clima)</string>
+    <string name="action_apply">Applica</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_system">Sistema</string>
+    <string name="settings_notifications">Notifiche</string>
+    <string name="settings_about">Informazioni</string>
+    <string name="settings_version">Versione %1$s</string>
 </resources>

@@ -19,7 +19,7 @@
     <string name="label_name">名前</string>
     <string name="label_species">品種（候補）</string>
     <string name="label_room">部屋</string>
-    <string name="label_interval_base">基本の水やり間隔（日）— 気候により調整されます</string>
+    <string name="label_interval_base">基本の水やり間隔（日）</string>
     <string name="label_amount_ml">水の量（ml）</string>
     <string name="label_fertilizer_days">施肥間隔（日、任意）</string>
     <string name="label_care_notes">ケアメモ</string>
@@ -45,4 +45,24 @@
     <string name="notification_channel_name">水やり</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d 個の植物に水やりが必要です</string>
+    <string name="hint_interval_base">基本間隔です。気候により毎月調整されます。</string>
+    <string name="hint_last_watered">この日付から水やり周期が始まります。</string>
+    <string name="label_last_watered">最後の水やり</string>
+    <string name="action_pick_date">日付を選択</string>
+    <string name="last_watered_value">最後の水やり: %1$s</string>
+    <string name="action_camera">📷 カメラ</string>
+    <string name="action_gallery">🖼️ ギャラリー</string>
+    <string name="photo_source_title">写真の取得元を選択</string>
+    <string name="action_settings">設定</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_language_change">変更</string>
+    <string name="settings_country">国（気候）</string>
+    <string name="action_apply">適用</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_system">システム</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_about">アプリについて</string>
+    <string name="settings_version">バージョン %1$s</string>
 </resources>

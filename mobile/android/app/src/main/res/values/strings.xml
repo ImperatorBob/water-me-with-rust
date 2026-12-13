@@ -26,7 +26,7 @@
     <string name="label_name">Name</string>
     <string name="label_species">Art (Vorschläge)</string>
     <string name="label_room">Zimmer</string>
-    <string name="label_interval_base">Gießintervall Basis (Tage) — Klima passt es an</string>
+    <string name="label_interval_base">Gießintervall (Tage)</string>
     <string name="label_amount_ml">Wassermenge (ml)</string>
     <string name="label_fertilizer_days">Düngeintervall (Tage, optional)</string>
     <string name="label_care_notes">Pflegehinweise</string>
@@ -56,4 +56,26 @@
     <string name="notification_channel_name">Gießen</string>
     <string name="notification_title">Water Me</string>
     <string name="notification_due">%1$d Pflanzen müssen gegossen werden</string>
+
+    <!-- Photo source, last watering, settings -->
+    <string name="hint_interval_base">Basisintervall; Klima passt es monatlich an.</string>
+    <string name="hint_last_watered">Startet den Gießzyklus an diesem Datum.</string>
+    <string name="label_last_watered">Zuletzt gegossen</string>
+    <string name="action_pick_date">Datum wählen</string>
+    <string name="last_watered_value">Zuletzt gegossen am %1$s</string>
+    <string name="action_camera">📷 Kamera</string>
+    <string name="action_gallery">🖼️ Galerie</string>
+    <string name="photo_source_title">Fotoquelle wählen</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_change">Ändern</string>
+    <string name="settings_country">Land (Klima)</string>
+    <string name="action_apply">Anwenden</string>
+    <string name="settings_theme">Design</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_system">System</string>
+    <string name="settings_notifications">Benachrichtigungen</string>
+    <string name="settings_about">Über</string>
+    <string name="settings_version">Version %1$s</string>
 </resources>

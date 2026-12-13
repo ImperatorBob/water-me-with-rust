@@ -29,7 +29,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         amountMl: UInt? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
-            app.plantAdd(name, species, room, intervalDays, amountMl, null, null, null)
+            app.plantAdd(name, species, room, intervalDays, amountMl, null, null, null, null)
         )
     }
 
@@ -79,11 +79,12 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         fertilizerDays: UInt?,
         photoPath: String?,
         careNotes: String?,
+        lastWateredAt: String? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
                 name, speciesKey, room, intervalDays, amountMl,
-                fertilizerDays, photoPath, careNotes,
+                fertilizerDays, photoPath, careNotes, lastWateredAt,
             )
         )
     }

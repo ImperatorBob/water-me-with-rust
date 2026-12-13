@@ -1,16 +1,20 @@
 package de.waterme
 
+import android.app.DatePickerDialog
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,19 +29,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
+import java.util.Calendar
 
 /**
  * Add-a-plant form. Species autocomplete comes from the researched catalogue,
- * all values are pre-filled but editable, and the photo is taken *here*
- * (not afterwards, unlike the original app).
+ * all values are pre-filled but editable, the photo can come from the camera
+ * OR the gallery (explicit choice), and an optional "last watered" date seeds
+ * the initial watering event so the plant starts in the right cycle.
  *
- * All UI text comes from string resources (de/en). The Rust catalogue
- * returns language-neutral enum keys (season, water_quality); the labels are
- * resolved here so the same JSON shape works for every language.
+ * All UI text comes from string resources; enum keys from the Rust catalogue
+ * are resolved here so the same JSON shape works in every language.
  */
 @Composable
 fun AddPlantDialog(
@@ -50,16 +56,21 @@ fun AddPlantDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // Static labels and enum labels are resolved at composition time; they are
-    // plain Strings so they can also be used inside coroutine callbacks.
+    // Static labels are resolved at composition time so they can also be used
+    // inside coroutine/activity-result callbacks.
     val labelSpecies = stringResource(R.string.label_species)
     val labelRoom = stringResource(R.string.label_room)
     val labelInterval = stringResource(R.string.label_interval_base)
+    val hintInterval = stringResource(R.string.hint_interval_base)
     val labelAmount = stringResource(R.string.label_amount_ml)
     val labelFertilizer = stringResource(R.string.label_fertilizer_days)
     val labelCareNotes = stringResource(R.string.label_care_notes)
-    val takePhoto = stringResource(R.string.action_take_photo)
-    val retakePhoto = stringResource(R.string.action_retake_photo)
+    val photoSourceTitle = stringResource(R.string.photo_source_title)
+    val actionCamera = stringResource(R.string.action_camera)
+    val actionGallery = stringResource(R.string.action_gallery)
+    val labelLastWatered = stringResource(R.string.label_last_watered)
+    val hintLastWatered = stringResource(R.string.hint_last_watered)
+    val actionPickDate = stringResource(R.string.action_pick_date)
     val nameRequired = stringResource(R.string.error_name_required)
     val seasonSpring = stringResource(R.string.season_spring)
     val seasonSummer = stringResource(R.string.season_summer)
@@ -80,23 +91,80 @@ fun AddPlantDialog(
     var careNotes by remember { mutableStateOf("") }
     var climateInfo by remember { mutableStateOf("") }
     var photoPath by remember { mutableStateOf<String?>(null) }
+    var lastWateredAt by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf("") }
 
-    var cameraUri by remember { mutableStateOf<Uri?>(null) }
+    // Absolute path of the file the camera is currently writing. A
+    // FileProvider content:// Uri has a *fake* .path — using that was the
+    // source of the crash / broken photo on retry.
+    var pendingPhotoPath by remember { mutableStateOf<String?>(null) }
+
     val takePicture = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success) photoPath = cameraUri?.path
+        if (success) photoPath = pendingPhotoPath
+        pendingPhotoPath = null
+    }
+
+    val pickImage = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        try {
+            // Copy into our own files dir: gallery URIs are only temporarily
+            // readable and must not be stored as a "photo path".
+            val dest = File(context.filesDir, "photos/plant-${System.currentTimeMillis()}.jpg")
+            dest.parentFile?.mkdirs()
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                dest.outputStream().use { output -> input.copyTo(output) }
+            }
+            photoPath = dest.absolutePath
+            error = ""
+        } catch (e: Exception) {
+            error = context.getString(R.string.error_generic, e.message ?: "")
+        }
     }
 
     fun launchCamera() {
-        val file = File(context.cacheDir, "photos/plant-${System.currentTimeMillis()}.jpg")
-        file.parentFile?.mkdirs()
-        val uri = FileProvider.getUriForFile(
-            context, "${context.packageName}.fileprovider", file
-        )
-        cameraUri = uri
-        takePicture.launch(uri)
+        try {
+            val file = File(context.cacheDir, "photos/plant-${System.currentTimeMillis()}.jpg")
+            file.parentFile?.mkdirs()
+            file.createNewFile()
+            val uri = FileProvider.getUriForFile(
+                context, "${context.packageName}.fileprovider", file
+            )
+            pendingPhotoPath = file.absolutePath
+            error = ""
+            takePicture.launch(uri)
+        } catch (e: Exception) {
+            pendingPhotoPath = null
+            error = context.getString(R.string.error_generic, e.message ?: "")
+        }
+    }
+
+    fun launchGallery() {
+        try {
+            error = ""
+            pickImage.launch("image/*")
+        } catch (e: Exception) {
+            error = context.getString(R.string.error_generic, e.message ?: "")
+        }
+    }
+
+    fun showDatePicker() {
+        val cal = Calendar.getInstance()
+        DatePickerDialog(
+            context,
+            { _, year, monthOfYear, dayOfMonth ->
+                lastWateredAt = "%04d-%02d-%02d".format(year, monthOfYear + 1, dayOfMonth)
+            },
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH),
+            cal.get(Calendar.DAY_OF_MONTH),
+        ).apply {
+            datePicker.maxDate = System.currentTimeMillis()
+            show()
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -175,6 +243,8 @@ fun AddPlantDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.fillMaxWidth(0.96f),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.dialog_add_title)) },
         text = {
             Column(
@@ -206,10 +276,11 @@ fun AddPlantDialog(
                             item.optString("display_name"),
                             item.optString("botanical_name"),
                         ),
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { applySpecies(item) }
-                            .padding(vertical = 4.dp, horizontal = 8.dp),
+                            .padding(vertical = 6.dp, horizontal = 8.dp),
                     )
                 }
                 OutlinedTextField(
@@ -220,12 +291,20 @@ fun AddPlantDialog(
                     singleLine = true,
                 )
                 if (climateInfo.isNotEmpty()) {
-                    Text(climateInfo, Modifier.padding(vertical = 4.dp))
+                    Text(
+                        climateInfo,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                    )
                 }
                 OutlinedTextField(
                     value = interval,
                     onValueChange = { interval = it },
                     label = { Text(labelInterval) },
+                    supportingText = { Text(hintInterval) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
@@ -248,15 +327,55 @@ fun AddPlantDialog(
                     onValueChange = { careNotes = it },
                     label = { Text(labelCareNotes) },
                     modifier = Modifier.fillMaxWidth(),
+                    minLines = 3,
                 )
-                TextButton(onClick = ::launchCamera) {
-                    Text(if (photoPath == null) takePhoto else retakePhoto)
+
+                // --- Last watering: seeds the initial append-only event -----
+                Text(
+                    labelLastWatered,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Text(
+                    hintLastWatered,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = ::showDatePicker) {
+                    Text(lastWateredAt ?: actionPickDate)
+                }
+
+                // --- Photo: explicit camera / gallery choice ---------------
+                Text(
+                    photoSourceTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(onClick = ::launchCamera, modifier = Modifier.weight(1f)) {
+                        Text(actionCamera)
+                    }
+                    Button(onClick = ::launchGallery, modifier = Modifier.weight(1f)) {
+                        Text(actionGallery)
+                    }
                 }
                 if (photoPath != null) {
-                    Text(context.getString(R.string.photo_saved, photoPath))
+                    Text(
+                        context.getString(R.string.photo_saved, File(photoPath!!).name),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 if (error.isNotEmpty()) {
-                    Text(error, Modifier.padding(top = 4.dp))
+                    Text(
+                        error,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
             }
         },
@@ -277,6 +396,7 @@ fun AddPlantDialog(
                             fertilizerDays = fertilizer.toUIntOrNull(),
                             photoPath = photoPath,
                             careNotes = careNotes.ifBlank { null },
+                            lastWateredAt = lastWateredAt,
                         )
                         onSaved()
                     } catch (e: Exception) {

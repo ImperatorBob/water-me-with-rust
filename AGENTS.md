@@ -78,6 +78,16 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - Nach Änderungen an `crates/water-me-ffi/src/lib.rs` (exportierte Methoden)
   **immer** `./scripts/generate-bindings.ps1` laufen lassen und die Dateien
   unter `bindings/` mitcommitten. Nur Primitive/Strings über die FFI-Grenze.
+  `plant_add` nimmt `last_watered_at: Option<String>` (`JJJJ-MM-TT`) und legt
+  damit ein append-only `WateringEvent` an — ohne Datum ist die Pflanze sofort
+  fällig. Android- und JVM-Wrapper sowie Bindings bei Signaturänderungen
+  mitziehen.
+- Android: Foto beim Anlegen wahlweise Kamera (`TakePicture` + FileProvider,
+  Datei VORHER anlegen, **absoluten Pfad** merken, nie `content://`-`uri.path`)
+  oder Galerie (`GetContent`, in `filesDir` kopieren). Beide Launcher mit
+  try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
+  (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (66 Keys).
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE
   für Public Clients in `water-me-oauth`, Token-Store gehört in die Plattform-App.
 - Mehrsprachigkeit (6 volle + 16 UI-only): Deutsch ist kanonisch
