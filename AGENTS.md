@@ -97,8 +97,13 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - `plant_update` / `plant_remove` (Soft-Delete, `archived = true` + `touch()`)
   für Bearbeiten/Entfernen; `configure_air_conditioning` setzt
   `Settings.air_conditioned` → `Climate::heat_amplitude() = 0` (nur noch das
-  lichtgetriebene Saisonprofil). Alle drei über `Store::climate_at(now)` statt
-  `Climate::new`. Land in der App als **Auswahlliste**, kein Freitext.
+  lichtgetriebene Saisonprofil) und ruft **sofort** `refresh_schedules`
+  (beim Setzen wie beim Entfernen). Alle drei über `Store::climate_at(now)`
+  statt `Climate::new`. Land in der App als **Auswahlliste**, kein Freitext.
+  Nach Settings-Änderungen `settingsEpoch` erhöhen, damit `PlantListScreen`
+  die neu berechneten Intervalle neu lädt; A/C-Schreibvorgang im
+  Activity-`lifecycleScope` (nicht im Dialog-`rememberCoroutineScope`), sonst
+  kann schnelles Schließen ihn canceln.
 - `plant_seed_fertilization(needle, JJJJ-MM-TT)` legt ein append-only
   Dünge-Event an; `Store::last_watered` schließt `fertilized = true` aus
   (Düngen ist kein Gießen). `plant_schedule()` liefert `due_at`,

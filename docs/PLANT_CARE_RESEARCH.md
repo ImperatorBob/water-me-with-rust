@@ -183,9 +183,19 @@ die **Lichtverhältnisse**. Deshalb setzt `Climate::heat_amplitude()` dann auf
 ergibt sich allein aus `Basis × Saisonfaktor`. Das lichtgetriebene
 4-Jahreszeiten-Profil bleibt also voll wirksam, die temperaturbedingte
 Verkürzung im Sommer entfällt. `configure_air_conditioning` speichert den
-Haken und berechnet alle Pflanzen sofort neu; `stats()` meldet den Zustand
-zurück. Die Auswahl des **Landes** erfolgt in der App über eine Liste
-(kein Freitext), da das Land Hemisphäre und Klimaband festlegt.
+Haken und ruft **sofort** `Store::refresh_schedules` auf — damit werden die
+abgeleiteten `interval_days` aller Pflanzen neu geschrieben (Rückgabe
+`recalculated`), und `Store::due()` / `plant_schedule()` / `stats()` lesen das
+Klima über `climate_at(now)` immer live. `updated_at` bleibt unangetastet
+(kein Sync-Churn). Dasselbe gilt umgekehrt beim **Entfernen** des Hakens:
+`heat_amplitude()` springt zurück auf den Wert des Klimabands. Zusätzlich
+läuft `refresh_schedules` bei App-Start und in `onResume()` (Monatswechsel).
+Die UI lädt die Liste nach dem Schließen der Einstellungen neu, damit die
+angezeigten Intervalle nicht hinterherhinken; der Schreibvorgang läuft im
+Activity-Scope, damit ein schnelles Schließen ihn nicht abbricht. Die Auswahl
+des **Landes** erfolgt in der App über eine Liste (kein Freitext), da das Land
+Hemisphäre und Klimaband festlegt; auch sie wird nach dem Schließen sofort in
+der Liste wirksam.
 
 ### Anfangsdaten, Düngung und Fälligkeit
 

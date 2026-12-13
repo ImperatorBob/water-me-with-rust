@@ -520,6 +520,39 @@ mod tests {
     }
 
     #[test]
+    fn toggling_air_conditioning_recalculates_stored_intervals() {
+        use chrono::TimeZone;
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Monstera", 10);
+        p.schedule.base_interval_days = Some(10);
+        p.schedule.seasonal_factors =
+            crate::catalog::full_seasonal_factors(crate::catalog::find("monstera").unwrap());
+        store.upsert_plant(&p).unwrap();
+
+        // Summer: without A/C the heat term shortens the interval.
+        let summer = Utc.with_ymd_and_hms(2026, 7, 15, 12, 0, 0).unwrap();
+        store.set_air_conditioning(false).unwrap();
+        store.refresh_schedules(summer).unwrap();
+        let warm = store.plants(false).unwrap()[0].schedule.interval_days;
+
+        store.set_air_conditioning(true).unwrap();
+        store.refresh_schedules(summer).unwrap();
+        let cooled = store.plants(false).unwrap()[0].schedule.interval_days;
+
+        assert!(
+            cooled > warm,
+            "setting/removing A/C must rewrite derived intervals ({warm} -> {cooled})"
+        );
+        store.set_air_conditioning(false).unwrap();
+        store.refresh_schedules(summer).unwrap();
+        assert_eq!(
+            store.plants(false).unwrap()[0].schedule.interval_days,
+            warm,
+            "removing A/C restores the original interval"
+        );
+    }
+
+    #[test]
     fn seeds_catalog_and_tracks_due_plants() {
         let store = Store::in_memory().unwrap();
         assert!(!store.species().unwrap().is_empty());

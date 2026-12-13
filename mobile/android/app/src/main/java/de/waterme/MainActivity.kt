@@ -90,12 +90,12 @@ class MainActivity : ComponentActivity() {
         // (attachBaseContext) and the Rust catalogue use the same tag.
         val languageTag = prefs.getString(KEY_LANGUAGE, null) ?: deviceLanguage(this)
         repo.configureLanguage(languageTag)
-        val country = effectiveCountry(this)
+        val initialCountry = effectiveCountry(this)
 
         // Country + month recalculation on every app start.
         lifecycleScope.launch {
             try {
-                repo.configureClimate(country)
+                repo.configureClimate(initialCountry)
             } catch (e: Exception) {
                 Log.w(TAG, "climate setup: ${e.message}")
             }
@@ -113,6 +113,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             var themeMode by remember { mutableStateOf(readThemeMode()) }
             var showSettings by remember { mutableStateOf(false) }
+            var country by remember { mutableStateOf(initialCountry) }
+            // Bumped after settings changes so the list re-reads the freshly
+            // recalculated intervals from the DB.
+            var settingsEpoch by remember { mutableStateOf(0) }
+
+            // Activity scope: survives the settings dialog being dismissed,
+            // so an immediate close cannot cancel the A/C write.
+            fun applyAirConditioning(enabled: Boolean) {
+                lifecycleScope.launch {
+                    try {
+                        repo.configureAirConditioning(enabled)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "air conditioning: ${e.message}")
+                    }
+                    settingsEpoch++
+                }
+            }
 
             WaterMeTheme(themeMode) {
                 Surface(
@@ -125,6 +142,7 @@ class MainActivity : ComponentActivity() {
                         month = currentMonth(),
                         onConnect = { connectCloud() },
                         onSettings = { showSettings = true },
+                        settingsEpoch = settingsEpoch,
                     )
                 }
 
@@ -146,8 +164,20 @@ class MainActivity : ComponentActivity() {
                         },
                         onCountryChange = { code ->
                             prefs.edit().putString(KEY_COUNTRY, code).apply()
+                            country = if (code.isBlank()) {
+                                effectiveCountry(this@MainActivity)
+                            } else {
+                                code
+                            }
+                            settingsEpoch++
                         },
-                        onDismiss = { showSettings = false },
+                        onAirConditioningChange = { enabled ->
+                            applyAirConditioning(enabled)
+                        },
+                        onDismiss = {
+                            showSettings = false
+                            settingsEpoch++
+                        },
                     )
                 }
             }

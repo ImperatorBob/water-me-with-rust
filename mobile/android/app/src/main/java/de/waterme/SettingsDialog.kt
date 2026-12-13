@@ -81,6 +81,7 @@ fun SettingsDialog(
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onCountryChange: (String) -> Unit,
+    onAirConditioningChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -230,15 +231,9 @@ fun SettingsDialog(
                         checked = airConditioned,
                         onCheckedChange = { enabled ->
                             airConditioned = enabled
-                            scope.launch {
-                                try {
-                                    repo.configureAirConditioning(enabled)
-                                } catch (e: Exception) {
-                                    message = context.getString(
-                                        R.string.error_generic, e.message ?: ""
-                                    )
-                                }
-                            }
+                            // Runs on the Activity scope in MainActivity so a
+                            // quick dismiss cannot cancel the DB write.
+                            onAirConditioningChange(enabled)
                         },
                     )
                     Column(Modifier.weight(1f)) {

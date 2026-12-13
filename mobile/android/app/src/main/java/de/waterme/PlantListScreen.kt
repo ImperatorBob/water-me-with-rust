@@ -50,6 +50,7 @@ fun PlantListScreen(
     month: Int,
     onConnect: () -> Unit,
     onSettings: () -> Unit,
+    settingsEpoch: Int = 0,
 ) {
     val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -96,7 +97,9 @@ fun PlantListScreen(
         }
     }
 
-    LaunchedEffect(Unit) { reload() }
+    // Re-read the list whenever settings (e.g. air conditioning, country)
+    // have changed — those immediately rewrite the stored intervals.
+    LaunchedEffect(settingsEpoch) { reload() }
 
     fun isOverdue(plant: JSONObject): Boolean =
         (schedule[plant.optString("id")]?.optInt("days_overdue", 0) ?: 0) > 0
