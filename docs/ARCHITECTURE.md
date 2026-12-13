@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 8 recherchierte Pflegeprofile, Vorschläge, Klima (Land/Monat/Hemisphäre) | — |
+| `catalog` | 25 recherchierte Pflegeprofile, Vorschläge, Klima (Land/Monat/Hemisphäre) | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
@@ -182,5 +182,6 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 - [x] Eigenes Pflanzenfoto direkt beim Hinzufügen, Arten-Vorschläge,
       Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat, Dünge-Erinnerung
       — siehe `docs/PLANT_CARE_RESEARCH.md`
-- [ ] Umtopf-Erinnerung, saisonale Profile pro Pflanze, weitere Arten
+- [x] Katalog auf 25 Arten erweitert; Umtopfen als Hinweis in den Pflegehinweisen
+- [ ] Saisonale Profile pro Pflanze, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

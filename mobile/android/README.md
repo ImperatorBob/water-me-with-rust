@@ -103,4 +103,6 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Arten-Vorschläge, Autofill Gießen/Düngen/Pflegehinweise, Land + Monat | ✅ |
 | Dünge-Erinnerung (`fertilizer_due`, „Düngen"-Button) | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
-| Umtopf-Erinnerung, weitere Arten (Calathea, Orchidee …) | ⏳ offen |
+| Umtopfen als Hinweis in den Pflegehinweisen | ✅ (kein eigenes Feature) |
+| Katalog auf 25 Arten erweitert | ✅ |
+| Saisonale Profile, weitere Arten (Philodendron, Alocasia …) | ⏳ offen |

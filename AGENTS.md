@@ -15,7 +15,7 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 - `crates/water-me-http` — `UreqTransport`, die einzige HTTP/TLS-Abhängigkeit.
 - `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
 - `crates/water-me-core/src/crypto.rs` — AES-256-GCM E2E-Backup-Verschlüsselung.
-- `crates/water-me-core/src/catalog.rs` — 8 recherchierte Pflegeprofile, Vorschläge,
+- `crates/water-me-core/src/catalog.rs` — 25 recherchierte Pflegeprofile, Vorschläge,
   Klima (Land/Monat/Hemisphäre); Quellen in `docs/PLANT_CARE_RESEARCH.md`.
 - Arten-/Klimadaten nie raten: Änderungen an Pflegewerten gehören in `catalog.rs`
   UND in die Recherche-Doku (mit Quelle). Alle Werte sind in der UI überschreibbar.

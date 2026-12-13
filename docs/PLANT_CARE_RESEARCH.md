@@ -22,7 +22,18 @@ Hortikulturelle Beratungsstellen und etablierte Ratgeber (keine Foren):
 - **University of Georgia / Washington State Extension**: Fluorid, Chlor,
   destilliertes Wasser bei `Dracaena`, `Cordyline`, `Chlorophytum`, `Calathea`
 
-## Katalog (die 8 Einträge, die die App schon kennt)
+Für die **Katalogerweiterung** zusätzlich: **NC State** (Dracaena, Syngonium,
+Schlumbergera), **Penn State Extension** (Ficus lyrata, Pilea, Holiday Cacti),
+**University of Maryland Extension** + **Missouri Botanical Garden** +
+**American Orchid Society** (Phalaenopsis), **University of Wisconsin Extension**
+(Boston fern, Jade, Tradescantia), **Iowa State** (Hoya, Holiday Cacti, African
+Violets), **Clemson HGIC** (Dracaena, Hoya, Waxflowers, Ficus benjamina, Cast
+Iron Plant, Indoor Palms, African Violet), **NYBG** (African violet, Ficus
+lyrata), **RHS** (Hoya, Aspidistra, Chamaedorea), **UConn / South Dakota State /
+Illinois / Minnesota Extension** (Jade, Holiday Cacti), **Brooklyn Botanic Garden**
+(ZZ plant), **Virginia Tech / PNW Plant Disease Handbook** (Usambaraveilchen).
+
+## Katalog — Teil 1: die 8 Einträge, die die App ursprünglich kannte
 
 | Art (Key) | Gießen Basis | Sommer | Winter | Düngen | Wasser | Besonderheit |
 |---|---|---|---|---|---|---|
@@ -37,6 +48,41 @@ Hortikulturelle Beratungsstellen und etablierte Ratgeber (keine Foren):
 
 **Düngung** immer nur in der Wachstumszeit (Frühjahr–Sommer), halbe Dosis;
 im Winter pausieren. Succulenten/Kakteen deutlich seltener.
+
+## Erweiterung: 17 weitere Arten (Katalog = 25)
+
+| Art (Key) | Gießen Basis | Sommer / Winter | Düngen | Wasser | Kernpunkt |
+|---|---|---|---|---|---|
+| Calathea (`calathea`) | 6 T | ×0,8 / ×1,5 | 30 T | **destilliert** | hohe Luftfeuchte, „betende" Blätter |
+| Gebetspflanze (`maranta`) | 6 T | ×0,8 / ×1,5 | 30 T | **destilliert** | wie Calathea, Blätter falten sich abends |
+| Geigenfeige (`fiddle-leaf-fig`) | 7 T | ×0,85 / ×1,8 | 14 T | Leitung | hasst Standortwechsel, Blattabwurf |
+| Drachenbaum (`dragon-tree`) | 12 T | ×0,75 / ×1,8 | 30 T | **destilliert** | `Dracaena` → fluoridempfindlich |
+| Glücksfeder (`zz-plant`) | 21 T | ×0,8 / ×2,0 | 60 T | Leitung | Rhizome speichern Wasser, 4–6 Wochen im Winter |
+| Ufopflanze (`pilea`) | 7 T | ×0,8 / ×1,6 | 60 T | Leitung | Ableger („Pups"), Topf drehen |
+| Geldbaum (`jade-plant`) | 14 T | ×0,7 / ×2,0 | 90 T | Leitung | Sukkulente, vollsonnig |
+| Weihnachtskaktus (`holiday-cactus`) | 10 T | ×0,8 / ×1,3 | 21 T | Leitung | Knospen nicht austrocknen lassen; Kurztag für Blüte |
+| Orchidee (`orchid`) | 7 T | ×0,85 / ×1,3 | 14 T | gefiltert | Rinde statt Erde, **keine Eiswürfel** |
+| Schwertfarn (`boston-fern`) | 3 T | ×0,8 / ×1,4 | 30 T | gefiltert | nie austrocknen, hohe Luftfeuchte |
+| Birkenfeige (`weeping-fig`) | 9 T | ×0,85 / ×1,8 | 30 T | Leitung | Blattabwurf bei Umstellen/Zugluft |
+| Wachsblume (`hoya`) | 12 T | ×0,75 / ×1,8 | 30 T | Leitung | blüht leicht beengt, Blütenstand nicht entfernen |
+| Usambaraveilchen (`african-violet`) | 6 T | ×0,9 / ×1,3 | 14 T | gefiltert | **von unten gießen**, Krone trocken halten |
+| Schusterpalme (`cast-iron-plant`) | 14 T | ×0,8 / ×1,8 | 90 T | Leitung | extrem robust, mag keine Wurzelstörung |
+| Dreimasterblume (`tradescantia`) | 5 T | ×0,8 / ×1,5 | 30 T | Leitung | einkneifen gegen Vergeilen |
+| Purpurtute (`syngonium`) | 7 T | ×0,85 / ×1,6 | 30 T | Leitung | Blattform ändert sich mit dem Alter, giftig |
+| Bergpalme (`parlor-palm`) | 7 T | ×0,8 / ×1,6 | 30 T | gefiltert | Spinnmilben-Vorsorge, nicht übertopfen |
+
+Jede Art hat eigene Aliase für die Vorschläge (z.B. „Ufopflanze", „Chinese Money
+Plant", „Pfannkuchenpflanze" → `pilea`; „Orchidee", „Phalaenopsis" → `orchid`).
+
+## Umtopfen
+
+Wunschgemäß **kein eigenes Erinnerungs-Feature**: Umtopfen steckt als
+`Umtopfen: …`-Hinweis in den `care_notes` jeder Art und ist damit Teil der
+vorausgefüllten (und editierbaren) Pflegehinweise. Typische Angaben: Intervall
+(1–5 Jahre je nach Art), Jahreszeit (Frühjahr), Topfgröße, Substrat und
+Besonderheiten (z.B. „nach dem Umtopfen 5–6 Wochen nicht düngen" bei Hoya,
+„eine Woche trocken halten" bei Kakteen, „Krone über der Erde lassen" beim
+Usambaraveilchen).
 
 ## Vorausgefüllte Pflegehinweise
 
@@ -78,9 +124,13 @@ konkrete Empfehlung (`recommended_interval_days`) für die UI.
 - **Keine eingebauten Pflanzenfotos.** Wie im Original fotografiert der
   Nutzer seine eigene Pflanze — aber **direkt im Hinzufügen-Dialog** (`TakePicture`
   + `FileProvider`), nicht erst danach. Es wird nur ein Pfad gespeichert.
-- **Vorschläge starten mit den bekannten Einträgen** (8 Arten), inkl. Aliasen:
-  „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake Plant",
-  „Grünlilie", „Peace Lily", „Gummibaum" … → `catalog::suggest()`.
+- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 25 Arten,
+  inkl. Aliasen: „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake
+  Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … → `catalog::suggest()`.
+- **Umtopfen ohne eigenes Feature**: als Hinweis in `care_notes` (siehe oben).
+- **Bestehende Datenbanken** werden beim Öffnen über `catalog_version`
+  automatisch um neue Built-in-Arten ergänzt; nutzerdefinierte Arten bleiben
+  erhalten.
 - **Alles überschreibbar**: Gießintervall, Menge, Düngeintervall und
   Pflegehinweise sind editierbare Felder; leere Felder → Katalogwert.
 - **Dünge-Erinnerung**: `fertilizer_interval_days` + `fertilize()`-Event;
@@ -88,8 +138,9 @@ konkrete Empfehlung (`recommended_interval_days`) für die UI.
 
 ## Offen / nächste Schritte
 
-- Artenvielfalt erweitern (Calathea, Maranta, Orchideen, Ficus lyrata …) —
-  gleiche Datenstruktur, neue `SpeciesCare`-Einträge
+- Weitere Arten (Philodendron, Dieffenbachie, Alocasia, Strelitzia, Aglaonema,
+  Yucca, Schefflera, Anthurium …) — gleiche Datenstruktur, neue
+  `SpeciesCare`-Einträge; `catalog_version` verteilt sie automatisch
 - Echte Topfgröße / Substrat / Lichtmessung in die Intervallberechnung
 - Monatliche Neuberechnung bestehender Pflanzen, wenn das Land wechselt
 - Live-Validierung der Intervalle mit echten Gießprotokollen

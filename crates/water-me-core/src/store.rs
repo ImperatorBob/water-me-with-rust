@@ -93,13 +93,15 @@ impl Store {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
         }
 
-        let count: i64 = self
-            .conn
-            .query_row("SELECT COUNT(*) FROM species", [], |r| r.get(0))?;
-        if count == 0 {
-            for species in builtin_species() {
+        // Re-seed built-in species whenever the catalogue grows, so existing
+        // installations also get the new entries. User-added species are kept.
+        let builtins = builtin_species();
+        let expected = builtins.len().to_string();
+        if self.get_meta("catalog_version")?.as_deref() != Some(expected.as_str()) {
+            for species in builtins {
                 self.upsert_species(&species)?;
             }
+            self.set_meta("catalog_version", &expected)?;
         }
         Ok(())
     }
@@ -466,6 +468,33 @@ mod tests {
         s.unit = UnitSystem::Imperial;
         store.set_settings(&s).unwrap();
         assert_eq!(store.settings().unwrap().unit, UnitSystem::Imperial);
+    }
+
+    #[test]
+    fn builtin_species_are_reseeded_when_the_catalogue_grows() {
+        let path =
+            std::env::temp_dir().join(format!("water-me-reseed-{}.db", uuid::Uuid::new_v4()));
+        {
+            let store = Store::open(&path).unwrap();
+            assert_eq!(store.species().unwrap().len(), 25);
+            // Simulate a database created with the old 8-species catalogue.
+            store.set_meta("catalog_version", "8").unwrap();
+            store
+                .conn
+                .execute("DELETE FROM species WHERE key = 'calathea'", [])
+                .unwrap();
+            assert_eq!(store.species().unwrap().len(), 24);
+        }
+        {
+            let reopened = Store::open(&path).unwrap();
+            assert_eq!(
+                reopened.species().unwrap().len(),
+                25,
+                "reopening must restore missing built-in species"
+            );
+            assert!(reopened.species_by_key("calathea").unwrap().is_some());
+        }
+        std::fs::remove_file(path).ok();
     }
 
     #[test]
