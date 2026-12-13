@@ -80,4 +80,5 @@
     <string name="sort_due">Срок полива</string>
     <string name="sort_interval_short">Интервал ↑</string>
     <string name="sort_interval_long">Интервал ↓</string>
+    <string name="report_issue">Сообщить об отсутствующих растениях или ошибках</string>
 </resources>

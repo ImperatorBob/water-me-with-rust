@@ -80,4 +80,5 @@
     <string name="sort_due">تاريخ الاستحقاق</string>
     <string name="sort_interval_short">الفاصل ↑</string>
     <string name="sort_interval_long">الفاصل ↓</string>
+    <string name="report_issue">الإبلاغ عن نباتات مفقودة أو أخطاء</string>
 </resources>

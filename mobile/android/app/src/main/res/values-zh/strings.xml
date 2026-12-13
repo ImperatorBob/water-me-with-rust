@@ -90,4 +90,5 @@
     <string name="sort_due">到期日</string>
     <string name="sort_interval_short">间隔 ↑</string>
     <string name="sort_interval_long">间隔 ↓</string>
+    <string name="report_issue">报告缺失植物或问题</string>
 </resources>

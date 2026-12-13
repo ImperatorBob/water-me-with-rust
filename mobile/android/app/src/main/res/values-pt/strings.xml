@@ -89,4 +89,5 @@
     <string name="sort_due">Vencimento</string>
     <string name="sort_interval_short">Intervalo ↑</string>
     <string name="sort_interval_long">Intervalo ↓</string>
+    <string name="report_issue">Reportar plantas em falta ou bugs</string>
 </resources>

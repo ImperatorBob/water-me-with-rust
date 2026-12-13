@@ -143,4 +143,5 @@ kopierten (überschreibbaren) Pflegetexte.
 | „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter + Sortierung | ✅ |
 | Gieß-/Düngedaten beim Bearbeiten, `Gießen: N / Düngen: N`, farbige Buttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |
+| Issues-Link „Fehlende Pflanzen oder Bugs melden" in den Einstellungen | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

@@ -90,4 +90,5 @@
     <string name="sort_due">Takdang petsa</string>
     <string name="sort_interval_short">Agwat ↑</string>
     <string name="sort_interval_long">Agwat ↓</string>
+    <string name="report_issue">Iulat ang mga nawawalang halaman o mga bug</string>
 </resources>

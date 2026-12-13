@@ -2,6 +2,7 @@ package de.waterme
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import java.util.Locale
+
+/** GitHub Issues for missing species and bug reports. */
+private const val ISSUES_URL = "https://github.com/ImperatorBob/water-me-with-rust/issues"
 
 /** Every locale tag the app ships resources + catalogue support for. */
 val appLanguageTags = listOf(
@@ -106,6 +110,15 @@ fun SettingsDialog(
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         context.startActivity(intent)
+    }
+
+    /** Open the repo's Issues page in the browser. */
+    fun openIssues() {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ISSUES_URL)))
+        } catch (e: Exception) {
+            message = context.getString(R.string.error_generic, e.message ?: "")
+        }
     }
 
     fun applyCountry(code: String) {
@@ -305,6 +318,10 @@ fun SettingsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Button(
+                    onClick = ::openIssues,
+                    modifier = Modifier.padding(top = 10.dp),
+                ) { Text(stringResource(R.string.report_issue)) }
                 if (message.isNotEmpty()) {
                     Text(
                         message,

@@ -92,4 +92,5 @@
     <string name="sort_due">Due date</string>
     <string name="sort_interval_short">Interval ↑</string>
     <string name="sort_interval_long">Interval ↓</string>
+    <string name="report_issue">Report missing plants or bugs</string>
 </resources>

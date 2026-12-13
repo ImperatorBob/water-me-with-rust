@@ -80,4 +80,5 @@
     <string name="sort_due">Ngày đến hạn</string>
     <string name="sort_interval_short">Khoảng cách ↑</string>
     <string name="sort_interval_long">Khoảng cách ↓</string>
+    <string name="report_issue">Báo cáo thiếu cây hoặc lỗi</string>
 </resources>

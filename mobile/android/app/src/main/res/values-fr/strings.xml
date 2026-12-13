@@ -90,4 +90,5 @@
     <string name="sort_due">Échéance</string>
     <string name="sort_interval_short">Intervalle ↑</string>
     <string name="sort_interval_long">Intervalle ↓</string>
+    <string name="report_issue">Signaler une plante manquante ou un bug</string>
 </resources>

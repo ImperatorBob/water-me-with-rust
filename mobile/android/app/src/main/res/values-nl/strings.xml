@@ -90,4 +90,5 @@
     <string name="sort_due">Vervaldatum</string>
     <string name="sort_interval_short">Interval ↑</string>
     <string name="sort_interval_long">Interval ↓</string>
+    <string name="report_issue">Meld ontbrekende planten of bugs</string>
 </resources>

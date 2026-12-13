@@ -80,4 +80,5 @@
     <string name="sort_due">Termín zálivky</string>
     <string name="sort_interval_short">Interval ↑</string>
     <string name="sort_interval_long">Interval ↓</string>
+    <string name="report_issue">Nahlásit chybějící rostliny nebo chyby</string>
 </resources>

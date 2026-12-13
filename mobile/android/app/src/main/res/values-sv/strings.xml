@@ -89,4 +89,5 @@
     <string name="sort_due">Förfallodatum</string>
     <string name="sort_interval_short">Intervall ↑</string>
     <string name="sort_interval_long">Intervall ↓</string>
+    <string name="report_issue">Rapportera saknade växter eller buggar</string>
 </resources>

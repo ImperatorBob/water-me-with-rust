@@ -80,4 +80,5 @@
     <string name="sort_due">期日</string>
     <string name="sort_interval_short">間隔 ↑</string>
     <string name="sort_interval_long">間隔 ↓</string>
+    <string name="report_issue">未登録の植物や不具合を報告</string>
 </resources>

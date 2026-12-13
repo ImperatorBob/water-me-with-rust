@@ -80,4 +80,5 @@
     <string name="sort_due">नियत तारीख</string>
     <string name="sort_interval_short">अंतराल ↑</string>
     <string name="sort_interval_long">अंतराल ↓</string>
+    <string name="report_issue">गायब पौधे या बग रिपोर्ट करें</string>
 </resources>

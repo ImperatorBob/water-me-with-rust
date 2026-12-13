@@ -42,6 +42,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Sofortfunktionen: Zimmer-Filter, Sortierung nach Fälligkeit / Intervall | ✅ |
 | letzte Gieß-/Düngedaten auch beim Bearbeiten korrigierbar, Kopfzeile `Gießen: N / Düngen: N`, blaue/braune Aktionsbuttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit (Kopfzeilen-Zähler passend), frühes Düngen über Bearbeiten | ✅ |
+| „Fehlende Pflanzen oder Bugs melden" öffnet die GitHub Issues | ✅ |
 | Katalog-Übersetzungen für die 16 UI-only-Sprachen, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
