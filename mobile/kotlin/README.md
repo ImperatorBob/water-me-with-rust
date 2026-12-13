@@ -52,7 +52,7 @@ Der PKCE-Flow selbst ist App-Code (noch nicht Teil dieses Templates).
 | Kotlin | Rust |
 |---|---|
 | `WaterMeApp(dbPath)` / `WaterMeApp.inMemory()` | Konstruktoren |
-| `configureLanguage("de" \| "en")` | `configure_language` — Sprache für Katalogtexte |
+| `configureLanguage("de" \| "en" \| "fr" \| "es" \| "zh" \| "tl")` | `configure_language` — Sprache für Katalogtexte |
 | `plantList(includeArchived)` | `plant_list` |
 | `plantAdd(name, species, room, intervalDays, amountMl)` | `plant_add` |
 | `water(name, amountMl, notes)` | `water` |

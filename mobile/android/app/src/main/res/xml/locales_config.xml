@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Per-app language picker in Android 13+ system settings. German lives in
-     values/ (default + fallback), English in values-en/. -->
+     values/ (default + fallback), English in values-en/, French in values-fr/,
+     Spanish in values-es/, Simplified Chinese in values-zh/ and
+     Tagalog/Filipino in values-tl/ + values-fil/. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="de" />
     <locale android:name="en" />
+    <locale android:name="fr" />
+    <locale android:name="es" />
+    <locale android:name="zh" />
+    <locale android:name="tl" />
+    <locale android:name="fil" />
 </locale-config>

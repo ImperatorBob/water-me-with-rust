@@ -9,10 +9,13 @@
 //! seasons, and a monthly heat index shortens the interval when it is hot.
 //!
 //! Presentation is localizable: `Language` + `localized()` swap only text,
-//! never care values. English lives in the `en` submodule; German (the
-//! researched source) is the fallback for unsupported languages.
+//! never care values. English has full per-species prose (`en`); French,
+//! Spanish, Chinese and Tagalog use translated growth-form prose (`tier2`).
+//! German (the researched source) is the fallback for unsupported languages.
 
 mod en;
+mod forms;
+mod tier2;
 
 use crate::model::{LightLevel, Season, SeasonalFactor, WateringSchedule};
 use serde::{Deserialize, Serialize};
@@ -89,6 +92,29 @@ pub enum GrowthForm {
     Orchid,
     Flowering,
     Woody,
+}
+
+impl GrowthForm {
+    /// Stable index for the translated `tier2::*_FORMS` tables. The order is
+    /// documented in `catalog/tier2.rs`; a test asserts all 14 tables match.
+    const fn index(self) -> usize {
+        match self {
+            GrowthForm::Foliage => 0,
+            GrowthForm::Aroid => 1,
+            GrowthForm::Succulent => 2,
+            GrowthForm::Cactus => 3,
+            GrowthForm::Carnivorous => 4,
+            GrowthForm::Herb => 5,
+            GrowthForm::Vegetable => 6,
+            GrowthForm::Bulb => 7,
+            GrowthForm::Citrus => 8,
+            GrowthForm::Fern => 9,
+            GrowthForm::Palm => 10,
+            GrowthForm::Orchid => 11,
+            GrowthForm::Flowering => 12,
+            GrowthForm::Woody => 13,
+        }
+    }
 }
 
 struct CareDefaults {
@@ -914,21 +940,34 @@ pub fn full_seasonal_factors(care: &SpeciesCare) -> Vec<SeasonalFactor> {
 }
 
 /// UI language for catalogue presentation. German is the canonical source of
-/// truth for care data; English is a translation layer in `en.rs`. Unknown
-/// codes fall back to German, so an unsupported device language never shows
-/// half-translated content.
+/// truth for care data; the other languages are translation layers only.
+/// Unknown codes fall back to German, so an unsupported device language
+/// never shows half-translated content.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Language {
     #[default]
     De,
     En,
+    Fr,
+    Es,
+    /// Simplified Chinese; all `zh-*` locales resolve here.
+    Zh,
+    /// Tagalog / Filipino (`tl` and `fil`).
+    Tl,
 }
 
 impl Language {
-    /// Accepts the BCP-47-ish codes Android reports ("de", "en-US", ...).
+    /// Accepts the BCP-47-ish codes Android reports ("de", "en-US",
+    /// "zh-Hans", "fil-PH", ...). Region/script suffixes are stripped.
     pub fn from_code(code: &str) -> Self {
-        match code.trim().to_ascii_lowercase().as_str() {
-            "en" | "en-us" | "en-gb" | "en-au" | "eng" => Self::En,
+        let normalized = code.trim().to_ascii_lowercase();
+        let primary = normalized.split(['-', '_']).next().unwrap_or("");
+        match primary {
+            "en" | "eng" => Self::En,
+            "fr" | "fra" | "fre" => Self::Fr,
+            "es" | "spa" => Self::Es,
+            "zh" | "zho" | "chi" => Self::Zh,
+            "tl" | "tgl" | "fil" => Self::Tl,
             _ => Self::De,
         }
     }
@@ -937,8 +976,15 @@ impl Language {
         match self {
             Self::De => "de",
             Self::En => "en",
+            Self::Fr => "fr",
+            Self::Es => "es",
+            Self::Zh => "zh",
+            Self::Tl => "tl",
         }
     }
+
+    /// All supported language codes (used by the FFI config response).
+    pub const SUPPORTED: &'static [&'static str] = &["de", "en", "fr", "es", "zh", "tl"];
 }
 
 /// A language-specific view of a catalogue entry. Only **text** is swapped:
@@ -954,8 +1000,26 @@ pub struct LocalizedCare<'a> {
     pub health_signs: &'a str,
 }
 
-/// Resolve the presentation text for a species. Missing English rows fall
-/// back to German rather than to empty strings.
+/// Growth form for any of the 100 keys. The 75 `grow()` entries carry it in
+/// `en.rs`; the 25 researched ones are mapped in `forms.rs`.
+fn growth_form(key: &str) -> Option<GrowthForm> {
+    en::find(key).and_then(|entry| entry.form).or_else(|| {
+        forms::RESEARCHED_FORMS
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, form)| *form)
+    })
+}
+
+/// Resolve the presentation text for a species.
+///
+/// - `De`: researched German source.
+/// - `En`: full per-species English prose from `en.rs`.
+/// - `Fr`/`Es`/`Zh`/`Tl`: localized names plus translated growth-form care
+///   prose for all 100 species (`tier2.rs`). Species-specific prose remains
+///   a DE/EN feature — documented as a quality tier, not a silent gap.
+///
+/// A missing row always falls back to German rather than to empty strings.
 pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCare<'static> {
     let german = LocalizedCare {
         key: care.key,
@@ -965,33 +1029,55 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
         care_notes: care.care_notes,
         health_signs: care.health_signs,
     };
-    if language == Language::De {
-        return german;
-    }
-    let entry = match en::find(care.key) {
-        Some(entry) => entry,
-        None => return german,
-    };
-    let fallback = entry.form.map(en::form_text);
-    LocalizedCare {
-        key: care.key,
-        display_name: entry.name,
-        botanical_name: care.botanical_name,
-        aliases: entry.aliases,
-        care_notes: entry
-            .notes
-            .or_else(|| fallback.map(|(notes, _)| notes))
-            .unwrap_or(care.care_notes),
-        health_signs: entry
-            .signs
-            .or_else(|| fallback.map(|(_, signs)| signs))
-            .unwrap_or(care.health_signs),
+    match language {
+        Language::De => german,
+        Language::En => {
+            let entry = match en::find(care.key) {
+                Some(entry) => entry,
+                None => return german,
+            };
+            let fallback = entry.form.map(en::form_text);
+            LocalizedCare {
+                key: care.key,
+                display_name: entry.name,
+                botanical_name: care.botanical_name,
+                aliases: entry.aliases,
+                care_notes: entry
+                    .notes
+                    .or_else(|| fallback.map(|(notes, _)| notes))
+                    .unwrap_or(care.care_notes),
+                health_signs: entry
+                    .signs
+                    .or_else(|| fallback.map(|(_, signs)| signs))
+                    .unwrap_or(care.health_signs),
+            }
+        }
+        Language::Fr | Language::Es | Language::Zh | Language::Tl => {
+            let display_name = tier2::name(care.key, language).unwrap_or(care.botanical_name);
+            let (notes, signs) = growth_form(care.key)
+                .map(|form| tier2::form_text(form, language))
+                .filter(|(notes, signs)| !notes.is_empty() && !signs.is_empty())
+                .unwrap_or((care.care_notes, care.health_signs));
+            LocalizedCare {
+                key: care.key,
+                display_name,
+                botanical_name: care.botanical_name,
+                // Latin/English aliases are language-neutral enough for the
+                // JSON API; the UI displays only display_name + botanical_name.
+                aliases: en::find(care.key)
+                    .map(|entry| entry.aliases)
+                    .unwrap_or(care.aliases),
+                care_notes: notes,
+                health_signs: signs,
+            }
+        }
     }
 }
 
 /// Prefix/substring suggestions over the display name, botanical name and
 /// aliases (case-insensitive). Used for the "add plant" autocomplete.
-/// In English mode both English and German search terms are accepted.
+/// Every non-German locale also matches the researched German and English
+/// names, so switching language never loses a familiar search term.
 pub fn suggest_in(query: &str, language: Language) -> Vec<&'static SpeciesCare> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
@@ -1003,9 +1089,13 @@ pub fn suggest_in(query: &str, language: Language) -> Vec<&'static SpeciesCare> 
             let text = localized(care, language);
             let mut names = vec![text.display_name, care.botanical_name, care.key];
             names.extend_from_slice(text.aliases);
-            if language == Language::En {
+            if language != Language::De {
                 names.push(care.display_name);
                 names.extend_from_slice(care.aliases);
+                if let Some(entry) = en::find(care.key) {
+                    names.push(entry.name);
+                    names.extend_from_slice(entry.aliases);
+                }
             }
             if names
                 .iter()
@@ -1320,15 +1410,45 @@ mod tests {
     }
 
     #[test]
-    fn language_codes_fall_back_to_german() {
+    fn language_codes_are_parsed_and_unknowns_fall_back() {
         assert_eq!(Language::default(), Language::De);
-        assert_eq!(Language::from_code("de"), Language::De);
-        assert_eq!(Language::from_code("en"), Language::En);
-        assert_eq!(Language::from_code("en-US"), Language::En);
-        assert_eq!(Language::from_code("fr"), Language::De);
-        assert_eq!(Language::from_code(""), Language::De);
-        assert_eq!(Language::En.code(), "en");
-        assert_eq!(Language::De.code(), "de");
+        assert_eq!(Language::SUPPORTED.len(), 6);
+        for (code, expected) in [
+            ("de", Language::De),
+            ("de-DE", Language::De),
+            ("en", Language::En),
+            ("en-US", Language::En),
+            ("en-GB", Language::En),
+            ("fr", Language::Fr),
+            ("fr-CA", Language::Fr),
+            ("fra", Language::Fr),
+            ("es", Language::Es),
+            ("es-419", Language::Es),
+            ("spa", Language::Es),
+            ("zh", Language::Zh),
+            ("zh-CN", Language::Zh),
+            ("zh-Hans", Language::Zh),
+            ("zh-TW", Language::Zh),
+            ("tl", Language::Tl),
+            ("tl-PH", Language::Tl),
+            ("fil", Language::Tl),
+            ("fil-PH", Language::Tl),
+            ("it", Language::De),
+            ("pt", Language::De),
+            ("", Language::De),
+        ] {
+            assert_eq!(Language::from_code(code), expected, "code: {code}");
+        }
+        for language in [
+            Language::De,
+            Language::En,
+            Language::Fr,
+            Language::Es,
+            Language::Zh,
+            Language::Tl,
+        ] {
+            assert_eq!(Language::from_code(language.code()), language);
+        }
     }
 
     #[test]
@@ -1388,5 +1508,86 @@ mod tests {
             .any(|care| care.key == "venus-flytrap"));
         // The default German API is unchanged.
         assert_eq!(suggest("bogen").len(), 1);
+    }
+
+    #[test]
+    fn every_species_has_a_growth_form() {
+        for care in CATALOG {
+            assert!(
+                growth_form(care.key).is_some(),
+                "{} has no growth form for tier-2 prose",
+                care.key
+            );
+        }
+    }
+
+    #[test]
+    fn all_six_languages_cover_every_species() {
+        assert_eq!(tier2::NAMES.len(), CATALOG.len());
+        assert_eq!(forms::RESEARCHED_FORMS.len(), 25);
+        for language in [
+            Language::De,
+            Language::En,
+            Language::Fr,
+            Language::Es,
+            Language::Zh,
+            Language::Tl,
+        ] {
+            for care in CATALOG {
+                let text = localized(care, language);
+                assert_eq!(text.key, care.key);
+                assert_eq!(text.botanical_name, care.botanical_name);
+                assert!(!text.display_name.is_empty(), "{language:?} {}", care.key);
+                assert!(!text.care_notes.is_empty(), "{language:?} {}", care.key);
+                assert!(!text.health_signs.is_empty(), "{language:?} {}", care.key);
+                if language != Language::De {
+                    assert!(
+                        !text.care_notes.contains("Umtopfen"),
+                        "{language:?} {}: German notes leaked",
+                        care.key
+                    );
+                    assert!(
+                        !text.health_signs.contains("Staunaesse"),
+                        "{language:?} {}: German signs leaked",
+                        care.key
+                    );
+                }
+            }
+            assert_eq!(suggest_in("", language).len(), 100);
+        }
+    }
+
+    #[test]
+    fn tier2_suggestions_accept_localized_and_foreign_names() {
+        for language in [Language::Fr, Language::Es, Language::Zh, Language::Tl] {
+            assert!(
+                suggest_in("Bogenhanf", language)
+                    .iter()
+                    .any(|care| care.key == "sansevieria"),
+                "German term must still work for {language:?}"
+            );
+            assert!(
+                suggest_in("Snake", language)
+                    .iter()
+                    .any(|care| care.key == "sansevieria"),
+                "English term must still work for {language:?}"
+            );
+            assert_eq!(
+                localized(find("monstera").unwrap(), language).care_notes,
+                tier2::form_text(growth_form("monstera").unwrap(), language).0
+            );
+        }
+        assert!(suggest_in("Kalamansi", Language::Tl)
+            .iter()
+            .any(|care| care.key == "calamondin"));
+        assert!(suggest_in("捕蝇草", Language::Zh)
+            .iter()
+            .any(|care| care.key == "venus-flytrap"));
+        assert!(suggest_in("Basilic", Language::Fr)
+            .iter()
+            .any(|care| care.key == "basilikum"));
+        assert!(suggest_in("Albahaca", Language::Es)
+            .iter()
+            .any(|care| care.key == "basilikum"));
     }
 }

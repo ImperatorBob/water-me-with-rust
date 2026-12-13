@@ -73,21 +73,37 @@ impl WaterMeApp {
         Self::one_plant(store, needle, self.lang()?)
     }
 
+    fn not_found(language: Language, needle: &str) -> String {
+        match language {
+            Language::De => format!("keine Pflanze gefunden für '{needle}'"),
+            Language::En => format!("no plant found for '{needle}'"),
+            Language::Fr => format!("aucune plante trouvée pour '{needle}'"),
+            Language::Es => format!("no se encontró ninguna planta para '{needle}'"),
+            Language::Zh => format!("未找到植物 '{needle}'"),
+            Language::Tl => format!("walang natagpuang halaman para sa '{needle}'"),
+        }
+    }
+
+    fn ambiguous(language: Language, count: usize, needle: &str) -> String {
+        match language {
+            Language::De => format!("mehrdeutig: {count} Treffer für '{needle}'"),
+            Language::En => format!("ambiguous: {count} matches for '{needle}'"),
+            Language::Fr => format!("ambigu : {count} résultats pour '{needle}'"),
+            Language::Es => format!("ambiguo: {count} coincidencias para '{needle}'"),
+            Language::Zh => format!("不明确：'{needle}' 有 {count} 个匹配"),
+            Language::Tl => format!("hindi malinaw: {count} tugma para sa '{needle}'"),
+        }
+    }
+
     fn one_plant(store: &Store, needle: &str, language: Language) -> FfiResult<Plant> {
         let matches = store.find_plant(needle).map_err(err)?;
         match matches.len() {
             0 => Err(WaterMeError::Generic {
-                detail: match language {
-                    Language::De => format!("keine Pflanze gefunden für '{needle}'"),
-                    Language::En => format!("no plant found for '{needle}'"),
-                },
+                detail: Self::not_found(language, needle),
             }),
             1 => Ok(matches.into_iter().next().expect("exactly one match")),
-            _ => Err(WaterMeError::Generic {
-                detail: match language {
-                    Language::De => format!("mehrdeutig: {} Treffer für '{needle}'", matches.len()),
-                    Language::En => format!("ambiguous: {} matches for '{needle}'", matches.len()),
-                },
+            count => Err(WaterMeError::Generic {
+                detail: Self::ambiguous(language, count, needle),
             }),
         }
     }
@@ -283,9 +299,10 @@ impl WaterMeApp {
         to_json(&list)
     }
 
-    /// Set the UI language for catalogue text ("de" or "en", BCP-47-ish).
-    /// Pure setter without DB I/O — call once at app start. Unknown codes
-    /// fall back to German, which is also the default.
+    /// Set the UI language for catalogue text (BCP-47-ish: "de", "en-US",
+    /// "fr", "es", "zh-Hans", "fil", ...). Pure setter without DB I/O —
+    /// call once at app start. Unknown codes fall back to German, which is
+    /// also the default.
     pub fn configure_language(&self, language: String) -> FfiResult<String> {
         let resolved = Language::from_code(&language);
         *self
@@ -294,7 +311,7 @@ impl WaterMeApp {
             .map_err(|e| err(format!("language lock poisoned: {e}")))? = resolved;
         to_json(&serde_json::json!({
             "language": resolved.code(),
-            "supported": ["de", "en"],
+            "supported": Language::SUPPORTED,
         }))
     }
 
@@ -868,9 +885,65 @@ mod tests {
         assert!(missing.contains("no plant found"), "{missing}");
 
         // Unknown language codes fall back to German.
-        app.configure_language("fr".into()).unwrap();
+        app.configure_language("it".into()).unwrap();
         let fallback: serde_json::Value =
             serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
         assert_eq!(entry(&fallback, "sansevieria")["display_name"], "Bogenhanf");
+    }
+
+    #[test]
+    fn all_six_languages_are_exposed_over_ffi() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let entry = |value: &serde_json::Value, key: &str| {
+            value
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["key"].as_str() == Some(key))
+                .unwrap()
+                .clone()
+        };
+        let expected = [
+            ("de", "Bogenhanf", "Umtopfen"),
+            ("en", "Snake Plant", "Repotting"),
+            ("fr", "Sansevieria", "Rempotage"),
+            ("es", "Lengua de suegra", "Trasplante"),
+            ("zh", "虎尾兰", "换盆"),
+            ("tl", "Sansevieria", "Paglipat"),
+        ];
+        for (code, name, repotting) in expected {
+            let config: serde_json::Value =
+                serde_json::from_str(&app.configure_language(code.into()).unwrap()).unwrap();
+            assert_eq!(config["language"], code);
+            assert_eq!(config["supported"].as_array().unwrap().len(), 6);
+
+            let catalog: serde_json::Value =
+                serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+            assert_eq!(catalog.as_array().unwrap().len(), 100);
+            let snake = entry(&catalog, "sansevieria");
+            assert_eq!(snake["display_name"], name, "language {code}");
+            assert!(
+                snake["care_notes"].as_str().unwrap().contains(repotting),
+                "language {code} lost the repotting hint"
+            );
+            // Only text is localized; every care value stays identical.
+            assert_eq!(snake["watering_interval_days"], 21);
+            assert_eq!(snake["amount_ml"], 200);
+            assert_eq!(snake["water_quality"], "distilled");
+        }
+
+        // Region/script variants and the Filipino alias resolve correctly.
+        for (code, expected_code) in [
+            ("zh-Hans", "zh"),
+            ("zh-TW", "zh"),
+            ("fil-PH", "tl"),
+            ("tl", "tl"),
+            ("es-419", "es"),
+            ("fr-CA", "fr"),
+        ] {
+            let config: serde_json::Value =
+                serde_json::from_str(&app.configure_language(code.into()).unwrap()).unwrap();
+            assert_eq!(config["language"], expected_code, "code {code}");
+        }
     }
 }

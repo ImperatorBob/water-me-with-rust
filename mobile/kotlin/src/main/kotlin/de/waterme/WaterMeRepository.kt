@@ -18,7 +18,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
 
     fun version(): String = app.version()
 
-    /** Set the UI language for catalogue text ("de" / "en"). */
+    /** Set the UI language for catalogue text (de, en, fr, es, zh, tl/fil). */
     fun configureLanguage(language: String): JSONObject =
         JSONObject(app.configureLanguage(language))
 

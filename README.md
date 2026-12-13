@@ -32,8 +32,8 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
-| Mehrsprachig (Deutsch + Englisch, Katalog & UI) | ✅ |
-| Weitere Arten, weitere Sprachen, Play-Store-Listing | ⏳ offen |
+| Mehrsprachig (DE/EN/FR/ES/ZH/TL, Katalog & UI) | ✅ |
+| Weitere Arten, artspezifische Texte in FR/ES/ZH/TL, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
 
@@ -94,7 +94,7 @@ Standardmäßig landen lokale Backups in `./backups/`; mit `cloud configure
 
 Beim Hinzufügen einer Pflanze schlägt die App **100 Arten** vor
 („Bogenhanf" / „Snake Plant", „Grünlilie" / „Spider Plant", „Monstera" …
-inkl. Aliase in beiden Sprachen) und füllt **Gieß- und
+inkl. Aliase in allen Sprachen) und füllt **Gieß- und
 Düngeintervall, Wassermenge, Wasserqualität und Pflegehinweise** automatisch
 aus. **Land** (Geräte-Locale, kein GPS) und **Monat** fließen ein: auf der
 Südhalbkugel sind die Jahreszeiten invertiert, Hitze verkürzt das Intervall.
@@ -114,29 +114,37 @@ Erkenntnis: Bogenhanf (*Dracaena trifasciata*), Grünlilie und Einblatt sind
 
 ## Mehrsprachigkeit
 
-Die App ist **zweisprachig (Deutsch = Standard, Englisch)**. Die Sprache folgt
-der Geräte- bzw. App-Sprache (ab Android 13 über
+Die App ist **sechssprachig**: Deutsch (Standard), Englisch, Französisch,
+Spanisch, Chinesisch (vereinfacht) und Tagalog/Filipino. Die Sprache folgt der
+Geräte- bzw. App-Sprache (ab Android 13 über
 `res/xml/locales_config.xml` in den Systemeinstellungen wählbar); unbekannte
-Sprachen fallen auf Deutsch zurück.
+Sprachen fallen auf Deutsch zurück. `fr-CA`, `es-419`, `zh-Hans`, `fil-PH` usw.
+werden automatisch auf ihre Hauptsprache abgebildet.
 
-- **Android-UI**: alle Texte in `res/values/strings.xml` (DE) und
-  `res/values-en/strings.xml` (EN), inkl. Benachrichtigungen.
+- **Android-UI**: alle 46 Texte in `values/` (DE, zugleich Fallback) sowie
+  `values-en/`, `values-fr/`, `values-es/`, `values-zh/`, `values-tl/` und
+  `values-b+fil/` — inkl. Benachrichtigungen.
 - **Katalog**: `catalog.rs` bleibt die kanonische, recherchierte Datenquelle
-  auf Deutsch. `catalog/en.rs` ist eine reine **Übersetzungsschicht** für
-  Artnamen, Aliase, Pflegehinweise und Symptome — **keine eigenen Pflegewerte**.
-  Die 75 Wachstumsform-Einträge teilen sich 14 übersetzte Gruppentexte;
-  artspezifische Texte sind einzeln übersetzt.
-- **FFI**: `configureLanguage("de" | "en")` setzt die Sprache pro
-  `WaterMeApp`; `speciesCatalog`, `speciesSuggest`, Autofill und
-  Fehlermeldungen liefern daraufhin lokalisierten Text. Das JSON-Schema und
-  alle Zahlenwerte bleiben identisch; das DB-Schema ändert sich nicht.
+  auf Deutsch. Alle Übersetzungen sind **reine Textschichten ohne eigene
+  Pflegewerte**:
+  - `catalog/en.rs` — vollständige artspezifische EN-Texte für alle 100 Arten.
+  - `catalog/tier2.rs` — FR/ES/ZH/TL: je 100 lokalisierte Artnamen plus
+    14 übersetzte Wachstumsform-Texte, die über `catalog/forms.rs` alle
+    100 Arten abdecken. Artspezifische Feinheiten bleiben DE/EN vorbehalten
+    (dokumentierte Qualitätsstufe, siehe Forschungs-Doku). Wo kein
+    etablierter Name existiert, wird der botanische Name verwendet.
+- **FFI**: `configureLanguage(code)` setzt die Sprache pro `WaterMeApp`;
+  `speciesCatalog`, `speciesSuggest`, Autofill und Fehlermeldungen liefern
+  lokalisierten Text. `suggest_in` akzeptiert in jeder Fremdsprache auch die
+  deutschen und englischen Suchbegriffe. Das JSON-Schema und alle Zahlenwerte
+  bleiben identisch; das DB-Schema ändert sich nicht.
 - **Bestandspflanzen**: Autofill-Texte (`care_notes`, `species_display`)
   werden beim Anlegen in der damaligen Sprache als überschreibbare
   Nutzerdaten kopiert. Ein späterer Sprachwechsel schreibt sie nicht um.
 
-Die CLI bleibt bewusst deutsch (siehe `AGENTS.md`). Eine dritte Sprache
-bedeutet: ein neues `values-xx/`, eine `catalog/xx.rs`-Tabelle und ein
-weiteres `Language`-Variant — keine Änderung an den Pflegedaten.
+Die CLI bleibt bewusst deutsch (siehe `AGENTS.md`). Eine weitere Sprache
+bedeutet: ein neues `values-xx/`, eine Spalte in `catalog/tier2.rs`, einen
+`*_FORMS`-Block und ein `Language`-Variant — keine Änderung an den Pflegedaten.
 
 ## Architektur
 
@@ -145,7 +153,9 @@ crates/
 ├── water-me-core/     # Bibliothek: kein UI, kein Async, keine Netzwerk-/OS-Abhängigkeit
 │   ├── model.rs       # Pflanzen, Gießpläne, Events, Settings
 │   ├── catalog.rs     # 100 Pflegeprofile, Klima, Sprache/Lokalisierung
-│   │   └── en.rs      # englische Übersetzungsschicht (nur Texte)
+│   │   ├── en.rs      # vollständige EN-Texte (nur Texte)
+│   │   ├── tier2.rs   # FR/ES/ZH/TL: Namen + 14 Wachstumsform-Texte
+│   │   └── forms.rs   # Wachstumsform je Art (für Stufe-C-Texte)
 │   ├── store.rs       # SQLite (rusqlite, bundled) + Fälligkeitsberechnung
 │   ├── backup.rs       # portables JSON-Bundle + deterministische Merge-Policy
 │   ├── cloud.rs       # CloudProvider/HttpTransport-Traits, Registry, lokaler Provider
@@ -262,8 +272,8 @@ an `sync(provider, token)` übergeben, nicht gespeichert. Alle Methoden sind
 **blocking** → auf Android immer auf einem Hintergrund-Thread aufrufen.
 
 Das Android-Projekt baut erfolgreich ein Debug-APK (~29 MB); die Rust-
-und FFI-Seite ist vollständig getestet. `configureLanguage("de" | "en")`
-setzt die Sprache für Katalogtexte (siehe „Mehrsprachigkeit").
+und FFI-Seite ist vollständig getestet. `configureLanguage(code)` setzt die
+Sprache für Katalogtexte (siehe „Mehrsprachigkeit").
 
 ## Android-Toolchain (projektlokal)
 

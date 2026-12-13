@@ -91,21 +91,26 @@ eine Notification aus, wenn `repo.due()` Treffer liefert.
 Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 `Dispatchers.IO` / `WorkManager`, nie den Main-Thread.
 
-## 7. Mehrsprachigkeit (DE / EN)
+## 7. Mehrsprachigkeit (DE / EN / FR / ES / ZH / TL)
 
 `MainActivity` ruft beim Start synchron
 `repo.configureLanguage(deviceLanguage(this))` auf (reiner Setter, keine DB-I/O).
 Danach liefern `speciesCatalog`, `speciesSuggest`, Autofill und
-Fehlermeldungen englischen Text. Alle UI-Texte liegen in
-`res/values/strings.xml` (DE, zugleich Fallback) und
-`res/values-en/strings.xml` (EN); `res/xml/locales_config.xml` +
-`android:localeConfig` aktivieren die App-Sprachen-Auswahl ab Android 13.
-Unbekannte Sprachen fallen auf Deutsch zurück.
+Fehlermeldungen Text in der aktiven Sprache. `Language::from_code` streift
+Region/Skript (`zh-Hans`, `fr-CA`, `fil-PH` …); unbekannte Sprachen fallen auf
+Deutsch zurück.
 
-Die enum-Werte aus dem Rust-Katalog (`season`, `water_quality`) bleiben
-sprachneutrale Keys und werden erst in `AddPlantDialog.kt` über
-`R.string.*` in Labels übersetzt. Bestehende Pflanzen behalten ihre beim
-Anlegen kopierten (überschreibbaren) Pflegetexte.
+Alle 46 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
+sowie `values-{en,fr,es,zh,tl}/` und `values-b+fil/` (3-Buchstaben-Code
+`fil` braucht die `b+`-Syntax). `res/xml/locales_config.xml` +
+`android:localeConfig` aktivieren die App-Sprachen-Auswahl ab Android 13.
+
+Im Rust-Katalog hat DE/EN vollständige artspezifische Pflegetexte, FR/ES/ZH/TL
+nutzen Übersetzungen der 14 Wachstumsform-Texte für alle 100 Arten
+(`catalog/tier2.rs`, dokumentierte Stufe C in `docs/PLANT_CARE_RESEARCH.md`).
+Die enum-Werte (`season`, `water_quality`) bleiben sprachneutrale Keys und
+werden erst in `AddPlantDialog.kt` über `R.string.*` übersetzt. Bestehende
+Pflanzen behalten ihre beim Anlegen kopierten (überschreibbaren) Pflegetexte.
 
 ## Status
 
@@ -124,5 +129,5 @@ Anlegen kopierten (überschreibbaren) Pflegetexte.
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
-| Mehrsprachig: DE/EN UI (`values/`, `values-en/`), Katalog via `configureLanguage` | ✅ |
-| Weitere Arten / Sprachen | ⏳ offen |
+| Mehrsprachig: DE/EN/FR/ES/ZH/TL UI + Katalog via `configureLanguage` | ✅ |
+| Artspezifische Pflegetexte in FR/ES/ZH/TL, weitere Arten / Sprachen | ⏳ offen |

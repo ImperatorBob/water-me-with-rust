@@ -214,37 +214,50 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
 - **Dünge-Erinnerung**: `fertilizer_interval_days` + `fertilize()`-Event;
   `stats().fertilizer_due` zählt fällige Pflanzen.
 
-## Mehrsprachigkeit (DE / EN)
+## Mehrsprachigkeit (DE / EN / FR / ES / ZH / TL)
 
-**Keine neuen Pflegewerte.** Die Übersetzung ist eine reine Präsentationsschicht:
-`crates/water-me-core/src/catalog/en.rs` enthält für alle 100 Keys englische
-Artnamen, Aliase, `care_notes` und `health_signs`. Intervalle, Mengen,
-Saisonfaktoren, Wasserqualität, Licht — und damit die **Quellenlage oben** —
-bleiben unverändert in `catalog.rs` (Deutsch = kanonisch). Es wird für EN
-nichts Neues behauptet oder geraten.
+**Keine neuen Pflegewerte, in keiner Sprache.** Alle Übersetzungen sind reine
+Präsentationsschichten: `catalog.rs` (Deutsch) bleibt kanonisch, Intervalle,
+Mengen, Saisonfaktoren, Wasserqualität, Licht — und damit die **Quellenlage
+oben** — sind in allen sechs Sprachen identisch. Übersetzt wird nur benannter
+Text, es wird nichts Neues behauptet oder geraten.
 
-- **Stufe A (25 + Pflichtarten)**: eigene englische Pflegehinweise und
-  Symptomtexte, sinngemäß aus den deutschen Fassungen übersetzt.
-- **Stufe B (75)**: 14 englische Wachstumsform-Texte (`en::form_text`) als
-  Gruppen-Defaults; die ~12 Arten mit eigenen deutschen Sondertexten
-  (z. B. Venusfliegenfalle, Calamondin, Sternwurz) haben eigene englische
-  Fassungen. Auch hier: Übersetzung, keine neuen Werte.
-- **Beide Sprachen gleichwertig überschreibbar.** Autofill kopiert den Text
+| Stufe | Sprachen | Umfang |
+|---|---|---|
+| **A** | DE | 100 kanonische, recherchierte Profile (25 einzeln + 75 Wachstumsform) |
+| **B** | EN | `catalog/en.rs`: eigene Pflegehinweise/Symptome für die 25 recherchierten + Sonderarten, 14 übersetzte Wachstumsform-Texte (`en::form_text`) für den Rest; 100 englische Namen + Aliase |
+| **C** | FR, ES, ZH (vereinfacht), TL | `catalog/tier2.rs`: je 100 lokalisierte Artnamen + vier `*_FORMS`-Blöcke mit je 14 übersetzten Wachstumsform-Texten. `catalog/forms.rs` + `growth_form()` geben **jedem der 100 Keys** eine Wachstumsform, damit auch die 25 recherchierten Arten lokale Pflegetexte bekommen |
+
+**Stufe C bewusst dokumentiert, nicht verschwiegen:** Die artspezifischen
+Feinheiten der 25 recherchierten Profile (z. B. „Monstera braucht einen
+Moosstab", „Calathea faltet abends die Blätter") gibt es aktuell nur auf
+DE/EN. FR/ES/ZH/TL erhalten dafür die vollständig übersetzten, fachlich
+belegten Wachstumsform-Texte derselben Quellenlage — also allgemeine, aber
+korrekte Pflegehinweise statt erfundener Art-Details. Wo kein etablierter
+Trivialname existiert, wird der **botanische Name** verwendet (z. B.
+`Orostachys`, `Graptopetalum`) statt eines geratenen. Einige Tagalog-Namen
+sind authentisch: Kalamansi (Calamondin), Balanoi (Basilikum), Wansoy
+(Koriander), Sibuyas, Bawang, Kamatis, Gumamela.
+
+- **Alle Sprachen gleichwertig überschreibbar.** Autofill kopiert den Text
   in der beim Anlegen aktiven Sprache in die Pflanze; ein späterer
   Sprachwechsel schreibt Bestandspflanzen nicht um.
-- **Suche**: `catalog::suggest_in(query, Language::En)` trifft englische
-  *und* deutsche Namen/Aliase, damit Umsteiger ihre gewohnten Begriffe
-  weiterfinden. Die CLI nutzt weiter `suggest()` (deutsch).
-- **Android**: `values/` (DE, zugleich Fallback) + `values-en/` (EN);
-  die Sprache folgt der Geräte-/App-Sprache, unbekannte Locales → Deutsch.
+- **Suche**: `catalog::suggest_in(query, language)` trifft in jeder
+  Fremdsprache zusätzlich die deutschen und englischen Namen/Aliase, damit
+  Umsteiger ihre gewohnten Begriffe weiterfinden. Die CLI nutzt weiter
+  `suggest()` (deutsch).
+- **Android**: `values/` (DE, zugleich Fallback) + `values-{en,fr,es,zh,tl}/`
+  + `values-b+fil/`; die Sprache folgt der Geräte-/App-Sprache, Region/Skript
+  wird auf die Hauptsprache abgebildet, unbekannte Locales → Deutsch.
 
-Tests in `catalog.rs` und `water-me-ffi` sichern ab, dass alle 100 Keys eine
-vollständige EN-Fassung haben, keine deutschen Texte durchsickern
-(`Umtopfen` / `Staunaesse`) und alle Zahlenwerte in beiden Sprachen identisch
-sind.
+Tests in `catalog.rs`, `catalog/tier2.rs` und `water-me-ffi` sichern ab, dass
+alle 100 Keys in **allen sechs Sprachen** vollständige Namen und Pflegetexte
+haben, keine deutschen Texte durchsickern (`Umtopfen` / `Staunaesse`) und
+alle Zahlenwerte identisch sind.
 
 ## Offen / nächste Schritte
 
+- Stufe C: artspezifische Pflegetexte für FR/ES/ZH/TL nachziehen, wo gewünscht
 - Stufe-B-Arten (Wachstumsform-Profile) mit eigenen Quellen und
   artspezifischen Pflegehinweisen/Symptomen nachziehen, wo gewünscht
 - Echte Topfgröße / Substrat / Lichtmessung in die Intervallberechnung

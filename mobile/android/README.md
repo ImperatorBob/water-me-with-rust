@@ -13,8 +13,9 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 35`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` |
-| `app/src/main/res/values/strings.xml` | Alle UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
-| `app/src/main/res/values-en/strings.xml` | Alle UI-Texte auf Englisch |
+| `app/src/main/res/values/strings.xml` | Alle 46 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog |
+| `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/xml/locales_config.xml` | App-Sprachen-Auswahl ab Android 13 (`android:localeConfig`) |
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, Notification-Permission, Deep-Link-Handling |
@@ -110,5 +111,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Katalog auf 100 Arten erweitert | ✅ |
 | 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
-| Mehrsprachig DE/EN (UI-Ressourcen, `localeConfig`, `configureLanguage`) | ✅ |
-| Weitere Arten / Sprachen | ⏳ offen |
+| Mehrsprachig DE/EN/FR/ES/ZH/TL (UI-Ressourcen, `localeConfig`, `configureLanguage`) | ✅ |
+| Artspezifische Pflegetexte in FR/ES/ZH/TL, weitere Arten / Sprachen | ⏳ offen |
