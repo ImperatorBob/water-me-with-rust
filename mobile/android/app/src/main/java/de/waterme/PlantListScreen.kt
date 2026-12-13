@@ -87,6 +87,10 @@ fun PlantListScreen(
                 map[entry.getString("id")] = entry
             }
             schedule = map
+            // Header count matches the buttons that are actually visible.
+            fertilizerDue = map.values.count {
+                it.optBoolean("fertilizer_due_soon", false)
+            }
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
         }
@@ -305,8 +309,14 @@ fun PlantListScreen(
                                         contentColor = Color.White,
                                     ),
                                 ) { Text(stringResource(R.string.action_water)) }
-                                // Only offer fertilizing when an interval is set.
-                                if (plant.optInt("fertilizer_interval_days", 0) > 0) {
+                                // Fertilizing is rare: offer the action only
+                                // within the 3-day window before its due date
+                                // (or when overdue). Early fertilization is
+                                // recorded via the edit dialog instead.
+                                val feedSoon = schedule[plant.optString("id")]
+                                    ?.optBoolean("fertilizer_due_soon", false)
+                                    ?: false
+                                if (feedSoon) {
                                     Button(
                                         onClick = {
                                             scope.launch {

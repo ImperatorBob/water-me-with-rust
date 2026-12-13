@@ -1084,7 +1084,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_remove() and 0xFFFF) != 59719) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_schedule() and 0xFFFF) != 50646) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_schedule() and 0xFFFF) != 24254) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_seed_fertilization() and 0xFFFF) != 17644) {
@@ -1576,9 +1576,11 @@ public interface WaterMeAppInterface {
     fun `plantRemove`(`needle`: kotlin.String): kotlin.String
     
     /**
-     * Next watering date and overdue days for every active plant. Lets the
-     * UI highlight overdue plants in red and sort by due date without
-     * duplicating the climate formula in Kotlin.
+     * Next watering date, overdue days, last dates and the fertilizing
+     * window for every active plant. Lets the UI highlight overdue plants in
+     * red, sort by due date, prefill the edit dialog and show the fertilize
+     * button only within `Store::FERTILIZER_LEAD_DAYS` before its due date —
+     * without duplicating the climate formula in Kotlin.
      */
     fun `plantSchedule`(): kotlin.String
     
@@ -2088,9 +2090,11 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
-     * Next watering date and overdue days for every active plant. Lets the
-     * UI highlight overdue plants in red and sort by due date without
-     * duplicating the climate formula in Kotlin.
+     * Next watering date, overdue days, last dates and the fertilizing
+     * window for every active plant. Lets the UI highlight overdue plants in
+     * red, sort by due date, prefill the edit dialog and show the fertilize
+     * button only within `Store::FERTILIZER_LEAD_DAYS` before its due date —
+     * without duplicating the climate formula in Kotlin.
      */
     @Throws(WaterMeException::class)override fun `plantSchedule`(): kotlin.String {
             return FfiConverterString.lift(

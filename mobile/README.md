@@ -142,4 +142,5 @@ kopierten (überschreibbaren) Pflegetexte.
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter + Sortierung | ✅ |
 | Gieß-/Düngedaten beim Bearbeiten, `Gießen: N / Düngen: N`, farbige Buttons | ✅ |
+| Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

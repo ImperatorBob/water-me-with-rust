@@ -448,9 +448,11 @@ impl WaterMeApp {
         to_json(&event)
     }
 
-    /// Next watering date and overdue days for every active plant. Lets the
-    /// UI highlight overdue plants in red and sort by due date without
-    /// duplicating the climate formula in Kotlin.
+    /// Next watering date, overdue days, last dates and the fertilizing
+    /// window for every active plant. Lets the UI highlight overdue plants in
+    /// red, sort by due date, prefill the edit dialog and show the fertilize
+    /// button only within `Store::FERTILIZER_LEAD_DAYS` before its due date —
+    /// without duplicating the climate formula in Kotlin.
     pub fn plant_schedule(&self) -> FfiResult<String> {
         let store = self.lock()?;
         let now = chrono::Utc::now();
@@ -466,12 +468,24 @@ impl WaterMeApp {
                 let due_at = last
                     .map(|t| t + chrono::Duration::days(days))
                     .unwrap_or(now);
+                // Fertilizing is rare: only offer the action shortly before
+                // (or after) its due date. Never fertilized -> due now.
+                let fertilizer_due_soon = match plant.fertilizer_interval_days {
+                    Some(feed_days) => {
+                        let next = last_fed
+                            .map(|t| t + chrono::Duration::days(i64::from(feed_days)))
+                            .unwrap_or(now);
+                        next <= now + chrono::Duration::days(Store::FERTILIZER_LEAD_DAYS)
+                    }
+                    None => false,
+                };
                 serde_json::json!({
                     "id": plant.id.to_string(),
                     "due_at": due_at.to_rfc3339(),
                     "days_overdue": (now - due_at).num_days().max(0),
                     "last_watered_at": last.map(|t| t.to_rfc3339()),
                     "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
+                    "fertilizer_due_soon": fertilizer_due_soon,
                 })
             })
             .collect();
@@ -1449,7 +1463,61 @@ mod tests {
             assert!(
                 entry["last_fertilized_at"].is_null() || entry["last_fertilized_at"].is_string()
             );
+            assert!(entry["fertilizer_due_soon"].is_boolean());
         }
+    }
+
+    #[test]
+    fn fertilize_action_appears_only_close_to_due_date() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let today = chrono::Utc::now().date_naive();
+        let recent = (today - chrono::Duration::days(1))
+            .format("%Y-%m-%d")
+            .to_string();
+        let almost_due = (today - chrono::Duration::days(12))
+            .format("%Y-%m-%d")
+            .to_string();
+
+        fn add(app: &WaterMeApp, name: &str, species: &str) -> String {
+            let value: serde_json::Value = serde_json::from_str(
+                &app.plant_add(
+                    name.into(),
+                    Some(species.into()),
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+            value["id"].as_str().unwrap().to_string()
+        }
+
+        // Monstera: 14-day fertilizing interval.
+        let fresh = add(&app, "Fresh", "monstera");
+        app.plant_seed_fertilization(fresh.clone(), recent).unwrap();
+        let soon = add(&app, "Soon", "monstera");
+        app.plant_seed_fertilization(soon.clone(), almost_due)
+            .unwrap();
+        // Carnivorous species have no fertilizing interval at all.
+        let none = add(&app, "None", "venus-flytrap");
+
+        let list: serde_json::Value = serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let find = |id: &str| {
+            list.as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["id"].as_str() == Some(id))
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(find(&fresh)["fertilizer_due_soon"], false);
+        assert_eq!(find(&soon)["fertilizer_due_soon"], true);
+        assert_eq!(find(&none)["fertilizer_due_soon"], false);
     }
 
     #[test]

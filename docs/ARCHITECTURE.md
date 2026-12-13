@@ -250,6 +250,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       `plant_schedule` liefert beide Daten zur Vorbefüllung), Kopfzeile
       `Gießen: N / Düngen: N` in allen 23 Sprachen, blaue Gieß- und braune
       Dünge-Buttons
+- [x] Düngen-Button nur im Fenster `Store::FERTILIZER_LEAD_DAYS` (3 Tage) vor
+      Fälligkeit bzw. bei Überfälligkeit; `plant_schedule` liefert
+      `fertilizer_due_soon`, der Kopfzeilen-Zähler zählt genau diese Pflanzen.
+      Frühes Düngen wird über den Bearbeiten-Dialog nachgetragen.
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

@@ -197,13 +197,21 @@ fällig zu gelten. Wichtig: `Store::last_watered()` schließt Events mit
 zurücksetzen. `Store::last_fertilized()` wertet genau diese Events aus.
 
 `plant_schedule()` berechnet für jede aktive Pflanze `due_at` (aus letztem
-Gießen + aktuellem Klima-Intervall), `days_overdue` sowie
+Gießen + aktuellem Klima-Intervall), `days_overdue`,
 `last_watered_at` / `last_fertilized_at` zur Vorbefüllung des
-Bearbeiten-Dialogs. Die UI markiert überfällige Pflanzen damit **rot**, bietet
-Sofortfunktionen zum Filtern nach **Zimmer** und Sortieren nach **nächster
-Fälligkeit** bzw. **kürzestem / längstem Gießintervall**, und zeigt den
-**Düngen**-Button nur, wenn überhaupt ein `fertilizer_interval_days`
-hinterlegt ist.
+Bearbeiten-Dialogs sowie `fertilizer_due_soon`. Die UI markiert überfällige
+Pflanzen damit **rot** und bietet Sofortfunktionen zum Filtern nach **Zimmer**
+und Sortieren nach **nächster Fälligkeit** bzw. **kürzestem / längstem
+Gießintervall**.
+
+Der **Düngen**-Button erscheint nur, wenn ein `fertilizer_interval_days`
+hinterlegt ist **und** die nächste Düngung höchstens
+`Store::FERTILIZER_LEAD_DAYS` (3 Tage) entfernt bzw. bereits überfällig ist —
+Düngen kommt selten vor, deshalb bleibt die Aktion im restlichen Zyklus
+ausgeblendet. Der `Düngen`-Zähler der Kopfzeile zählt genau diese Pflanzen,
+damit Anzeige und Aktion zusammenpassen. Wird **früher** gedüngt, trägt man
+das Datum im Bearbeiten-Dialog nach (append-only Event), wodurch sich der
+Zyklus und damit auch das Fenster neu berechnen.
 
 Die beiden Anfangsdaten lassen sich auch **beim Bearbeiten** korrigieren:
 `plant_record_watering_at` bzw. `plant_seed_fertilization` legen dazu je ein

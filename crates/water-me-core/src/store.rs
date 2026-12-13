@@ -373,6 +373,11 @@ impl Store {
         value.map(|v| parse_dt(&v)).transpose()
     }
 
+    /// How many days before its due date the "fertilize" action is offered.
+    /// Fertilizing is rare, so the button stays hidden for the rest of the
+    /// cycle; an early fertilization can be recorded in the edit dialog.
+    pub const FERTILIZER_LEAD_DAYS: i64 = 3;
+
     /// Plants whose fertilizing interval has elapsed (never fertilized = due).
     pub fn fertilizer_due(&self, now: DateTime<Utc>) -> Result<Vec<Plant>> {
         let mut out = Vec::new();

@@ -102,11 +102,15 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - `plant_seed_fertilization(needle, JJJJ-MM-TT)` legt ein append-only
   Dünge-Event an; `Store::last_watered` schließt `fertilized = true` aus
   (Düngen ist kein Gießen). `plant_schedule()` liefert `due_at`,
-  `days_overdue`, `last_watered_at`, `last_fertilized_at` pro Pflanze für rote
-  Markierung/Sortierung/Vorbefüllung — Klimaformel **nicht** in Kotlin
-  nachbauen. `plant_record_watering_at` korrigiert das letzte Gießdatum
-  (append-only, `refresh_schedules` danach). Düngen-Button nur bei
-  `fertilizer_interval_days > 0` anzeigen.
+  `days_overdue`, `last_watered_at`, `last_fertilized_at`,
+  `fertilizer_due_soon` pro Pflanze für rote Markierung/Sortierung/
+  Vorbefüllung — Klimaformel **nicht** in Kotlin nachbauen.
+  `plant_record_watering_at` korrigiert das letzte Gießdatum (append-only,
+  `refresh_schedules` danach). Düngen-Button **nur** bei
+  `fertilizer_due_soon = true` anzeigen (Fenster
+  `Store::FERTILIZER_LEAD_DAYS` = 3 Tage vor Fälligkeit oder überfällig); der
+  `Düngen`-Zähler der Kopfzeile zählt genau diese Pflanzen. Frühes Düngen
+  über den Bearbeiten-Dialog nachtragen.
 - Kopfzeile `title_due` ist immer `"<action_water>: %1$d\n<action_fertilize>: %2$d"`
   (zwei Zeilen, Label zuerst, kein „Water Me"). Bei neuen Sprachen aus den
   vorhandenen `action_water`/`action_fertilize`-Werten bilden. Gieß-Button
