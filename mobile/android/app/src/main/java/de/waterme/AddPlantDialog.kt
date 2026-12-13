@@ -1,6 +1,5 @@
 package de.waterme
 
-import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.launch
@@ -34,6 +34,10 @@ import java.io.File
  * Add-a-plant form. Species autocomplete comes from the researched catalogue,
  * all values are pre-filled but editable, and the photo is taken *here*
  * (not afterwards, unlike the original app).
+ *
+ * All UI text comes from string resources (de/en). The Rust catalogue
+ * returns language-neutral enum keys (season, water_quality); the labels are
+ * resolved here so the same JSON shape works for every language.
  */
 @Composable
 fun AddPlantDialog(
@@ -45,6 +49,25 @@ fun AddPlantDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    // Static labels and enum labels are resolved at composition time; they are
+    // plain Strings so they can also be used inside coroutine callbacks.
+    val labelSpecies = stringResource(R.string.label_species)
+    val labelRoom = stringResource(R.string.label_room)
+    val labelInterval = stringResource(R.string.label_interval_base)
+    val labelAmount = stringResource(R.string.label_amount_ml)
+    val labelFertilizer = stringResource(R.string.label_fertilizer_days)
+    val labelCareNotes = stringResource(R.string.label_care_notes)
+    val takePhoto = stringResource(R.string.action_take_photo)
+    val retakePhoto = stringResource(R.string.action_retake_photo)
+    val nameRequired = stringResource(R.string.error_name_required)
+    val seasonSpring = stringResource(R.string.season_spring)
+    val seasonSummer = stringResource(R.string.season_summer)
+    val seasonAutumn = stringResource(R.string.season_autumn)
+    val seasonWinter = stringResource(R.string.season_winter)
+    val waterTap = stringResource(R.string.water_tap)
+    val waterFiltered = stringResource(R.string.water_filtered)
+    val waterDistilled = stringResource(R.string.water_distilled)
 
     var name by remember { mutableStateOf("") }
     var room by remember { mutableStateOf("") }
@@ -90,7 +113,7 @@ fun AddPlantDialog(
             val array = repo.speciesSuggest(speciesQuery)
             suggestions = (0 until array.length()).map { array.getJSONObject(it) }
         } catch (e: Exception) {
-            error = "Vorschläge: ${e.message}"
+            error = context.getString(R.string.error_suggestions, e.message ?: "")
         }
     }
 
@@ -112,24 +135,47 @@ fun AddPlantDialog(
                     val fert = entry.optInt("fertilizer_interval_days", 0)
                     fertilizer = if (fert > 0) fert.toString() else ""
                     careNotes = entry.optString("care_notes")
-                    climateInfo = "$country · Monat $month · ${entry.optString("season")} " +
-                        "· aktuell ${entry.optInt("recommended_interval_days")} Tage " +
-                        "· ${entry.optString("water_quality")} Wasser\n" +
-                        "Saisonprofil: Frühling ${entry.optInt("spring_days")} · " +
-                        "Sommer ${entry.optInt("summer_days")} · " +
-                        "Herbst ${entry.optInt("autumn_days")} · " +
-                        "Winter ${entry.optInt("winter_days")} Tage"
+
+                    val seasonKey = entry.optString("season")
+                    val seasonLabel = when (seasonKey) {
+                        "spring" -> seasonSpring
+                        "summer" -> seasonSummer
+                        "autumn" -> seasonAutumn
+                        "winter" -> seasonWinter
+                        else -> seasonKey
+                    }
+                    val waterQualityKey = entry.optString("water_quality")
+                    val waterLabel = when (waterQualityKey) {
+                        "tap" -> waterTap
+                        "filtered" -> waterFiltered
+                        "distilled" -> waterDistilled
+                        else -> waterQualityKey
+                    }
+                    climateInfo = context.getString(
+                        R.string.climate_line,
+                        country,
+                        month,
+                        seasonLabel,
+                        entry.optInt("recommended_interval_days"),
+                        waterLabel,
+                    ) + "\n" + context.getString(
+                        R.string.season_profile,
+                        entry.optInt("spring_days"),
+                        entry.optInt("summer_days"),
+                        entry.optInt("autumn_days"),
+                        entry.optInt("winter_days"),
+                    )
                     break
                 }
             } catch (e: Exception) {
-                error = "Katalog: ${e.message}"
+                error = context.getString(R.string.error_catalog, e.message ?: "")
             }
         }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pflanze hinzufügen") },
+        title = { Text(stringResource(R.string.dialog_add_title)) },
         text = {
             Column(
                 Modifier
@@ -139,7 +185,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.label_name)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
@@ -149,13 +195,17 @@ fun AddPlantDialog(
                         speciesQuery = it
                         selectedKey = null
                     },
-                    label = { Text("Art (Vorschläge)") },
+                    label = { Text(labelSpecies) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 suggestions.take(5).forEach { item ->
                     Text(
-                        "• ${item.optString("display_name")} (${item.optString("botanical_name")})",
+                        context.getString(
+                            R.string.suggestion_item,
+                            item.optString("display_name"),
+                            item.optString("botanical_name"),
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { applySpecies(item) }
@@ -165,7 +215,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = room,
                     onValueChange = { room = it },
-                    label = { Text("Zimmer") },
+                    label = { Text(labelRoom) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
@@ -175,35 +225,35 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = interval,
                     onValueChange = { interval = it },
-                    label = { Text("Gießintervall Basis (Tage) — Klima passt es an") },
+                    label = { Text(labelInterval) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it },
-                    label = { Text("Wassermenge (ml)") },
+                    label = { Text(labelAmount) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = fertilizer,
                     onValueChange = { fertilizer = it },
-                    label = { Text("Düngeintervall (Tage, optional)") },
+                    label = { Text(labelFertilizer) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = careNotes,
                     onValueChange = { careNotes = it },
-                    label = { Text("Pflegehinweise") },
+                    label = { Text(labelCareNotes) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 TextButton(onClick = ::launchCamera) {
-                    Text(if (photoPath == null) "📷 Foto aufnehmen" else "📷 Foto erneut aufnehmen")
+                    Text(if (photoPath == null) takePhoto else retakePhoto)
                 }
                 if (photoPath != null) {
-                    Text("Foto: $photoPath")
+                    Text(context.getString(R.string.photo_saved, photoPath))
                 }
                 if (error.isNotEmpty()) {
                     Text(error, Modifier.padding(top = 4.dp))
@@ -213,7 +263,7 @@ fun AddPlantDialog(
         confirmButton = {
             Button(onClick = {
                 if (name.isBlank()) {
-                    error = "Bitte einen Namen eingeben."
+                    error = nameRequired
                     return@Button
                 }
                 scope.launch {
@@ -230,21 +280,13 @@ fun AddPlantDialog(
                         )
                         onSaved()
                     } catch (e: Exception) {
-                        error = "Speichern: ${e.message}"
+                        error = context.getString(R.string.error_save, e.message ?: "")
                     }
                 }
-            }) { Text("Speichern") }
+            }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
-
-/** ISO 3166-1 alpha-2 from the device locale — no location permission needed. */
-fun deviceCountry(context: Context): String =
-    context.resources.configuration.locales[0].country.ifBlank { "DE" }
-
-/** 1-12 from the system clock. */
-fun currentMonth(): Int = java.util.Calendar.getInstance()
-    .get(java.util.Calendar.MONTH) + 1

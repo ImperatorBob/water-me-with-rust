@@ -1,5 +1,59 @@
 <resources>
+    <!-- Language-neutral -->
     <string name="app_name">Water Me</string>
     <!-- OAuth client id is injected via BuildConfig from a Gradle property
          or the WATER_ME_GOOGLE_CLIENT_ID environment variable. -->
+
+    <!-- Plant list -->
+    <string name="title_due">Water Me · %1$d fällig · %2$d düngen</string>
+    <string name="action_add_plant">+ Pflanze</string>
+    <string name="action_connect">Verbinden</string>
+    <string name="action_sync">Sync</string>
+    <string name="action_water">Gießen</string>
+    <string name="action_fertilize">Düngen</string>
+    <string name="schedule_summary">alle %1$d Tage · %2$d ml</string>
+    <string name="sync_ok">Lokaler Sync erfolgreich</string>
+    <string name="sync_conflicts">%1$d Konflikt(e) gemeldet</string>
+    <string name="sync_error">Sync: %1$s</string>
+    <string name="error_generic">Fehler: %1$s</string>
+    <string name="error_fertilize">Düngen: %1$s</string>
+    <string name="conflict_title">Konflikte — lokale Version wurde behalten</string>
+    <string name="conflict_item">• %1$s</string>
+    <string name="action_acknowledge">Quittieren</string>
+
+    <!-- Add plant dialog -->
+    <string name="dialog_add_title">Pflanze hinzufügen</string>
+    <string name="label_name">Name</string>
+    <string name="label_species">Art (Vorschläge)</string>
+    <string name="label_room">Zimmer</string>
+    <string name="label_interval_base">Gießintervall Basis (Tage) — Klima passt es an</string>
+    <string name="label_amount_ml">Wassermenge (ml)</string>
+    <string name="label_fertilizer_days">Düngeintervall (Tage, optional)</string>
+    <string name="label_care_notes">Pflegehinweise</string>
+    <string name="suggestion_item">• %1$s (%2$s)</string>
+    <string name="action_take_photo">📷 Foto aufnehmen</string>
+    <string name="action_retake_photo">📷 Foto erneut aufnehmen</string>
+    <string name="photo_saved">Foto: %1$s</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="error_name_required">Bitte einen Namen eingeben.</string>
+    <string name="error_suggestions">Vorschläge: %1$s</string>
+    <string name="error_catalog">Katalog: %1$s</string>
+    <string name="error_save">Speichern: %1$s</string>
+    <string name="climate_line">%1$s · Monat %2$d · %3$s · aktuell %4$d Tage · %5$s</string>
+    <string name="season_profile">Saisonprofil: Frühling %1$d · Sommer %2$d · Herbst %3$d · Winter %4$d Tage</string>
+
+    <!-- Labels for enum values coming from the Rust catalogue -->
+    <string name="season_spring">Frühling</string>
+    <string name="season_summer">Sommer</string>
+    <string name="season_autumn">Herbst</string>
+    <string name="season_winter">Winter</string>
+    <string name="water_tap">Leitungswasser</string>
+    <string name="water_filtered">gefiltertes Wasser</string>
+    <string name="water_distilled">destilliertes Wasser</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Gießen</string>
+    <string name="notification_title">Water Me</string>
+    <string name="notification_due">%1$d Pflanzen müssen gegossen werden</string>
 </resources>

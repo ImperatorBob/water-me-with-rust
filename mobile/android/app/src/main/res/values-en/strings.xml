@@ -1,0 +1,59 @@
+<resources>
+    <!-- Language-neutral -->
+    <string name="app_name">Water Me</string>
+    <!-- OAuth client id is injected via BuildConfig from a Gradle property
+         or the WATER_ME_GOOGLE_CLIENT_ID environment variable. -->
+
+    <!-- Plant list -->
+    <string name="title_due">Water Me · %1$d due · %2$d to feed</string>
+    <string name="action_add_plant">+ Plant</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_sync">Sync</string>
+    <string name="action_water">Water</string>
+    <string name="action_fertilize">Feed</string>
+    <string name="schedule_summary">every %1$d days · %2$d ml</string>
+    <string name="sync_ok">Local sync successful</string>
+    <string name="sync_conflicts">%1$d conflict(s) reported</string>
+    <string name="sync_error">Sync: %1$s</string>
+    <string name="error_generic">Error: %1$s</string>
+    <string name="error_fertilize">Feeding: %1$s</string>
+    <string name="conflict_title">Conflicts — local version was kept</string>
+    <string name="conflict_item">• %1$s</string>
+    <string name="action_acknowledge">Acknowledge</string>
+
+    <!-- Add plant dialog -->
+    <string name="dialog_add_title">Add plant</string>
+    <string name="label_name">Name</string>
+    <string name="label_species">Species (suggestions)</string>
+    <string name="label_room">Room</string>
+    <string name="label_interval_base">Base watering interval (days) — climate adjusts it</string>
+    <string name="label_amount_ml">Water amount (ml)</string>
+    <string name="label_fertilizer_days">Feeding interval (days, optional)</string>
+    <string name="label_care_notes">Care notes</string>
+    <string name="suggestion_item">• %1$s (%2$s)</string>
+    <string name="action_take_photo">📷 Take photo</string>
+    <string name="action_retake_photo">📷 Retake photo</string>
+    <string name="photo_saved">Photo: %1$s</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="error_name_required">Please enter a name.</string>
+    <string name="error_suggestions">Suggestions: %1$s</string>
+    <string name="error_catalog">Catalogue: %1$s</string>
+    <string name="error_save">Saving: %1$s</string>
+    <string name="climate_line">%1$s · month %2$d · %3$s · currently %4$d days · %5$s</string>
+    <string name="season_profile">Season profile: spring %1$d · summer %2$d · autumn %3$d · winter %4$d days</string>
+
+    <!-- Labels for enum values coming from the Rust catalogue -->
+    <string name="season_spring">spring</string>
+    <string name="season_summer">summer</string>
+    <string name="season_autumn">autumn</string>
+    <string name="season_winter">winter</string>
+    <string name="water_tap">tap water</string>
+    <string name="water_filtered">filtered water</string>
+    <string name="water_distilled">distilled water</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Watering</string>
+    <string name="notification_title">Water Me</string>
+    <string name="notification_due">%1$d plants need watering</string>
+</resources>

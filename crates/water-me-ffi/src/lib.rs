@@ -14,7 +14,7 @@ uniffi::setup_scaffolding!();
 use chrono::Datelike;
 use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
-use water_me_core::catalog::{self, Climate};
+use water_me_core::catalog::{self, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
 use water_me_core::model::{
     LightLevel, Plant, Season, SpeciesProfile, WateringEvent, WateringSchedule,
@@ -48,6 +48,9 @@ fn to_json<T: serde::Serialize>(value: &T) -> FfiResult<String> {
 #[derive(uniffi::Object)]
 pub struct WaterMeApp {
     store: Mutex<Store>,
+    /// UI language for catalogue text (German by default). A plain setter,
+    /// no DB I/O — the platform can call it synchronously at app start.
+    language: Mutex<Language>,
 }
 
 // Private helpers live in a separate impl block: `#[uniffi::export]` would
@@ -59,15 +62,32 @@ impl WaterMeApp {
             .map_err(|e| err(format!("store lock poisoned: {e}")))
     }
 
-    fn one_plant(store: &Store, needle: &str) -> FfiResult<Plant> {
+    fn lang(&self) -> FfiResult<Language> {
+        Ok(*self
+            .language
+            .lock()
+            .map_err(|e| err(format!("language lock poisoned: {e}")))?)
+    }
+
+    fn one_plant_for(&self, store: &Store, needle: &str) -> FfiResult<Plant> {
+        Self::one_plant(store, needle, self.lang()?)
+    }
+
+    fn one_plant(store: &Store, needle: &str, language: Language) -> FfiResult<Plant> {
         let matches = store.find_plant(needle).map_err(err)?;
         match matches.len() {
             0 => Err(WaterMeError::Generic {
-                detail: format!("keine Pflanze gefunden für '{needle}'"),
+                detail: match language {
+                    Language::De => format!("keine Pflanze gefunden für '{needle}'"),
+                    Language::En => format!("no plant found for '{needle}'"),
+                },
             }),
             1 => Ok(matches.into_iter().next().expect("exactly one match")),
             _ => Err(WaterMeError::Generic {
-                detail: format!("mehrdeutig: {} Treffer für '{needle}'", matches.len()),
+                detail: match language {
+                    Language::De => format!("mehrdeutig: {} Treffer für '{needle}'", matches.len()),
+                    Language::En => format!("ambiguous: {} matches for '{needle}'", matches.len()),
+                },
             }),
         }
     }
@@ -116,6 +136,7 @@ impl WaterMeApp {
         let store = Store::open(&db_path).map_err(err)?;
         Ok(Arc::new(Self {
             store: Mutex::new(store),
+            language: Mutex::new(Language::default()),
         }))
     }
 
@@ -125,6 +146,7 @@ impl WaterMeApp {
         let store = Store::in_memory().map_err(err)?;
         Ok(Arc::new(Self {
             store: Mutex::new(store),
+            language: Mutex::new(Language::default()),
         }))
     }
 
@@ -155,6 +177,7 @@ impl WaterMeApp {
         photo_path: Option<String>,
         care_notes: Option<String>,
     ) -> FfiResult<String> {
+        let language = self.lang()?;
         let store = self.lock()?;
         let climate = Climate::new(
             store.settings().map_err(err)?.country.unwrap_or_default(),
@@ -168,14 +191,18 @@ impl WaterMeApp {
         if let Some(key) = species {
             match catalog::find(&key) {
                 Some(care) => {
+                    let text = catalog::localized(care, language);
                     plant.species_key = Some(care.key.to_string());
-                    plant.species_display = care.display_name.to_string();
+                    plant.species_display = text.display_name.to_string();
                     // The four-season profile is the plant's own copy.
                     plant.schedule.seasonal_factors = catalog::full_seasonal_factors(care);
                     plant.schedule.base_interval_days = Some(care.watering_interval_days);
                     plant.schedule.amount_ml = care.amount_ml;
                     plant.fertilizer_interval_days = care.fertilizer_interval_days;
-                    plant.care_notes = care.care_notes.to_string();
+                    // Autofill copies are stored in the language at creation
+                    // time (like every other overridable plant field). A later
+                    // language switch does not rewrite existing plants.
+                    plant.care_notes = text.care_notes.to_string();
                     plant.water_quality = care.water_quality;
                 }
                 None => plant.species_display = key,
@@ -201,16 +228,20 @@ impl WaterMeApp {
     }
 
     /// Full researched catalogue with climate-adjusted recommendations.
+    /// Text fields follow the language set with `configure_language`; all
+    /// care values are language-independent.
     pub fn species_catalog(&self, country: String, month: u32) -> FfiResult<String> {
         let climate = Climate::new(country, month);
+        let language = self.lang()?;
         let list: Vec<_> = catalog::CATALOG
             .iter()
             .map(|care| {
+                let text = catalog::localized(care, language);
                 serde_json::json!({
                     "key": care.key,
-                    "display_name": care.display_name,
+                    "display_name": text.display_name,
                     "botanical_name": care.botanical_name,
-                    "aliases": care.aliases,
+                    "aliases": text.aliases,
                     "light": format!("{:?}", care.light).to_lowercase(),
                     "watering_interval_days": care.watering_interval_days,
                     "amount_ml": care.amount_ml,
@@ -221,8 +252,8 @@ impl WaterMeApp {
                     "winter_days": climate.season_days(care, Season::Winter),
                     "fertilizer_interval_days": care.fertilizer_interval_days,
                     "water_quality": format!("{:?}", care.water_quality).to_lowercase(),
-                    "care_notes": care.care_notes,
-                    "health_signs": care.health_signs,
+                    "care_notes": text.care_notes,
+                    "health_signs": text.health_signs,
                     "season": format!("{:?}", climate.season()).to_lowercase(),
                     "hemisphere": format!("{:?}", climate.hemisphere()).to_lowercase(),
                     "climate_band": format!("{:?}", climate.band()).to_lowercase(),
@@ -233,20 +264,38 @@ impl WaterMeApp {
         to_json(&list)
     }
 
-    /// Autocomplete suggestions for the add-plant screen.
+    /// Autocomplete suggestions for the add-plant screen. Matches English
+    /// and German names in English mode.
     pub fn species_suggest(&self, query: String) -> FfiResult<String> {
-        let list: Vec<_> = catalog::suggest(&query)
+        let language = self.lang()?;
+        let list: Vec<_> = catalog::suggest_in(&query, language)
             .iter()
             .map(|care| {
+                let text = catalog::localized(care, language);
                 serde_json::json!({
                     "key": care.key,
-                    "display_name": care.display_name,
+                    "display_name": text.display_name,
                     "botanical_name": care.botanical_name,
-                    "aliases": care.aliases,
+                    "aliases": text.aliases,
                 })
             })
             .collect();
         to_json(&list)
+    }
+
+    /// Set the UI language for catalogue text ("de" or "en", BCP-47-ish).
+    /// Pure setter without DB I/O — call once at app start. Unknown codes
+    /// fall back to German, which is also the default.
+    pub fn configure_language(&self, language: String) -> FfiResult<String> {
+        let resolved = Language::from_code(&language);
+        *self
+            .language
+            .lock()
+            .map_err(|e| err(format!("language lock poisoned: {e}")))? = resolved;
+        to_json(&serde_json::json!({
+            "language": resolved.code(),
+            "supported": ["de", "en"],
+        }))
     }
 
     /// Store the device country (ISO 3166-1 alpha-2) and immediately
@@ -274,12 +323,12 @@ impl WaterMeApp {
 
     pub fn plant_show(&self, needle: String) -> FfiResult<String> {
         let store = self.lock()?;
-        to_json(&Self::one_plant(&store, &needle)?)
+        to_json(&self.one_plant_for(&store, &needle)?)
     }
 
     pub fn plant_archive(&self, needle: String) -> FfiResult<String> {
         let store = self.lock()?;
-        let mut plant = Self::one_plant(&store, &needle)?;
+        let mut plant = self.one_plant_for(&store, &needle)?;
         plant.archived = true;
         plant.touch();
         store.upsert_plant(&plant).map_err(err)?;
@@ -295,7 +344,7 @@ impl WaterMeApp {
         notes: Option<String>,
     ) -> FfiResult<String> {
         let store = self.lock()?;
-        let plant = Self::one_plant(&store, &needle)?;
+        let plant = self.one_plant_for(&store, &needle)?;
         let mut event = WateringEvent::new(plant.id, amount_ml.unwrap_or(plant.schedule.amount_ml));
         event.notes = notes.unwrap_or_default();
         store.add_event(&event).map_err(err)?;
@@ -305,7 +354,7 @@ impl WaterMeApp {
     /// Record a fertilizing event (advances the fertilizer reminder).
     pub fn fertilize(&self, needle: String, notes: Option<String>) -> FfiResult<String> {
         let store = self.lock()?;
-        let plant = Self::one_plant(&store, &needle)?;
+        let plant = self.one_plant_for(&store, &needle)?;
         let mut event = WateringEvent::new(plant.id, 0);
         event.fertilized = true;
         event.notes = notes.unwrap_or_default();
@@ -320,7 +369,7 @@ impl WaterMeApp {
 
     pub fn history(&self, needle: String, limit: u32) -> FfiResult<String> {
         let store = self.lock()?;
-        let plant = Self::one_plant(&store, &needle)?;
+        let plant = self.one_plant_for(&store, &needle)?;
         to_json(&store.events(Some(plant.id), limit as usize).map_err(err)?)
     }
 
@@ -464,6 +513,7 @@ impl WaterMeApp {
 
     /// Seed a few example plants (idempotent).
     pub fn demo(&self) -> FfiResult<String> {
+        let language = self.lang()?;
         let store = self.lock()?;
         let samples = [
             ("Monstera", "monstera", "Wohnzimmer"),
@@ -478,13 +528,14 @@ impl WaterMeApp {
             let mut plant = Plant::new(name);
             plant.room = room.to_string();
             if let Some(care) = catalog::find(key) {
+                let text = catalog::localized(care, language);
                 plant.species_key = Some(care.key.to_string());
-                plant.species_display = care.display_name.to_string();
+                plant.species_display = text.display_name.to_string();
                 plant.schedule.base_interval_days = Some(care.watering_interval_days);
                 plant.schedule.amount_ml = care.amount_ml;
                 plant.schedule.seasonal_factors = catalog::full_seasonal_factors(care);
                 plant.fertilizer_interval_days = care.fertilizer_interval_days;
-                plant.care_notes = care.care_notes.to_string();
+                plant.care_notes = text.care_notes.to_string();
                 plant.water_quality = care.water_quality;
                 let climate = Climate::new(
                     store.settings().map_err(err)?.country.unwrap_or_default(),
@@ -742,5 +793,84 @@ mod tests {
             .contains("code_challenge_method=S256"));
         assert!(!challenge["code_verifier"].as_str().unwrap().is_empty());
         assert!(!challenge["state"].as_str().unwrap().is_empty());
+    }
+
+    #[test]
+    fn catalogue_and_autofill_are_localized() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let entry = |value: &serde_json::Value, key: &str| {
+            value
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["key"].as_str() == Some(key))
+                .unwrap()
+                .clone()
+        };
+
+        let german: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+        let de = entry(&german, "sansevieria");
+        assert_eq!(de["display_name"], "Bogenhanf");
+        assert!(de["care_notes"].as_str().unwrap().contains("Umtopfen"));
+
+        let config: serde_json::Value =
+            serde_json::from_str(&app.configure_language("en-US".into()).unwrap()).unwrap();
+        assert_eq!(config["language"], "en");
+
+        let english: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+        let en = entry(&english, "sansevieria");
+        assert_eq!(english.as_array().unwrap().len(), 100);
+        assert_eq!(en["display_name"], "Snake Plant");
+        assert!(en["care_notes"].as_str().unwrap().contains("Repotting"));
+        assert!(!en["care_notes"].as_str().unwrap().contains("Umtopfen"));
+        // Only text changes; every care value stays identical.
+        assert_eq!(de["watering_interval_days"], en["watering_interval_days"]);
+        assert_eq!(de["amount_ml"], en["amount_ml"]);
+        assert_eq!(
+            de["recommended_interval_days"],
+            en["recommended_interval_days"]
+        );
+        assert_eq!(de["water_quality"], en["water_quality"]);
+        assert_eq!(de["season"], en["season"]);
+
+        let suggestions: serde_json::Value =
+            serde_json::from_str(&app.species_suggest("snake".into()).unwrap()).unwrap();
+        assert!(suggestions
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["display_name"] == "Snake Plant"));
+
+        let plant: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "My snake plant".into(),
+                Some("sansevieria".into()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(plant["species_display"], "Snake Plant");
+        assert!(plant["care_notes"].as_str().unwrap().contains("Repotting"));
+
+        // Errors crossing the FFI boundary are localized too.
+        let missing = app
+            .plant_show("does-not-exist".into())
+            .unwrap_err()
+            .to_string();
+        assert!(missing.contains("no plant found"), "{missing}");
+
+        // Unknown language codes fall back to German.
+        app.configure_language("fr".into()).unwrap();
+        let fallback: serde_json::Value =
+            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+        assert_eq!(entry(&fallback, "sansevieria")["display_name"], "Bogenhanf");
     }
 }

@@ -9,7 +9,10 @@
 param(
     [string[]] $Abis = @('arm64-v8a', 'armeabi-v7a', 'x86_64')
 )
-$ErrorActionPreference = 'Stop'
+# Native cargo writes progress to stderr; with 'Stop' PowerShell 5.1 would
+# treat that as a terminating error even on success. The exit code is checked
+# explicitly below.
+$ErrorActionPreference = 'Continue'
 
 . (Join-Path $PSScriptRoot 'android-env.ps1')
 

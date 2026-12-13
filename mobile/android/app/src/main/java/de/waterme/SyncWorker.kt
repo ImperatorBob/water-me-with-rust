@@ -69,8 +69,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             WaterMeApplication.CHANNEL_ID,
         )
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Water Me")
-            .setContentText("$count Pflanzen müssen gegossen werden")
+            .setContentTitle(applicationContext.getString(R.string.notification_title))
+            .setContentText(applicationContext.getString(R.string.notification_due, count))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()

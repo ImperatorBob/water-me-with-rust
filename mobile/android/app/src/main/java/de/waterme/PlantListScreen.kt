@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -32,6 +34,7 @@ fun PlantListScreen(
     month: Int,
     onConnect: () -> Unit,
 ) {
+    val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var due by remember { mutableStateOf(0) }
     var fertilizerDue by remember { mutableStateOf(0) }
@@ -40,6 +43,11 @@ fun PlantListScreen(
     var showAdd by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    // Captured once so they can be used inside coroutine callbacks.
+    val syncOk = stringResource(R.string.sync_ok)
+    val conflictTitle = stringResource(R.string.conflict_title)
+    val acknowledge = stringResource(R.string.action_acknowledge)
+
     suspend fun reload() {
         try {
             val array = repo.plants()
@@ -47,7 +55,7 @@ fun PlantListScreen(
             due = repo.due().length()
             fertilizerDue = repo.stats().optInt("fertilizer_due", 0)
         } catch (e: Exception) {
-            message = "Fehler: ${e.message}"
+            message = context.getString(R.string.error_generic, e.message ?: "")
         }
     }
 
@@ -56,10 +64,14 @@ fun PlantListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Water Me · $due fällig · $fertilizerDue düngen") },
+                title = { Text(stringResource(R.string.title_due, due, fertilizerDue)) },
                 actions = {
-                    TextButton(onClick = { showAdd = true }) { Text("+ Pflanze") }
-                    TextButton(onClick = onConnect) { Text("Verbinden") }
+                    TextButton(onClick = { showAdd = true }) {
+                        Text(stringResource(R.string.action_add_plant))
+                    }
+                    TextButton(onClick = onConnect) {
+                        Text(stringResource(R.string.action_connect))
+                    }
                     TextButton(onClick = {
                         scope.launch {
                             try {
@@ -75,16 +87,16 @@ fun PlantListScreen(
                                     }
                                 } ?: emptyList()
                                 message = if (conflicts.isEmpty()) {
-                                    "Lokaler Sync erfolgreich"
+                                    syncOk
                                 } else {
-                                    "${conflicts.size} Konflikt(e) gemeldet"
+                                    context.getString(R.string.sync_conflicts, conflicts.size)
                                 }
                                 reload()
                             } catch (e: Exception) {
-                                message = "Sync: ${e.message}"
+                                message = context.getString(R.string.sync_error, e.message ?: "")
                             }
                         }
-                    }) { Text("Sync") }
+                    }) { Text(stringResource(R.string.action_sync)) }
                 }
             )
         }
@@ -96,12 +108,12 @@ fun PlantListScreen(
             if (conflicts.isNotEmpty()) {
                 Card(Modifier.padding(8.dp)) {
                     Column(Modifier.padding(8.dp)) {
-                        Text("Konflikte — lokale Version wurde behalten")
+                        Text(conflictTitle)
                         conflicts.forEach { conflict ->
-                            Text("• $conflict")
+                            Text(context.getString(R.string.conflict_item, conflict))
                         }
                         TextButton(onClick = { conflicts = emptyList() }) {
-                            Text("Quittieren")
+                            Text(acknowledge)
                         }
                     }
                 }
@@ -113,8 +125,11 @@ fun PlantListScreen(
                         headlineContent = { Text(plant.getString("name")) },
                         supportingContent = {
                             Text(
-                                "alle ${schedule.getInt("interval_days")} Tage · " +
-                                    "${schedule.getInt("amount_ml")} ml"
+                                stringResource(
+                                    R.string.schedule_summary,
+                                    schedule.getInt("interval_days"),
+                                    schedule.getInt("amount_ml"),
+                                )
                             )
                         },
                         trailingContent = {
@@ -125,20 +140,24 @@ fun PlantListScreen(
                                             repo.water(plant.getString("name"))
                                             reload()
                                         } catch (e: Exception) {
-                                            message = "Fehler: ${e.message}"
+                                            message = context.getString(
+                                                R.string.error_generic, e.message ?: ""
+                                            )
                                         }
                                     }
-                                }) { Text("Gießen") }
+                                }) { Text(stringResource(R.string.action_water)) }
                                 TextButton(onClick = {
                                     scope.launch {
                                         try {
                                             repo.fertilize(plant.getString("name"))
                                             reload()
                                         } catch (e: Exception) {
-                                            message = "Düngen: ${e.message}"
+                                            message = context.getString(
+                                                R.string.error_fertilize, e.message ?: ""
+                                            )
                                         }
                                     }
-                                }) { Text("Düngen") }
+                                }) { Text(stringResource(R.string.action_fertilize)) }
                             }
                         }
                     )

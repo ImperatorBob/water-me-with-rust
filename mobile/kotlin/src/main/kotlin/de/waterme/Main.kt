@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 fun main() = runBlocking {
     val repo = WaterMeRepository("water-me-mobile.db")
     repo.use {
+        it.configureLanguage(java.util.Locale.getDefault().language)
         println("Water Me core: ${it.version()}")
         println("Providers: ${it.cloudProviders()}")
         println("Species: ${it.speciesCatalog().length()} Einträge")

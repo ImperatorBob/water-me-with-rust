@@ -18,6 +18,10 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
 
     fun version(): String = app.version()
 
+    /** Set the UI language for catalogue text ("de" / "en"). */
+    fun configureLanguage(language: String): JSONObject =
+        JSONObject(app.configureLanguage(language))
+
     suspend fun plants(includeArchived: Boolean = false): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.plantList(includeArchived)) }
 

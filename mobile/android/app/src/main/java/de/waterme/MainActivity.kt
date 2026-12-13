@@ -35,6 +35,10 @@ class MainActivity : ComponentActivity() {
         )
         repo = WaterMeRepository(filesDir.resolve("water-me.db").absolutePath)
 
+        // Follow the device / per-app language. Pure setter (no DB I/O), so it
+        // is available before the first catalogue query from Compose.
+        repo.configureLanguage(deviceLanguage(this@MainActivity))
+
         // Country + month recalculation on every app start. `configureClimate`
         // stores the locale country and refreshes all plant schedules at once.
         lifecycleScope.launch {

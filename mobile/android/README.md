@@ -2,7 +2,7 @@
 
 Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 **erfolgreich ausgeführt** — Ergebnis
-`app/build/outputs/apk/debug/app-debug.apk` (24,2 MB). Das APK enthält
+`app/build/outputs/apk/debug/app-debug.apk` (~29 MB). Das APK enthält
 `libwater_me_ffi.so` für arm64-v8a, armeabi-v7a und x86_64 sowie JNAs
 `libjnidispatch.so`.
 
@@ -13,8 +13,11 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 35`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` |
-| `app/src/main/res/values/` | App-Name, Theme, Platzhalter für OAuth-Client-ID |
-| `MainActivity.kt` | Compose-Host, Notification-Permission, Deep-Link-Handling |
+| `app/src/main/res/values/strings.xml` | Alle UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values-en/strings.xml` | Alle UI-Texte auf Englisch |
+| `app/src/main/res/xml/locales_config.xml` | App-Sprachen-Auswahl ab Android 13 (`android:localeConfig`) |
+| `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
+| `MainActivity.kt` | Compose-Host, `configureLanguage`, Notification-Permission, Deep-Link-Handling |
 | `PlantListScreen.kt` | Pflanzenliste mit „Gießen"/„Düngen", lokalem Sync, „Verbinden", „+ Pflanze" |
 | `AddPlantDialog.kt` | Hinzufügen mit Arten-Vorschlägen, Autofill, editierbaren Werten und Kamera direkt beim Anlegen |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
@@ -93,7 +96,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 
 | Bereich | Stand |
 |---|---|
-| Gradle-Projekt, Compose-UI, `assembleDebug` | ✅ verifiziert (APK 24,2 MB) |
+| Gradle-Projekt, Compose-UI, `assembleDebug` | ✅ verifiziert (APK ~29 MB) |
 | Generierte Bindings eingebunden (JNA) | ✅ |
 | Token-Store, OAuth-Deep-Link | ✅ |
 | WorkManager + Notifications | ✅ |
@@ -107,4 +110,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Katalog auf 100 Arten erweitert | ✅ |
 | 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
-| Weitere Arten (Philodendron, Alocasia …) | ⏳ offen |
+| Mehrsprachig DE/EN (UI-Ressourcen, `localeConfig`, `configureLanguage`) | ✅ |
+| Weitere Arten / Sprachen | ⏳ offen |

@@ -32,7 +32,8 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
-| Weitere Arten, Play-Store-Listing | ⏳ offen |
+| Mehrsprachig (Deutsch + Englisch, Katalog & UI) | ✅ |
+| Weitere Arten, weitere Sprachen, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart
 
@@ -92,7 +93,8 @@ Standardmäßig landen lokale Backups in `./backups/`; mit `cloud configure
 ## Arten-Katalog & automatische Pflegewerte
 
 Beim Hinzufügen einer Pflanze schlägt die App **100 Arten** vor
-(„Bogenhanf", „Grünlilie", „Monstera" … inkl. Aliase) und füllt **Gieß- und
+(„Bogenhanf" / „Snake Plant", „Grünlilie" / „Spider Plant", „Monstera" …
+inkl. Aliase in beiden Sprachen) und füllt **Gieß- und
 Düngeintervall, Wassermenge, Wasserqualität und Pflegehinweise** automatisch
 aus. **Land** (Geräte-Locale, kein GPS) und **Monat** fließen ein: auf der
 Südhalbkugel sind die Jahreszeiten invertiert, Hitze verkürzt das Intervall.
@@ -110,12 +112,40 @@ NYBG, Iowa State, Clemson, Wisconsin/Colorado Extension. Wichtigste
 Erkenntnis: Bogenhanf (*Dracaena trifasciata*), Grünlilie und Einblatt sind
 **fluoridempfindlich** und brauchen destilliertes Wasser / Regenwasser.
 
+## Mehrsprachigkeit
+
+Die App ist **zweisprachig (Deutsch = Standard, Englisch)**. Die Sprache folgt
+der Geräte- bzw. App-Sprache (ab Android 13 über
+`res/xml/locales_config.xml` in den Systemeinstellungen wählbar); unbekannte
+Sprachen fallen auf Deutsch zurück.
+
+- **Android-UI**: alle Texte in `res/values/strings.xml` (DE) und
+  `res/values-en/strings.xml` (EN), inkl. Benachrichtigungen.
+- **Katalog**: `catalog.rs` bleibt die kanonische, recherchierte Datenquelle
+  auf Deutsch. `catalog/en.rs` ist eine reine **Übersetzungsschicht** für
+  Artnamen, Aliase, Pflegehinweise und Symptome — **keine eigenen Pflegewerte**.
+  Die 75 Wachstumsform-Einträge teilen sich 14 übersetzte Gruppentexte;
+  artspezifische Texte sind einzeln übersetzt.
+- **FFI**: `configureLanguage("de" | "en")` setzt die Sprache pro
+  `WaterMeApp`; `speciesCatalog`, `speciesSuggest`, Autofill und
+  Fehlermeldungen liefern daraufhin lokalisierten Text. Das JSON-Schema und
+  alle Zahlenwerte bleiben identisch; das DB-Schema ändert sich nicht.
+- **Bestandspflanzen**: Autofill-Texte (`care_notes`, `species_display`)
+  werden beim Anlegen in der damaligen Sprache als überschreibbare
+  Nutzerdaten kopiert. Ein späterer Sprachwechsel schreibt sie nicht um.
+
+Die CLI bleibt bewusst deutsch (siehe `AGENTS.md`). Eine dritte Sprache
+bedeutet: ein neues `values-xx/`, eine `catalog/xx.rs`-Tabelle und ein
+weiteres `Language`-Variant — keine Änderung an den Pflegedaten.
+
 ## Architektur
 
 ```
 crates/
 ├── water-me-core/     # Bibliothek: kein UI, kein Async, keine Netzwerk-/OS-Abhängigkeit
-│   ├── model.rs       # Pflanzen, Gießpläne, Events, Arten-Katalog, Settings
+│   ├── model.rs       # Pflanzen, Gießpläne, Events, Settings
+│   ├── catalog.rs     # 100 Pflegeprofile, Klima, Sprache/Lokalisierung
+│   │   └── en.rs      # englische Übersetzungsschicht (nur Texte)
 │   ├── store.rs       # SQLite (rusqlite, bundled) + Fälligkeitsberechnung
 │   ├── backup.rs       # portables JSON-Bundle + deterministische Merge-Policy
 │   ├── cloud.rs       # CloudProvider/HttpTransport-Traits, Registry, lokaler Provider
@@ -231,8 +261,9 @@ Zusätzlich zu `WaterMeApp` sind drei OAuth-Funktionen exportiert:
 an `sync(provider, token)` übergeben, nicht gespeichert. Alle Methoden sind
 **blocking** → auf Android immer auf einem Hintergrund-Thread aufrufen.
 
-Das Android-Projekt baut erfolgreich ein Debug-APK (24,2 MB); die Rust-
-und FFI-Seite ist vollständig getestet.
+Das Android-Projekt baut erfolgreich ein Debug-APK (~29 MB); die Rust-
+und FFI-Seite ist vollständig getestet. `configureLanguage("de" | "en")`
+setzt die Sprache für Katalogtexte (siehe „Mehrsprachigkeit").
 
 ## Android-Toolchain (projektlokal)
 

@@ -34,7 +34,7 @@ class WaterMeApplication : Application() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Gießen",
+                getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)

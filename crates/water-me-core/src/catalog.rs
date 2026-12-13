@@ -7,6 +7,12 @@
 //!
 //! Country + month influence the recommendation: the hemisphere flips the
 //! seasons, and a monthly heat index shortens the interval when it is hot.
+//!
+//! Presentation is localizable: `Language` + `localized()` swap only text,
+//! never care values. English lives in the `en` submodule; German (the
+//! researched source) is the fallback for unsupported languages.
+
+mod en;
 
 use crate::model::{LightLevel, Season, SeasonalFactor, WateringSchedule};
 use serde::{Deserialize, Serialize};
@@ -907,32 +913,122 @@ pub fn full_seasonal_factors(care: &SpeciesCare) -> Vec<SeasonalFactor> {
     .collect()
 }
 
+/// UI language for catalogue presentation. German is the canonical source of
+/// truth for care data; English is a translation layer in `en.rs`. Unknown
+/// codes fall back to German, so an unsupported device language never shows
+/// half-translated content.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Language {
+    #[default]
+    De,
+    En,
+}
+
+impl Language {
+    /// Accepts the BCP-47-ish codes Android reports ("de", "en-US", ...).
+    pub fn from_code(code: &str) -> Self {
+        match code.trim().to_ascii_lowercase().as_str() {
+            "en" | "en-us" | "en-gb" | "en-au" | "eng" => Self::En,
+            _ => Self::De,
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::De => "de",
+            Self::En => "en",
+        }
+    }
+}
+
+/// A language-specific view of a catalogue entry. Only **text** is swapped:
+/// all care values (intervals, amounts, factors, water quality, light) stay
+/// identical in every language — the DB schema and the CLI are unaffected.
+#[derive(Debug, Clone, Copy)]
+pub struct LocalizedCare<'a> {
+    pub key: &'a str,
+    pub display_name: &'a str,
+    pub botanical_name: &'a str,
+    pub aliases: &'a [&'a str],
+    pub care_notes: &'a str,
+    pub health_signs: &'a str,
+}
+
+/// Resolve the presentation text for a species. Missing English rows fall
+/// back to German rather than to empty strings.
+pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCare<'static> {
+    let german = LocalizedCare {
+        key: care.key,
+        display_name: care.display_name,
+        botanical_name: care.botanical_name,
+        aliases: care.aliases,
+        care_notes: care.care_notes,
+        health_signs: care.health_signs,
+    };
+    if language == Language::De {
+        return german;
+    }
+    let entry = match en::find(care.key) {
+        Some(entry) => entry,
+        None => return german,
+    };
+    let fallback = entry.form.map(en::form_text);
+    LocalizedCare {
+        key: care.key,
+        display_name: entry.name,
+        botanical_name: care.botanical_name,
+        aliases: entry.aliases,
+        care_notes: entry
+            .notes
+            .or_else(|| fallback.map(|(notes, _)| notes))
+            .unwrap_or(care.care_notes),
+        health_signs: entry
+            .signs
+            .or_else(|| fallback.map(|(_, signs)| signs))
+            .unwrap_or(care.health_signs),
+    }
+}
+
 /// Prefix/substring suggestions over the display name, botanical name and
 /// aliases (case-insensitive). Used for the "add plant" autocomplete.
-pub fn suggest(query: &str) -> Vec<&'static SpeciesCare> {
+/// In English mode both English and German search terms are accepted.
+pub fn suggest_in(query: &str, language: Language) -> Vec<&'static SpeciesCare> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
         return CATALOG.iter().collect();
     }
-    let mut matches: Vec<&'static SpeciesCare> = CATALOG
+    let mut matches: Vec<(&'static SpeciesCare, u8)> = CATALOG
         .iter()
-        .filter(|entry| {
-            let mut names = vec![entry.display_name, entry.botanical_name, entry.key];
-            names.extend_from_slice(entry.aliases);
-            names
+        .filter_map(|care| {
+            let text = localized(care, language);
+            let mut names = vec![text.display_name, care.botanical_name, care.key];
+            names.extend_from_slice(text.aliases);
+            if language == Language::En {
+                names.push(care.display_name);
+                names.extend_from_slice(care.aliases);
+            }
+            if names
                 .iter()
                 .any(|name| name.to_lowercase().contains(&needle))
+            {
+                let rank = if text.display_name.to_lowercase().starts_with(&needle) {
+                    0
+                } else {
+                    1
+                };
+                Some((care, rank))
+            } else {
+                None
+            }
         })
         .collect();
-    matches.sort_by_key(|entry| {
-        let name = entry.display_name.to_lowercase();
-        if name.starts_with(&needle) {
-            0
-        } else {
-            1
-        }
-    });
-    matches
+    matches.sort_by_key(|(_, rank)| *rank);
+    matches.into_iter().map(|(care, _)| care).collect()
+}
+
+/// German (default) suggestions — CLI and existing callers stay German.
+pub fn suggest(query: &str) -> Vec<&'static SpeciesCare> {
+    suggest_in(query, Language::De)
 }
 
 /// Country/climate context. Country is an ISO 3166-1 alpha-2 code supplied by
@@ -1221,5 +1317,76 @@ mod tests {
             assert_eq!(find(key).unwrap().water_quality, WaterQuality::Distilled);
         }
         assert_eq!(find("monstera").unwrap().water_quality, WaterQuality::Tap);
+    }
+
+    #[test]
+    fn language_codes_fall_back_to_german() {
+        assert_eq!(Language::default(), Language::De);
+        assert_eq!(Language::from_code("de"), Language::De);
+        assert_eq!(Language::from_code("en"), Language::En);
+        assert_eq!(Language::from_code("en-US"), Language::En);
+        assert_eq!(Language::from_code("fr"), Language::De);
+        assert_eq!(Language::from_code(""), Language::De);
+        assert_eq!(Language::En.code(), "en");
+        assert_eq!(Language::De.code(), "de");
+    }
+
+    #[test]
+    fn every_species_has_a_complete_english_translation() {
+        assert_eq!(en::EN_CATALOG.len(), CATALOG.len());
+        for care in CATALOG {
+            let english = localized(care, Language::En);
+            assert_eq!(english.key, care.key);
+            assert_eq!(english.botanical_name, care.botanical_name);
+            assert!(!english.display_name.is_empty(), "{}", care.key);
+            assert!(!english.aliases.is_empty(), "{} needs EN aliases", care.key);
+            assert!(!english.care_notes.is_empty(), "{}", care.key);
+            assert!(!english.health_signs.is_empty(), "{}", care.key);
+            // No German prose may leak into the English view.
+            assert!(
+                !english.care_notes.contains("Umtopfen"),
+                "{} still has German care notes",
+                care.key
+            );
+            assert!(
+                english.care_notes.contains("Repotting"),
+                "{} lost the repotting hint in translation",
+                care.key
+            );
+            assert!(
+                !english.health_signs.contains("Staunaesse"),
+                "{} still has German health signs",
+                care.key
+            );
+        }
+
+        // Localization must never change care values.
+        let care = find("monstera").unwrap();
+        let german = localized(care, Language::De);
+        assert_eq!(german.display_name, "Monstera");
+        assert_eq!(german.care_notes, care.care_notes);
+        assert_eq!(german.aliases, care.aliases);
+        assert_eq!(care.watering_interval_days, 7);
+        assert_eq!(care.amount_ml, 400);
+    }
+
+    #[test]
+    fn english_suggestions_accept_both_languages() {
+        assert_eq!(suggest_in("", Language::En).len(), 100);
+        assert!(suggest_in("snake plant", Language::En)
+            .iter()
+            .any(|care| care.key == "sansevieria"));
+        // German search terms keep working for English users.
+        assert!(suggest_in("Bogenhanf", Language::En)
+            .iter()
+            .any(|care| care.key == "sansevieria"));
+        assert!(suggest_in("Basil", Language::En)
+            .iter()
+            .any(|care| care.key == "basilikum"));
+        assert!(suggest_in("Venus", Language::En)
+            .iter()
+            .any(|care| care.key == "venus-flytrap"));
+        // The default German API is unchanged.
+        assert_eq!(suggest("bogen").len(), 1);
     }
 }

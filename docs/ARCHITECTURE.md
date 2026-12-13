@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre) | — |
+| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre), `Language`/`localized()` + `catalog/en.rs` als Übersetzungsschicht | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
@@ -164,12 +164,43 @@ Die Bindings werden im **Library-Mode** aus der kompilierten `cdylib`
 erzeugt (`scripts/generate-bindings.*`), sind eingecheckt und werden von den
 Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 
+## Mehrsprachigkeit
+
+**Deutsch ist kanonisch**: `catalog.rs` enthält die recherchierten Pflegedaten,
+`catalog/en.rs` nur Übersetzungen. `Language` (`de` / `en`, Default `de`) und
+`localized()` tauschen am FFI-Rand ausschließlich **Textfelder** — Artname,
+Aliase, `care_notes`, `health_signs`. Alle Zahlenwerte (Intervalle, Mengen,
+Saisonfaktoren, Wasserqualität, Licht), das JSON-Schema und das DB-Schema
+bleiben unverändert; die CLI bleibt deutsch. Für die 75
+wachstumsform-abgeleiteten Einträge liefern 14 übersetzte Gruppentexte
+(`en::form_text`) die Pflegehinweise, artspezifische Texte sind
+einzeln übersetzt. Fehlt eine Übersetzung, fällt sie auf Deutsch zurück.
+
+`WaterMeApp` hält die Sprache in einem eigenen `Mutex` (Default `de`).
+`configureLanguage(code)` ist ein reiner Setter ohne DB-I/O und wird von
+`MainActivity` synchron vor dem ersten Composable-Aufruf gesetzt. Danach sind
+`speciesCatalog`, `speciesSuggest`, `plantAdd`-Autofill und die
+`one_plant`-Fehlermeldungen lokalisiert; `suggest_in` akzeptiert im
+Englisch-Modus zusätzlich deutsche Suchbegriffe. Autofill-Texte werden beim
+Anlegen als überschreibbare Nutzerdaten in die Pflanze kopiert — ein
+späterer Sprachwechsel verändert Bestandspflanzen nicht.
+
+Android: `res/values/strings.xml` (DE, zugleich Fallback) und
+`res/values-en/strings.xml` (EN) enthalten alle UI-Texte.
+`res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
+App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys
+(`season`, `water_quality`, `light`) aus dem FFI-JSON werden erst in
+`AddPlantDialog.kt` über `R.string.*` in Labels übersetzt.
+
+Eine dritte Sprache = neues `Language`-Variant, `catalog/xx.rs`, `values-xx/`
+und ein Eintrag in `locales_config.xml` — keine Änderung an Pflegedaten.
+
 ## Offene Punkte (Roadmap)
 
 - [x] App-seitige OAuth-Verdrahtung (Browser, Deep-Link, verschlüsselter
       Token-Store) — `TokenStore.kt` + `MainActivity`-Deep-Link
 - [x] Android-App mit UI, Notifications und Hintergrund-Sync
-      (Debug-APK via `gradle assembleDebug` verifiziert, 24,2 MB)
+      (Debug-APK via `gradle assembleDebug` verifiziert, ~29 MB)
 - [x] WebDAV (PROPFIND/MKCOL/PUT/GET/DELETE) und S3-kompatible Provider
       (AWS SigV4, `ListObjectsV2`) in `remote.rs`, offline getestet
 - [x] E2E-Verschlüsselung der Cloud-Backups (AES-256-GCM, `crypto.rs`)
@@ -185,6 +216,8 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
-- [ ] Saisonale Profile mit Topfgröße/Substrat, weitere Arten
-      (Philodendron, Alocasia …)
+- [x] Mehrsprachigkeit DE/EN (Android-Ressourcen, `configureLanguage`,
+      `catalog/en.rs` als reine Übersetzungsschicht)
+- [ ] Weitere Sprachen, saisonale Profile mit Topfgröße/Substrat,
+      weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

@@ -91,6 +91,22 @@ eine Notification aus, wenn `repo.due()` Treffer liefert.
 Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 `Dispatchers.IO` / `WorkManager`, nie den Main-Thread.
 
+## 7. Mehrsprachigkeit (DE / EN)
+
+`MainActivity` ruft beim Start synchron
+`repo.configureLanguage(deviceLanguage(this))` auf (reiner Setter, keine DB-I/O).
+Danach liefern `speciesCatalog`, `speciesSuggest`, Autofill und
+Fehlermeldungen englischen Text. Alle UI-Texte liegen in
+`res/values/strings.xml` (DE, zugleich Fallback) und
+`res/values-en/strings.xml` (EN); `res/xml/locales_config.xml` +
+`android:localeConfig` aktivieren die App-Sprachen-Auswahl ab Android 13.
+Unbekannte Sprachen fallen auf Deutsch zurück.
+
+Die enum-Werte aus dem Rust-Katalog (`season`, `water_quality`) bleiben
+sprachneutrale Keys und werden erst in `AddPlantDialog.kt` über
+`R.string.*` in Labels übersetzt. Bestehende Pflanzen behalten ihre beim
+Anlegen kopierten (überschreibbaren) Pflegetexte.
+
 ## Status
 
 | Bereich | Stand |
@@ -108,4 +124,5 @@ Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
-| Weitere Arten | ⏳ offen |
+| Mehrsprachig: DE/EN UI (`values/`, `values-en/`), Katalog via `configureLanguage` | ✅ |
+| Weitere Arten / Sprachen | ⏳ offen |

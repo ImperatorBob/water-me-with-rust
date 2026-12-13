@@ -16,9 +16,12 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 - `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
 - `crates/water-me-core/src/crypto.rs` — AES-256-GCM E2E-Backup-Verschlüsselung.
 - `crates/water-me-core/src/catalog.rs` — 100 Pflegeprofile (25 einzeln recherchiert, 75 `grow()` + `GrowthForm`-Defaults), Vorschläge,
-  Klima (Land/Monat/Hemisphäre); Quellen in `docs/PLANT_CARE_RESEARCH.md`.
+  Klima (Land/Monat/Hemisphäre), `Language`/`localized()`;
+  `src/catalog/en.rs` = englische Übersetzungsschicht (**nur Texte**);
+  Quellen in `docs/PLANT_CARE_RESEARCH.md`.
 - Arten-/Klimadaten nie raten: Änderungen an Pflegewerten gehören in `catalog.rs`
   UND in die Recherche-Doku (mit Quelle). Alle Werte sind in der UI überschreibbar.
+  Übersetzungen ändern **nie** Pflegewerte — sie gehören nur nach `catalog/en.rs`.
 - `WateringSchedule.base_interval_days` ist die stabile, nutzer-/artgewählte
   Basis; `interval_days` ist abgeleitet und wird von `Store::refresh_schedules`
   bei Monats-/Landeswechsel neu geschrieben. Neue Pflanzen IMMER beides setzen
@@ -73,8 +76,17 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   unter `bindings/` mitcommitten. Nur Primitive/Strings über die FFI-Grenze.
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE
   für Public Clients in `water-me-oauth`, Token-Store gehört in die Plattform-App.
+- Mehrsprachigkeit: Deutsch ist kanonisch (`catalog.rs`), EN = reine
+  Übersetzung in `catalog/en.rs`. Neue Art = **zwingend** EN-Zeile in
+  `EN_CATALOG` (Test `every_species_has_a_complete_english_translation`
+  schlägt sonst fehl). Android-UI-Texte IMMER über `R.string.*`
+  (`values/` DE + `values-en/` EN), nie hartcodiert; neue Sprache =
+  `Language`-Variant + `catalog/xx.rs` + `values-xx/` + `locales_config.xml`.
+  `configureLanguage()` vor der ersten Katalogabfrage aufrufen.
 - Default-Branch ist `master` (nicht `main`).
 
 ## Sprache
 
 Dokumentation und CLI-Ausgaben auf Deutsch, Code/Identifier auf Englisch.
+Die App-UI und der Katalog sind zusätzlich Englisch (siehe oben); die CLI
+bleibt bewusst deutsch (kein Sprachwechsel).

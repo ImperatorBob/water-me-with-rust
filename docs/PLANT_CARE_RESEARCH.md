@@ -203,7 +203,8 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   + `FileProvider`), nicht erst danach. Es wird nur ein Pfad gespeichert.
 - **Vorschläge starten mit den bekannten Einträgen** — inzwischen 100 Arten,
   inkl. Aliasen: „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake
-  Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … → `catalog::suggest()`.
+  Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … →
+  `catalog::suggest()` (DE) bzw. `catalog::suggest_in(query, Language::En)`.
 - **Umtopfen ohne eigenes Feature**: als Hinweis in `care_notes` (siehe oben).
 - **Bestehende Datenbanken** werden beim Öffnen über `catalog_version`
   automatisch um neue Built-in-Arten ergänzt; nutzerdefinierte Arten bleiben
@@ -212,6 +213,35 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   Pflegehinweise sind editierbare Felder; leere Felder → Katalogwert.
 - **Dünge-Erinnerung**: `fertilizer_interval_days` + `fertilize()`-Event;
   `stats().fertilizer_due` zählt fällige Pflanzen.
+
+## Mehrsprachigkeit (DE / EN)
+
+**Keine neuen Pflegewerte.** Die Übersetzung ist eine reine Präsentationsschicht:
+`crates/water-me-core/src/catalog/en.rs` enthält für alle 100 Keys englische
+Artnamen, Aliase, `care_notes` und `health_signs`. Intervalle, Mengen,
+Saisonfaktoren, Wasserqualität, Licht — und damit die **Quellenlage oben** —
+bleiben unverändert in `catalog.rs` (Deutsch = kanonisch). Es wird für EN
+nichts Neues behauptet oder geraten.
+
+- **Stufe A (25 + Pflichtarten)**: eigene englische Pflegehinweise und
+  Symptomtexte, sinngemäß aus den deutschen Fassungen übersetzt.
+- **Stufe B (75)**: 14 englische Wachstumsform-Texte (`en::form_text`) als
+  Gruppen-Defaults; die ~12 Arten mit eigenen deutschen Sondertexten
+  (z. B. Venusfliegenfalle, Calamondin, Sternwurz) haben eigene englische
+  Fassungen. Auch hier: Übersetzung, keine neuen Werte.
+- **Beide Sprachen gleichwertig überschreibbar.** Autofill kopiert den Text
+  in der beim Anlegen aktiven Sprache in die Pflanze; ein späterer
+  Sprachwechsel schreibt Bestandspflanzen nicht um.
+- **Suche**: `catalog::suggest_in(query, Language::En)` trifft englische
+  *und* deutsche Namen/Aliase, damit Umsteiger ihre gewohnten Begriffe
+  weiterfinden. Die CLI nutzt weiter `suggest()` (deutsch).
+- **Android**: `values/` (DE, zugleich Fallback) + `values-en/` (EN);
+  die Sprache folgt der Geräte-/App-Sprache, unbekannte Locales → Deutsch.
+
+Tests in `catalog.rs` und `water-me-ffi` sichern ab, dass alle 100 Keys eine
+vollständige EN-Fassung haben, keine deutschen Texte durchsickern
+(`Umtopfen` / `Staunaesse`) und alle Zahlenwerte in beiden Sprachen identisch
+sind.
 
 ## Offen / nächste Schritte
 

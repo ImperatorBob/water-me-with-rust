@@ -49,6 +49,13 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
 
     // --- Researched species catalogue --------------------------------------
 
+    /**
+     * Set the UI language for catalogue text ("de" / "en"). Pure setter with
+     * no DB I/O, so [MainActivity] can call it synchronously before rendering.
+     */
+    fun configureLanguage(language: String): JSONObject =
+        JSONObject(app.configureLanguage(language))
+
     suspend fun configureClimate(country: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.configureClimate(country)) }
 

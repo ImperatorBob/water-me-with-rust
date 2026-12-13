@@ -753,6 +753,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_language(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_demo(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_due(
@@ -833,6 +835,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_cloud_restore(`ptr`: Long,`provider`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_climate(`ptr`: Long,`country`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_language(`ptr`: Long,`language`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_demo(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1023,6 +1027,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 37987) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_language() and 0xFFFF) != 33579) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_demo() and 0xFFFF) != 5399) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1053,13 +1060,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_add() and 0xFFFF) != 18587) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_catalog() and 0xFFFF) != 27283) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_catalog() and 0xFFFF) != 36310) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_list() and 0xFFFF) != 52228) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_suggest() and 0xFFFF) != 7415) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_suggest() and 0xFFFF) != 35707) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_stats() and 0xFFFF) != 12147) {
@@ -1467,6 +1474,13 @@ public interface WaterMeAppInterface {
     fun `configureClimate`(`country`: kotlin.String): kotlin.String
     
     /**
+     * Set the UI language for catalogue text ("de" or "en", BCP-47-ish).
+     * Pure setter without DB I/O — call once at app start. Unknown codes
+     * fall back to German, which is also the default.
+     */
+    fun `configureLanguage`(`language`: kotlin.String): kotlin.String
+    
+    /**
      * Seed a few example plants (idempotent).
      */
     fun `demo`(): kotlin.String
@@ -1504,13 +1518,16 @@ public interface WaterMeAppInterface {
     
     /**
      * Full researched catalogue with climate-adjusted recommendations.
+     * Text fields follow the language set with `configure_language`; all
+     * care values are language-independent.
      */
     fun `speciesCatalog`(`country`: kotlin.String, `month`: kotlin.UInt): kotlin.String
     
     fun `speciesList`(): kotlin.String
     
     /**
-     * Autocomplete suggestions for the add-plant screen.
+     * Autocomplete suggestions for the add-plant screen. Matches English
+     * and German names in English mode.
      */
     fun `speciesSuggest`(`query`: kotlin.String): kotlin.String
     
@@ -1768,6 +1785,26 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
+     * Set the UI language for catalogue text ("de" or "en", BCP-47-ish).
+     * Pure setter without DB I/O — call once at app start. Unknown codes
+     * fall back to German, which is also the default.
+     */
+    @Throws(WaterMeException::class)override fun `configureLanguage`(`language`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_language(
+        it,
+        
+        FfiConverterString.lower(`language`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Seed a few example plants (idempotent).
      */
     @Throws(WaterMeException::class)override fun `demo`(): kotlin.String {
@@ -1945,6 +1982,8 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     
     /**
      * Full researched catalogue with climate-adjusted recommendations.
+     * Text fields follow the language set with `configure_language`; all
+     * care values are language-independent.
      */
     @Throws(WaterMeException::class)override fun `speciesCatalog`(`country`: kotlin.String, `month`: kotlin.UInt): kotlin.String {
             return FfiConverterString.lift(
@@ -1977,7 +2016,8 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
-     * Autocomplete suggestions for the add-plant screen.
+     * Autocomplete suggestions for the add-plant screen. Matches English
+     * and German names in English mode.
      */
     @Throws(WaterMeException::class)override fun `speciesSuggest`(`query`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(

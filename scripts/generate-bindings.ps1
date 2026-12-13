@@ -3,7 +3,10 @@ param(
     [string] $OutDir = "bindings"
 )
 
-$ErrorActionPreference = "Stop"
+# Native cargo writes its progress to stderr. With "Stop", PowerShell 5.1
+# treats that as a terminating error even on success. Failures are checked
+# explicitly via $LASTEXITCODE below.
+$ErrorActionPreference = "Continue"
 
 Write-Host "Building water-me-ffi ..."
 cargo build -p water-me-ffi
