@@ -185,8 +185,39 @@ Zusätzlich zu `WaterMeApp` sind drei OAuth-Funktionen exportiert:
 an `sync(provider, token)` übergeben, nicht gespeichert. Alle Methoden sind
 **blocking** → auf Mobile immer auf einem Hintergrund-Thread aufrufen.
 
-Die App-Templates sind **Vorlagen** (hier kein Android SDK/Xcode zum
-Kompilieren); die Rust- und FFI-Seite ist vollständig getestet.
+Die App-Templates sind **Vorlagen** (kein Xcode zum Kompilieren); die Rust-
+und FFI-Seite ist vollständig getestet.
+
+## Android-Toolchain (projektlokal)
+
+Alle Tools liegen in **`.android-tools/`** (gitignoriert, ~3 GB) — nichts wird
+systemweit auf `C:\` installiert. Einmalig einrichten:
+
+```powershell
+./scripts/setup-android.ps1       # JDK 17, SDK/NDK, Gradle, cargo-ndk, Rust-Targets
+. ./scripts/android-env.ps1        # Umgebung in die aktuelle Shell laden
+./scripts/build-android.ps1        # baut libwater_me_ffi.so für alle ABIs
+```
+
+| Komponente | Version | Pfad |
+|---|---|---|
+| Eclipse Temurin JDK | 17.0.21.1 | `.android-tools/jdk/` |
+| Android SDK | Platform 35, Build-Tools 35.0.0, Platform-Tools 37.0.3 | `.android-tools/sdk/` |
+| Android NDK | r27 (27.0.12077973) | `.android-tools/sdk/ndk/` |
+| Gradle | 8.11.1 | `.android-tools/gradle/` |
+| cargo-ndk | 4.1.2 | `.android-tools/cargo/bin/` |
+| Rust-Android-Targets | `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android` | globaler rustup-Home |
+
+Caches (`GRADLE_USER_HOME`, `ANDROID_USER_HOME`, `CARGO_HOME` für den
+cargo-ndk-Install) zeigen ebenfalls ins Projektverzeichnis. **Einzige
+Ausnahme auf `C:\`:** die drei Rust-`rust-std`-Komponenten (~90 MB) im
+vorhandenen rustup-Home — `rustc` selbst zu duplizieren wäre
+unverhältnismäßig. Bereits vorhandene `C:\Users\User\.android` / `.gradle`
+stammen von früheren Installationen und wurden nicht angefasst.
+
+Der Cross-Build ist **verifiziert**: `libwater_me_ffi.so` (arm64-v8a, 6,2 MB)
+landet unter `mobile/android/app/src/main/jniLibs/`. Details:
+[`mobile/android/README.md`](mobile/android/README.md).
 
 ## Prüfungen
 

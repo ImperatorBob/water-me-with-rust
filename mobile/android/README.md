@@ -1,9 +1,16 @@
 # Android-App-Template
 
-Diese Dateien sind **Vorlagen**, kein fertiges Gradle-Projekt: hier ist kein
-Android SDK / JDK / Gradle installiert, sie konnten nicht kompiliert werden.
-Sie zeigen die App-Seite des OAuth-PKCE-Flows und ein Compose-UI auf Basis der
-generierten Bindings.
+Diese Dateien sind **Vorlagen** für die App-Seite (OAuth-PKCE-Flow und
+Compose-UI auf Basis der generierten Bindings); es gibt noch kein fertiges
+Gradle-Projekt und sie sind nicht kompiliert.
+
+Die **Toolchain ist inzwischen vorhanden**: JDK 17, Android SDK/NDK r27,
+Gradle 8.11.1 und cargo-ndk liegen projektlokal unter `.android-tools/`
+(gitignoriert), eingerichtet über `scripts/setup-android.ps1`. Der
+Rust-Cross-Build ist verifiziert — `app/src/main/jniLibs/arm64-v8a/libwater_me_ffi.so`
+wird von `scripts/build-android.ps1` erzeugt. Siehe
+[`../README.md`](../README.md) und
+[`../../README.md`](../../README.md#android-toolchain-projektlokal).
 
 | Datei | Zweck |
 |---|---|
@@ -71,6 +78,12 @@ ab Android 13 zur Laufzeit anfordern).
 
 ## Status
 
-Noch **nicht** enthalten: fertiges Gradle-Projekt, Token-Store-Implementierung,
-Notifications-Code, Konflikt-UI. Rust-/FFI-Seite ist dagegen vollständig
-implementiert und getestet.
+| Bereich | Stand |
+|---|---|
+| Android-Toolchain (JDK/SDK/NDK/Gradle/cargo-ndk) | ✅ projektlokal heruntergeladen & verifiziert |
+| `libwater_me_ffi.so` (arm64-v8a) | ✅ gebaut, 6,2 MB |
+| Rust-/FFI-/OAuth-/Bindings-Seite | ✅ implementiert & getestet |
+| APK-Build | ⏳ noch kein Gradle-Projekt |
+| Token-Store, Notifications-Code, Konflikt-UI | ⏳ noch nicht enthalten |
+
+Umgebung laden mit `. ./scripts/android-env.ps1` (vom Repo-Root).

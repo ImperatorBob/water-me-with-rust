@@ -18,6 +18,9 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 - `crates/water-me-cli` — clap-CLI (`water-me`), Consument des Kerns.
 - `bindings/` — generierte Kotlin-/Swift-Bindings (eingecheckt, nicht editieren).
 - `mobile/` — Android-/iOS-Integrationstemplates; `docs/ARCHITECTURE.md` — Zielbild, Schema, Merge-Policy.
+- `.android-tools/` — **gitignorierte** projektlokale Android-Toolchain (JDK 17, SDK/NDK r27,
+  Gradle 8.11.1, cargo-ndk). Nie einchecken. `scripts/setup-android.ps1` richtet sie ein,
+  `scripts/android-env.ps1` lädt die Umgebung, `scripts/build-android.ps1` baut die `.so`.
 
 ## Pflichtbefehle (vor Commit / nach Mehrfach-Änderungen)
 

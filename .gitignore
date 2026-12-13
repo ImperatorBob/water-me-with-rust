@@ -26,3 +26,14 @@ mobile/kotlin/.gradle/
 *.dylib
 *.a
 *.xcframework/
+
+# Projektlokale Android-Toolchain (JDK, SDK/NDK, Gradle, cargo-ndk, Rust-Targets)
+# Wird von scripts/setup-android.ps1 heruntergeladen, nie eingecheckt.
+.android-tools/
+
+# Android-Gradle-Artefakte (lokal erzeugt)
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/app/src/main/jniLibs/

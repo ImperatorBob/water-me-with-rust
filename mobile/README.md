@@ -11,22 +11,32 @@ unter [`../bindings/`](../bindings/README.md), Beispielcode in `kotlin/`,
 Der Crate erzeugt `lib`, `cdylib` und `staticlib`
 (`target/<profile>/{libwater_me_ffi.so|libwater_me_ffi.dylib|water_me_ffi.dll|libwater_me_ffi.a}`).
 
-### Android (empfohlen: `cargo-ndk`)
+### Android (projektlokale Toolchain)
+
+Die komplette Toolchain (JDK 17, SDK/NDK r27, Gradle 8.11.1, cargo-ndk,
+Rust-Targets) liegt gitignoriert in `.android-tools/` — siehe
+[`../README.md`](../README.md#android-toolchain-projektlokal).
+
+```powershell
+# einmalig, im Repo-Root
+./scripts/setup-android.ps1
+. ./scripts/android-env.ps1
+./scripts/build-android.ps1                    # alle ABIs
+./scripts/build-android.ps1 -Abis arm64-v8a       # oder nur eines
+```
+
+Direkt (ohne Skripte) geht äquivalent:
 
 ```bash
-cargo install cargo-ndk
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-
-cargo ndk \
-  -t arm64-v8a -t armeabi-v7a -t x86_64 \
-  -o ../mobile/android/app/src/main/jniLibs \
+cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
+  -o mobile/android/app/src/main/jniLibs \
   build -p water-me-ffi --release
 ```
 
 Alternativ die Android-Gradle-Integration mit dem
 [Cargo NDK Gradle Plugin](https://github.com/willir/cargo-ndk-android-gradle).
 Die `.so`-Dateien müssen als `libwater_me_ffi.so` in `jniLibs/<abi>/` liegen —
-genau diesen Namen sucht JNA.
+genau diesen Namen sucht JNA. Der arm64-v8a-Build ist verifiziert (6,2 MB).
 
 ### iOS
 
