@@ -16,15 +16,16 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 - `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
 - `crates/water-me-core/src/crypto.rs` — AES-256-GCM E2E-Backup-Verschlüsselung.
 - `crates/water-me-core/src/catalog.rs` — 100 Pflegeprofile (25 einzeln recherchiert, 75 `grow()` + `GrowthForm`-Defaults), Vorschläge,
-  Klima (Land/Monat/Hemisphäre), `Language`/`localized()` (DE/EN/FR/ES/ZH/TL);
-  `src/catalog/en.rs` = vollständige EN-Texte, `tier2.rs` = FR/ES/ZH/TL-Namen +
-  Wachstumsform-Texte, `forms.rs` = Wachstumsform je Art (**alle nur Texte**);
-  Quellen in `docs/PLANT_CARE_RESEARCH.md`.
+  Klima (Land/Monat/Hemisphäre), `Language`/`localized()` (6 volle Sprachen +
+  `UiOnly` für 16 UI-only); `src/catalog/en.rs` = vollständige EN-Texte,
+  `tier2.rs` = FR/ES/ZH/TL-Namen + Wachstumsform-Texte, `forms.rs` =
+  Wachstumsform je Art, `species_{fr,es,zh,tl}.rs` = artspezifische
+  Pflegetexte (**alle nur Texte**); Quellen in `docs/PLANT_CARE_RESEARCH.md`.
 - Arten-/Klimadaten nie raten: Änderungen an Pflegewerten gehören in `catalog.rs`
   UND in die Recherche-Doku (mit Quelle). Alle Werte sind in der UI überschreibbar.
-  Übersetzungen ändern **nie** Pflegewerte — sie gehören nur in `catalog/en.rs`
-  bzw. `catalog/tier2.rs`; wo kein Trivialname belegt ist, botanischen Namen
-  verwenden statt zu erfinden.
+  Übersetzungen ändern **nie** Pflegewerte — sie gehören nur in `catalog/en.rs`,
+  `tier2.rs` bzw. `species_*.rs`; wo kein Trivialname belegt ist, botanischen
+  Namen verwenden statt zu erfinden.
 - `WateringSchedule.base_interval_days` ist die stabile, nutzer-/artgewählte
   Basis; `interval_days` ist abgeleitet und wird von `Store::refresh_schedules`
   bei Monats-/Landeswechsel neu geschrieben. Neue Pflanzen IMMER beides setzen
@@ -79,15 +80,19 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   unter `bindings/` mitcommitten. Nur Primitive/Strings über die FFI-Grenze.
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE
   für Public Clients in `water-me-oauth`, Token-Store gehört in die Plattform-App.
-- Mehrsprachigkeit (DE/EN/FR/ES/ZH/TL): Deutsch ist kanonisch (`catalog.rs`),
-  alle anderen Sprachen = reine Übersetzungsschichten ohne Pflegewerte.
-  Neue Art = **zwingend** eine Zeile in `en::EN_CATALOG` UND `tier2::NAMES`
-  (Tests `every_species_has_a_complete_english_translation` und
-  `all_six_languages_cover_every_species` schlagen sonst fehl) sowie ein
-  `growth_form()`-Mapping. Android-UI-Texte IMMER über `R.string.*`
-  (`values/` DE + `values-{en,fr,es,zh,tl}/` + `values-b+fil/`), nie
-  hartcodiert; neue Sprache = `Language`-Variant + Spalte in `tier2::NAMES`
-  + `*_FORMS`-Block + `values-xx/` + `locales_config.xml`.
+- Mehrsprachigkeit (6 volle + 16 UI-only): Deutsch ist kanonisch
+  (`catalog.rs`), alle anderen Sprachen = reine Übersetzungsschichten ohne
+  Pflegewerte. Neue Art = **zwingend** eine Zeile in `en::EN_CATALOG` UND
+  `tier2::NAMES` sowie ein `growth_form()`-Mapping; bei recherchierten Arten
+  zusätzlich je eine Zeile in `species_{fr,es,zh,tl}.rs`. Tests:
+  `every_species_has_a_complete_english_translation`,
+  `all_six_languages_cover_every_species` und
+  `tier2_species_prose_covers_all_researched_entries`.
+  Android-UI-Texte IMMER über `R.string.*` (`values/` DE + 22 `values-xx/`),
+  nie hartcodiert; neue **volle** Sprache = `Language`-Variant + Spalte in
+  `tier2::NAMES` + `*_FORMS`-Block + `species_xx.rs` + `values-xx/` +
+  `locales_config.xml`; neue **UI-only**-Sprache = `Language::UI_ONLY`-Eintrag
+  + `from_code`-Arm + `values-xx/` + `locales_config.xml` (Katalog bleibt EN).
   `configureLanguage()` vor der ersten Katalogabfrage aufrufen.
 - Default-Branch ist `master` (nicht `main`).
 

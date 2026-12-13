@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Per-app language picker in Android 13+ system settings. German lives in
-     values/ (default + fallback), English in values-en/, French in values-fr/,
-     Spanish in values-es/, Simplified Chinese in values-zh/ and
-     Tagalog/Filipino in values-tl/ + values-fil/. -->
+<!-- Per-app language picker in Android 13+ system settings.
+     Full catalogue + UI: de (default/fallback in values/), en, fr, es, zh, tl/fil.
+     UI-only (catalogue falls back to English): it, nl, pt, pt-BR, sv, ru, pl,
+     uk, cs, tr, ja, ko, ar, hi, id, vi. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="de" />
     <locale android:name="en" />
@@ -11,4 +11,20 @@
     <locale android:name="zh" />
     <locale android:name="tl" />
     <locale android:name="fil" />
+    <locale android:name="it" />
+    <locale android:name="nl" />
+    <locale android:name="pt" />
+    <locale android:name="pt-BR" />
+    <locale android:name="sv" />
+    <locale android:name="ru" />
+    <locale android:name="pl" />
+    <locale android:name="uk" />
+    <locale android:name="cs" />
+    <locale android:name="tr" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
+    <locale android:name="ar" />
+    <locale android:name="hi" />
+    <locale android:name="id" />
+    <locale android:name="vi" />
 </locale-config>

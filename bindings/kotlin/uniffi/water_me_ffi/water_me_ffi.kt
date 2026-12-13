@@ -1027,7 +1027,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 37987) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_language() and 0xFFFF) != 50949) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_language() and 0xFFFF) != 37117) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_demo() and 0xFFFF) != 5399) {
@@ -1474,10 +1474,11 @@ public interface WaterMeAppInterface {
     fun `configureClimate`(`country`: kotlin.String): kotlin.String
     
     /**
-     * Set the UI language for catalogue text (BCP-47-ish: "de", "en-US",
-     * "fr", "es", "zh-Hans", "fil", ...). Pure setter without DB I/O —
+     * Set the UI language (BCP-47-ish: "de", "en-US", "fr", "es",
+     * "zh-Hans", "fil", "pt-BR", "it", ...). Pure setter without DB I/O —
      * call once at app start. Unknown codes fall back to German, which is
-     * also the default.
+     * also the default. `ui_only` languages have translated Android UI but
+     * an English catalogue; `supported` lists the fully translated ones.
      */
     fun `configureLanguage`(`language`: kotlin.String): kotlin.String
     
@@ -1786,10 +1787,11 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
-     * Set the UI language for catalogue text (BCP-47-ish: "de", "en-US",
-     * "fr", "es", "zh-Hans", "fil", ...). Pure setter without DB I/O —
+     * Set the UI language (BCP-47-ish: "de", "en-US", "fr", "es",
+     * "zh-Hans", "fil", "pt-BR", "it", ...). Pure setter without DB I/O —
      * call once at app start. Unknown codes fall back to German, which is
-     * also the default.
+     * also the default. `ui_only` languages have translated Android UI but
+     * an English catalogue; `supported` lists the fully translated ones.
      */
     @Throws(WaterMeException::class)override fun `configureLanguage`(`language`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(

@@ -1,0 +1,57 @@
+<resources>
+    <!-- Language-neutral -->
+    <string name="app_name">Water Me</string>
+
+    <!-- Plant list -->
+    <string name="title_due">Water Me · %1$d a regar · %2$d a adubar</string>
+    <string name="action_add_plant">+ Planta</string>
+    <string name="action_connect">Conectar</string>
+    <string name="action_sync">Sincronizar</string>
+    <string name="action_water">Regar</string>
+    <string name="action_fertilize">Adubar</string>
+    <string name="schedule_summary">a cada %1$d dias · %2$d ml</string>
+    <string name="sync_ok">Sincronização local concluída</string>
+    <string name="sync_conflicts">%1$d conflito(s) reportado(s)</string>
+    <string name="sync_error">Sincronização: %1$s</string>
+    <string name="error_generic">Erro: %1$s</string>
+    <string name="error_fertilize">Adubação: %1$s</string>
+    <string name="conflict_title">Conflitos — versão local mantida</string>
+    <string name="conflict_item">• %1$s</string>
+    <string name="action_acknowledge">Confirmar</string>
+
+    <!-- Add plant dialog -->
+    <string name="dialog_add_title">Adicionar planta</string>
+    <string name="label_name">Nome</string>
+    <string name="label_species">Espécie (sugestões)</string>
+    <string name="label_room">Cômodo</string>
+    <string name="label_interval_base">Intervalo de rega base (dias) — o clima ajusta</string>
+    <string name="label_amount_ml">Quantidade de água (ml)</string>
+    <string name="label_fertilizer_days">Intervalo de adubação (dias, opcional)</string>
+    <string name="label_care_notes">Notas de cuidados</string>
+    <string name="suggestion_item">• %1$s (%2$s)</string>
+    <string name="action_take_photo">📷 Tirar foto</string>
+    <string name="action_retake_photo">📷 Tirar nova foto</string>
+    <string name="photo_saved">Foto: %1$s</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="error_name_required">Digite um nome.</string>
+    <string name="error_suggestions">Sugestões: %1$s</string>
+    <string name="error_catalog">Catálogo: %1$s</string>
+    <string name="error_save">Salvando: %1$s</string>
+    <string name="climate_line">%1$s · mês %2$d · %3$s · atualmente %4$d dias · %5$s</string>
+    <string name="season_profile">Perfil sazonal: primavera %1$d · verão %2$d · outono %3$d · inverno %4$d dias</string>
+
+    <!-- Labels for enum values coming from the Rust catalogue -->
+    <string name="season_spring">primavera</string>
+    <string name="season_summer">verão</string>
+    <string name="season_autumn">outono</string>
+    <string name="season_winter">inverno</string>
+    <string name="water_tap">água da torneira</string>
+    <string name="water_filtered">água filtrada</string>
+    <string name="water_distilled">água destilada</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Rega</string>
+    <string name="notification_title">Water Me</string>
+    <string name="notification_due">%1$d plantas precisam de água</string>
+</resources>

@@ -91,26 +91,34 @@ eine Notification aus, wenn `repo.due()` Treffer liefert.
 Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 `Dispatchers.IO` / `WorkManager`, nie den Main-Thread.
 
-## 7. Mehrsprachigkeit (DE / EN / FR / ES / ZH / TL)
+## 7. Mehrsprachigkeit (23 Locale-Tags)
 
 `MainActivity` ruft beim Start synchron
 `repo.configureLanguage(deviceLanguage(this))` auf (reiner Setter, keine DB-I/O).
 Danach liefern `speciesCatalog`, `speciesSuggest`, Autofill und
 Fehlermeldungen Text in der aktiven Sprache. `Language::from_code` streift
-Region/Skript (`zh-Hans`, `fr-CA`, `fil-PH` …); unbekannte Sprachen fallen auf
-Deutsch zurück.
+Region/Skript (`zh-Hans`, `fr-CA`, `fil-PH`, `pt-BR` …); unbekannte Sprachen
+fallen auf Deutsch zurück.
+
+**Zwei Stufen:** 6 volle Sprachen (DE/EN/FR/ES/ZH/TL, UI **und** Katalog) und
+16 UI-only-Sprachen (IT, NL, PT, PT-BR, SV, RU, PL, UK, CS, TR, JA, KO, AR,
+HI, ID, VI): dort ist nur die UI übersetzt, der Katalog fällt auf **Englisch**
+zurück (bewusst gemischtsprachig, `Language::UiOnly`). `configureLanguage`
+meldet `language`, `catalogue_language`, `supported` und `ui_only` zurück.
 
 Alle 46 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
-sowie `values-{en,fr,es,zh,tl}/` und `values-b+fil/` (3-Buchstaben-Code
-`fil` braucht die `b+`-Syntax). `res/xml/locales_config.xml` +
-`android:localeConfig` aktivieren die App-Sprachen-Auswahl ab Android 13.
+sowie `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code `fil`
+braucht die `b+`-Syntax) und 16 weiteren `values-xx/`.
+`res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
+App-Sprachen-Auswahl ab Android 13.
 
-Im Rust-Katalog hat DE/EN vollständige artspezifische Pflegetexte, FR/ES/ZH/TL
-nutzen Übersetzungen der 14 Wachstumsform-Texte für alle 100 Arten
-(`catalog/tier2.rs`, dokumentierte Stufe C in `docs/PLANT_CARE_RESEARCH.md`).
-Die enum-Werte (`season`, `water_quality`) bleiben sprachneutrale Keys und
-werden erst in `AddPlantDialog.kt` über `R.string.*` übersetzt. Bestehende
-Pflanzen behalten ihre beim Anlegen kopierten (überschreibbaren) Pflegetexte.
+Im Rust-Katalog haben DE/EN/FR/ES/ZH/TL vollständige artspezifische
+Pflegetexte (`catalog/species_{fr,es,zh,tl}.rs` für die 25 recherchierten +
+12 Sonderarten, `catalog/tier2.rs` für den Rest; dokumentierte Stufen in
+`docs/PLANT_CARE_RESEARCH.md`). Die enum-Werte (`season`, `water_quality`)
+bleiben sprachneutrale Keys und werden erst in `AddPlantDialog.kt` über
+`R.string.*` übersetzt. Bestehende Pflanzen behalten ihre beim Anlegen
+kopierten (überschreibbaren) Pflegetexte.
 
 ## Status
 
@@ -129,5 +137,5 @@ Pflanzen behalten ihre beim Anlegen kopierten (überschreibbaren) Pflegetexte.
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
-| Mehrsprachig: DE/EN/FR/ES/ZH/TL UI + Katalog via `configureLanguage` | ✅ |
-| Artspezifische Pflegetexte in FR/ES/ZH/TL, weitere Arten / Sprachen | ⏳ offen |
+| Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
+| Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

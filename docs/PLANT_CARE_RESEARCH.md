@@ -214,30 +214,29 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
 - **Dünge-Erinnerung**: `fertilizer_interval_days` + `fertilize()`-Event;
   `stats().fertilizer_due` zählt fällige Pflanzen.
 
-## Mehrsprachigkeit (DE / EN / FR / ES / ZH / TL)
+## Mehrsprachigkeit (6 volle + 16 UI-only-Sprachen)
 
 **Keine neuen Pflegewerte, in keiner Sprache.** Alle Übersetzungen sind reine
 Präsentationsschichten: `catalog.rs` (Deutsch) bleibt kanonisch, Intervalle,
 Mengen, Saisonfaktoren, Wasserqualität, Licht — und damit die **Quellenlage
-oben** — sind in allen sechs Sprachen identisch. Übersetzt wird nur benannter
-Text, es wird nichts Neues behauptet oder geraten.
+oben** — sind überall identisch. Übersetzt wird nur benannter Text, es wird
+nichts Neues behauptet oder geraten.
 
 | Stufe | Sprachen | Umfang |
 |---|---|---|
 | **A** | DE | 100 kanonische, recherchierte Profile (25 einzeln + 75 Wachstumsform) |
 | **B** | EN | `catalog/en.rs`: eigene Pflegehinweise/Symptome für die 25 recherchierten + Sonderarten, 14 übersetzte Wachstumsform-Texte (`en::form_text`) für den Rest; 100 englische Namen + Aliase |
-| **C** | FR, ES, ZH (vereinfacht), TL | `catalog/tier2.rs`: je 100 lokalisierte Artnamen + vier `*_FORMS`-Blöcke mit je 14 übersetzten Wachstumsform-Texten. `catalog/forms.rs` + `growth_form()` geben **jedem der 100 Keys** eine Wachstumsform, damit auch die 25 recherchierten Arten lokale Pflegetexte bekommen |
+| **C** | FR, ES, ZH (vereinfacht), TL | `catalog/species_{fr,es,zh,tl}.rs`: **artspezifische Pflegehinweise und Symptome** für die 25 recherchierten + 12 Sonderarten (Venusfliegenfalle, Calamondin, Basilikum, Minze, Speisezwiebel, Begonie, Sternwurz …), aus den EN-Texten übersetzt. `catalog/tier2.rs` liefert je 100 Artnamen + 14 übersetzte Wachstumsform-Texte für die übrigen Einträge; `catalog/forms.rs` + `growth_form()` ordnen jedem der 100 Keys eine Form zu |
+| **D (UI-only)** | IT, NL, PT, PT-BR, SV, RU, PL, UK, CS, TR, JA, KO, AR, HI, ID, VI | Android-UI übersetzt, **Katalog auf Englisch** (`Language::UiOnly` zweigt `localized()` auf die EN-Texte ab). Bewusst gemischtsprachig, dokumentiert |
 
-**Stufe C bewusst dokumentiert, nicht verschwiegen:** Die artspezifischen
-Feinheiten der 25 recherchierten Profile (z. B. „Monstera braucht einen
-Moosstab", „Calathea faltet abends die Blätter") gibt es aktuell nur auf
-DE/EN. FR/ES/ZH/TL erhalten dafür die vollständig übersetzten, fachlich
-belegten Wachstumsform-Texte derselben Quellenlage — also allgemeine, aber
-korrekte Pflegehinweise statt erfundener Art-Details. Wo kein etablierter
-Trivialname existiert, wird der **botanische Name** verwendet (z. B.
-`Orostachys`, `Graptopetalum`) statt eines geratenen. Einige Tagalog-Namen
-sind authentisch: Kalamansi (Calamondin), Balanoi (Basilikum), Wansoy
-(Koriander), Sibuyas, Bawang, Kamatis, Gumamela.
+**Stufe C ist jetzt gleichwertig zu DE/EN**: auch FR/ES/ZH/TL enthalten die
+artspezifischen Feinheiten (z. B. „Monstera braucht einen Moosstab",
+„Calathea faltet abends die Blätter", „Venusfliegenfalle nur destilliertes
+Wasser, niemals düngen"). Wo kein etablierter Trivialname existiert, wird der
+**botanische Name** verwendet (z. B. `Orostachys`, `Graptopetalum`) statt
+eines geratenen. Einige Tagalog-Namen sind authentisch: Kalamansi
+(Calamondin), Balanoi (Basilikum), Wansoy (Koriander), Sibuyas, Bawang,
+Kamatis, Gumamela.
 
 - **Alle Sprachen gleichwertig überschreibbar.** Autofill kopiert den Text
   in der beim Anlegen aktiven Sprache in die Pflanze; ein späterer
@@ -247,17 +246,21 @@ sind authentisch: Kalamansi (Calamondin), Balanoi (Basilikum), Wansoy
   Umsteiger ihre gewohnten Begriffe weiterfinden. Die CLI nutzt weiter
   `suggest()` (deutsch).
 - **Android**: `values/` (DE, zugleich Fallback) + `values-{en,fr,es,zh,tl}/`
-  + `values-b+fil/`; die Sprache folgt der Geräte-/App-Sprache, Region/Skript
-  wird auf die Hauptsprache abgebildet, unbekannte Locales → Deutsch.
+  + `values-b+fil/` + 16 weitere `values-xx/`; die Sprache folgt der
+  Geräte-/App-Sprache, Region/Skript wird auf die Hauptsprache abgebildet,
+  unbekannte Locales → Deutsch.
 
 Tests in `catalog.rs`, `catalog/tier2.rs` und `water-me-ffi` sichern ab, dass
-alle 100 Keys in **allen sechs Sprachen** vollständige Namen und Pflegetexte
-haben, keine deutschen Texte durchsickern (`Umtopfen` / `Staunaesse`) und
-alle Zahlenwerte identisch sind.
+alle 100 Keys in **allen sechs vollen Sprachen** vollständige Namen und
+Pflegetexte haben, die 37 artspezifischen Einträge in FR/ES/ZH/TL eigene
+Texte besitzen, keine deutschen Reste durchsickern (`Umtopfen` /
+`Staunaesse`), UI-only-Sprachen exakt den EN-Katalog liefern und alle
+Zahlenwerte identisch sind.
 
 ## Offen / nächste Schritte
 
-- Stufe C: artspezifische Pflegetexte für FR/ES/ZH/TL nachziehen, wo gewünscht
+- Stufe D: Katalog-Übersetzungen für die 16 UI-only-Sprachen nachziehen
+  (derzeit EN-Fallback), wo gewünscht
 - Stufe-B-Arten (Wachstumsform-Profile) mit eigenen Quellen und
   artspezifischen Pflegehinweisen/Symptomen nachziehen, wo gewünscht
 - Echte Topfgröße / Substrat / Lichtmessung in die Intervallberechnung

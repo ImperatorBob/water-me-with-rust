@@ -1,0 +1,57 @@
+<resources>
+    <!-- Language-neutral -->
+    <string name="app_name">Water Me</string>
+
+    <!-- Plant list -->
+    <string name="title_due">Water Me · %1$d te water geven · %2$d te bemesten</string>
+    <string name="action_add_plant">+ Plant</string>
+    <string name="action_connect">Verbinden</string>
+    <string name="action_sync">Synchroniseren</string>
+    <string name="action_water">Water geven</string>
+    <string name="action_fertilize">Bemesten</string>
+    <string name="schedule_summary">elke %1$d dagen · %2$d ml</string>
+    <string name="sync_ok">Lokale synchronisatie geslaagd</string>
+    <string name="sync_conflicts">%1$d conflict(en) gemeld</string>
+    <string name="sync_error">Synchronisatie: %1$s</string>
+    <string name="error_generic">Fout: %1$s</string>
+    <string name="error_fertilize">Bemesting: %1$s</string>
+    <string name="conflict_title">Conflicten — lokale versie behouden</string>
+    <string name="conflict_item">• %1$s</string>
+    <string name="action_acknowledge">Bevestigen</string>
+
+    <!-- Add plant dialog -->
+    <string name="dialog_add_title">Plant toevoegen</string>
+    <string name="label_name">Naam</string>
+    <string name="label_species">Soort (suggesties)</string>
+    <string name="label_room">Kamer</string>
+    <string name="label_interval_base">Basisinterval voor bewatering (dagen) — klimaat past het aan</string>
+    <string name="label_amount_ml">Hoeveelheid water (ml)</string>
+    <string name="label_fertilizer_days">Bemestingsinterval (dagen, optioneel)</string>
+    <string name="label_care_notes">Verzorgingsnotities</string>
+    <string name="suggestion_item">• %1$s (%2$s)</string>
+    <string name="action_take_photo">📷 Foto maken</string>
+    <string name="action_retake_photo">📷 Foto opnieuw maken</string>
+    <string name="photo_saved">Foto: %1$s</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="error_name_required">Voer een naam in.</string>
+    <string name="error_suggestions">Suggesties: %1$s</string>
+    <string name="error_catalog">Catalogus: %1$s</string>
+    <string name="error_save">Opslaan: %1$s</string>
+    <string name="climate_line">%1$s · maand %2$d · %3$s · momenteel %4$d dagen · %5$s</string>
+    <string name="season_profile">Seizoensprofiel: lente %1$d · zomer %2$d · herfst %3$d · winter %4$d dagen</string>
+
+    <!-- Labels for enum values coming from the Rust catalogue -->
+    <string name="season_spring">lente</string>
+    <string name="season_summer">zomer</string>
+    <string name="season_autumn">herfst</string>
+    <string name="season_winter">winter</string>
+    <string name="water_tap">kraanwater</string>
+    <string name="water_filtered">gefilterd water</string>
+    <string name="water_distilled">gedestilleerd water</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Water geven</string>
+    <string name="notification_title">Water Me</string>
+    <string name="notification_due">%1$d planten hebben water nodig</string>
+</resources>

@@ -81,6 +81,9 @@ impl WaterMeApp {
             Language::Es => format!("no se encontró ninguna planta para '{needle}'"),
             Language::Zh => format!("未找到植物 '{needle}'"),
             Language::Tl => format!("walang natagpuang halaman para sa '{needle}'"),
+            // UI-only languages have an English catalogue, so their FFI
+            // error messages are English too (documented mixed-language tier).
+            Language::UiOnly(_) => format!("no plant found for '{needle}'"),
         }
     }
 
@@ -92,6 +95,7 @@ impl WaterMeApp {
             Language::Es => format!("ambiguo: {count} coincidencias para '{needle}'"),
             Language::Zh => format!("不明确：'{needle}' 有 {count} 个匹配"),
             Language::Tl => format!("hindi malinaw: {count} tugma para sa '{needle}'"),
+            Language::UiOnly(_) => format!("ambiguous: {count} matches for '{needle}'"),
         }
     }
 
@@ -299,10 +303,11 @@ impl WaterMeApp {
         to_json(&list)
     }
 
-    /// Set the UI language for catalogue text (BCP-47-ish: "de", "en-US",
-    /// "fr", "es", "zh-Hans", "fil", ...). Pure setter without DB I/O —
+    /// Set the UI language (BCP-47-ish: "de", "en-US", "fr", "es",
+    /// "zh-Hans", "fil", "pt-BR", "it", ...). Pure setter without DB I/O —
     /// call once at app start. Unknown codes fall back to German, which is
-    /// also the default.
+    /// also the default. `ui_only` languages have translated Android UI but
+    /// an English catalogue; `supported` lists the fully translated ones.
     pub fn configure_language(&self, language: String) -> FfiResult<String> {
         let resolved = Language::from_code(&language);
         *self
@@ -311,7 +316,12 @@ impl WaterMeApp {
             .map_err(|e| err(format!("language lock poisoned: {e}")))? = resolved;
         to_json(&serde_json::json!({
             "language": resolved.code(),
+            "catalogue_language": match resolved {
+                Language::UiOnly(_) => "en",
+                other => other.code(),
+            },
             "supported": Language::SUPPORTED,
+            "ui_only": Language::UI_ONLY,
         }))
     }
 
@@ -884,8 +894,8 @@ mod tests {
             .to_string();
         assert!(missing.contains("no plant found"), "{missing}");
 
-        // Unknown language codes fall back to German.
-        app.configure_language("it".into()).unwrap();
+        // Unknown language codes fall back to German ("it" is UI-only now).
+        app.configure_language("el".into()).unwrap();
         let fallback: serde_json::Value =
             serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
         assert_eq!(entry(&fallback, "sansevieria")["display_name"], "Bogenhanf");
@@ -915,7 +925,9 @@ mod tests {
             let config: serde_json::Value =
                 serde_json::from_str(&app.configure_language(code.into()).unwrap()).unwrap();
             assert_eq!(config["language"], code);
+            assert_eq!(config["catalogue_language"], code);
             assert_eq!(config["supported"].as_array().unwrap().len(), 6);
+            assert_eq!(config["ui_only"].as_array().unwrap().len(), 16);
 
             let catalog: serde_json::Value =
                 serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
@@ -945,5 +957,40 @@ mod tests {
                 serde_json::from_str(&app.configure_language(code.into()).unwrap()).unwrap();
             assert_eq!(config["language"], expected_code, "code {code}");
         }
+    }
+
+    #[test]
+    fn ui_only_languages_get_an_english_catalogue() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let entry = |value: &serde_json::Value, key: &str| {
+            value
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["key"].as_str() == Some(key))
+                .unwrap()
+                .clone()
+        };
+        for code in ["it", "nl", "pt", "ru", "ja", "ar", "hi", "vi"] {
+            let config: serde_json::Value =
+                serde_json::from_str(&app.configure_language(code.into()).unwrap()).unwrap();
+            assert_eq!(config["language"], code, "code {code}");
+            assert_eq!(config["catalogue_language"], "en", "code {code}");
+            assert_eq!(config["ui_only"].as_array().unwrap().len(), 16);
+
+            let catalog: serde_json::Value =
+                serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+            let snake = entry(&catalog, "sansevieria");
+            assert_eq!(snake["display_name"], "Snake Plant", "code {code}");
+            assert!(
+                snake["care_notes"].as_str().unwrap().contains("Repotting"),
+                "code {code} must use English care prose"
+            );
+        }
+
+        let br: serde_json::Value =
+            serde_json::from_str(&app.configure_language("pt-BR".into()).unwrap()).unwrap();
+        assert_eq!(br["language"], "pt-BR");
+        assert_eq!(br["catalogue_language"], "en");
     }
 }

@@ -15,6 +15,10 @@
 
 mod en;
 mod forms;
+mod species_es;
+mod species_fr;
+mod species_tl;
+mod species_zh;
 mod tier2;
 
 use crate::model::{LightLevel, Season, SeasonalFactor, WateringSchedule};
@@ -954,13 +958,21 @@ pub enum Language {
     Zh,
     /// Tagalog / Filipino (`tl` and `fil`).
     Tl,
+    /// Android UI is translated, but the catalogue has no translation yet:
+    /// `localized()` falls back to English. The inner code is the BCP-47 tag
+    /// reported back by `configureLanguage`.
+    UiOnly(&'static str),
 }
 
 impl Language {
     /// Accepts the BCP-47-ish codes Android reports ("de", "en-US",
-    /// "zh-Hans", "fil-PH", ...). Region/script suffixes are stripped.
+    /// "zh-Hans", "fil-PH", "pt-BR", ...). Region/script suffixes are
+    /// stripped; an explicit `pt-BR` keeps its full tag.
     pub fn from_code(code: &str) -> Self {
         let normalized = code.trim().to_ascii_lowercase();
+        if normalized == "pt-br" || normalized == "pt_br" {
+            return Self::UiOnly("pt-BR");
+        }
         let primary = normalized.split(['-', '_']).next().unwrap_or("");
         match primary {
             "en" | "eng" => Self::En,
@@ -968,6 +980,22 @@ impl Language {
             "es" | "spa" => Self::Es,
             "zh" | "zho" | "chi" => Self::Zh,
             "tl" | "tgl" | "fil" => Self::Tl,
+            // UI-only languages: translated Android UI, English catalogue.
+            "it" => Self::UiOnly("it"),
+            "nl" => Self::UiOnly("nl"),
+            "pt" => Self::UiOnly("pt"),
+            "sv" => Self::UiOnly("sv"),
+            "ru" => Self::UiOnly("ru"),
+            "pl" => Self::UiOnly("pl"),
+            "uk" => Self::UiOnly("uk"),
+            "cs" => Self::UiOnly("cs"),
+            "tr" => Self::UiOnly("tr"),
+            "ja" => Self::UiOnly("ja"),
+            "ko" => Self::UiOnly("ko"),
+            "ar" => Self::UiOnly("ar"),
+            "hi" => Self::UiOnly("hi"),
+            "id" => Self::UiOnly("id"),
+            "vi" => Self::UiOnly("vi"),
             _ => Self::De,
         }
     }
@@ -980,11 +1008,19 @@ impl Language {
             Self::Es => "es",
             Self::Zh => "zh",
             Self::Tl => "tl",
+            Self::UiOnly(code) => code,
         }
     }
 
-    /// All supported language codes (used by the FFI config response).
+    /// Languages with a fully translated catalogue (used by the FFI).
     pub const SUPPORTED: &'static [&'static str] = &["de", "en", "fr", "es", "zh", "tl"];
+
+    /// Languages with translated Android UI only; the catalogue falls back to
+    /// English. Kept separate so the FFI response stays honest.
+    pub const UI_ONLY: &'static [&'static str] = &[
+        "it", "nl", "pt", "pt-BR", "sv", "ru", "pl", "uk", "cs", "tr", "ja", "ko", "ar", "hi",
+        "id", "vi",
+    ];
 }
 
 /// A language-specific view of a catalogue entry. Only **text** is swapped:
@@ -1011,13 +1047,25 @@ fn growth_form(key: &str) -> Option<GrowthForm> {
     })
 }
 
+/// Species-specific care prose for the four fully translated tier-2
+/// languages. Missing rows fall back to the shared growth-form text.
+fn species_text(key: &str, language: Language) -> Option<(&'static str, &'static str)> {
+    match language {
+        Language::Fr => species_fr::find(key),
+        Language::Es => species_es::find(key),
+        Language::Zh => species_zh::find(key),
+        Language::Tl => species_tl::find(key),
+        _ => None,
+    }
+}
+
 /// Resolve the presentation text for a species.
 ///
 /// - `De`: researched German source.
-/// - `En`: full per-species English prose from `en.rs`.
-/// - `Fr`/`Es`/`Zh`/`Tl`: localized names plus translated growth-form care
-///   prose for all 100 species (`tier2.rs`). Species-specific prose remains
-///   a DE/EN feature — documented as a quality tier, not a silent gap.
+/// - `En` (+ `UiOnly`): full per-species English prose from `en.rs`.
+/// - `Fr`/`Es`/`Zh`/`Tl`: localized names, species-specific prose for the
+///   25 researched + 12 special species (`species_*.rs`) and translated
+///   growth-form prose for the remaining entries (`tier2.rs`).
 ///
 /// A missing row always falls back to German rather than to empty strings.
 pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCare<'static> {
@@ -1031,7 +1079,7 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
     };
     match language {
         Language::De => german,
-        Language::En => {
+        Language::En | Language::UiOnly(_) => {
             let entry = match en::find(care.key) {
                 Some(entry) => entry,
                 None => return german,
@@ -1054,10 +1102,12 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
         }
         Language::Fr | Language::Es | Language::Zh | Language::Tl => {
             let display_name = tier2::name(care.key, language).unwrap_or(care.botanical_name);
-            let (notes, signs) = growth_form(care.key)
+            let (form_notes, form_signs) = growth_form(care.key)
                 .map(|form| tier2::form_text(form, language))
                 .filter(|(notes, signs)| !notes.is_empty() && !signs.is_empty())
                 .unwrap_or((care.care_notes, care.health_signs));
+            let (species_notes, species_signs) =
+                species_text(care.key, language).unwrap_or(("", ""));
             LocalizedCare {
                 key: care.key,
                 display_name,
@@ -1067,8 +1117,16 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
                 aliases: en::find(care.key)
                     .map(|entry| entry.aliases)
                     .unwrap_or(care.aliases),
-                care_notes: notes,
-                health_signs: signs,
+                care_notes: if species_notes.is_empty() {
+                    form_notes
+                } else {
+                    species_notes
+                },
+                health_signs: if species_signs.is_empty() {
+                    form_signs
+                } else {
+                    species_signs
+                },
             }
         }
     }
@@ -1413,6 +1471,7 @@ mod tests {
     fn language_codes_are_parsed_and_unknowns_fall_back() {
         assert_eq!(Language::default(), Language::De);
         assert_eq!(Language::SUPPORTED.len(), 6);
+        assert_eq!(Language::UI_ONLY.len(), 16);
         for (code, expected) in [
             ("de", Language::De),
             ("de-DE", Language::De),
@@ -1433,8 +1492,12 @@ mod tests {
             ("tl-PH", Language::Tl),
             ("fil", Language::Tl),
             ("fil-PH", Language::Tl),
-            ("it", Language::De),
-            ("pt", Language::De),
+            ("it", Language::UiOnly("it")),
+            ("pt", Language::UiOnly("pt")),
+            ("pt-BR", Language::UiOnly("pt-BR")),
+            ("ru", Language::UiOnly("ru")),
+            ("ja", Language::UiOnly("ja")),
+            ("el", Language::De),
             ("", Language::De),
         ] {
             assert_eq!(Language::from_code(code), expected, "code: {code}");
@@ -1448,6 +1511,12 @@ mod tests {
             Language::Tl,
         ] {
             assert_eq!(Language::from_code(language.code()), language);
+        }
+        for code in Language::UI_ONLY {
+            assert!(
+                matches!(Language::from_code(code), Language::UiOnly(_)),
+                "code: {code}"
+            );
         }
     }
 
@@ -1572,9 +1641,11 @@ mod tests {
                     .any(|care| care.key == "sansevieria"),
                 "English term must still work for {language:?}"
             );
+            let (notes, _) = species_text("monstera", language).unwrap();
             assert_eq!(
                 localized(find("monstera").unwrap(), language).care_notes,
-                tier2::form_text(growth_form("monstera").unwrap(), language).0
+                notes,
+                "{language:?} must use species-specific prose"
             );
         }
         assert!(suggest_in("Kalamansi", Language::Tl)
@@ -1589,5 +1660,84 @@ mod tests {
         assert!(suggest_in("Albahaca", Language::Es)
             .iter()
             .any(|care| care.key == "basilikum"));
+    }
+
+    #[test]
+    fn tier2_species_prose_covers_all_researched_entries() {
+        const RESEARCHED: &[&str] = &[
+            "monstera",
+            "sansevieria",
+            "ficus",
+            "pothos",
+            "spider-plant",
+            "cactus",
+            "peace-lily",
+            "aloe",
+            "calathea",
+            "maranta",
+            "fiddle-leaf-fig",
+            "dragon-tree",
+            "zz-plant",
+            "pilea",
+            "jade-plant",
+            "holiday-cactus",
+            "orchid",
+            "boston-fern",
+            "weeping-fig",
+            "hoya",
+            "african-violet",
+            "cast-iron-plant",
+            "tradescantia",
+            "syngonium",
+            "parlor-palm",
+        ];
+        const SPECIAL: &[&str] = &[
+            "echeveria",
+            "lithops",
+            "sternwurz",
+            "venus-flytrap",
+            "calamondin",
+            "basilikum",
+            "minze",
+            "speisezwiebel",
+            "begonia",
+            "weihnachtsstern",
+            "bergaster",
+            "dieffenbachie",
+        ];
+        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 37);
+        for language in [Language::Fr, Language::Es, Language::Zh, Language::Tl] {
+            for key in RESEARCHED.iter().chain(SPECIAL.iter()) {
+                let (notes, _) = species_text(key, language)
+                    .unwrap_or_else(|| panic!("{language:?} {key}: no species text"));
+                assert!(!notes.is_empty(), "{language:?} {key}");
+                assert!(
+                    !notes.contains("Umtopfen"),
+                    "{language:?} {key}: German leaked"
+                );
+            }
+            // The 25 researched + venus-flytrap also have own health signs.
+            for key in RESEARCHED.iter().chain(std::iter::once(&"venus-flytrap")) {
+                let (_, signs) = species_text(key, language).unwrap();
+                assert!(!signs.is_empty(), "{language:?} {key}: missing signs");
+            }
+        }
+    }
+
+    #[test]
+    fn ui_only_languages_use_the_english_catalogue() {
+        for code in Language::UI_ONLY {
+            let language = Language::from_code(code);
+            assert!(matches!(language, Language::UiOnly(_)), "code: {code}");
+            let care = find("sansevieria").unwrap();
+            let english = localized(care, Language::En);
+            let ui = localized(care, language);
+            assert_eq!(ui.display_name, english.display_name, "code: {code}");
+            assert_eq!(ui.care_notes, english.care_notes, "code: {code}");
+            assert_eq!(ui.health_signs, english.health_signs, "code: {code}");
+            assert_eq!(ui.key, care.key);
+            assert_eq!(ui.botanical_name, care.botanical_name);
+        }
+        assert_eq!(suggest_in("", Language::UiOnly("it")).len(), 100);
     }
 }

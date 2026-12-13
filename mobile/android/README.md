@@ -14,9 +14,10 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `app/build.gradle.kts` | `compileSdk 35`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` |
 | `app/src/main/res/values/strings.xml` | Alle 46 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
-| `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog |
+| `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
-| `app/src/main/res/xml/locales_config.xml` | App-Sprachen-Auswahl ab Android 13 (`android:localeConfig`) |
+| `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
+| `app/src/main/res/xml/locales_config.xml` | 23 Locale-Tags für die App-Sprachen-Auswahl ab Android 13 (`android:localeConfig`) |
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, Notification-Permission, Deep-Link-Handling |
 | `PlantListScreen.kt` | Pflanzenliste mit „Gießen"/„Düngen", lokalem Sync, „Verbinden", „+ Pflanze" |
@@ -111,5 +112,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Katalog auf 100 Arten erweitert | ✅ |
 | 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
-| Mehrsprachig DE/EN/FR/ES/ZH/TL (UI-Ressourcen, `localeConfig`, `configureLanguage`) | ✅ |
-| Artspezifische Pflegetexte in FR/ES/ZH/TL, weitere Arten / Sprachen | ⏳ offen |
+| Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |
+| Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

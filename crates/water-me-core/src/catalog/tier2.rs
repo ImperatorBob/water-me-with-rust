@@ -383,7 +383,7 @@ pub(super) fn name(key: &str, language: Language) -> Option<&'static str> {
         Language::Es => Some(row.2),
         Language::Zh => Some(row.3),
         Language::Tl => Some(row.4),
-        Language::De | Language::En => None,
+        Language::De | Language::En | Language::UiOnly(_) => None,
     }
 }
 
@@ -520,8 +520,9 @@ pub(super) fn form_text(form: GrowthForm, language: Language) -> (&'static str, 
         Language::Es => ES_FORMS,
         Language::Zh => ZH_FORMS,
         Language::Tl => TL_FORMS,
-        // Tier-2 only; De/En are handled before this call in `localized()`.
-        Language::De | Language::En => return ("", ""),
+        // Tier-2 only; De/En/UiOnly are handled before this call in
+        // `localized()`.
+        Language::De | Language::En | Language::UiOnly(_) => return ("", ""),
     };
     table[form.index()]
 }

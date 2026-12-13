@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`) für 6 Sprachen | — |
+| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
@@ -166,45 +166,55 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 
 ## Mehrsprachigkeit
 
-**Sechs Sprachen**: `de` (Default/kanonisch), `en`, `fr`, `es`, `zh`
-(vereinfacht) und `tl`/`fil`. `Language::from_code` streift Region/Skript
-(`zh-Hans`, `fr-CA`, `fil-PH` …) und bildet unbekannte Codes auf `de` ab.
+**23 Locale-Tags in zwei Stufen**: 6 volle Sprachen (`de` Default/kanonisch,
+`en`, `fr`, `es`, `zh` vereinfacht, `tl`/`fil`) und 16 **UI-only**-Sprachen
+(`it`, `nl`, `pt`, `pt-BR`, `sv`, `ru`, `pl`, `uk`, `cs`, `tr`, `ja`, `ko`,
+`ar`, `hi`, `id`, `vi`). `Language::from_code` streift Region/Skript
+(`zh-Hans`, `fr-CA`, `fil-PH` …), hält `pt-BR` als eigenen Tag und bildet
+unbekannte Codes auf `de` ab. `Language::UiOnly(tag)` hat übersetzte
+Android-UI, aber **englischen Katalog** (`localized()` zweigt auf die
+EN-Texte ab) — eine bewusst gemischtsprachige, dokumentierte Stufe.
+
 `localized()` tauscht ausschließlich **Textfelder** — Artname, Aliase,
 `care_notes`, `health_signs`. Alle Zahlenwerte (Intervalle, Mengen,
 Saisonfaktoren, Wasserqualität, Licht), das JSON-Schema und das DB-Schema
 bleiben unverändert; die CLI bleibt deutsch.
 
-Zwei dokumentierte Qualitätsstufen (siehe `docs/PLANT_CARE_RESEARCH.md`):
+Übersetzungsschichten (siehe `docs/PLANT_CARE_RESEARCH.md`):
 
 - **`catalog/en.rs`** — vollständige artspezifische EN-Texte für alle
   100 Arten; die 75 abgeleiteten nutzen zusätzlich `en::form_text`.
-- **`catalog/tier2.rs`** — FR/ES/ZH/TL: je 100 lokalisierte Artnamen in
-  einer Tabelle und vier `*_FORMS`-Blöcke mit je 14 übersetzten
-  Wachstumsform-Texten. `catalog/forms.rs` + `growth_form()` ordnen jedem der
-  100 Keys eine Wachstumsform zu, damit **jede Art in jeder Sprache** lokale
-  Pflegetexte hat. Fehlt ein etablierter Name, wird der botanische Name
-  verwendet (statt einen zu erfinden). Artspezifische Feinheiten bleiben
-  DE/EN vorbehalten.
+- **`catalog/tier2.rs`** — FR/ES/ZH/TL: je 100 lokalisierte Artnamen und
+  vier `*_FORMS`-Blöcke mit je 14 übersetzten Wachstumsform-Texten.
+  **`catalog/species_{fr,es,zh,tl}.rs`** ergänzt artspezifische
+  Pflegehinweise und Symptome für die 25 recherchierten + 12 Sonderarten;
+  `catalog/forms.rs` + `growth_form()` geben allen übrigen Keys lokale
+  Wachstumsform-Texte. Fehlt ein etablierter Name, wird der botanische Name
+  verwendet (statt einen zu erfinden).
 
 `WaterMeApp` hält die Sprache in einem eigenen `Mutex` (Default `de`).
 `configureLanguage(code)` ist ein reiner Setter ohne DB-I/O und wird von
-`MainActivity` synchron vor dem ersten Composable-Aufruf gesetzt. Danach sind
-`speciesCatalog`, `speciesSuggest`, `plantAdd`-Autofill und die
-`one_plant`-Fehlermeldungen (alle sechs Sprachen) lokalisiert; `suggest_in`
+`MainActivity` synchron vor dem ersten Composable-Aufruf gesetzt; er meldet
+`language`, `catalogue_language`, `supported` (6) und `ui_only` (16) zurück.
+Danach sind `speciesCatalog`, `speciesSuggest`, `plantAdd`-Autofill und die
+`one_plant`-Fehlermeldungen lokalisiert (UI-only: englisch); `suggest_in`
 akzeptiert in jeder Fremdsprache auch deutsche und englische Suchbegriffe.
 Autofill-Texte werden beim Anlegen als überschreibbare Nutzerdaten in die
 Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nicht.
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
-`values-{en,fr,es,zh,tl}/` und `values-b+fil/` (3-Buchstaben-Code benötigt
-die `b+`-Syntax) enthalten alle 46 UI-Texte. `res/xml/locales_config.xml` +
-`android:localeConfig` aktivieren die App-Sprachen-Auswahl ab Android 13.
-Sprachneutrale Enum-Keys (`season`, `water_quality`, `light`) aus dem
-FFI-JSON werden erst in `AddPlantDialog.kt` über `R.string.*` übersetzt.
+`values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 46 UI-Texte.
+`res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
+App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys (`season`,
+`water_quality`, `light`) aus dem FFI-JSON werden erst in
+`AddPlantDialog.kt` über `R.string.*` übersetzt.
 
-Eine weitere Sprache = ein `Language`-Variant, eine Spalte in `tier2::NAMES`,
-ein `*_FORMS`-Block, ein `values-xx/` und ein Eintrag in `locales_config.xml`
-— keine Änderung an Pflegedaten.
+Eine weitere **volle** Sprache = ein `Language`-Variant, eine Spalte in
+`tier2::NAMES`, ein `*_FORMS`-Block, eine `species_xx.rs`, ein `values-xx/`
+und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
+`values-xx/`, einen `Language::UI_ONLY`-Eintrag und `locales_config` — keine
+Änderung an Pflegedaten.
 
 ## Offene Punkte (Roadmap)
 
@@ -227,9 +237,9 @@ ein `*_FORMS`-Block, ein `values-xx/` und ein Eintrag in `locales_config.xml`
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
-- [x] Mehrsprachigkeit DE/EN/FR/ES/ZH/TL (Android-Ressourcen,
-      `configureLanguage`, reine Übersetzungsschichten ohne neue Pflegewerte)
-- [ ] Artspezifische Pflegetexte für FR/ES/ZH/TL nachziehen (Stufe C nutzt
-      derzeit Wachstumsform-Texte), weitere Sprachen, Topfgröße/Substrat,
-      weitere Arten (Philodendron, Alocasia …)
+- [x] Mehrsprachigkeit: 6 volle Sprachen (inkl. artspezifischer Pflegetexte)
+      + 16 UI-only-Sprachen, `configureLanguage`, reine Übersetzungsschichten
+      ohne neue Pflegewerte
+- [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
+      Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)
