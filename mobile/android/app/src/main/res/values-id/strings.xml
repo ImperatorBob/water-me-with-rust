@@ -98,4 +98,8 @@
     <string name="backup_import_ok">Diimpor: %1$d baru, %2$d diperbarui, %3$d peristiwa.</string>
     <string name="backup_import_failed">Impor gagal: %1$s</string>
     <string name="backup_import_conflicts">%1$d konflik dilaporkan.</string>
+    <string name="action_snooze">Siram nanti</string>
+    <string name="snooze_title">Tunda penyiraman</string>
+    <string name="snooze_hint">Apakah tanah %1$s masih lebih basah dari perkiraan? Berapa hari ingin ditunda?</string>
+    <string name="snooze_done">Tanggal ditunda.</string>
 </resources>

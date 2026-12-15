@@ -108,4 +108,8 @@
     <string name="backup_import_ok">Geïmporteerd: %1$d nieuw, %2$d bijgewerkt, %3$d gebeurtenissen.</string>
     <string name="backup_import_failed">Import mislukt: %1$s</string>
     <string name="backup_import_conflicts">%1$d conflicten gemeld.</string>
+    <string name="action_snooze">Later water geven</string>
+    <string name="snooze_title">Water geven uitstellen</string>
+    <string name="snooze_hint">Is de grond van %1$s nog natter dan gedacht? Hoeveel dagen mag de datum opschuiven?</string>
+    <string name="snooze_done">Datum uitgesteld.</string>
 </resources>

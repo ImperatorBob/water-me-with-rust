@@ -178,6 +178,10 @@ pub struct Plant {
     pub care_notes: String,
     #[serde(default)]
     pub water_quality: crate::catalog::WaterQuality,
+    /// Explizites Verschieben ("Snooze"): die nächste Fälligkeit liegt nicht
+    /// vor diesem Datum, ohne als Gießen zu zählen. Wird beim Gießen gelöscht.
+    #[serde(default)]
+    pub snoozed_until: Option<NaiveDate>,
     pub archived: bool,
     pub created_at: DateTime<Utc>,
     /// Last logical modification; used for last-write-wins conflict resolution.
@@ -204,6 +208,7 @@ impl Plant {
             fertilizer_interval_days: None,
             care_notes: String::new(),
             water_quality: crate::catalog::WaterQuality::default(),
+            snoozed_until: None,
             archived: false,
             created_at: now,
             updated_at: now,
@@ -213,6 +218,25 @@ impl Plant {
     /// Call after any field change so sync can detect the edit.
     pub fn touch(&mut self) {
         self.updated_at = Utc::now();
+    }
+
+    /// Next watering date: last watering plus the effective (climate-adjusted)
+    /// interval, but never earlier than an explicit snooze. Plants without any
+    /// watering are due immediately. `snoozed_until` only moves the date into
+    /// the future — it is not a watering, so `last_watered` stays untouched.
+    pub fn due_at(
+        &self,
+        last_watered: Option<DateTime<Utc>>,
+        effective_days: u32,
+        now: DateTime<Utc>,
+    ) -> DateTime<Utc> {
+        let base = last_watered
+            .map(|t| t + Duration::days(i64::from(effective_days)))
+            .unwrap_or(now);
+        match self.snoozed_until {
+            Some(date) => base.max(date.and_time(chrono::NaiveTime::MIN).and_utc()),
+            None => base,
+        }
     }
 }
 

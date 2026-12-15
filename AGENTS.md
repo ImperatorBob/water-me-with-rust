@@ -90,7 +90,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**99 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**103 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
@@ -136,6 +136,14 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `Store::FERTILIZER_LEAD_DAYS` = 3 Tage vor Fälligkeit oder überfällig); der
   `Düngen`-Zähler der Kopfzeile zählt genau diese Pflanzen. Frühes Düngen
   über den Bearbeiten-Dialog nachtragen.
+- Snooze („Später gießen"): `plant_snooze(needle, tage)` verschiebt die
+  Fälligkeit um **1–10** Tage (`Store::SNOOZE_MIN_DAYS`/`SNOOZE_MAX_DAYS`),
+  **ohne** Gieß-Event — `Plant.snoozed_until` ist ein Datum, `due_at` ist
+  `max(letztes Gießen + Intervall, snoozed_until)`, `days_overdue` zählt ab
+  dem verschobenen Datum. Echtes Gießen (`water`, `plant_record_watering_at`)
+  ruft `Store::clear_snooze` auf und startet den Zyklus neu. `refresh_schedules`
+  lässt `snoozed_until` unangetastet. In der Liste erscheint der Button nur bei
+  Fälligkeit (ID in `dueIds`), `plant_schedule` liefert `snoozed_until` mit.
 - Kopfzeile `title_due` ist immer `"<action_water>: %1$d\n<action_fertilize>: %2$d"`
   (zwei Zeilen, Label zuerst, kein „Water Me"). Bei neuen Sprachen aus den
   vorhandenen `action_water`/`action_fertilize`-Werten bilden. Gieß-Button

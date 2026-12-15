@@ -98,4 +98,8 @@
     <string name="backup_import_ok">Zaimportowano: %1$d nowych, %2$d zaktualizowanych, %3$d zdarzeń.</string>
     <string name="backup_import_failed">Import nie powiódł się: %1$s</string>
     <string name="backup_import_conflicts">Zgłoszono %1$d konfliktów.</string>
+    <string name="action_snooze">Podlej później</string>
+    <string name="snooze_title">Przełóż podlewanie</string>
+    <string name="snooze_hint">Ziemia w %1$s jest jeszcze wilgotniejsza niż myślałeś? O ile dni przesunąć termin?</string>
+    <string name="snooze_done">Termin przesunięty.</string>
 </resources>

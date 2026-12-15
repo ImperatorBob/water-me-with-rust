@@ -781,6 +781,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_show(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_snooze(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_update(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules(
@@ -875,6 +877,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_seed_fertilization(`ptr`: Long,`needle`: RustBuffer.ByValue,`date`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_show(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_snooze(`ptr`: Long,`needle`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_update(`ptr`: Long,`needle`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1091,6 +1095,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_show() and 0xFFFF) != 36189) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_snooze() and 0xFFFF) != 40461) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_update() and 0xFFFF) != 29554) {
@@ -1593,6 +1600,13 @@ public interface WaterMeAppInterface {
     fun `plantSeedFertilization`(`needle`: kotlin.String, `date`: kotlin.String): kotlin.String
     
     fun `plantShow`(`needle`: kotlin.String): kotlin.String
+    
+    /**
+     * Postpone the next watering by 1-10 days ("the soil is still wet").
+     * Records no watering: `last_watered_at` stays untouched, only the due
+     * date moves. `plant_schedule` reports the new dates immediately.
+     */
+    fun `plantSnooze`(`needle`: kotlin.String, `days`: kotlin.UInt): kotlin.String
     
     /**
      * Edit an existing plant. Only supplied fields change: `None` keeps the
@@ -2140,6 +2154,27 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Postpone the next watering by 1-10 days ("the soil is still wet").
+     * Records no watering: `last_watered_at` stays untouched, only the due
+     * date moves. `plant_schedule` reports the new dates immediately.
+     */
+    @Throws(WaterMeException::class)override fun `plantSnooze`(`needle`: kotlin.String, `days`: kotlin.UInt): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_snooze(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterUInt.lower(`days`),_status)
 }
     }
     )

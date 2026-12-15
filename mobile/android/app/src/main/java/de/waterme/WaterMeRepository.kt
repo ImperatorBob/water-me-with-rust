@@ -129,6 +129,13 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun fertilize(name: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.fertilize(name, null)) }
 
+    /**
+     * Postpone the next watering by 1-10 days without watering ("the soil is
+     * still wet"). The Rust side rejects values outside that window.
+     */
+    suspend fun snooze(needle: String, days: Int): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantSnooze(needle, days.toUInt())) }
+
     suspend fun backupExport(): String =
         withContext(Dispatchers.IO) { app.backupExport() }
 

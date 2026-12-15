@@ -404,8 +404,8 @@ impl Store {
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             let last = self.last_watered(plant.id)?;
-            let days = i64::from(climate.effective_days(&plant.schedule, now.month()));
-            let due_at = last.map(|t| t + Duration::days(days)).unwrap_or(now);
+            let days = climate.effective_days(&plant.schedule, now.month());
+            let due_at = plant.due_at(last, days, now);
             if due_at <= now {
                 out.push(DuePlant {
                     days_overdue: (now - due_at).num_days().max(0),
@@ -417,6 +417,41 @@ impl Store {
         }
         out.sort_by_key(|d| d.due_at);
         Ok(out)
+    }
+
+    /// Snooze window: the UI offers "postpone watering" by 1 to 10 days.
+    pub const SNOOZE_MIN_DAYS: u32 = 1;
+    pub const SNOOZE_MAX_DAYS: u32 = 10;
+
+    /// Postpone the next watering by `days` (clamped to
+    /// [`SNOOZE_MIN_DAYS`](Self::SNOOZE_MIN_DAYS)..=[`SNOOZE_MAX_DAYS`](Self::SNOOZE_MAX_DAYS))
+    /// without recording a watering: the soil is still wet, so the cycle must
+    /// not start over. The plant is due again after that many days; watering
+    /// clears the snooze.
+    pub fn snooze(&self, plant_id: PlantId, days: u32, now: DateTime<Utc>) -> Result<Plant> {
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let days = days.clamp(Self::SNOOZE_MIN_DAYS, Self::SNOOZE_MAX_DAYS) as i64;
+        plant.snoozed_until = Some(now.date_naive() + Duration::days(days));
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Drop an explicit snooze, e.g. after the plant was actually watered.
+    pub fn clear_snooze(&self, plant_id: PlantId) -> Result<Option<Plant>> {
+        let mut plant = match self.plant(plant_id)? {
+            Some(plant) => plant,
+            None => return Ok(None),
+        };
+        if plant.snoozed_until.is_none() {
+            return Ok(Some(plant));
+        }
+        plant.snoozed_until = None;
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(Some(plant))
     }
 
     // --- Species catalogue -----------------------------------------------
@@ -571,6 +606,59 @@ mod tests {
             .unwrap()
             .is_empty());
         assert_eq!(store.due(Utc::now() + Duration::days(8)).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn snooze_moves_the_due_date_without_counting_as_watering() {
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Monstera", 7);
+        p.schedule.base_interval_days = Some(7);
+        store.upsert_plant(&p).unwrap();
+        let now = Utc::now();
+        assert_eq!(store.due(now).unwrap().len(), 1, "never watered = due now");
+
+        let snoozed = store.snooze(p.id, 3, now).unwrap();
+        assert_eq!(
+            snoozed.snoozed_until,
+            Some(now.date_naive() + Duration::days(3))
+        );
+        assert!(
+            store.due(now).unwrap().is_empty(),
+            "a snoozed plant is no longer due"
+        );
+        assert!(store.due(now + Duration::days(2)).unwrap().is_empty());
+        assert_eq!(
+            store.due(now + Duration::days(3)).unwrap().len(),
+            1,
+            "the plant is due again after the snooze"
+        );
+        assert!(
+            store.last_watered(p.id).unwrap().is_none(),
+            "snoozing must not record a watering"
+        );
+
+        // A real watering clears the snooze and starts the cycle over.
+        store.add_event(&WateringEvent::new(p.id, 300)).unwrap();
+        store.clear_snooze(p.id).unwrap();
+        assert!(store
+            .plant(p.id)
+            .unwrap()
+            .expect("plant exists")
+            .snoozed_until
+            .is_none());
+        assert!(store.due(now).unwrap().is_empty());
+
+        // The store keeps the documented 1-10 day window.
+        let clamped = store.snooze(p.id, 99, now).unwrap();
+        assert_eq!(
+            clamped.snoozed_until,
+            Some(now.date_naive() + Duration::days(10))
+        );
+        let at_least_one = store.snooze(p.id, 0, now).unwrap();
+        assert_eq!(
+            at_least_one.snoozed_until,
+            Some(now.date_naive() + Duration::days(1))
+        );
     }
 
     #[test]

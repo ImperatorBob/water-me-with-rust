@@ -220,6 +220,15 @@ aus), und die Sortierung ist ein reiner **Pfeil** (`↕` / `↑` / `↓`) mit
 aufklappbarer Optionsliste — ein zweites Antippen derselben Option kehrt die
 Reihenfolge um.
 
+Fällige Pflanzen zeigen neben „Gießen" einen **Snooze-Button** (`⏰`), weil die
+Erde manchmal noch feuchter ist als gedacht: er verschiebt die Fälligkeit um
+**1–10 Tage** (`Store::SNOOZE_MIN_DAYS`/`SNOOZE_MAX_DAYS`, `plant_snooze`).
+Das ist ausdrücklich **kein** Gießen — es entsteht kein `WateringEvent`,
+`last_watered_at` bleibt unverändert, und `due_at` ist der spätere der beiden
+Termine (Gießintervall vs. `Plant.snoozed_until`). Echtes Gießen löscht den
+Snooze und startet den Zyklus normal neu; `refresh_schedules` lässt ihn
+unangetastet, damit ein Monats-/Landeswechsel die Verschiebung nicht aufhebt.
+
 Der **Düngen**-Button erscheint nur, wenn ein `fertilizer_interval_days`
 hinterlegt ist **und** die nächste Düngung höchstens
 `Store::FERTILIZER_LEAD_DAYS` (3 Tage) entfernt bzw. bereits überfällig ist —

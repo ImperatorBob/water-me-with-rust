@@ -29,6 +29,13 @@ enum Command {
     Plant(PlantCmd),
     /// Gießvorgang erfassen
     Water(WaterArgs),
+    /// Fälligkeit verschieben (Erde noch feuchter als gedacht), 1-10 Tage
+    Snooze {
+        /// Name oder UUID der Pflanze
+        plant: String,
+        /// Tage, um die die Fälligkeit nach hinten rückt (1-10)
+        days: u32,
+    },
     /// Fällige Pflanzen anzeigen
     Due {
         #[arg(long)]
@@ -330,7 +337,28 @@ fn main() -> Result<()> {
             event.fertilized = a.fertilized;
             event.notes = a.notes.clone();
             store.add_event(&event)?;
+            store.clear_snooze(plant.id)?;
             println!("✓ {} gegossen: {} ml", plant.name, event.amount_ml);
+        }
+
+        Command::Snooze { plant, days } => {
+            if !(Store::SNOOZE_MIN_DAYS..=Store::SNOOZE_MAX_DAYS).contains(&days) {
+                anyhow::bail!(
+                    "Tage müssen zwischen {} und {} liegen",
+                    Store::SNOOZE_MIN_DAYS,
+                    Store::SNOOZE_MAX_DAYS
+                );
+            }
+            let found = one_plant(&store, &plant)?;
+            let snoozed = store.snooze(found.id, days, Utc::now())?;
+            let until = snoozed
+                .snoozed_until
+                .map(|d| d.format("%Y-%m-%d").to_string())
+                .unwrap_or_else(|| "?".to_string());
+            println!(
+                "{}: Fälligkeit um {days} Tag(e) verschoben, nächste Kontrolle {until}",
+                snoozed.name
+            );
         }
 
         Command::Due { json } => {

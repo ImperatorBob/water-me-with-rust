@@ -108,4 +108,8 @@
     <string name="backup_import_ok">Importé : %1$d nouveaux, %2$d mis à jour, %3$d événements.</string>
     <string name="backup_import_failed">Échec de l’import : %1$s</string>
     <string name="backup_import_conflicts">%1$d conflits signalés.</string>
+    <string name="action_snooze">Arroser plus tard</string>
+    <string name="snooze_title">Reporter l’arrosage</string>
+    <string name="snooze_hint">La terre de %1$s est encore plus humide que prévu ? De combien de jours faut-il reporter l’échéance ?</string>
+    <string name="snooze_done">Échéance reportée.</string>
 </resources>

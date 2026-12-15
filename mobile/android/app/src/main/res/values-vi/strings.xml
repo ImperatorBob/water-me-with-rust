@@ -98,4 +98,8 @@
     <string name="backup_import_ok">Đã nhập: %1$d mới, %2$d cập nhật, %3$d sự kiện.</string>
     <string name="backup_import_failed">Nhập thất bại: %1$s</string>
     <string name="backup_import_conflicts">Đã báo cáo %1$d xung đột.</string>
+    <string name="action_snooze">Tưới sau</string>
+    <string name="snooze_title">Hoãn tưới</string>
+    <string name="snooze_hint">Đất của %1$s vẫn còn ẩm hơn bạn nghĩ? Hoãn bao nhiêu ngày?</string>
+    <string name="snooze_done">Đã hoãn ngày tưới.</string>
 </resources>

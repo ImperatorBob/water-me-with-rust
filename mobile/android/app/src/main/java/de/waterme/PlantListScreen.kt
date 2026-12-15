@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +46,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -73,6 +76,7 @@ fun PlantListScreen(
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAdd by remember { mutableStateOf(false) }
     var selectedPlant by remember { mutableStateOf<JSONObject?>(null) }
+    var snoozeTarget by remember { mutableStateOf<JSONObject?>(null) }
     var sortMode by remember { mutableStateOf(SortMode.Default) }
     // Tapping the already selected sort option a second time flips the order.
     var sortReversed by remember { mutableStateOf(false) }
@@ -113,6 +117,7 @@ fun PlantListScreen(
     val filterAll = stringResource(R.string.filter_all)
     val filterDue = stringResource(R.string.filter_due)
     val searchPlants = stringResource(R.string.search_plants)
+    val snoozeLabel = stringResource(R.string.action_snooze)
     val sortDefault = stringResource(R.string.sort_default)
     val sortDue = stringResource(R.string.sort_due)
     val sortIntervalShort = stringResource(R.string.sort_interval_short)
@@ -400,6 +405,8 @@ fun PlantListScreen(
                 items(displayPlants, key = { it.getString("id") }) { plant ->
                     val plantSchedule = plant.optJSONObject("schedule")
                     val overdue = isOverdue(plant)
+                    // Same set as the header counter: due today or overdue.
+                    val plantDue = plant.getString("id") in dueIds
                     val container = if (overdue) {
                         MaterialTheme.colorScheme.errorContainer
                     } else {
@@ -461,24 +468,45 @@ fun PlantListScreen(
                             },
                             trailingContent = {
                                 Column {
-                                    Button(
-                                        onClick = {
-                                            scope.launch {
-                                                try {
-                                                    repo.water(plant.getString("name"))
-                                                    reload()
-                                                } catch (e: Exception) {
-                                                    message = context.getString(
-                                                        R.string.error_generic, e.message ?: ""
-                                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Button(
+                                            onClick = {
+                                                scope.launch {
+                                                    try {
+                                                        repo.water(plant.getString("name"))
+                                                        reload()
+                                                    } catch (e: Exception) {
+                                                        message = context.getString(
+                                                            R.string.error_generic, e.message ?: ""
+                                                        )
+                                                    }
                                                 }
-                                            }
-                                        },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = WaterBlue,
-                                            contentColor = Color.White,
-                                        ),
-                                    ) { Text(stringResource(R.string.action_water)) }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = WaterBlue,
+                                                contentColor = Color.White,
+                                            ),
+                                        ) { Text(stringResource(R.string.action_water)) }
+                                        // Only due plants can be postponed: the
+                                        // soil is still wet, so the cycle simply
+                                        // waits a few days instead of restarting.
+                                        if (plantDue) {
+                                            Spacer(Modifier.width(4.dp))
+                                            Button(
+                                                onClick = { snoozeTarget = plant },
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = SnoozeGrey,
+                                                    contentColor = Color.White,
+                                                ),
+                                                contentPadding = PaddingValues(
+                                                    horizontal = 10.dp, vertical = 8.dp
+                                                ),
+                                                modifier = Modifier.semantics {
+                                                    contentDescription = snoozeLabel
+                                                },
+                                            ) { Text("⏰") }
+                                        }
+                                    }
                                     // Fertilizing is rare: offer the action only
                                     // within the 3-day window before its due date
                                     // (or when overdue). Early fertilization is
@@ -537,6 +565,26 @@ fun PlantListScreen(
             onSaved = {
                 selectedPlant = null
                 scope.launch { reload() }
+            },
+        )
+    }
+
+    snoozeTarget?.let { plant ->
+        SnoozeDialog(
+            plantName = plant.optString("name"),
+            onDismiss = { snoozeTarget = null },
+            onPick = { days ->
+                snoozeTarget = null
+                scope.launch {
+                    try {
+                        // Use the id: names can be ambiguous.
+                        repo.snooze(plant.getString("id"), days)
+                        message = context.getString(R.string.snooze_done)
+                        reload()
+                    } catch (e: Exception) {
+                        message = context.getString(R.string.error_generic, e.message ?: "")
+                    }
+                }
             },
         )
     }

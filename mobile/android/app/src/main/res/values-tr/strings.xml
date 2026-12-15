@@ -98,4 +98,8 @@
     <string name="backup_import_ok">İçe aktarıldı: %1$d yeni, %2$d güncellendi, %3$d olay.</string>
     <string name="backup_import_failed">İçe aktarma başarısız: %1$s</string>
     <string name="backup_import_conflicts">%1$d çakışma bildirildi.</string>
+    <string name="action_snooze">Sonra sula</string>
+    <string name="snooze_title">Sulamayı ertele</string>
+    <string name="snooze_hint">%1$s toprağı beklediğinizden hâlâ nemli mi? Tarihi kaç gün ertelemek istersiniz?</string>
+    <string name="snooze_done">Tarih ertelendi.</string>
 </resources>

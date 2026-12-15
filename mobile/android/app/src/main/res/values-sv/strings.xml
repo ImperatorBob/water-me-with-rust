@@ -107,4 +107,8 @@
     <string name="backup_import_ok">Importerat: %1$d nya, %2$d uppdaterade, %3$d händelser.</string>
     <string name="backup_import_failed">Import misslyckades: %1$s</string>
     <string name="backup_import_conflicts">%1$d konflikter rapporterade.</string>
+    <string name="action_snooze">Vattna senare</string>
+    <string name="snooze_title">Skjut upp vattningen</string>
+    <string name="snooze_hint">Är jorden hos %1$s fortfarande blötare än väntat? Hur många dagar ska datumet skjutas fram?</string>
+    <string name="snooze_done">Datumet framflyttat.</string>
 </resources>

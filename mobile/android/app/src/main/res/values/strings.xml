@@ -111,4 +111,8 @@
     <string name="backup_import_ok">Importiert: %1$d neu, %2$d aktualisiert, %3$d Ereignisse.</string>
     <string name="backup_import_failed">Import fehlgeschlagen: %1$s</string>
     <string name="backup_import_conflicts">%1$d Konflikte gemeldet.</string>
+    <string name="action_snooze">Später gießen</string>
+    <string name="snooze_title">Gießen verschieben</string>
+    <string name="snooze_hint">Die Erde von %1$s ist noch feuchter als gedacht? Um wie viele Tage soll die Fälligkeit nach hinten rücken?</string>
+    <string name="snooze_done">Fälligkeit verschoben.</string>
 </resources>

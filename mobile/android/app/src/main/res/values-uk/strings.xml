@@ -98,4 +98,8 @@
     <string name="backup_import_ok">Імпортовано: %1$d нових, %2$d оновлено, %3$d подій.</string>
     <string name="backup_import_failed">Помилка імпорту: %1$s</string>
     <string name="backup_import_conflicts">Повідомлено про %1$d конфліктів.</string>
+    <string name="action_snooze">Полити пізніше</string>
+    <string name="snooze_title">Відкласти полив</string>
+    <string name="snooze_hint">Земля в %1$s ще вологіша, ніж ви думали? На скільки днів відсунути термін?</string>
+    <string name="snooze_done">Термін відкладено.</string>
 </resources>

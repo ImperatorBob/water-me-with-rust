@@ -98,4 +98,8 @@
     <string name="backup_import_ok">インポートしました: 新規 %1$d、更新 %2$d、イベント %3$d。</string>
     <string name="backup_import_failed">インポートに失敗しました: %1$s</string>
     <string name="backup_import_conflicts">%1$d 件の競合が報告されました。</string>
+    <string name="action_snooze">あとで水やり</string>
+    <string name="snooze_title">水やりを延期</string>
+    <string name="snooze_hint">%1$s の土はまだ思ったより湿っていますか？期日を何日先に延ばしますか？</string>
+    <string name="snooze_done">期日を延期しました。</string>
 </resources>

@@ -107,4 +107,8 @@
     <string name="backup_import_ok">Importado: %1$d novos, %2$d atualizados, %3$d eventos.</string>
     <string name="backup_import_failed">Falha ao importar: %1$s</string>
     <string name="backup_import_conflicts">%1$d conflitos comunicados.</string>
+    <string name="action_snooze">Regar mais tarde</string>
+    <string name="snooze_title">Adiar a rega</string>
+    <string name="snooze_hint">A terra de %1$s ainda está mais húmida do que esperava? Quantos dias deve adiar o prazo?</string>
+    <string name="snooze_done">Prazo adiado.</string>
 </resources>

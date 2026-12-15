@@ -108,4 +108,8 @@
     <string name="backup_import_ok">Na-import: %1$d bago, %2$d na-update, %3$d event.</string>
     <string name="backup_import_failed">Nabigo ang pag-import: %1$s</string>
     <string name="backup_import_conflicts">%1$d conflict ang naitala.</string>
+    <string name="action_snooze">Diligan mamaya</string>
+    <string name="snooze_title">Ipagpaliban ang pagdidilig</string>
+    <string name="snooze_hint">Basang-basa pa ba ang lupa ng %1$s? Ilang araw ipagpaliban ang takdang araw?</string>
+    <string name="snooze_done">Naipagpaliban ang takdang araw.</string>
 </resources>

@@ -110,4 +110,8 @@
     <string name="backup_import_ok">Imported: %1$d new, %2$d updated, %3$d events.</string>
     <string name="backup_import_failed">Import failed: %1$s</string>
     <string name="backup_import_conflicts">%1$d conflicts reported.</string>
+    <string name="action_snooze">Water later</string>
+    <string name="snooze_title">Postpone watering</string>
+    <string name="snooze_hint">Is %1$s still wetter than expected? By how many days should the due date move?</string>
+    <string name="snooze_done">Due date postponed.</string>
 </resources>

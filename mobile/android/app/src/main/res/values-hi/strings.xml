@@ -98,4 +98,8 @@
     <string name="backup_import_ok">आयातित: %1$d नए, %2$d अपडेटेड, %3$d इवेंट।</string>
     <string name="backup_import_failed">आयात विफल: %1$s</string>
     <string name="backup_import_conflicts">%1$d विरोध रिपोर्ट किए गए।</string>
+    <string name="action_snooze">बाद में पानी दें</string>
+    <string name="snooze_title">पानी देना टालें</string>
+    <string name="snooze_hint">क्या %1$s की मिट्टी अभी भी अपेक्षा से गीली है? कितने दिन देरी करें?</string>
+    <string name="snooze_done">तारीख टाल दी गई।</string>
 </resources>

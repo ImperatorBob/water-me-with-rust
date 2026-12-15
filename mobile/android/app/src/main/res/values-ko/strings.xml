@@ -98,4 +98,8 @@
     <string name="backup_import_ok">가져왔습니다: 신규 %1$d, 업데이트 %2$d, 이벤트 %3$d.</string>
     <string name="backup_import_failed">가져오기 실패: %1$s</string>
     <string name="backup_import_conflicts">%1$d개의 충돌이 보고되었습니다.</string>
+    <string name="action_snooze">나중에 물 주기</string>
+    <string name="snooze_title">물 주기 미루기</string>
+    <string name="snooze_hint">%1$s의 흙이 예상보다 아직 촉촉한가요? 며칠 뒤로 미룰까요?</string>
+    <string name="snooze_done">예정일을 미뤘습니다.</string>
 </resources>

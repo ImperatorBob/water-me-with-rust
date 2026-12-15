@@ -108,4 +108,8 @@
     <string name="backup_import_ok">Importate: %1$d nuove, %2$d aggiornate, %3$d eventi.</string>
     <string name="backup_import_failed">Importazione non riuscita: %1$s</string>
     <string name="backup_import_conflicts">%1$d conflitti segnalati.</string>
+    <string name="action_snooze">Annaffia più tardi</string>
+    <string name="snooze_title">Rinvia l’annaffiatura</string>
+    <string name="snooze_hint">Il terriccio di %1$s è ancora più umido del previsto? Di quanti giorni rinviare la scadenza?</string>
+    <string name="snooze_done">Scadenza rinviata.</string>
 </resources>

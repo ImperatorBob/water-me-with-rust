@@ -267,6 +267,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       **aktuelle** Filter ist sichtbar (Tippen klappt die verfügbaren aus),
       die Sortierung ist ein reiner **Pfeil** mit aufklappbarer Optionsliste;
       zweites Antippen derselben Option kehrt die Reihenfolge um
+- [x] Snooze/„Später gießen" für fällige Pflanzen: `Plant.snoozed_until`
+      (1–10 Tage, `Store::snooze`), `due_at = max(Gießintervall, snooze)`,
+      echtes Gießen löscht den Snooze (`Store::clear_snooze`), Button ⏰ nur
+      bei Fälligkeit, Dialog mit Tages-Chips
 - [x] Bestätigung beim Zurück/Abbrechen im Anlegen-Dialog, wenn bereits
       Eingaben vorhanden sind („Verwerfen" löscht auch das Foto)
 - [x] Pflanzenfotos als Kartenhintergrund in der Liste (dunkler Scrim,

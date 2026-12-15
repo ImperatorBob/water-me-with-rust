@@ -445,6 +445,8 @@ impl WaterMeApp {
         store.add_event(&event).map_err(err)?;
         // Derived values follow the corrected history.
         store.refresh_schedules(chrono::Utc::now()).map_err(err)?;
+        // Recording a real watering cancels a pending snooze.
+        store.clear_snooze(plant.id).map_err(err)?;
         to_json(&event)
     }
 
@@ -464,10 +466,8 @@ impl WaterMeApp {
             .map(|plant| {
                 let last = store.last_watered(plant.id).ok().flatten();
                 let last_fed = store.last_fertilized(plant.id).ok().flatten();
-                let days = i64::from(climate.effective_days(&plant.schedule, now.month()));
-                let due_at = last
-                    .map(|t| t + chrono::Duration::days(days))
-                    .unwrap_or(now);
+                let days = climate.effective_days(&plant.schedule, now.month());
+                let due_at = plant.due_at(last, days, now);
                 // Fertilizing is rare: only offer the action shortly before
                 // (or after) its due date. Never fertilized -> due now.
                 let fertilizer_due_soon = match plant.fertilizer_interval_days {
@@ -485,6 +485,7 @@ impl WaterMeApp {
                     "days_overdue": (now - due_at).num_days().max(0),
                     "last_watered_at": last.map(|t| t.to_rfc3339()),
                     "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
+                    "snoozed_until": plant.snoozed_until.map(|d| d.to_string()),
                     "fertilizer_due_soon": fertilizer_due_soon,
                 })
             })
@@ -566,7 +567,30 @@ impl WaterMeApp {
         let mut event = WateringEvent::new(plant.id, amount_ml.unwrap_or(plant.schedule.amount_ml));
         event.notes = notes.unwrap_or_default();
         store.add_event(&event).map_err(err)?;
+        // A real watering starts the cycle over, so a pending snooze is gone.
+        store.clear_snooze(plant.id).map_err(err)?;
         to_json(&event)
+    }
+
+    /// Postpone the next watering by 1-10 days ("the soil is still wet").
+    /// Records no watering: `last_watered_at` stays untouched, only the due
+    /// date moves. `plant_schedule` reports the new dates immediately.
+    pub fn plant_snooze(&self, needle: String, days: u32) -> FfiResult<String> {
+        if !(Store::SNOOZE_MIN_DAYS..=Store::SNOOZE_MAX_DAYS).contains(&days) {
+            return Err(WaterMeError::Generic {
+                detail: format!(
+                    "snooze days must be {}..={}, got {days}",
+                    Store::SNOOZE_MIN_DAYS,
+                    Store::SNOOZE_MAX_DAYS
+                ),
+            });
+        }
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store
+            .snooze(plant.id, days, chrono::Utc::now())
+            .map_err(err)?;
+        to_json(&plant)
     }
 
     /// Record a fertilizing event (advances the fertilizer reminder).
@@ -1518,6 +1542,61 @@ mod tests {
         assert_eq!(find(&fresh)["fertilizer_due_soon"], false);
         assert_eq!(find(&soon)["fertilizer_due_soon"], true);
         assert_eq!(find(&none)["fertilizer_due_soon"], false);
+    }
+
+    #[test]
+    fn snoozing_postpones_the_due_date_without_watering() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Farn".into(),
+                Some("monstera".into()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+        let today = chrono::Utc::now().date_naive();
+
+        let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert_eq!(due.as_array().unwrap().len(), 1);
+
+        // Snooze 4 days: gone from the due list, schedule reports the new date.
+        app.plant_snooze(id.clone(), 4).unwrap();
+        let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert!(due.as_array().unwrap().is_empty());
+        let list: serde_json::Value = serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let find = |list: &serde_json::Value, id: &str| {
+            list.as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["id"].as_str() == Some(id))
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(
+            find(&list, &id)["snoozed_until"].as_str().unwrap(),
+            (today + chrono::Duration::days(4)).to_string()
+        );
+        assert_eq!(find(&list, &id)["days_overdue"], 0);
+        assert_eq!(find(&list, &id)["last_watered_at"], serde_json::Value::Null);
+
+        // The UI window is 1-10 days.
+        assert!(app.plant_snooze(id.clone(), 0).is_err());
+        assert!(app.plant_snooze(id.clone(), 11).is_err());
+
+        // Actually watering clears the snooze again.
+        app.water(id.clone(), None, None).unwrap();
+        let list: serde_json::Value = serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        assert_eq!(find(&list, &id)["snoozed_until"], serde_json::Value::Null);
+        assert!(find(&list, &id)["last_watered_at"].is_string());
     }
 
     #[test]

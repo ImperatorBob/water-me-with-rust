@@ -98,4 +98,8 @@
     <string name="backup_import_ok">تم الاستيراد: %1$d جديد، %2$d محدّث، %3$d حدث.</string>
     <string name="backup_import_failed">فشل الاستيراد: %1$s</string>
     <string name="backup_import_conflicts">تم الإبلاغ عن %1$d تعارضات.</string>
+    <string name="action_snooze">اسقِ لاحقًا</string>
+    <string name="snooze_title">تأجيل السقي</string>
+    <string name="snooze_hint">هل تراب %1$s ما زال أكثر رطوبة مما توقعت؟ كم يومًا تريد تأجيل الموعد؟</string>
+    <string name="snooze_done">تم تأجيل الموعد.</string>
 </resources>

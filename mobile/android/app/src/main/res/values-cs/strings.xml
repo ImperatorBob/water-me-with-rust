@@ -98,4 +98,8 @@
     <string name="backup_import_ok">Importováno: %1$d nových, %2$d aktualizovaných, %3$d událostí.</string>
     <string name="backup_import_failed">Import se nezdařil: %1$s</string>
     <string name="backup_import_conflicts">Nahlášeno %1$d konfliktů.</string>
+    <string name="action_snooze">Zalít později</string>
+    <string name="snooze_title">Odložit zalévání</string>
+    <string name="snooze_hint">Je zemina u %1$s ještě vlhčí, než jste čekali? O kolik dní posunout termín?</string>
+    <string name="snooze_done">Termín odložen.</string>
 </resources>
