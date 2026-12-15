@@ -99,4 +99,13 @@
     <string name="confirm_discard_message">Vos saisies non enregistrées seront perdues. Ne pas créer cette plante ?</string>
     <string name="action_discard">Abandonner</string>
     <string name="action_continue">Continuer la saisie</string>
+    <string name="settings_backup">Sauvegarde</string>
+    <string name="settings_backup_hint">Exportez vos plantes dans un fichier JSON ou fusionnez-les depuis une sauvegarde.</string>
+    <string name="action_export">Exporter</string>
+    <string name="action_import">Importer</string>
+    <string name="backup_export_ok">Sauvegarde écrite.</string>
+    <string name="backup_export_failed">Échec de l’export : %1$s</string>
+    <string name="backup_import_ok">Importé : %1$d nouveaux, %2$d mis à jour, %3$d événements.</string>
+    <string name="backup_import_failed">Échec de l’import : %1$s</string>
+    <string name="backup_import_conflicts">%1$d conflits signalés.</string>
 </resources>

@@ -132,6 +132,10 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun backupExport(): String =
         withContext(Dispatchers.IO) { app.backupExport() }
 
+    /** Merge a BackupBundle JSON into the local store; returns the merge report. */
+    suspend fun backupImport(bundleJson: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.backupImport(bundleJson)) }
+
     suspend fun cloudProviders(): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.cloudProviders()) }
 

@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">저장되지 않은 입력이 사라집니다. 이 식물을 만들지 않으시겠습니까?</string>
     <string name="action_discard">버리기</string>
     <string name="action_continue">계속 편집</string>
+    <string name="settings_backup">백업</string>
+    <string name="settings_backup_hint">식물을 JSON 파일로 내보내거나 백업에서 병합합니다.</string>
+    <string name="action_export">내보내기</string>
+    <string name="action_import">가져오기</string>
+    <string name="backup_export_ok">백업을 기록했습니다.</string>
+    <string name="backup_export_failed">내보내기 실패: %1$s</string>
+    <string name="backup_import_ok">가져왔습니다: 신규 %1$d, 업데이트 %2$d, 이벤트 %3$d.</string>
+    <string name="backup_import_failed">가져오기 실패: %1$s</string>
+    <string name="backup_import_conflicts">%1$d개의 충돌이 보고되었습니다.</string>
 </resources>

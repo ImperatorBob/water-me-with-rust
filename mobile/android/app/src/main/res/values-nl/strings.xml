@@ -99,4 +99,13 @@
     <string name="confirm_discard_message">Niet-opgeslagen invoer gaat verloren. Deze plant niet aanmaken?</string>
     <string name="action_discard">Verwerpen</string>
     <string name="action_continue">Doorgaan met bewerken</string>
+    <string name="settings_backup">Back-up</string>
+    <string name="settings_backup_hint">Exporteer je planten als JSON-bestand of voeg ze samen vanuit een back-up.</string>
+    <string name="action_export">Exporteren</string>
+    <string name="action_import">Importeren</string>
+    <string name="backup_export_ok">Back-up geschreven.</string>
+    <string name="backup_export_failed">Export mislukt: %1$s</string>
+    <string name="backup_import_ok">Geïmporteerd: %1$d nieuw, %2$d bijgewerkt, %3$d gebeurtenissen.</string>
+    <string name="backup_import_failed">Import mislukt: %1$s</string>
+    <string name="backup_import_conflicts">%1$d conflicten gemeld.</string>
 </resources>

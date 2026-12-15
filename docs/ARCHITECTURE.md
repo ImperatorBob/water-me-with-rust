@@ -265,6 +265,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Zimmer-Filter, „Nur fällige Pflanzen" und Sortierung)
 - [x] Bestätigung beim Zurück/Abbrechen im Anlegen-Dialog, wenn bereits
       Eingaben vorhanden sind („Verwerfen" löscht auch das Foto)
+- [x] Pflanzenfotos als Kartenhintergrund in der Liste (dunkler Scrim,
+      überfällig rot getönt) und als Vorschau in den Dialogen
+- [x] Export/Import des `BackupBundle`-JSON in den Einstellungen über den
+      Android-Dateipicker (SAF); Import merged und dedupliziert Events
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

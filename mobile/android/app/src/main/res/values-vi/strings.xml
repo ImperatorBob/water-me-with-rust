@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Dữ liệu chưa lưu sẽ bị mất. Không tạo cây này?</string>
     <string name="action_discard">Bỏ</string>
     <string name="action_continue">Tiếp tục chỉnh sửa</string>
+    <string name="settings_backup">Sao lưu</string>
+    <string name="settings_backup_hint">Xuất cây ra tệp JSON hoặc hợp nhất từ bản sao lưu.</string>
+    <string name="action_export">Xuất</string>
+    <string name="action_import">Nhập</string>
+    <string name="backup_export_ok">Đã ghi bản sao lưu.</string>
+    <string name="backup_export_failed">Xuất thất bại: %1$s</string>
+    <string name="backup_import_ok">Đã nhập: %1$d mới, %2$d cập nhật, %3$d sự kiện.</string>
+    <string name="backup_import_failed">Nhập thất bại: %1$s</string>
+    <string name="backup_import_conflicts">Đã báo cáo %1$d xung đột.</string>
 </resources>

@@ -99,4 +99,13 @@
     <string name="confirm_discard_message">未保存的输入将会丢失。不创建这株植物吗？</string>
     <string name="action_discard">放弃</string>
     <string name="action_continue">继续编辑</string>
+    <string name="settings_backup">备份</string>
+    <string name="settings_backup_hint">将植物导出为 JSON 文件，或从备份中合并。</string>
+    <string name="action_export">导出</string>
+    <string name="action_import">导入</string>
+    <string name="backup_export_ok">备份已写入。</string>
+    <string name="backup_export_failed">导出失败：%1$s</string>
+    <string name="backup_import_ok">已导入：新增 %1$d，更新 %2$d，事件 %3$d。</string>
+    <string name="backup_import_failed">导入失败：%1$s</string>
+    <string name="backup_import_conflicts">报告了 %1$d 个冲突。</string>
 </resources>

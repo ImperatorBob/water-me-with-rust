@@ -141,7 +141,8 @@ kopierten (überschreibbaren) Pflegetexte.
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
-| Einstellungen (inkl. Benachrichtigungszeit), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl (komprimiert), „Zuletzt gegossen" | ✅ |
+| Einstellungen (inkl. Benachrichtigungszeit, Export/Import), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl (komprimiert), „Zuletzt gegossen" | ✅ |
+| Pflanzenfotos als Kartenhintergrund + Vorschau in den Dialogen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |

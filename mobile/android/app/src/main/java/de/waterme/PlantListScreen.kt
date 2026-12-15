@@ -1,8 +1,10 @@
 package de.waterme
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.File
 
 private enum class SortMode { Default, Due, IntervalShort, IntervalLong }
 
@@ -306,77 +309,106 @@ fun PlantListScreen(
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     }
-                    ListItem(
-                        modifier = Modifier.clickable { selectedPlant = plant },
-                        colors = ListItemDefaults.colors(containerColor = container),
-                        headlineContent = {
-                            Text(
-                                plant.getString("name"),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = content,
+                    val photo = plant.optString("photo_path", "")
+                    val hasPhoto = remember(photo) {
+                        photo.isNotBlank() && File(photo).isFile
+                    }
+                    val textColor = if (hasPhoto) Color.White else content
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { selectedPlant = plant }
+                    ) {
+                        if (hasPhoto) {
+                            // Original look: the plant photo fills the row and
+                            // a dark scrim keeps the text readable. Overdue
+                            // rows keep their red warning tint.
+                            PlantPhoto(photo, Modifier.matchParentSize())
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .background(
+                                        if (overdue) Color(0xCC551010) else Color(0xCC1F2A24)
+                                    )
                             )
-                        },
-                        supportingContent = {
-                            Text(
-                                stringResource(
-                                    R.string.schedule_summary,
-                                    plantSchedule?.optInt("interval_days", 0) ?: 0,
-                                    plantSchedule?.optInt("amount_ml", 0) ?: 0,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = content,
-                            )
-                        },
-                        trailingContent = {
-                            Column {
-                                Button(
-                                    onClick = {
-                                        scope.launch {
-                                            try {
-                                                repo.water(plant.getString("name"))
-                                                reload()
-                                            } catch (e: Exception) {
-                                                message = context.getString(
-                                                    R.string.error_generic, e.message ?: ""
-                                                )
-                                            }
-                                        }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = WaterBlue,
-                                        contentColor = Color.White,
+                        }
+                        ListItem(
+                            colors = ListItemDefaults.colors(
+                                containerColor = if (hasPhoto) Color.Transparent else container
+                            ),
+                            headlineContent = {
+                                Text(
+                                    plant.getString("name"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = textColor,
+                                )
+                            },
+                            supportingContent = {
+                                Text(
+                                    stringResource(
+                                        R.string.schedule_summary,
+                                        plantSchedule?.optInt("interval_days", 0) ?: 0,
+                                        plantSchedule?.optInt("amount_ml", 0) ?: 0,
                                     ),
-                                ) { Text(stringResource(R.string.action_water)) }
-                                // Fertilizing is rare: offer the action only
-                                // within the 3-day window before its due date
-                                // (or when overdue). Early fertilization is
-                                // recorded via the edit dialog instead.
-                                val feedSoon = schedule[plant.optString("id")]
-                                    ?.optBoolean("fertilizer_due_soon", false)
-                                    ?: false
-                                if (feedSoon) {
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (hasPhoto) {
+                                        Color.White.copy(alpha = 0.85f)
+                                    } else {
+                                        content
+                                    },
+                                )
+                            },
+                            trailingContent = {
+                                Column {
                                     Button(
                                         onClick = {
                                             scope.launch {
                                                 try {
-                                                    repo.fertilize(plant.getString("name"))
+                                                    repo.water(plant.getString("name"))
                                                     reload()
                                                 } catch (e: Exception) {
                                                     message = context.getString(
-                                                        R.string.error_fertilize, e.message ?: ""
+                                                        R.string.error_generic, e.message ?: ""
                                                     )
                                                 }
                                             }
                                         },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = FertilizeBrown,
+                                            containerColor = WaterBlue,
                                             contentColor = Color.White,
                                         ),
-                                    ) { Text(stringResource(R.string.action_fertilize)) }
+                                    ) { Text(stringResource(R.string.action_water)) }
+                                    // Fertilizing is rare: offer the action only
+                                    // within the 3-day window before its due date
+                                    // (or when overdue). Early fertilization is
+                                    // recorded via the edit dialog instead.
+                                    val feedSoon = schedule[plant.optString("id")]
+                                        ?.optBoolean("fertilizer_due_soon", false)
+                                        ?: false
+                                    if (feedSoon) {
+                                        Button(
+                                            onClick = {
+                                                scope.launch {
+                                                    try {
+                                                        repo.fertilize(plant.getString("name"))
+                                                        reload()
+                                                    } catch (e: Exception) {
+                                                        message = context.getString(
+                                                            R.string.error_fertilize, e.message ?: ""
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = FertilizeBrown,
+                                                contentColor = Color.White,
+                                            ),
+                                        ) { Text(stringResource(R.string.action_fertilize)) }
+                                    }
                                 }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }

@@ -98,4 +98,13 @@
     <string name="confirm_discard_message">Osparade uppgifter går förlorade. Skapa inte växten?</string>
     <string name="action_discard">Kasta</string>
     <string name="action_continue">Fortsätt redigera</string>
+    <string name="settings_backup">Säkerhetskopia</string>
+    <string name="settings_backup_hint">Exportera växterna som en JSON-fil eller slå ihop dem från en säkerhetskopia.</string>
+    <string name="action_export">Exportera</string>
+    <string name="action_import">Importera</string>
+    <string name="backup_export_ok">Säkerhetskopian skriven.</string>
+    <string name="backup_export_failed">Export misslyckades: %1$s</string>
+    <string name="backup_import_ok">Importerat: %1$d nya, %2$d uppdaterade, %3$d händelser.</string>
+    <string name="backup_import_failed">Import misslyckades: %1$s</string>
+    <string name="backup_import_conflicts">%1$d konflikter rapporterade.</string>
 </resources>

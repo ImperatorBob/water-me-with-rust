@@ -102,4 +102,13 @@
     <string name="confirm_discard_message">Die nicht gespeicherten Eingaben gehen verloren. Pflanze nicht anlegen?</string>
     <string name="action_discard">Verwerfen</string>
     <string name="action_continue">Weiter bearbeiten</string>
+    <string name="settings_backup">Sicherung</string>
+    <string name="settings_backup_hint">Pflanzen als JSON-Datei exportieren oder aus einer Sicherung zusammenführen.</string>
+    <string name="action_export">Exportieren</string>
+    <string name="action_import">Importieren</string>
+    <string name="backup_export_ok">Sicherung geschrieben.</string>
+    <string name="backup_export_failed">Export fehlgeschlagen: %1$s</string>
+    <string name="backup_import_ok">Importiert: %1$d neu, %2$d aktualisiert, %3$d Ereignisse.</string>
+    <string name="backup_import_failed">Import fehlgeschlagen: %1$s</string>
+    <string name="backup_import_conflicts">%1$d Konflikte gemeldet.</string>
 </resources>

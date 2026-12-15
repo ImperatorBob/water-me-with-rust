@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">सहेजा नहीं गया इनपुट खो जाएगा। यह पौधा न बनाएँ?</string>
     <string name="action_discard">छोड़ें</string>
     <string name="action_continue">संपादन जारी रखें</string>
+    <string name="settings_backup">बैकअप</string>
+    <string name="settings_backup_hint">पौधों को JSON फ़ाइल में निर्यात करें या बैकअप से मिलाएँ।</string>
+    <string name="action_export">निर्यात</string>
+    <string name="action_import">आयात</string>
+    <string name="backup_export_ok">बैकअप लिखा गया।</string>
+    <string name="backup_export_failed">निर्यात विफल: %1$s</string>
+    <string name="backup_import_ok">आयातित: %1$d नए, %2$d अपडेटेड, %3$d इवेंट।</string>
+    <string name="backup_import_failed">आयात विफल: %1$s</string>
+    <string name="backup_import_conflicts">%1$d विरोध रिपोर्ट किए गए।</string>
 </resources>

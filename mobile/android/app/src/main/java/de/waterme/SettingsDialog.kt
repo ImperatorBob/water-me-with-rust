@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +37,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 /** GitHub Issues for missing species and bug reports. */
@@ -91,6 +97,7 @@ fun SettingsDialog(
     notificationHour: Int,
     notificationMinute: Int,
     onNotificationTimeChange: (Int, Int) -> Unit,
+    onDataChanged: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -100,6 +107,7 @@ fun SettingsDialog(
     var showLanguages by remember { mutableStateOf(false) }
     var showCountries by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var backupMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         try {
@@ -125,6 +133,66 @@ fun SettingsDialog(
             notificationMinute,
             DateFormat.is24HourFormat(context),
         ).show()
+    }
+
+    fun suggestedBackupName(): String =
+        "water-me-backup-" +
+            SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) +
+            ".json"
+
+    // Export writes the portable BackupBundle JSON through the system file
+    // picker; import merges it back (nothing is deleted, events are deduped).
+    val exportBackup = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val json = repo.backupExport()
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: error("No output stream")
+                }
+                backupMessage = context.getString(R.string.backup_export_ok)
+            } catch (e: Exception) {
+                backupMessage = context.getString(
+                    R.string.backup_export_failed, e.message ?: ""
+                )
+            }
+        }
+    }
+
+    val importBackup = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val json = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                        it.readText()
+                    } ?: error("No input stream")
+                }
+                val report = repo.backupImport(json)
+                val conflicts = report.optJSONArray("conflicts")?.length() ?: 0
+                backupMessage = context.getString(
+                    R.string.backup_import_ok,
+                    report.optInt("plants_added"),
+                    report.optInt("plants_updated"),
+                    report.optInt("events_added"),
+                ) + if (conflicts > 0) {
+                    " " + context.getString(R.string.backup_import_conflicts, conflicts)
+                } else {
+                    ""
+                }
+                onDataChanged()
+            } catch (e: Exception) {
+                backupMessage = context.getString(
+                    R.string.backup_import_failed, e.message ?: ""
+                )
+            }
+        }
     }
 
     /** Open the repo's Issues page in the browser. */
@@ -336,6 +404,44 @@ fun SettingsDialog(
                 } else {
                     Text(
                         stringResource(R.string.oauth_not_configured),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Backup: export / import JSON -------------------------
+                Text(
+                    stringResource(R.string.settings_backup),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_backup_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    TextButton(
+                        onClick = { exportBackup.launch(suggestedBackupName()) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_export)) }
+                    TextButton(
+                        onClick = {
+                            importBackup.launch(
+                                arrayOf(
+                                    "application/json",
+                                    "text/plain",
+                                    "application/octet-stream",
+                                )
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_import)) }
+                }
+                if (backupMessage.isNotEmpty()) {
+                    Text(
+                        backupMessage,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

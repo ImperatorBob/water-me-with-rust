@@ -193,6 +193,9 @@ class MainActivity : ComponentActivity() {
                                 applicationContext, hour, minute
                             )
                         },
+                        onDataChanged = {
+                            settingsEpoch++
+                        },
                         onDismiss = {
                             showSettings = false
                             settingsEpoch++

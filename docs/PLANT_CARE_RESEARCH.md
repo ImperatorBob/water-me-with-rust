@@ -277,6 +277,8 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   + `FileProvider`), nicht erst danach. Es wird nur ein Pfad gespeichert;
   `PhotoStore.kt` verkleinert vorher auf max. 1600 px und komprimiert als
   JPEG (Qualität 82, EXIF-Drehung angewendet), statt das Original zu behalten.
+  Das Foto dient in der Liste als **Kartenhintergrund** (dunkler Scrim,
+  überfällig rot getönt) und als Vorschau in den Dialogen — wie im Original.
 - **Vorschläge starten mit den bekannten Einträgen** — inzwischen 100 Arten,
   inkl. Aliasen: „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake
   Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … →

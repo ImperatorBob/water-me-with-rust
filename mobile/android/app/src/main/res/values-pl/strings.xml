@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Niezapisane dane zostaną utracone. Nie tworzyć tej rośliny?</string>
     <string name="action_discard">Odrzuć</string>
     <string name="action_continue">Kontynuuj edycję</string>
+    <string name="settings_backup">Kopia zapasowa</string>
+    <string name="settings_backup_hint">Wyeksportuj rośliny do pliku JSON lub scal je z kopii zapasowej.</string>
+    <string name="action_export">Eksportuj</string>
+    <string name="action_import">Importuj</string>
+    <string name="backup_export_ok">Kopia zapasowa zapisana.</string>
+    <string name="backup_export_failed">Eksport nie powiódł się: %1$s</string>
+    <string name="backup_import_ok">Zaimportowano: %1$d nowych, %2$d zaktualizowanych, %3$d zdarzeń.</string>
+    <string name="backup_import_failed">Import nie powiódł się: %1$s</string>
+    <string name="backup_import_conflicts">Zgłoszono %1$d konfliktów.</string>
 </resources>

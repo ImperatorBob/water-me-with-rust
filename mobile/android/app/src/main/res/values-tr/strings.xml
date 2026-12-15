@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Kaydedilmemiş girdiler kaybolacak. Bu bitki oluşturulmasın mı?</string>
     <string name="action_discard">At</string>
     <string name="action_continue">Düzenlemeye devam et</string>
+    <string name="settings_backup">Yedek</string>
+    <string name="settings_backup_hint">Bitkileri JSON dosyasına aktarın veya bir yedekten birleştirin.</string>
+    <string name="action_export">Dışa aktar</string>
+    <string name="action_import">İçe aktar</string>
+    <string name="backup_export_ok">Yedek yazıldı.</string>
+    <string name="backup_export_failed">Dışa aktarma başarısız: %1$s</string>
+    <string name="backup_import_ok">İçe aktarıldı: %1$d yeni, %2$d güncellendi, %3$d olay.</string>
+    <string name="backup_import_failed">İçe aktarma başarısız: %1$s</string>
+    <string name="backup_import_conflicts">%1$d çakışma bildirildi.</string>
 </resources>

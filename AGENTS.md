@@ -90,12 +90,20 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**90 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**99 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
   (Name, Zimmer, Art, Intervalle, Pflegehinweise, Foto, Datum) über
   `confirm_discard_*` nach; „Verwerfen" löscht auch das komprimierte Foto.
+- Fotos erscheinen in der Pflanzenliste als Kartenhintergrund (`PlantPhoto.kt`,
+  dunkler Scrim, überfällig rot getönt) und als Vorschau in den Dialogen; für
+  Listen wird auf max. 480 px herunterskaliert dekodiert. Im Backup steckt nur
+  der Pfad, nicht die Bilddatei.
+- Export/Import in den Einstellungen nutzen `backup_export`/`backup_import`
+  über den SAF-Picker (`CreateDocument`/`OpenDocument`, keine
+  Speicher-Permission). Import **merged** und dedupliziert Events, löscht
+  nichts; danach `onDataChanged` → `settingsEpoch` neu laden.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`
   (`notify_hour`/`notify_minute`, Default `09:00`) gewählten Zeit unabhängig

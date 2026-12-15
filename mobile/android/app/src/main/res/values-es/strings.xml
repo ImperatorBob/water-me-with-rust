@@ -99,4 +99,13 @@
     <string name="confirm_discard_message">Se perderán los datos no guardados. ¿No crear esta planta?</string>
     <string name="action_discard">Descartar</string>
     <string name="action_continue">Seguir editando</string>
+    <string name="settings_backup">Copia de seguridad</string>
+    <string name="settings_backup_hint">Exporta tus plantas a un archivo JSON o fusiónalas desde una copia.</string>
+    <string name="action_export">Exportar</string>
+    <string name="action_import">Importar</string>
+    <string name="backup_export_ok">Copia de seguridad escrita.</string>
+    <string name="backup_export_failed">Error al exportar: %1$s</string>
+    <string name="backup_import_ok">Importado: %1$d nuevos, %2$d actualizados, %3$d eventos.</string>
+    <string name="backup_import_failed">Error al importar: %1$s</string>
+    <string name="backup_import_conflicts">%1$d conflictos notificados.</string>
 </resources>

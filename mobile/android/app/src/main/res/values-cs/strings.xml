@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Neuložené údaje budou ztraceny. Nevytvářet tuto rostlinu?</string>
     <string name="action_discard">Zahodit</string>
     <string name="action_continue">Pokračovat v úpravách</string>
+    <string name="settings_backup">Záloha</string>
+    <string name="settings_backup_hint">Exportujte rostliny do souboru JSON nebo je sloučte ze zálohy.</string>
+    <string name="action_export">Exportovat</string>
+    <string name="action_import">Importovat</string>
+    <string name="backup_export_ok">Záloha zapsána.</string>
+    <string name="backup_export_failed">Export se nezdařil: %1$s</string>
+    <string name="backup_import_ok">Importováno: %1$d nových, %2$d aktualizovaných, %3$d událostí.</string>
+    <string name="backup_import_failed">Import se nezdařil: %1$s</string>
+    <string name="backup_import_conflicts">Nahlášeno %1$d konfliktů.</string>
 </resources>

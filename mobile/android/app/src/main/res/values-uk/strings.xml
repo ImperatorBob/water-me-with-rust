@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Незбережені дані буде втрачено. Не створювати цю рослину?</string>
     <string name="action_discard">Скасувати</string>
     <string name="action_continue">Продовжити редагування</string>
+    <string name="settings_backup">Резервна копія</string>
+    <string name="settings_backup_hint">Експортуйте рослини у файл JSON або об’єднайте їх із резервної копії.</string>
+    <string name="action_export">Експорт</string>
+    <string name="action_import">Імпорт</string>
+    <string name="backup_export_ok">Резервну копію записано.</string>
+    <string name="backup_export_failed">Помилка експорту: %1$s</string>
+    <string name="backup_import_ok">Імпортовано: %1$d нових, %2$d оновлено, %3$d подій.</string>
+    <string name="backup_import_failed">Помилка імпорту: %1$s</string>
+    <string name="backup_import_conflicts">Повідомлено про %1$d конфліктів.</string>
 </resources>

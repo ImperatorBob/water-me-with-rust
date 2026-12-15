@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">保存されていない入力は失われます。この植物を作成しませんか？</string>
     <string name="action_discard">破棄</string>
     <string name="action_continue">編集を続ける</string>
+    <string name="settings_backup">バックアップ</string>
+    <string name="settings_backup_hint">植物を JSON ファイルに書き出すか、バックアップから統合します。</string>
+    <string name="action_export">エクスポート</string>
+    <string name="action_import">インポート</string>
+    <string name="backup_export_ok">バックアップを書き出しました。</string>
+    <string name="backup_export_failed">エクスポートに失敗しました: %1$s</string>
+    <string name="backup_import_ok">インポートしました: 新規 %1$d、更新 %2$d、イベント %3$d。</string>
+    <string name="backup_import_failed">インポートに失敗しました: %1$s</string>
+    <string name="backup_import_conflicts">%1$d 件の競合が報告されました。</string>
 </resources>

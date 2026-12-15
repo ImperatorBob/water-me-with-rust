@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Несохранённые данные будут потеряны. Не создавать это растение?</string>
     <string name="action_discard">Отменить</string>
     <string name="action_continue">Продолжить редактирование</string>
+    <string name="settings_backup">Резервная копия</string>
+    <string name="settings_backup_hint">Экспортируйте растения в JSON-файл или объедините их из резервной копии.</string>
+    <string name="action_export">Экспорт</string>
+    <string name="action_import">Импорт</string>
+    <string name="backup_export_ok">Резервная копия записана.</string>
+    <string name="backup_export_failed">Ошибка экспорта: %1$s</string>
+    <string name="backup_import_ok">Импортировано: %1$d новых, %2$d обновлено, %3$d событий.</string>
+    <string name="backup_import_failed">Ошибка импорта: %1$s</string>
+    <string name="backup_import_conflicts">Сообщено о %1$d конфликтах.</string>
 </resources>

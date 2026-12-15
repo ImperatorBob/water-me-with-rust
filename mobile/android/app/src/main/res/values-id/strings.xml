@@ -89,4 +89,13 @@
     <string name="confirm_discard_message">Masukan yang belum disimpan akan hilang. Jangan buat tanaman ini?</string>
     <string name="action_discard">Buang</string>
     <string name="action_continue">Lanjutkan mengedit</string>
+    <string name="settings_backup">Cadangan</string>
+    <string name="settings_backup_hint">Ekspor tanaman ke file JSON atau gabungkan dari cadangan.</string>
+    <string name="action_export">Ekspor</string>
+    <string name="action_import">Impor</string>
+    <string name="backup_export_ok">Cadangan ditulis.</string>
+    <string name="backup_export_failed">Ekspor gagal: %1$s</string>
+    <string name="backup_import_ok">Diimpor: %1$d baru, %2$d diperbarui, %3$d peristiwa.</string>
+    <string name="backup_import_failed">Impor gagal: %1$s</string>
+    <string name="backup_import_conflicts">%1$d konflik dilaporkan.</string>
 </resources>

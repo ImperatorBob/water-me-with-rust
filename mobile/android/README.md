@@ -21,11 +21,12 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungszeit, Benachrichtigungen, OAuth-Status, Version |
-| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen |
-| `PlantListScreen.kt` | Pflanzenliste mit FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
-| `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie), „Zuletzt gegossen", editierbare Werte |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungszeit, Benachrichtigungen, Export/Import, OAuth-Status, Version |
+| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto-Vorschau |
+| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen, FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
+| `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie) + Vorschau, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
+| `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert) |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
 | `res/values/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund und Statusleiste passend zum Theme |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |

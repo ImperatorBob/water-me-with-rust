@@ -101,4 +101,13 @@
     <string name="confirm_discard_message">Your unsaved input will be lost. Do not create this plant?</string>
     <string name="action_discard">Discard</string>
     <string name="action_continue">Keep editing</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_hint">Export your plants as a JSON file or merge them from a backup.</string>
+    <string name="action_export">Export</string>
+    <string name="action_import">Import</string>
+    <string name="backup_export_ok">Backup written.</string>
+    <string name="backup_export_failed">Export failed: %1$s</string>
+    <string name="backup_import_ok">Imported: %1$d new, %2$d updated, %3$d events.</string>
+    <string name="backup_import_failed">Import failed: %1$s</string>
+    <string name="backup_import_conflicts">%1$d conflicts reported.</string>
 </resources>

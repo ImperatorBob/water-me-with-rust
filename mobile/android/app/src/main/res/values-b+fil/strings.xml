@@ -99,4 +99,13 @@
     <string name="confirm_discard_message">Mawawala ang hindi na-save na input. Hindi likhain ang halamang ito?</string>
     <string name="action_discard">Itapon</string>
     <string name="action_continue">Magpatuloy sa pag-edit</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_hint">I-export ang mga halaman sa JSON file o i-merge mula sa backup.</string>
+    <string name="action_export">I-export</string>
+    <string name="action_import">I-import</string>
+    <string name="backup_export_ok">Naitala ang backup.</string>
+    <string name="backup_export_failed">Nabigo ang pag-export: %1$s</string>
+    <string name="backup_import_ok">Na-import: %1$d bago, %2$d na-update, %3$d event.</string>
+    <string name="backup_import_failed">Nabigo ang pag-import: %1$s</string>
+    <string name="backup_import_conflicts">%1$d conflict ang naitala.</string>
 </resources>
