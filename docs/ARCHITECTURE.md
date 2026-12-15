@@ -263,6 +263,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       täglich, unabhängig vom Sync-Worker und ohne Netzpflicht)
 - [x] Suche in der Pflanzenliste (Name, Zimmer, Art; kombinierbar mit
       Zimmer-Filter, „Nur fällige Pflanzen" und Sortierung)
+- [x] Minimalistische Listen-Kopfzeile: Lupe klappt das Suchfeld aus, nur der
+      **aktuelle** Filter ist sichtbar (Tippen klappt die verfügbaren aus),
+      die Sortierung ist ein reiner **Pfeil** mit aufklappbarer Optionsliste;
+      zweites Antippen derselben Option kehrt die Reihenfolge um
 - [x] Bestätigung beim Zurück/Abbrechen im Anlegen-Dialog, wenn bereits
       Eingaben vorhanden sind („Verwerfen" löscht auch das Foto)
 - [x] Pflanzenfotos als Kartenhintergrund in der Liste (dunkler Scrim,

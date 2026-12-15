@@ -140,6 +140,16 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   (zwei Zeilen, Label zuerst, kein „Water Me"). Bei neuen Sprachen aus den
   vorhandenen `action_water`/`action_fertilize`-Werten bilden. Gieß-Button
   blau (`WaterBlue`), Dünge-Button bräunlich (`FertilizeBrown`).
+- Listen-Kopfzeile minimalistisch halten (`PlantListScreen.kt`): permanent
+  sichtbar sind nur **Lupe**, **aktueller Filter** und **Sortier-Pfeil**.
+  Lupe klappt das Suchfeld aus (erneutes Tippen schließt und leert `query`),
+  der Filter-Chip zeigt `filter_all`, `filter_due`, den Zimmernamen bzw.
+  `"<filter_due> · <Zimmer>"` und klappt beim Tippen die verfügbaren Filter
+  aus; sortiert wird über einen reinen Pfeil (`↕` Standard, `↑`/`↓` je
+  Richtung) mit aufklappbarer Optionsliste. Ein **zweites** Antippen derselben
+  Sortier-Option kehrt die Reihenfolge um (`sortReversed`; die beiden
+  Intervall-Optionen sind wechselseitig ihre Umkehrung). Filter und Sortierung
+  sind nie gleichzeitig ausgeklappt, nur ein Panel zur Zeit.
 - „Verbinden" nur starten, wenn `BuildConfig.OAUTH_CLIENT_ID_GOOGLE` keine
   Platzhalter-ID ist; sonst Toast mit Hinweis (sonst Autorisierungsfehler).
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE

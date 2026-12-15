@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -35,10 +38,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -67,10 +74,37 @@ fun PlantListScreen(
     var showAdd by remember { mutableStateOf(false) }
     var selectedPlant by remember { mutableStateOf<JSONObject?>(null) }
     var sortMode by remember { mutableStateOf(SortMode.Default) }
+    // Tapping the already selected sort option a second time flips the order.
+    var sortReversed by remember { mutableStateOf(false) }
     var roomFilter by remember { mutableStateOf<String?>(null) }
     var dueOnly by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    // Minimal toolbar: search field, filter list and sort list stay collapsed
+    // until the user taps the magnifier, the current filter or the arrow.
+    var searchOpen by remember { mutableStateOf(false) }
+    var filtersOpen by remember { mutableStateOf(false) }
+    var sortOpen by remember { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(searchOpen) {
+        if (searchOpen) runCatching { searchFocus.requestFocus() }
+    }
+
+    fun chooseSort(mode: SortMode) {
+        if (sortMode != mode) {
+            sortMode = mode
+            sortReversed = false
+            return
+        }
+        // Second tap on the same option flips the order. The two interval
+        // options are each other's reverse and already say so in their label.
+        when (mode) {
+            SortMode.IntervalShort -> sortMode = SortMode.IntervalLong
+            SortMode.IntervalLong -> sortMode = SortMode.IntervalShort
+            SortMode.Default, SortMode.Due -> sortReversed = !sortReversed
+        }
+    }
 
     // Captured once so they can be used inside coroutine callbacks.
     val syncOk = stringResource(R.string.sync_ok)
@@ -136,7 +170,7 @@ fun PlantListScreen(
                 plant.optString("species_display").contains(q, ignoreCase = true)
         }
         .let { list ->
-            when (sortMode) {
+            val sorted = when (sortMode) {
                 SortMode.Default -> list
                 SortMode.Due -> list.sortedBy {
                     schedule[it.optString("id")]?.optString("due_at") ?: ""
@@ -149,6 +183,7 @@ fun PlantListScreen(
                     it.optJSONObject("schedule")?.optInt("interval_days", 0) ?: 0
                 }
             }
+            if (sortReversed) sorted.reversed() else sorted
         }
 
     Scaffold(
@@ -203,61 +238,127 @@ fun PlantListScreen(
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            // --- Sofortfunktion: Suche (Name, Zimmer, Art) ---------------
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text(searchPlants) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
-            // --- Sofortfunktionen: Zimmer-Filter -----------------------------
+            // --- Minimal toolbar -------------------------------------------
+            // Collapsed: magnifier, the current filter and a sort arrow.
+            // Tapping one expands only that part.
+            val currentFilter = when {
+                dueOnly && roomFilter != null -> "$filterDue · $roomFilter"
+                dueOnly -> filterDue
+                roomFilter != null -> roomFilter!!
+                else -> filterAll
+            }
+            val filterActive = dueOnly || roomFilter != null
+            val sortArrow = when (sortMode) {
+                SortMode.Default -> if (sortReversed) "↓" else "↕"
+                SortMode.IntervalLong -> if (sortReversed) "↑" else "↓"
+                else -> if (sortReversed) "↓" else "↑"
+            }
+
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                TextButton(onClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) query = ""
+                    filtersOpen = false
+                    sortOpen = false
+                }) { Text(if (searchOpen) "✕" else "🔍") }
+                Spacer(Modifier.weight(1f))
                 FilterChip(
-                    selected = dueOnly,
-                    onClick = { dueOnly = !dueOnly },
-                    label = { Text(filterDue) },
+                    selected = filterActive,
+                    onClick = {
+                        filtersOpen = !filtersOpen
+                        sortOpen = false
+                    },
+                    label = {
+                        Text(
+                            currentFilter,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 150.dp),
+                        )
+                    },
                 )
+                Spacer(Modifier.width(6.dp))
                 FilterChip(
-                    selected = roomFilter == null,
-                    onClick = { roomFilter = null },
-                    label = { Text(filterAll) },
+                    selected = sortMode != SortMode.Default,
+                    onClick = {
+                        sortOpen = !sortOpen
+                        filtersOpen = false
+                    },
+                    label = { Text(sortArrow) },
                 )
-                rooms.forEach { room ->
+            }
+            if (searchOpen) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(searchPlants) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .focusRequester(searchFocus),
+                )
+            }
+            // --- Filter list (only when expanded) ---------------------------
+            if (filtersOpen) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     FilterChip(
-                        selected = roomFilter == room,
-                        onClick = { roomFilter = room },
-                        label = { Text(room) },
+                        selected = !filterActive,
+                        onClick = {
+                            roomFilter = null
+                            dueOnly = false
+                        },
+                        label = { Text(filterAll) },
                     )
+                    FilterChip(
+                        selected = dueOnly,
+                        onClick = { dueOnly = !dueOnly },
+                        label = { Text(filterDue) },
+                    )
+                    rooms.forEach { room ->
+                        FilterChip(
+                            selected = roomFilter == room,
+                            // Second tap on the active room clears the filter.
+                            onClick = {
+                                roomFilter = if (roomFilter == room) null else room
+                            },
+                            label = { Text(room) },
+                        )
+                    }
                 }
             }
-            // --- Sofortfunktionen: Sortierung --------------------------------
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                listOf(
-                    SortMode.Default to sortDefault,
-                    SortMode.Due to sortDue,
-                    SortMode.IntervalShort to sortIntervalShort,
-                    SortMode.IntervalLong to sortIntervalLong,
-                ).forEach { (mode, label) ->
-                    FilterChip(
-                        selected = sortMode == mode,
-                        onClick = { sortMode = mode },
-                        label = { Text(label) },
-                    )
+            // --- Sort list (only when expanded) -----------------------------
+            if (sortOpen) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(
+                        SortMode.Default to sortDefault,
+                        SortMode.Due to sortDue,
+                        SortMode.IntervalShort to sortIntervalShort,
+                        SortMode.IntervalLong to sortIntervalLong,
+                    ).forEach { (mode, label) ->
+                        FilterChip(
+                            selected = sortMode == mode,
+                            onClick = { chooseSort(mode) },
+                            label = { Text(label) },
+                        )
+                    }
                 }
             }
 

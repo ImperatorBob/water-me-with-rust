@@ -213,7 +213,12 @@ Bearbeiten-Dialogs sowie `fertilizer_due_soon`. Die UI markiert überfällige
 Pflanzen damit **rot** und bietet Sofortfunktionen zum **Suchen** (Name,
 Zimmer, Art), Filtern nach **Zimmer** oder **nur fällige Pflanzen** (gleiche
 `due()`-Menge wie der Kopfzeilen-Zähler) sowie zum Sortieren nach **nächster
-Fälligkeit** bzw. **kürzestem / längstem Gießintervall**.
+Fälligkeit** bzw. **kürzestem / längstem Gießintervall**. Die Kopfzeile der
+Liste bleibt dabei minimalistisch: eine **Lupe** klappt das Suchfeld aus, im
+Filter-Chip steht nur der **aktuelle** Filter (Tippen klappt die verfügbaren
+aus), und die Sortierung ist ein reiner **Pfeil** (`↕` / `↑` / `↓`) mit
+aufklappbarer Optionsliste — ein zweites Antippen derselben Option kehrt die
+Reihenfolge um.
 
 Der **Düngen**-Button erscheint nur, wenn ein `fertilizer_interval_days`
 hinterlegt ist **und** die nächste Düngung höchstens

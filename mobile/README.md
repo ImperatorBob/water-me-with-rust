@@ -144,7 +144,7 @@ kopierten (überschreibbaren) Pflegetexte.
 | Einstellungen (inkl. Benachrichtigungszeit, Export/Import), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl (komprimiert), „Zuletzt gegossen" | ✅ |
 | Pflanzenfotos als Kartenhintergrund + Vorschau in den Dialogen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
-| „Zuletzt gedüngt", Überfällig-Markierung, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung | ✅ |
+| „Zuletzt gedüngt", Überfällig-Markierung, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung in einer ausklappbaren Minimal-Kopfzeile | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten beim Bearbeiten, `Gießen: N / Düngen: N`, farbige Buttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |

@@ -23,7 +23,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
 | `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungszeit, Benachrichtigungen, Export/Import, OAuth-Status, Version |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto-Vorschau |
-| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen, FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
+| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen, Minimal-Kopfzeile (Lupe/Filter-Chip/Sortier-Pfeil), FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie) + Vorschau, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert) |
@@ -122,7 +122,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |
 | Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
-| „Zuletzt gedüngt", Überfällig rot, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortier-Chips | ✅ |
+| „Zuletzt gedüngt", Überfällig rot, Suche über Lupe, Filter-Chip mit aktuellem Zimmer-/Fällig-Filter, Sortier-Pfeil mit aufklappbaren Optionen | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
 | Düngen-Button nur 3 Tage vor Fälligkeit (`fertilizer_due_soon`) | ✅ |
