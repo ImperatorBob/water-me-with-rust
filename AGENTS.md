@@ -84,7 +84,10 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   mitziehen.
 - Android: Foto beim Anlegen wahlweise Kamera (`TakePicture` + FileProvider,
   Datei VORHER anlegen, **absoluten Pfad** merken, nie `content://`-`uri.path`)
-  oder Galerie (`GetContent`, in `filesDir` kopieren). Beide Launcher mit
+  oder Galerie (`GetContent`, in `filesDir` kopieren). Fotos laufen durch
+  `PhotoStore` (max. **1600 px** lange Kante, JPEG-Qualität **82**,
+  EXIF-Drehung) und landen dauerhaft unter `filesDir/photos/`; Kamera-Temp im
+  `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
   `R.string.*`; neue Strings in **alle** `values-*/` legen (**85 Keys**).

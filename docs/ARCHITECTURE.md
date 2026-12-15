@@ -231,7 +231,8 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 - [x] Android-APK-Workflow (`.github/workflows/android.yml`) auf GitHub Actions
       verifiziert — grün, Artefakt `water-me-debug-apk`
 - [ ] Live-Sync gegen echte Provider-APIs mit gültigen Tokens
-- [x] Eigenes Pflanzenfoto direkt beim Hinzufügen (Kamera **oder** Galerie),
+- [x] Eigenes Pflanzenfoto direkt beim Hinzufügen (Kamera **oder** Galerie,
+      `PhotoStore` komprimiert auf max. 1600 px / JPEG 82 inkl. EXIF-Drehung),
       Arten-Vorschläge, Autofill (Gießen/Düngen/Pflegehinweise), Land + Monat,
       Dünge-Erinnerung — siehe `docs/PLANT_CARE_RESEARCH.md`
 - [x] Einstellungen (Sprache inkl. In-App-Wechsel, Design Hell/Dunkel/System,

@@ -34,7 +34,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen (Sprache, Design Hell/Dunkel, Land, Benachrichtigungszeit, grünes Pflanzen-Theme) | ✅ |
-| Foto: Wahl Kamera/Galerie, „zuletzt gegossen" startet den Gießzyklus | ✅ |
+| Foto: Wahl Kamera/Galerie, komprimiert (max. 1600 px / JPEG 82), „zuletzt gegossen" startet den Gießzyklus | ✅ |
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
 | Klimatisierungs-Haken (Hitze-Term entfällt), OAuth-Platzhalter abgefangen | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
@@ -115,7 +115,9 @@ berechnet (Schema-v2-Migration für Bestandsdaten). Alle Werte bleiben
 editierbar. **Umtopfen** steckt als Hinweis in den Pflegehinweisen (kein
 eigenes Erinnerungs-Feature). Das eigene Pflanzenfoto wird **direkt beim
 Anlegen** aufgenommen — wahlweise mit der **Kamera** oder **aus der Galerie**
-(`TakePicture`/`GetContent` + `FileProvider`), nicht erst danach. Ein optionales
+(`TakePicture`/`GetContent` + `FileProvider`), nicht erst danach. Vor dem
+Speichern verkleinert `PhotoStore` jedes Foto auf max. 1600 px und
+komprimiert es als JPEG (Qualität 82, EXIF-Drehung angewendet). Ein optionales
 Datum **„Zuletzt gegossen"** erzeugt beim Anlegen ein append-only
 `WateringEvent`, sodass die Pflanze sofort im richtigen Zyklus startet statt
 sofort fällig zu sein. In den **Einstellungen** lässt sich außerdem

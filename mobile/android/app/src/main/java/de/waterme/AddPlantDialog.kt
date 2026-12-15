@@ -33,7 +33,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.util.Calendar
@@ -107,26 +109,44 @@ fun AddPlantDialog(
     val takePicture = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success) photoPath = pendingPhotoPath
+        val captured = pendingPhotoPath
         pendingPhotoPath = null
+        if (!success || captured == null) {
+            if (captured != null) File(captured).delete()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            try {
+                // Compress + move into filesDir/photos so the cache cleanup of
+                // the system cannot remove the photo later.
+                val saved = withContext(Dispatchers.IO) {
+                    PhotoStore.saveFromFile(context, File(captured))
+                }
+                File(captured).delete()
+                photoPath = saved.absolutePath
+                error = ""
+            } catch (e: Exception) {
+                error = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
     }
 
     val pickImage = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        try {
-            // Copy into our own files dir: gallery URIs are only temporarily
-            // readable and must not be stored as a "photo path".
-            val dest = File(context.filesDir, "photos/plant-${System.currentTimeMillis()}.jpg")
-            dest.parentFile?.mkdirs()
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                dest.outputStream().use { output -> input.copyTo(output) }
+        scope.launch {
+            try {
+                // Copy into our own files dir, compressed + resized: gallery
+                // URIs are only temporarily readable and would store huge files.
+                val saved = withContext(Dispatchers.IO) {
+                    PhotoStore.saveFromUri(context, uri)
+                }
+                photoPath = saved.absolutePath
+                error = ""
+            } catch (e: Exception) {
+                error = context.getString(R.string.error_generic, e.message ?: "")
             }
-            photoPath = dest.absolutePath
-            error = ""
-        } catch (e: Exception) {
-            error = context.getString(R.string.error_generic, e.message ?: "")
         }
     }
 

@@ -25,6 +25,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen |
 | `PlantListScreen.kt` | Pflanzenliste mit FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie), „Zuletzt gegossen", editierbare Werte |
+| `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
 | `res/values/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund und Statusleiste passend zum Theme |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
@@ -109,7 +110,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | WorkManager + Notifications, einstellbare Benachrichtigungszeit | ✅ |
 | Konflikt-Anzeige / Quittierung | ✅ |
 | Release-Signing (opt-in) | ✅ konfiguriert |
-| Eigenes Foto direkt beim Hinzufügen (Kamera **oder** Galerie + FileProvider) | ✅ |
+| Eigenes Foto direkt beim Hinzufügen (Kamera **oder** Galerie + FileProvider), komprimiert (max. 1600 px / JPEG 82) | ✅ |
 | Arten-Vorschläge, Autofill Gießen/Düngen/Pflegehinweise, Land + Monat | ✅ |
 | Dünge-Erinnerung (`fertilizer_due`, „Düngen"-Button) | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |

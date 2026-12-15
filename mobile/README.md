@@ -42,7 +42,7 @@ projektlokalen `sdk.dir` und ruft `gradle assembleDebug` auf. Ergebnis:
 Kotlin 2.0.20, Compose), `app/build.gradle.kts` (compileSdk 35, minSdk 26),
 `AndroidManifest.xml`, `MainActivity.kt`, `WaterMeApplication.kt`,
 `WaterMeRepository.kt`, `OAuthFlow.kt`, `TokenStore.kt`, `SyncWorker.kt`,
-`ReminderWorker.kt`, `PlantListScreen.kt`.
+`ReminderWorker.kt`, `PhotoStore.kt`, `PlantListScreen.kt`.
 
 Vor dem ersten echten Cloud-Sync muss
 `android/app/src/main/res/values/strings.xml` die eigene OAuth-Client-ID
@@ -141,7 +141,7 @@ kopierten (überschreibbaren) Pflegetexte.
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
-| Einstellungen (inkl. Benachrichtigungszeit), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
+| Einstellungen (inkl. Benachrichtigungszeit), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl (komprimiert), „Zuletzt gegossen" | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
