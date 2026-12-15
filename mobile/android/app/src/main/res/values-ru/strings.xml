@@ -81,4 +81,5 @@
     <string name="sort_interval_short">Интервал ↑</string>
     <string name="sort_interval_long">Интервал ↓</string>
     <string name="report_issue">Сообщить об отсутствующих растениях или ошибках</string>
+    <string name="filter_due">Только растения, требующие полива</string>
 </resources>

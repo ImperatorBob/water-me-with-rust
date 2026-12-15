@@ -211,7 +211,8 @@ Gießen + aktuellem Klima-Intervall), `days_overdue`,
 `last_watered_at` / `last_fertilized_at` zur Vorbefüllung des
 Bearbeiten-Dialogs sowie `fertilizer_due_soon`. Die UI markiert überfällige
 Pflanzen damit **rot** und bietet Sofortfunktionen zum Filtern nach **Zimmer**
-und Sortieren nach **nächster Fälligkeit** bzw. **kürzestem / längstem
+oder **nur fällige Pflanzen** (gleiche `due()`-Menge wie der Kopfzeilen-Zähler)
+sowie zum Sortieren nach **nächster Fälligkeit** bzw. **kürzestem / längstem
 Gießintervall**.
 
 Der **Düngen**-Button erscheint nur, wenn ein `fertilizer_interval_days`

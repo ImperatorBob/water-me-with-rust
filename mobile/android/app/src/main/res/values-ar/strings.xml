@@ -81,4 +81,5 @@
     <string name="sort_interval_short">الفاصل ↑</string>
     <string name="sort_interval_long">الفاصل ↓</string>
     <string name="report_issue">الإبلاغ عن نباتات مفقودة أو أخطاء</string>
+    <string name="filter_due">النباتات المحتاجة للري فقط</string>
 </resources>

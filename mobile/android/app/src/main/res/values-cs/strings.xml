@@ -81,4 +81,5 @@
     <string name="sort_interval_short">Interval ↑</string>
     <string name="sort_interval_long">Interval ↓</string>
     <string name="report_issue">Nahlásit chybějící rostliny nebo chyby</string>
+    <string name="filter_due">Pouze rostliny k zalévání</string>
 </resources>

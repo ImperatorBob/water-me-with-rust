@@ -81,4 +81,5 @@
     <string name="sort_interval_short">間隔 ↑</string>
     <string name="sort_interval_long">間隔 ↓</string>
     <string name="report_issue">未登録の植物や不具合を報告</string>
+    <string name="filter_due">水やりが必要な植物のみ</string>
 </resources>

@@ -140,7 +140,7 @@ kopierten (überschreibbaren) Pflegetexte.
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen, Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
-| „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter + Sortierung | ✅ |
+| „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung | ✅ |
 | Gieß-/Düngedaten beim Bearbeiten, `Gießen: N / Düngen: N`, farbige Buttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |
 | Issues-Link „Fehlende Pflanzen oder Bugs melden" in den Einstellungen | ✅ |

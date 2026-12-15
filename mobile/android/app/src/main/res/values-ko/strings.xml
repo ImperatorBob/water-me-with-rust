@@ -81,4 +81,5 @@
     <string name="sort_interval_short">간격 ↑</string>
     <string name="sort_interval_long">간격 ↓</string>
     <string name="report_issue">누락된 식물이나 버그 신고</string>
+    <string name="filter_due">물이 필요한 식물만</string>
 </resources>

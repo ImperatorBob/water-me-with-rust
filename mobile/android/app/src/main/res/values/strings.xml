@@ -94,4 +94,5 @@
     <string name="sort_interval_short">Intervall ↑</string>
     <string name="sort_interval_long">Intervall ↓</string>
     <string name="report_issue">Fehlende Pflanzen oder Bugs melden</string>
+    <string name="filter_due">Nur fällige Pflanzen</string>
 </resources>

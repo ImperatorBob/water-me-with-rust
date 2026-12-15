@@ -81,4 +81,5 @@
     <string name="sort_interval_short">Interval ↑</string>
     <string name="sort_interval_long">Interval ↓</string>
     <string name="report_issue">Laporkan tanaman yang hilang atau bug</string>
+    <string name="filter_due">Hanya tanaman yang perlu disiram</string>
 </resources>

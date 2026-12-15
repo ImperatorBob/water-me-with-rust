@@ -81,4 +81,5 @@
     <string name="sort_interval_short">Interwał ↑</string>
     <string name="sort_interval_long">Interwał ↓</string>
     <string name="report_issue">Zgłoś brakujące rośliny lub błędy</string>
+    <string name="filter_due">Tylko rośliny do podlania</string>
 </resources>

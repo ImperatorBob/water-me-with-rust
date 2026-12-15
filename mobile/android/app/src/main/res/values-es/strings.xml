@@ -91,4 +91,5 @@
     <string name="sort_interval_short">Intervalo ↑</string>
     <string name="sort_interval_long">Intervalo ↓</string>
     <string name="report_issue">Informar de plantas que faltan o errores</string>
+    <string name="filter_due">Solo plantas pendientes</string>
 </resources>

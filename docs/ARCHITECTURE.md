@@ -244,7 +244,7 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 - [x] „Zuletzt gedüngt" (`plant_seed_fertilization`, Dünge-Events zählen
       nicht als Gießen), `plant_schedule` für Fälligkeitsdaten, rote
       Überfällig-Markierung, Düngen-Button nur bei Intervall,
-      Sofortfunktionen (Zimmer-Filter + Sortierung)
+      Sofortfunktionen (Zimmer-Filter, „Nur fällige Pflanzen", Sortierung)
 - [x] Letzte Gieß-/Düngedaten auch im Bearbeiten-Dialog korrigierbar
       (`plant_record_watering_at` + `plant_seed_fertilization`, append-only;
       `plant_schedule` liefert beide Daten zur Vorbefüllung), Kopfzeile

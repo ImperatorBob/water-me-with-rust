@@ -56,6 +56,7 @@ fun PlantListScreen(
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var schedule by remember { mutableStateOf<Map<String, JSONObject>>(emptyMap()) }
     var due by remember { mutableStateOf(0) }
+    var dueIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var fertilizerDue by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf("") }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -63,6 +64,7 @@ fun PlantListScreen(
     var selectedPlant by remember { mutableStateOf<JSONObject?>(null) }
     var sortMode by remember { mutableStateOf(SortMode.Default) }
     var roomFilter by remember { mutableStateOf<String?>(null) }
+    var dueOnly by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     // Captured once so they can be used inside coroutine callbacks.
@@ -70,6 +72,7 @@ fun PlantListScreen(
     val conflictTitle = stringResource(R.string.conflict_title)
     val acknowledge = stringResource(R.string.action_acknowledge)
     val filterAll = stringResource(R.string.filter_all)
+    val filterDue = stringResource(R.string.filter_due)
     val sortDefault = stringResource(R.string.sort_default)
     val sortDue = stringResource(R.string.sort_due)
     val sortIntervalShort = stringResource(R.string.sort_interval_short)
@@ -79,7 +82,13 @@ fun PlantListScreen(
         try {
             val array = repo.plants()
             plants = (0 until array.length()).map { array.getJSONObject(it) }
-            due = repo.due().length()
+            val dueArray = repo.due()
+            due = dueArray.length()
+            val ids = HashSet<String>()
+            for (i in 0 until dueArray.length()) {
+                ids.add(dueArray.getJSONObject(i).getJSONObject("plant").getString("id"))
+            }
+            dueIds = ids
             fertilizerDue = repo.stats().optInt("fertilizer_due", 0)
             val sched = repo.plantSchedule()
             val map = HashMap<String, JSONObject>()
@@ -112,6 +121,7 @@ fun PlantListScreen(
 
     val displayPlants = plants
         .filter { roomFilter == null || it.optString("room", "") == roomFilter }
+        .filter { !dueOnly || it.getString("id") in dueIds }
         .let { list ->
             when (sortMode) {
                 SortMode.Default -> list
@@ -188,6 +198,11 @@ fun PlantListScreen(
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                FilterChip(
+                    selected = dueOnly,
+                    onClick = { dueOnly = !dueOnly },
+                    label = { Text(filterDue) },
+                )
                 FilterChip(
                     selected = roomFilter == null,
                     onClick = { roomFilter = null },
