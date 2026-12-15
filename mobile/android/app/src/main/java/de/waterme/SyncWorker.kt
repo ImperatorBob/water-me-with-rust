@@ -1,16 +1,10 @@
 package de.waterme
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 
-/** Periodic background sync (WorkManager) + reminder notifications. */
+/** Periodic background sync (WorkManager). Reminders live in ReminderWorker. */
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -43,8 +37,6 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 }
 
                 repo.sync(provider, token)
-                val due = repo.due().length()
-                if (due > 0) notifyDue(due)
                 Result.success()
             } finally {
                 repo.close()
@@ -52,32 +44,5 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         } catch (e: Exception) {
             Result.retry()
         }
-    }
-
-    private fun notifyDue(count: Int) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
-
-        val notification = NotificationCompat.Builder(
-            applicationContext,
-            WaterMeApplication.CHANNEL_ID,
-        )
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(applicationContext.getString(R.string.notification_title))
-            .setContentText(applicationContext.getString(R.string.notification_due, count))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-            .build()
-        NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_ID, notification)
-    }
-
-    companion object {
-        private const val NOTIFICATION_ID = 1001
     }
 }

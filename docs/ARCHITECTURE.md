@@ -256,6 +256,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Frühes Düngen wird über den Bearbeiten-Dialog nachgetragen.
 - [x] „Fehlende Pflanzen oder Bugs melden" in den Einstellungen öffnet per
       `ACTION_VIEW` die GitHub-Issues-Seite des Repos (in allen 23 Sprachen)
+- [x] Filter-Chip „Nur fällige Pflanzen" (gleiche `due()`-Menge wie der
+      Kopfzeilen-Zähler, kombinierbar mit dem Zimmer-Filter)
+- [x] Einstellbare Benachrichtigungszeit (Default 09:00, `ReminderWorker`
+      täglich, unabhängig vom Sync-Worker und ohne Netzpflicht)
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

@@ -82,4 +82,6 @@
     <string name="sort_interval_long">Khoảng cách ↓</string>
     <string name="report_issue">Báo cáo thiếu cây hoặc lỗi</string>
     <string name="filter_due">Chỉ cây cần tưới nước</string>
+    <string name="settings_notification_time">Giờ thông báo</string>
+    <string name="settings_notification_time_hint">Nhắc nhở hằng ngày về cây cần tưới nước. Mặc định: 09:00.</string>
 </resources>

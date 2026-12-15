@@ -42,7 +42,7 @@ projektlokalen `sdk.dir` und ruft `gradle assembleDebug` auf. Ergebnis:
 Kotlin 2.0.20, Compose), `app/build.gradle.kts` (compileSdk 35, minSdk 26),
 `AndroidManifest.xml`, `MainActivity.kt`, `WaterMeApplication.kt`,
 `WaterMeRepository.kt`, `OAuthFlow.kt`, `TokenStore.kt`, `SyncWorker.kt`,
-`PlantListScreen.kt`.
+`ReminderWorker.kt`, `PlantListScreen.kt`.
 
 Vor dem ersten echten Cloud-Sync muss
 `android/app/src/main/res/values/strings.xml` die eigene OAuth-Client-ID
@@ -80,11 +80,14 @@ registriert und wird von `MainActivity` verarbeitet.
 
 ## 5. Hintergrund-Sync & Notifications
 
-`WaterMeApplication` registriert einen periodischen `WorkManager`-Job
-(6 h, nur bei Netzwerk). `SyncWorker` ruft `repo.sync(...)` auf
-`Dispatchers.IO`, erneuert bei Bedarf den Token per `oauthRefresh` und löst
-eine Notification aus, wenn `repo.due()` Treffer liefert.
-`POST_NOTIFICATIONS` wird ab API 33 zur Laufzeit angefragt.
+`WaterMeApplication.kt` registriert zwei periodische `WorkManager`-Jobs:
+- **Sync** (6 h, nur bei Netzwerk): `SyncWorker` ruft `repo.sync(...)` auf
+  `Dispatchers.IO` und erneuert bei Bedarf den Token per `oauthRefresh`.
+- **Erinnerung** (täglich zur in den Einstellungen gewählten Uhrzeit,
+  Standard 09:00, ohne Netzpflicht): `ReminderWorker` prüft `repo.due()` und
+  löst eine Notification aus, wenn Treffer vorliegen. Beim Ändern der Uhrzeit
+  wird der Job neu geplant; `POST_NOTIFICATIONS` wird ab API 33 zur Laufzeit
+  angefragt.
 
 ## 6. Threading
 
@@ -128,7 +131,7 @@ kopierten (überschreibbaren) Pflegetexte.
 | Gradle-Projekt, `assembleDebug` | ✅ |
 | Bindings eingebunden, Compose-UI | ✅ |
 | Token-Store, OAuth-Deep-Link | ✅ |
-| WorkManager + Notifications | ✅ |
+| WorkManager + Notifications, einstellbare Benachrichtigungszeit | ✅ |
 | Debug-APK (3 ABIs + JNA) | ✅ |
 | Manueller APK-Workflow (android.yml) | ✅ auf GitHub grün, APK-Artefakt |
 | Konflikt-UI, opt-in Release-Signing | ✅ |
@@ -138,9 +141,10 @@ kopierten (überschreibbaren) Pflegetexte.
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
-| Einstellungen, Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
+| Einstellungen (inkl. Benachrichtigungszeit), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl, „Zuletzt gegossen" | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung | ✅ |
+| Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten beim Bearbeiten, `Gießen: N / Düngen: N`, farbige Buttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |
 | Issues-Link „Fehlende Pflanzen oder Bugs melden" in den Einstellungen | ✅ |

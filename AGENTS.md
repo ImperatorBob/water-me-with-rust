@@ -87,9 +87,15 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   oder Galerie (`GetContent`, in `filesDir` kopieren). Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**83 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**85 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
+- Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig);
+  `ReminderWorker` erinnert täglich zur in `SharedPreferences`
+  (`notify_hour`/`notify_minute`, Default `09:00`) gewählten Zeit unabhängig
+  vom Netz. Bei App-Start `WaterMeApplication.ensureReminderScheduled`
+  (`KEEP`), beim Ändern der Uhrzeit `rescheduleReminder`
+  (`CANCEL_AND_REENQUEUE`).
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
   ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`

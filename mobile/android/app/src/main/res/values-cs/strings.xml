@@ -82,4 +82,6 @@
     <string name="sort_interval_long">Interval ↓</string>
     <string name="report_issue">Nahlásit chybějící rostliny nebo chyby</string>
     <string name="filter_due">Pouze rostliny k zalévání</string>
+    <string name="settings_notification_time">Čas oznámení</string>
+    <string name="settings_notification_time_hint">Denní připomínka rostlin k zalévání. Výchozí: 09:00.</string>
 </resources>

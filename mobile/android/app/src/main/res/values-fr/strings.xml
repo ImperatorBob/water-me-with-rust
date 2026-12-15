@@ -92,4 +92,6 @@
     <string name="sort_interval_long">Intervalle ↓</string>
     <string name="report_issue">Signaler une plante manquante ou un bug</string>
     <string name="filter_due">Plantes à arroser uniquement</string>
+    <string name="settings_notification_time">Heure de notification</string>
+    <string name="settings_notification_time_hint">Rappel quotidien pour les plantes à arroser. Par défaut : 09:00.</string>
 </resources>

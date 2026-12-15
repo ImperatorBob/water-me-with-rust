@@ -82,4 +82,6 @@
     <string name="sort_interval_long">間隔 ↓</string>
     <string name="report_issue">未登録の植物や不具合を報告</string>
     <string name="filter_due">水やりが必要な植物のみ</string>
+    <string name="settings_notification_time">通知時刻</string>
+    <string name="settings_notification_time_hint">水やりが必要な植物の毎日のリマインダー。既定：09:00。</string>
 </resources>

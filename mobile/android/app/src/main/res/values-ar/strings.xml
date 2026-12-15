@@ -82,4 +82,6 @@
     <string name="sort_interval_long">الفاصل ↓</string>
     <string name="report_issue">الإبلاغ عن نباتات مفقودة أو أخطاء</string>
     <string name="filter_due">النباتات المحتاجة للري فقط</string>
+    <string name="settings_notification_time">وقت الإشعار</string>
+    <string name="settings_notification_time_hint">تذكير يومي بالنباتات المحتاجة للري. الافتراضي: 09:00.</string>
 </resources>

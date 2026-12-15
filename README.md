@@ -33,7 +33,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
-| Einstellungen (Sprache, Design Hell/Dunkel, Land, Benachrichtigungen), grünes Pflanzen-Theme | ✅ |
+| Einstellungen (Sprache, Design Hell/Dunkel, Land, Benachrichtigungszeit, grünes Pflanzen-Theme) | ✅ |
 | Foto: Wahl Kamera/Galerie, „zuletzt gegossen" startet den Gießzyklus | ✅ |
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
 | Klimatisierungs-Haken (Hitze-Term entfällt), OAuth-Platzhalter abgefangen | ✅ |

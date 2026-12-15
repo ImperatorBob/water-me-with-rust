@@ -92,4 +92,6 @@
     <string name="sort_interval_long">Agwat ↓</string>
     <string name="report_issue">Iulat ang mga nawawalang halaman o mga bug</string>
     <string name="filter_due">Mga halamang kailangan lang ng tubig</string>
+    <string name="settings_notification_time">Oras ng notification</string>
+    <string name="settings_notification_time_hint">Araw-araw na paalala para sa mga halamang kailangan ng tubig. Default: 09:00.</string>
 </resources>

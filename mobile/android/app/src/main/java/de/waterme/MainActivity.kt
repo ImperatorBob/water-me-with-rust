@@ -114,6 +114,12 @@ class MainActivity : ComponentActivity() {
             var themeMode by remember { mutableStateOf(readThemeMode()) }
             var showSettings by remember { mutableStateOf(false) }
             var country by remember { mutableStateOf(initialCountry) }
+            var notifyHour by remember {
+                mutableStateOf(prefs.getInt(KEY_NOTIFY_HOUR, DEFAULT_NOTIFY_HOUR))
+            }
+            var notifyMinute by remember {
+                mutableStateOf(prefs.getInt(KEY_NOTIFY_MINUTE, DEFAULT_NOTIFY_MINUTE))
+            }
             // Bumped after settings changes so the list re-reads the freshly
             // recalculated intervals from the DB.
             var settingsEpoch by remember { mutableStateOf(0) }
@@ -173,6 +179,19 @@ class MainActivity : ComponentActivity() {
                         },
                         onAirConditioningChange = { enabled ->
                             applyAirConditioning(enabled)
+                        },
+                        notificationHour = notifyHour,
+                        notificationMinute = notifyMinute,
+                        onNotificationTimeChange = { hour, minute ->
+                            prefs.edit()
+                                .putInt(KEY_NOTIFY_HOUR, hour)
+                                .putInt(KEY_NOTIFY_MINUTE, minute)
+                                .apply()
+                            notifyHour = hour
+                            notifyMinute = minute
+                            WaterMeApplication.rescheduleReminder(
+                                applicationContext, hour, minute
+                            )
                         },
                         onDismiss = {
                             showSettings = false
@@ -237,6 +256,10 @@ class MainActivity : ComponentActivity() {
         const val KEY_THEME = "theme_mode"
         const val KEY_COUNTRY = "country_override"
         const val KEY_DEVICE_COUNTRY = "device_country"
+        const val KEY_NOTIFY_HOUR = "notify_hour"
+        const val KEY_NOTIFY_MINUTE = "notify_minute"
+        const val DEFAULT_NOTIFY_HOUR = 9
+        const val DEFAULT_NOTIFY_MINUTE = 0
         const val REDIRECT_URI = "de.waterme:/oauth2redirect"
         private const val TAG = "WaterMe"
     }

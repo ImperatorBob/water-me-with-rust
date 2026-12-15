@@ -92,4 +92,6 @@
     <string name="sort_interval_long">Intervalo ↓</string>
     <string name="report_issue">Informar de plantas que faltan o errores</string>
     <string name="filter_due">Solo plantas pendientes</string>
+    <string name="settings_notification_time">Hora de notificación</string>
+    <string name="settings_notification_time_hint">Recordatorio diario para plantas pendientes. Predeterminado: 09:00.</string>
 </resources>

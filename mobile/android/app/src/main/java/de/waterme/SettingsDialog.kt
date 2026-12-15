@@ -1,9 +1,11 @@
 package de.waterme
 
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -86,6 +88,9 @@ fun SettingsDialog(
     onLanguageChange: (String) -> Unit,
     onCountryChange: (String) -> Unit,
     onAirConditioningChange: (Boolean) -> Unit,
+    notificationHour: Int,
+    notificationMinute: Int,
+    onNotificationTimeChange: (Int, Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -110,6 +115,16 @@ fun SettingsDialog(
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         context.startActivity(intent)
+    }
+
+    fun showTimePicker() {
+        TimePickerDialog(
+            context,
+            { _, hour, minute -> onNotificationTimeChange(hour, minute) },
+            notificationHour,
+            notificationMinute,
+            DateFormat.is24HourFormat(context),
+        ).show()
     }
 
     /** Open the repo's Issues page in the browser. */
@@ -291,6 +306,26 @@ fun SettingsDialog(
                 Spacer(Modifier.height(12.dp))
 
                 // --- Notifications + cloud ---------------------------------
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.settings_notification_time),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            stringResource(R.string.settings_notification_time_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = ::showTimePicker) {
+                        Text(
+                            String.format(
+                                Locale.US, "%02d:%02d", notificationHour, notificationMinute
+                            )
+                        )
+                    }
+                }
                 TextButton(onClick = ::openNotificationSettings) {
                     Text(stringResource(R.string.settings_notifications))
                 }

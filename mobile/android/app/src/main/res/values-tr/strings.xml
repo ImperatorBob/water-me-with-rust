@@ -82,4 +82,6 @@
     <string name="sort_interval_long">Aralık ↓</string>
     <string name="report_issue">Eksik bitkileri veya hataları bildir</string>
     <string name="filter_due">Yalnızca sulanacak bitkiler</string>
+    <string name="settings_notification_time">Bildirim saati</string>
+    <string name="settings_notification_time_hint">Sulanacak bitkiler için günlük hatırlatma. Varsayılan: 09:00.</string>
 </resources>

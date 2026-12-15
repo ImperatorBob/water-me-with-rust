@@ -82,4 +82,6 @@
     <string name="sort_interval_long">Interwał ↓</string>
     <string name="report_issue">Zgłoś brakujące rośliny lub błędy</string>
     <string name="filter_due">Tylko rośliny do podlania</string>
+    <string name="settings_notification_time">Godzina powiadomienia</string>
+    <string name="settings_notification_time_hint">Codzienne przypomnienie o roślinach do podlania. Domyślnie: 09:00.</string>
 </resources>

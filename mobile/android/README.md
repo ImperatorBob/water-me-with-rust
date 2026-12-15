@@ -21,7 +21,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungen, OAuth-Status, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungszeit, Benachrichtigungen, OAuth-Status, Version |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen |
 | `PlantListScreen.kt` | Pflanzenliste mit FAB, Antippen → Bearbeiten, „Gießen"/„Düngen", Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie), „Zuletzt gegossen", editierbare Werte |
@@ -30,8 +30,9 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange |
 | `TokenStore.kt` | `EncryptedSharedPreferences` + Android Keystore |
-| `WaterMeApplication.kt` | Notification-Channel + periodischer WorkManager-Job (6 h) |
-| `SyncWorker.kt` | Hintergrund-Sync, Token-Refresh, Notification bei Fälligkeit |
+| `WaterMeApplication.kt` | Notification-Channel + WorkManager-Jobs (Sync 6 h, tägliche Erinnerung zur gewählten Uhrzeit) |
+| `SyncWorker.kt` | Hintergrund-Sync + Token-Refresh |
+| `ReminderWorker.kt` | Tägliche Fälligkeits-Notification (lokale DB, unabhängig vom Netz) |
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Eingecheckter Gradle-Wrapper |
 
 ## Bauen
@@ -105,7 +106,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Gradle-Projekt, Compose-UI, `assembleDebug` | ✅ verifiziert (APK ~29 MB) |
 | Generierte Bindings eingebunden (JNA) | ✅ |
 | Token-Store, OAuth-Deep-Link | ✅ |
-| WorkManager + Notifications | ✅ |
+| WorkManager + Notifications, einstellbare Benachrichtigungszeit | ✅ |
 | Konflikt-Anzeige / Quittierung | ✅ |
 | Release-Signing (opt-in) | ✅ konfiguriert |
 | Eigenes Foto direkt beim Hinzufügen (Kamera **oder** Galerie + FileProvider) | ✅ |
@@ -120,6 +121,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
 | „Zuletzt gedüngt", Überfällig rot, Zimmer-Filter, „Nur fällige Pflanzen", Sortier-Chips | ✅ |
+| Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
 | Düngen-Button nur 3 Tage vor Fälligkeit (`fertilizer_due_soon`) | ✅ |
 | „Fehlende Pflanzen oder Bugs melden" verlinkt auf GitHub Issues | ✅ |

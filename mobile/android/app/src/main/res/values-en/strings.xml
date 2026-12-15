@@ -94,4 +94,6 @@
     <string name="sort_interval_long">Interval ↓</string>
     <string name="report_issue">Report missing plants or bugs</string>
     <string name="filter_due">Only due plants</string>
+    <string name="settings_notification_time">Notification time</string>
+    <string name="settings_notification_time_hint">Daily reminder for plants that are due. Default: 09:00.</string>
 </resources>

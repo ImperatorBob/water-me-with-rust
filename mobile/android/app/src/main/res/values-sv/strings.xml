@@ -91,4 +91,6 @@
     <string name="sort_interval_long">Intervall ↓</string>
     <string name="report_issue">Rapportera saknade växter eller buggar</string>
     <string name="filter_due">Endast växter som behöver vatten</string>
+    <string name="settings_notification_time">Aviseringstid</string>
+    <string name="settings_notification_time_hint">Daglig påminnelse för växter som behöver vatten. Standard: 09:00.</string>
 </resources>

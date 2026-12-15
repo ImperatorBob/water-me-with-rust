@@ -92,4 +92,6 @@
     <string name="sort_interval_long">Interval ↓</string>
     <string name="report_issue">Meld ontbrekende planten of bugs</string>
     <string name="filter_due">Alleen planten die water nodig hebben</string>
+    <string name="settings_notification_time">Notificatietijd</string>
+    <string name="settings_notification_time_hint">Dagelijkse herinnering voor planten die water nodig hebben. Standaard: 09:00.</string>
 </resources>

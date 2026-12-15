@@ -95,4 +95,6 @@
     <string name="sort_interval_long">Intervall ↓</string>
     <string name="report_issue">Fehlende Pflanzen oder Bugs melden</string>
     <string name="filter_due">Nur fällige Pflanzen</string>
+    <string name="settings_notification_time">Benachrichtigungszeit</string>
+    <string name="settings_notification_time_hint">Tägliche Erinnerung an fällige Pflanzen. Standard: 09:00.</string>
 </resources>

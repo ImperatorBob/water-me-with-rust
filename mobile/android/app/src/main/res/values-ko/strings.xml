@@ -82,4 +82,6 @@
     <string name="sort_interval_long">간격 ↓</string>
     <string name="report_issue">누락된 식물이나 버그 신고</string>
     <string name="filter_due">물이 필요한 식물만</string>
+    <string name="settings_notification_time">알림 시간</string>
+    <string name="settings_notification_time_hint">물이 필요한 식물에 대한 매일 알림. 기본값: 09:00.</string>
 </resources>

@@ -91,4 +91,6 @@
     <string name="sort_interval_long">Intervalo ↓</string>
     <string name="report_issue">Reportar plantas em falta ou bugs</string>
     <string name="filter_due">Apenas plantas a regar</string>
+    <string name="settings_notification_time">Hora da notificação</string>
+    <string name="settings_notification_time_hint">Lembrete diário para plantas a regar. Predefinição: 09:00.</string>
 </resources>

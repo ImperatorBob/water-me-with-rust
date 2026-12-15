@@ -82,4 +82,6 @@
     <string name="sort_interval_long">Interval ↓</string>
     <string name="report_issue">Laporkan tanaman yang hilang atau bug</string>
     <string name="filter_due">Hanya tanaman yang perlu disiram</string>
+    <string name="settings_notification_time">Waktu notifikasi</string>
+    <string name="settings_notification_time_hint">Pengingat harian untuk tanaman yang perlu disiram. Bawaan: 09:00.</string>
 </resources>

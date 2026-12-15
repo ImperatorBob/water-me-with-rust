@@ -92,4 +92,6 @@
     <string name="sort_interval_long">Intervallo ↓</string>
     <string name="report_issue">Segnala piante mancanti o bug</string>
     <string name="filter_due">Solo piante da innaffiare</string>
+    <string name="settings_notification_time">Ora di notifica</string>
+    <string name="settings_notification_time_hint">Promemoria giornaliero per le piante da innaffiare. Predefinito: 09:00.</string>
 </resources>

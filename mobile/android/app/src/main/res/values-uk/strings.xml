@@ -82,4 +82,6 @@
     <string name="sort_interval_long">Інтервал ↓</string>
     <string name="report_issue">Повідомити про відсутні рослини або помилки</string>
     <string name="filter_due">Лише рослини, що потребують поливу</string>
+    <string name="settings_notification_time">Час сповіщення</string>
+    <string name="settings_notification_time_hint">Щоденне нагадування про рослини, що потребують поливу. За замовчуванням: 09:00.</string>
 </resources>
