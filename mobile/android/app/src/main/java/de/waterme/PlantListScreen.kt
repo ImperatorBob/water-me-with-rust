@@ -20,6 +20,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,6 +66,7 @@ fun PlantListScreen(
     var sortMode by remember { mutableStateOf(SortMode.Default) }
     var roomFilter by remember { mutableStateOf<String?>(null) }
     var dueOnly by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     // Captured once so they can be used inside coroutine callbacks.
@@ -73,6 +75,7 @@ fun PlantListScreen(
     val acknowledge = stringResource(R.string.action_acknowledge)
     val filterAll = stringResource(R.string.filter_all)
     val filterDue = stringResource(R.string.filter_due)
+    val searchPlants = stringResource(R.string.search_plants)
     val sortDefault = stringResource(R.string.sort_default)
     val sortDue = stringResource(R.string.sort_due)
     val sortIntervalShort = stringResource(R.string.sort_interval_short)
@@ -122,6 +125,13 @@ fun PlantListScreen(
     val displayPlants = plants
         .filter { roomFilter == null || it.optString("room", "") == roomFilter }
         .filter { !dueOnly || it.getString("id") in dueIds }
+        .filter { plant ->
+            val q = query.trim()
+            q.isEmpty() ||
+                plant.optString("name").contains(q, ignoreCase = true) ||
+                plant.optString("room").contains(q, ignoreCase = true) ||
+                plant.optString("species_display").contains(q, ignoreCase = true)
+        }
         .let { list ->
             when (sortMode) {
                 SortMode.Default -> list
@@ -190,6 +200,16 @@ fun PlantListScreen(
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
+            // --- Sofortfunktion: Suche (Name, Zimmer, Art) ---------------
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text(searchPlants) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
             // --- Sofortfunktionen: Zimmer-Filter -----------------------------
             Row(
                 Modifier

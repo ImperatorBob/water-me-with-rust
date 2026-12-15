@@ -84,4 +84,5 @@
     <string name="filter_due">Tylko rośliny do podlania</string>
     <string name="settings_notification_time">Godzina powiadomienia</string>
     <string name="settings_notification_time_hint">Codzienne przypomnienie o roślinach do podlania. Domyślnie: 09:00.</string>
+    <string name="search_plants">Szukaj roślin</string>
 </resources>

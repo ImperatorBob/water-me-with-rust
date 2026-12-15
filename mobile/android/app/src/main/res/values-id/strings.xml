@@ -84,4 +84,5 @@
     <string name="filter_due">Hanya tanaman yang perlu disiram</string>
     <string name="settings_notification_time">Waktu notifikasi</string>
     <string name="settings_notification_time_hint">Pengingat harian untuk tanaman yang perlu disiram. Bawaan: 09:00.</string>
+    <string name="search_plants">Cari tanaman</string>
 </resources>

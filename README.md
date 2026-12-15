@@ -39,7 +39,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Klimatisierungs-Haken (Hitze-Term entfällt), OAuth-Platzhalter abgefangen | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
-| Sofortfunktionen: Zimmer-Filter, Filter „Nur fällige Pflanzen", Sortierung nach Fälligkeit / Intervall | ✅ |
+| Sofortfunktionen: Suche (Name/Zimmer/Art), Zimmer-Filter, Filter „Nur fällige Pflanzen", Sortierung nach Fälligkeit / Intervall | ✅ |
 | letzte Gieß-/Düngedaten auch beim Bearbeiten korrigierbar, Kopfzeile `Gießen: N / Düngen: N`, blaue/braune Aktionsbuttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit (Kopfzeilen-Zähler passend), frühes Düngen über Bearbeiten | ✅ |
 | „Fehlende Pflanzen oder Bugs melden" öffnet die GitHub Issues | ✅ |

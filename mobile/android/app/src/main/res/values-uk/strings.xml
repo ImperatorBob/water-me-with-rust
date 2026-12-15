@@ -84,4 +84,5 @@
     <string name="filter_due">Лише рослини, що потребують поливу</string>
     <string name="settings_notification_time">Час сповіщення</string>
     <string name="settings_notification_time_hint">Щоденне нагадування про рослини, що потребують поливу. За замовчуванням: 09:00.</string>
+    <string name="search_plants">Пошук рослин</string>
 </resources>

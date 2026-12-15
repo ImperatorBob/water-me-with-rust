@@ -90,7 +90,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**85 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**86 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig);

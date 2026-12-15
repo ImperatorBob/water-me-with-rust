@@ -94,4 +94,5 @@
     <string name="filter_due">Alleen planten die water nodig hebben</string>
     <string name="settings_notification_time">Notificatietijd</string>
     <string name="settings_notification_time_hint">Dagelijkse herinnering voor planten die water nodig hebben. Standaard: 09:00.</string>
+    <string name="search_plants">Planten zoeken</string>
 </resources>

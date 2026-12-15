@@ -94,4 +94,5 @@
     <string name="filter_due">Plantes à arroser uniquement</string>
     <string name="settings_notification_time">Heure de notification</string>
     <string name="settings_notification_time_hint">Rappel quotidien pour les plantes à arroser. Par défaut : 09:00.</string>
+    <string name="search_plants">Rechercher une plante</string>
 </resources>

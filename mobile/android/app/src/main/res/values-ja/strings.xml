@@ -84,4 +84,5 @@
     <string name="filter_due">水やりが必要な植物のみ</string>
     <string name="settings_notification_time">通知時刻</string>
     <string name="settings_notification_time_hint">水やりが必要な植物の毎日のリマインダー。既定：09:00。</string>
+    <string name="search_plants">植物を検索</string>
 </resources>

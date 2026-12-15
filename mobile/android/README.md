@@ -121,7 +121,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |
 | Einstellungen + Pflanzen-Theme (Hell/Dunkel), „Zuletzt gegossen" beim Anlegen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
-| „Zuletzt gedüngt", Überfällig rot, Zimmer-Filter, „Nur fällige Pflanzen", Sortier-Chips | ✅ |
+| „Zuletzt gedüngt", Überfällig rot, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortier-Chips | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
 | Düngen-Button nur 3 Tage vor Fälligkeit (`fertilizer_due_soon`) | ✅ |

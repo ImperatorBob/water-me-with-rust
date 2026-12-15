@@ -94,4 +94,5 @@
     <string name="filter_due">Mga halamang kailangan lang ng tubig</string>
     <string name="settings_notification_time">Oras ng notification</string>
     <string name="settings_notification_time_hint">Araw-araw na paalala para sa mga halamang kailangan ng tubig. Default: 09:00.</string>
+    <string name="search_plants">Maghanap ng halaman</string>
 </resources>

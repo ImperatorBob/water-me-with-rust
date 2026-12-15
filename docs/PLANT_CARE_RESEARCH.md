@@ -210,10 +210,10 @@ zurücksetzen. `Store::last_fertilized()` wertet genau diese Events aus.
 Gießen + aktuellem Klima-Intervall), `days_overdue`,
 `last_watered_at` / `last_fertilized_at` zur Vorbefüllung des
 Bearbeiten-Dialogs sowie `fertilizer_due_soon`. Die UI markiert überfällige
-Pflanzen damit **rot** und bietet Sofortfunktionen zum Filtern nach **Zimmer**
-oder **nur fällige Pflanzen** (gleiche `due()`-Menge wie der Kopfzeilen-Zähler)
-sowie zum Sortieren nach **nächster Fälligkeit** bzw. **kürzestem / längstem
-Gießintervall**.
+Pflanzen damit **rot** und bietet Sofortfunktionen zum **Suchen** (Name,
+Zimmer, Art), Filtern nach **Zimmer** oder **nur fällige Pflanzen** (gleiche
+`due()`-Menge wie der Kopfzeilen-Zähler) sowie zum Sortieren nach **nächster
+Fälligkeit** bzw. **kürzestem / längstem Gießintervall**.
 
 Der **Düngen**-Button erscheint nur, wenn ein `fertilizer_interval_days`
 hinterlegt ist **und** die nächste Düngung höchstens

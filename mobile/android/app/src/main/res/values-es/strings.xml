@@ -94,4 +94,5 @@
     <string name="filter_due">Solo plantas pendientes</string>
     <string name="settings_notification_time">Hora de notificación</string>
     <string name="settings_notification_time_hint">Recordatorio diario para plantas pendientes. Predeterminado: 09:00.</string>
+    <string name="search_plants">Buscar plantas</string>
 </resources>

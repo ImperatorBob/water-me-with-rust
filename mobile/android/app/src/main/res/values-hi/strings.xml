@@ -84,4 +84,5 @@
     <string name="filter_due">केवल पानी की ज़रूरत वाले पौधे</string>
     <string name="settings_notification_time">सूचना का समय</string>
     <string name="settings_notification_time_hint">पानी की ज़रूरत वाले पौधों के लिए दैनिक अनुस्मारक। डिफ़ॉल्ट: 09:00।</string>
+    <string name="search_plants">पौधे खोजें</string>
 </resources>

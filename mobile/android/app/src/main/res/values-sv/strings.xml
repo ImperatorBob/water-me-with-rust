@@ -93,4 +93,5 @@
     <string name="filter_due">Endast växter som behöver vatten</string>
     <string name="settings_notification_time">Aviseringstid</string>
     <string name="settings_notification_time_hint">Daglig påminnelse för växter som behöver vatten. Standard: 09:00.</string>
+    <string name="search_plants">Sök växter</string>
 </resources>

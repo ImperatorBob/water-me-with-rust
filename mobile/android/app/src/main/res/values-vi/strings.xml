@@ -84,4 +84,5 @@
     <string name="filter_due">Chỉ cây cần tưới nước</string>
     <string name="settings_notification_time">Giờ thông báo</string>
     <string name="settings_notification_time_hint">Nhắc nhở hằng ngày về cây cần tưới nước. Mặc định: 09:00.</string>
+    <string name="search_plants">Tìm kiếm cây</string>
 </resources>

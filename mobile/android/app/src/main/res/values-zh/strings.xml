@@ -94,4 +94,5 @@
     <string name="filter_due">仅显示待浇水</string>
     <string name="settings_notification_time">通知时间</string>
     <string name="settings_notification_time_hint">每天提醒需要浇水的植物。默认：09:00。</string>
+    <string name="search_plants">搜索植物</string>
 </resources>

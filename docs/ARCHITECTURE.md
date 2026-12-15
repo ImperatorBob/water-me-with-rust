@@ -261,6 +261,8 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Kopfzeilen-Zähler, kombinierbar mit dem Zimmer-Filter)
 - [x] Einstellbare Benachrichtigungszeit (Default 09:00, `ReminderWorker`
       täglich, unabhängig vom Sync-Worker und ohne Netzpflicht)
+- [x] Suche in der Pflanzenliste (Name, Zimmer, Art; kombinierbar mit
+      Zimmer-Filter, „Nur fällige Pflanzen" und Sortierung)
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
