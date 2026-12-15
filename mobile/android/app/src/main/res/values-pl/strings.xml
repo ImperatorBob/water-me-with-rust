@@ -85,4 +85,8 @@
     <string name="settings_notification_time">Godzina powiadomienia</string>
     <string name="settings_notification_time_hint">Codzienne przypomnienie o roślinach do podlania. Domyślnie: 09:00.</string>
     <string name="search_plants">Szukaj roślin</string>
+    <string name="confirm_discard_title">Odrzucić dane?</string>
+    <string name="confirm_discard_message">Niezapisane dane zostaną utracone. Nie tworzyć tej rośliny?</string>
+    <string name="action_discard">Odrzuć</string>
+    <string name="action_continue">Kontynuuj edycję</string>
 </resources>

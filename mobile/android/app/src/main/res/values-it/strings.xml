@@ -95,4 +95,8 @@
     <string name="settings_notification_time">Ora di notifica</string>
     <string name="settings_notification_time_hint">Promemoria giornaliero per le piante da innaffiare. Predefinito: 09:00.</string>
     <string name="search_plants">Cerca piante</string>
+    <string name="confirm_discard_title">Scartare i dati?</string>
+    <string name="confirm_discard_message">I dati non salvati andranno persi. Non creare questa pianta?</string>
+    <string name="action_discard">Scarta</string>
+    <string name="action_continue">Continua a modificare</string>
 </resources>

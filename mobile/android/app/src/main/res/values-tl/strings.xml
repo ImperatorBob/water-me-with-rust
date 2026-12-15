@@ -95,4 +95,8 @@
     <string name="settings_notification_time">Oras ng notification</string>
     <string name="settings_notification_time_hint">Araw-araw na paalala para sa mga halamang kailangan ng tubig. Default: 09:00.</string>
     <string name="search_plants">Maghanap ng halaman</string>
+    <string name="confirm_discard_title">Itapon ang input?</string>
+    <string name="confirm_discard_message">Mawawala ang hindi na-save na input. Hindi likhain ang halamang ito?</string>
+    <string name="action_discard">Itapon</string>
+    <string name="action_continue">Magpatuloy sa pag-edit</string>
 </resources>

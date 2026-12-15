@@ -85,4 +85,8 @@
     <string name="settings_notification_time">Время уведомления</string>
     <string name="settings_notification_time_hint">Ежедневное напоминание о растениях, требующих полива. По умолчанию: 09:00.</string>
     <string name="search_plants">Поиск растений</string>
+    <string name="confirm_discard_title">Отменить ввод?</string>
+    <string name="confirm_discard_message">Несохранённые данные будут потеряны. Не создавать это растение?</string>
+    <string name="action_discard">Отменить</string>
+    <string name="action_continue">Продолжить редактирование</string>
 </resources>

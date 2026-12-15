@@ -43,6 +43,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | letzte Gieß-/Düngedaten auch beim Bearbeiten korrigierbar, Kopfzeile `Gießen: N / Düngen: N`, blaue/braune Aktionsbuttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit (Kopfzeilen-Zähler passend), frühes Düngen über Bearbeiten | ✅ |
 | „Fehlende Pflanzen oder Bugs melden" öffnet die GitHub Issues | ✅ |
+| Zurück/Abbrechen im Anlegen-Dialog fragt nach, bevor Eingaben verworfen werden | ✅ |
 | Katalog-Übersetzungen für die 16 UI-only-Sprachen, weitere Arten, Play-Store-Listing | ⏳ offen |
 
 ## Schnellstart

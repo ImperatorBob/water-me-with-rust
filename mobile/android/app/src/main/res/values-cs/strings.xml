@@ -85,4 +85,8 @@
     <string name="settings_notification_time">Čas oznámení</string>
     <string name="settings_notification_time_hint">Denní připomínka rostlin k zalévání. Výchozí: 09:00.</string>
     <string name="search_plants">Hledat rostliny</string>
+    <string name="confirm_discard_title">Zahodit vstup?</string>
+    <string name="confirm_discard_message">Neuložené údaje budou ztraceny. Nevytvářet tuto rostlinu?</string>
+    <string name="action_discard">Zahodit</string>
+    <string name="action_continue">Pokračovat v úpravách</string>
 </resources>

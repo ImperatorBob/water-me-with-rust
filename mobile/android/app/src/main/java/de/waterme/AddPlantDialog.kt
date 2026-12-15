@@ -100,6 +100,7 @@ fun AddPlantDialog(
     var lastWateredAt by remember { mutableStateOf<String?>(null) }
     var lastFertilizedAt by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf("") }
+    var confirmDiscard by remember { mutableStateOf(false) }
 
     // Absolute path of the file the camera is currently writing. A
     // FileProvider content:// Uri has a *fake* .path — using that was the
@@ -266,8 +267,25 @@ fun AddPlantDialog(
         }
     }
 
+    // Back / outside tap must not silently throw away a partly filled form.
+    fun hasInput(): Boolean =
+        name.isNotBlank() ||
+            room.isNotBlank() ||
+            speciesQuery.isNotBlank() ||
+            interval.isNotBlank() ||
+            amount.isNotBlank() ||
+            fertilizer.isNotBlank() ||
+            careNotes.isNotBlank() ||
+            photoPath != null ||
+            lastWateredAt != null ||
+            lastFertilizedAt != null
+
+    fun requestDismiss() {
+        if (hasInput()) confirmDiscard = true else onDismiss()
+    }
+
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = ::requestDismiss,
         modifier = Modifier.fillMaxWidth(0.96f),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.dialog_add_title)) },
@@ -458,7 +476,29 @@ fun AddPlantDialog(
             }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = ::requestDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+
+    if (confirmDiscard) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text(stringResource(R.string.confirm_discard_title)) },
+            text = { Text(stringResource(R.string.confirm_discard_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDiscard = false
+                    // Remove the compressed copy that was created for this
+                    // never-saved plant, otherwise it stays orphaned.
+                    photoPath?.let { path -> runCatching { File(path).delete() } }
+                    onDismiss()
+                }) { Text(stringResource(R.string.action_discard)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDiscard = false }) {
+                    Text(stringResource(R.string.action_continue))
+                }
+            },
+        )
+    }
 }

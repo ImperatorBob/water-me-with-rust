@@ -85,4 +85,8 @@
     <string name="settings_notification_time">सूचना का समय</string>
     <string name="settings_notification_time_hint">पानी की ज़रूरत वाले पौधों के लिए दैनिक अनुस्मारक। डिफ़ॉल्ट: 09:00।</string>
     <string name="search_plants">पौधे खोजें</string>
+    <string name="confirm_discard_title">इनपुट छोड़ें?</string>
+    <string name="confirm_discard_message">सहेजा नहीं गया इनपुट खो जाएगा। यह पौधा न बनाएँ?</string>
+    <string name="action_discard">छोड़ें</string>
+    <string name="action_continue">संपादन जारी रखें</string>
 </resources>

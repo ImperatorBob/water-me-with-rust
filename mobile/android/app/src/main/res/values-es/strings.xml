@@ -95,4 +95,8 @@
     <string name="settings_notification_time">Hora de notificación</string>
     <string name="settings_notification_time_hint">Recordatorio diario para plantas pendientes. Predeterminado: 09:00.</string>
     <string name="search_plants">Buscar plantas</string>
+    <string name="confirm_discard_title">¿Descartar los datos?</string>
+    <string name="confirm_discard_message">Se perderán los datos no guardados. ¿No crear esta planta?</string>
+    <string name="action_discard">Descartar</string>
+    <string name="action_continue">Seguir editando</string>
 </resources>

@@ -90,9 +90,12 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**86 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**90 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
+  Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
+  (Name, Zimmer, Art, Intervalle, Pflegehinweise, Foto, Datum) über
+  `confirm_discard_*` nach; „Verwerfen" löscht auch das komprimierte Foto.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`
   (`notify_hour`/`notify_minute`, Default `09:00`) gewählten Zeit unabhängig

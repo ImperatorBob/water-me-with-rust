@@ -85,4 +85,8 @@
     <string name="settings_notification_time">Giờ thông báo</string>
     <string name="settings_notification_time_hint">Nhắc nhở hằng ngày về cây cần tưới nước. Mặc định: 09:00.</string>
     <string name="search_plants">Tìm kiếm cây</string>
+    <string name="confirm_discard_title">Bỏ dữ liệu nhập?</string>
+    <string name="confirm_discard_message">Dữ liệu chưa lưu sẽ bị mất. Không tạo cây này?</string>
+    <string name="action_discard">Bỏ</string>
+    <string name="action_continue">Tiếp tục chỉnh sửa</string>
 </resources>

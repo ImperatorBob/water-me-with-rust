@@ -98,4 +98,8 @@
     <string name="settings_notification_time">Benachrichtigungszeit</string>
     <string name="settings_notification_time_hint">Tägliche Erinnerung an fällige Pflanzen. Standard: 09:00.</string>
     <string name="search_plants">Pflanzen suchen</string>
+    <string name="confirm_discard_title">Eingaben verwerfen?</string>
+    <string name="confirm_discard_message">Die nicht gespeicherten Eingaben gehen verloren. Pflanze nicht anlegen?</string>
+    <string name="action_discard">Verwerfen</string>
+    <string name="action_continue">Weiter bearbeiten</string>
 </resources>

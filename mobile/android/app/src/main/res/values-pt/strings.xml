@@ -94,4 +94,8 @@
     <string name="settings_notification_time">Hora da notificação</string>
     <string name="settings_notification_time_hint">Lembrete diário para plantas a regar. Predefinição: 09:00.</string>
     <string name="search_plants">Procurar plantas</string>
+    <string name="confirm_discard_title">Descartar dados?</string>
+    <string name="confirm_discard_message">Os dados não guardados serão perdidos. Não criar esta planta?</string>
+    <string name="action_discard">Descartar</string>
+    <string name="action_continue">Continuar a editar</string>
 </resources>

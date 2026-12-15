@@ -85,4 +85,8 @@
     <string name="settings_notification_time">通知時刻</string>
     <string name="settings_notification_time_hint">水やりが必要な植物の毎日のリマインダー。既定：09:00。</string>
     <string name="search_plants">植物を検索</string>
+    <string name="confirm_discard_title">入力を破棄しますか？</string>
+    <string name="confirm_discard_message">保存されていない入力は失われます。この植物を作成しませんか？</string>
+    <string name="action_discard">破棄</string>
+    <string name="action_continue">編集を続ける</string>
 </resources>

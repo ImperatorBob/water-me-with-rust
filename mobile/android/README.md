@@ -126,4 +126,5 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
 | Düngen-Button nur 3 Tage vor Fälligkeit (`fertilizer_due_soon`) | ✅ |
 | „Fehlende Pflanzen oder Bugs melden" verlinkt auf GitHub Issues | ✅ |
+| Zurück/Abbrechen im Anlegen-Dialog fragt bei Eingaben nach (Foto wird mit verworfen) | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

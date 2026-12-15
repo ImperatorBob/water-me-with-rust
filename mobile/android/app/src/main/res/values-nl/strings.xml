@@ -95,4 +95,8 @@
     <string name="settings_notification_time">Notificatietijd</string>
     <string name="settings_notification_time_hint">Dagelijkse herinnering voor planten die water nodig hebben. Standaard: 09:00.</string>
     <string name="search_plants">Planten zoeken</string>
+    <string name="confirm_discard_title">Invoer verwerpen?</string>
+    <string name="confirm_discard_message">Niet-opgeslagen invoer gaat verloren. Deze plant niet aanmaken?</string>
+    <string name="action_discard">Verwerpen</string>
+    <string name="action_continue">Doorgaan met bewerken</string>
 </resources>

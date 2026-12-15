@@ -95,4 +95,8 @@
     <string name="settings_notification_time">通知时间</string>
     <string name="settings_notification_time_hint">每天提醒需要浇水的植物。默认：09:00。</string>
     <string name="search_plants">搜索植物</string>
+    <string name="confirm_discard_title">放弃输入？</string>
+    <string name="confirm_discard_message">未保存的输入将会丢失。不创建这株植物吗？</string>
+    <string name="action_discard">放弃</string>
+    <string name="action_continue">继续编辑</string>
 </resources>

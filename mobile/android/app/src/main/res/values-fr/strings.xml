@@ -95,4 +95,8 @@
     <string name="settings_notification_time">Heure de notification</string>
     <string name="settings_notification_time_hint">Rappel quotidien pour les plantes à arroser. Par défaut : 09:00.</string>
     <string name="search_plants">Rechercher une plante</string>
+    <string name="confirm_discard_title">Abandonner la saisie ?</string>
+    <string name="confirm_discard_message">Vos saisies non enregistrées seront perdues. Ne pas créer cette plante ?</string>
+    <string name="action_discard">Abandonner</string>
+    <string name="action_continue">Continuer la saisie</string>
 </resources>

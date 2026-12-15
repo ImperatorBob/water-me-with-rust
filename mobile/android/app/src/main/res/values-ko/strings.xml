@@ -85,4 +85,8 @@
     <string name="settings_notification_time">알림 시간</string>
     <string name="settings_notification_time_hint">물이 필요한 식물에 대한 매일 알림. 기본값: 09:00.</string>
     <string name="search_plants">식물 검색</string>
+    <string name="confirm_discard_title">입력을 버리시겠습니까?</string>
+    <string name="confirm_discard_message">저장되지 않은 입력이 사라집니다. 이 식물을 만들지 않으시겠습니까?</string>
+    <string name="action_discard">버리기</string>
+    <string name="action_continue">계속 편집</string>
 </resources>

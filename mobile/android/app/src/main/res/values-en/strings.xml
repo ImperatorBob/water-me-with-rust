@@ -97,4 +97,8 @@
     <string name="settings_notification_time">Notification time</string>
     <string name="settings_notification_time_hint">Daily reminder for plants that are due. Default: 09:00.</string>
     <string name="search_plants">Search plants</string>
+    <string name="confirm_discard_title">Discard input?</string>
+    <string name="confirm_discard_message">Your unsaved input will be lost. Do not create this plant?</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_continue">Keep editing</string>
 </resources>

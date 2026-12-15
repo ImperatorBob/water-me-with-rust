@@ -85,4 +85,8 @@
     <string name="settings_notification_time">Bildirim saati</string>
     <string name="settings_notification_time_hint">Sulanacak bitkiler için günlük hatırlatma. Varsayılan: 09:00.</string>
     <string name="search_plants">Bitki ara</string>
+    <string name="confirm_discard_title">Girdiler atılsın mı?</string>
+    <string name="confirm_discard_message">Kaydedilmemiş girdiler kaybolacak. Bu bitki oluşturulmasın mı?</string>
+    <string name="action_discard">At</string>
+    <string name="action_continue">Düzenlemeye devam et</string>
 </resources>
