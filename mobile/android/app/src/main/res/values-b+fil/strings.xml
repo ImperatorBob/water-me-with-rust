@@ -119,4 +119,21 @@
     <string name="trend_offer">Sa totoo lang bawat %1$d araw kaysa %2$d. Bagong agwat: %3$d araw?</string>
     <string name="trend_done">Naayos ang agwat.</string>
     <string name="action_keep">Panatilihin</string>
+    <string name="label_location">Lokasyon</string>
+    <string name="location_indoor">Sa loob ng bahay</string>
+    <string name="location_seasonal">Sa labas (pana-panahon)</string>
+    <string name="location_year_round">Sa labas buong taon</string>
+    <string name="location_hint">Sa loob ng bahay, 19 hanggang 26 °C ang temperatura kaya hindi gaanong mahalaga ang bansa. Sa labas, totoong panahon ang gamit; ang “pana-panahon” ay nasa labas sa tag-init at sa loob sa taglamig.</string>
+    <string name="plant_year_round_hint">Naiiwan sa labas kahit taglamig – sinusuri ng app ang tibay sa lamig ng species.</string>
+    <string name="settings_zone">Hardiness zone (USDA)</string>
+    <string name="settings_zone_value">Zone %1$d</string>
+    <string name="settings_zone_missing">Wala pang nakalagay</string>
+    <string name="settings_zone_hint">Hindi sapat ang isang halaga para sa bansang ito: nagkakaiba ang taglamig ng ilang zone depende sa rehiyon. Piliin ang iyong USDA zone (mapa: planthardiness.ars.usda.gov). Kung walang zone, hindi magbabala ang app.</string>
+    <string name="warning_outdoor_title">Panganib sa lamig</string>
+    <string name="warning_frost_risk">Hindi kinakaya ng %1$s ang karaniwang lamig ng taglamig dito (species hanggang %2$d °C, dito hanggang %3$d °C).</string>
+    <string name="warning_juvenile_risk">Matibay lang ang %1$s kapag matanda na (bata hanggang %2$d °C, dito hanggang %3$d °C).</string>
+    <string name="warning_zone_missing">Walang hardiness zone ang bansang ito – nakakaya ng %1$s hanggang %2$d °C.</string>
+    <string name="warning_outdoor_note">Mas mabilis magyelo ang nasa paso kaysa sa lupa; may proteksyon ang tabi ng pader o bubong. Nagpapaalala lang ang app, hindi ito nagbabawal.</string>
+    <string name="warning_outdoor_keep">Iwan pa rin sa labas</string>
+    <string name="action_select">Piliin</string>
 </resources>

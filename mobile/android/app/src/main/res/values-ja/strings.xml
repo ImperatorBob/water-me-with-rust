@@ -109,4 +109,21 @@
     <string name="trend_offer">実際は %2$d 日ごとではなく %1$d 日ごとです。新しい間隔は %3$d 日？</string>
     <string name="trend_done">間隔を調整しました。</string>
     <string name="action_keep">そのまま</string>
+    <string name="label_location">置き場所</string>
+    <string name="location_indoor">屋内</string>
+    <string name="location_seasonal">屋外（季節）</string>
+    <string name="location_year_round">年中屋外</string>
+    <string name="location_hint">屋内は 19〜26 °C 前後で安定しているため、国はほとんど影響しません。屋外は実際の天気で計算します。「季節」は夏は屋外、冬は屋内という意味です。</string>
+    <string name="plant_year_round_hint">冬も屋外に置きます。アプリが品種の耐寒性を確認します。</string>
+    <string name="settings_zone">耐寒性ゾーン（USDA）</string>
+    <string name="settings_zone_value">ゾーン %1$d</string>
+    <string name="settings_zone_missing">未設定</string>
+    <string name="settings_zone_hint">この国は地域によって冬の寒さが数ゾーン違うため、1 つの値では足りません。自分の USDA ゾーンを選んでください（地図: planthardiness.ars.usda.gov）。ゾーンがないと警告は出ません。</string>
+    <string name="warning_outdoor_title">凍結の危険</string>
+    <string name="warning_frost_risk">%1$s はこの地域の一般的な冬の寒さに耐えられません（品種は %2$d °C まで、ここは %3$d °C まで）。</string>
+    <string name="warning_juvenile_risk">%1$s は成木になってから耐寒性が出ます（幼木は %2$d °C まで、ここは %3$d °C まで）。</string>
+    <string name="warning_zone_missing">この国の耐寒性ゾーンが未設定です。%1$s は %2$d °C まで耐えます。</string>
+    <string name="warning_outdoor_note">鉢植えは地植えより早く凍り、壁や軒下は保護になります。アプリは警告するだけで、禁止はしません。</string>
+    <string name="warning_outdoor_keep">それでも屋外に置く</string>
+    <string name="action_select">選択</string>
 </resources>

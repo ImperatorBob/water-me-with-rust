@@ -109,4 +109,21 @@
     <string name="trend_offer">Ve skutečnosti každých %1$d dní místo %2$d. Nový interval: %3$d dní?</string>
     <string name="trend_done">Interval upraven.</string>
     <string name="action_keep">Ponechat</string>
+    <string name="label_location">Stanoviště</string>
+    <string name="location_indoor">Doma</string>
+    <string name="location_seasonal">Venku (sezónně)</string>
+    <string name="location_year_round">Venku celý rok</string>
+    <string name="location_hint">Doma se teplota drží mezi 19 a 26 °C, takže země hraje jen malou roli. Venku platí skutečné počasí; „sezónně“ znamená v létě venku, v zimě doma.</string>
+    <string name="plant_year_round_hint">Zůstává venku i v zimě – aplikace kontroluje mrazuvzdornost druhu.</string>
+    <string name="settings_zone">Zóna mrazuvzdornosti (USDA)</string>
+    <string name="settings_zone_value">Zóna %1$d</string>
+    <string name="settings_zone_missing">Zatím neuvedeno</string>
+    <string name="settings_zone_hint">Pro tuto zemi jeden údaj nestačí: zimy se liší o několik zón podle regionu. Vyberte svou zónu USDA (mapa: planthardiness.ars.usda.gov). Bez zóny aplikace nevaruje.</string>
+    <string name="warning_outdoor_title">Riziko mrazu</string>
+    <string name="warning_frost_risk">%1$s zdejší běžné zimní mrazy nepřežije (druh do %2$d °C, zde do %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s je mrazuvzdorná až jako dospělá (mladá do %2$d °C, zde do %3$d °C).</string>
+    <string name="warning_zone_missing">Pro tuto zemi chybí zóna mrazuvzdornosti – %1$s snese do %2$d °C.</string>
+    <string name="warning_outdoor_note">V květináči rostlina promrzne dřív než v zemi; zeď nebo převis ji chrání. Aplikace jen varuje, nic nezakazuje.</string>
+    <string name="warning_outdoor_keep">Přesto nechat venku</string>
+    <string name="action_select">Vybrat</string>
 </resources>

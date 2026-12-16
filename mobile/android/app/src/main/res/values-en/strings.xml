@@ -121,4 +121,21 @@
     <string name="trend_offer">Actually every %1$d days instead of %2$d. New interval: %3$d days?</string>
     <string name="trend_done">Interval adjusted.</string>
     <string name="action_keep">Keep</string>
+    <string name="label_location">Location</string>
+    <string name="location_indoor">Indoors</string>
+    <string name="location_seasonal">Outdoors (seasonal)</string>
+    <string name="location_year_round">Outdoors all year</string>
+    <string name="location_hint">Indoors the temperature stays between 19 and 26 °C, so the country barely matters. Outdoors the real weather applies; “seasonal” means outside in summer, inside in winter.</string>
+    <string name="plant_year_round_hint">Stays outside in winter too – the app checks the species\' frost hardiness.</string>
+    <string name="settings_zone">Hardiness zone (USDA)</string>
+    <string name="settings_zone_value">Zone %1$d</string>
+    <string name="settings_zone_missing">Not set yet</string>
+    <string name="settings_zone_hint">A single value is not enough for this country: winters differ by several zones between regions. Please pick your USDA zone (map: planthardiness.ars.usda.gov). Without a zone the app will not warn.</string>
+    <string name="warning_outdoor_title">Frost risk</string>
+    <string name="warning_frost_risk">%1$s does not survive the typical winter cold here (species down to %2$d °C, here down to %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s is only hardy once mature (young down to %2$d °C, here down to %3$d °C).</string>
+    <string name="warning_zone_missing">This country has no hardiness zone set – %1$s tolerates down to %2$d °C.</string>
+    <string name="warning_outdoor_note">In a pot a plant freezes faster than in the ground, and a wall or roof overhang protects it. The app only warns, it never forbids.</string>
+    <string name="warning_outdoor_keep">Keep it outside anyway</string>
+    <string name="action_select">Select</string>
 </resources>

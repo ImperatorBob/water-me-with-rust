@@ -109,4 +109,21 @@
     <string name="trend_offer">वास्तव में %2$d की बजाय हर %1$d दिन। नया अंतराल: %3$d दिन?</string>
     <string name="trend_done">अंतराल बदल दिया गया।</string>
     <string name="action_keep">रखें</string>
+    <string name="label_location">स्थान</string>
+    <string name="location_indoor">घर के अंदर</string>
+    <string name="location_seasonal">बाहर (मौसमी)</string>
+    <string name="location_year_round">सालभर बाहर</string>
+    <string name="location_hint">अंदर तापमान 19–26 °C रहता है, इसलिए देश का असर बहुत कम है। बाहर असली मौसम लागू होता है; “मौसमी” का अर्थ है गर्मियों में बाहर और सर्दियों में अंदर।</string>
+    <string name="plant_year_round_hint">सर्दियों में भी बाहर रहता है – ऐप प्रजाति की ठंड सहने की क्षमता जाँचता है।</string>
+    <string name="settings_zone">हार्डिनेस ज़ोन (USDA)</string>
+    <string name="settings_zone_value">ज़ोन %1$d</string>
+    <string name="settings_zone_missing">अभी दर्ज नहीं</string>
+    <string name="settings_zone_hint">इस देश के लिए एक मान पर्याप्त नहीं है: क्षेत्र के अनुसार सर्दियाँ कई ज़ोन अलग होती हैं। अपना USDA ज़ोन चुनें (नक्शा: planthardiness.ars.usda.gov)। ज़ोन के बिना ऐप चेतावनी नहीं देता।</string>
+    <string name="warning_outdoor_title">पाला जोखिम</string>
+    <string name="warning_frost_risk">%1$s यहाँ की सामान्य सर्दी की ठंड नहीं सह सकता (प्रजाति %2$d °C तक, यहाँ %3$d °C तक)।</string>
+    <string name="warning_juvenile_risk">%1$s केवल बड़ा होने पर ठंड सहन करता है (छोटा %2$d °C तक, यहाँ %3$d °C तक)।</string>
+    <string name="warning_zone_missing">इस देश के लिए हार्डिनेस ज़ोन नहीं है – %1$s %2$d °C तक सहता है।</string>
+    <string name="warning_outdoor_note">गमले में पौधा ज़मीन से जल्दी जम जाता है; दीवार या छज्जा बचाव करता है। ऐप केवल चेतावनी देता है, रोकता नहीं।</string>
+    <string name="warning_outdoor_keep">फिर भी बाहर रखें</string>
+    <string name="action_select">चुनें</string>
 </resources>

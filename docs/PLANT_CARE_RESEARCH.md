@@ -22,6 +22,22 @@ Hortikulturelle Beratungsstellen und etablierte Ratgeber (keine Foren):
 - **University of Georgia / Washington State Extension**: Fluorid, Chlor,
   destilliertes Wasser bei `Dracaena`, `Cordyline`, `Chlorophytum`, `Calathea`
 
+Für **Winterhärte / Frost** (Standort-Modell, siehe unten):
+
+- **RHS Härteskala H1–H7** (`rhs.org.uk` Pflanzenprofile, „hardy in most of the
+  UK"): Grundlage für die Bänder in `catalog/hardiness.rs`
+- **USDA Plant Hardiness Zone Map** (`planthardiness.ars.usda.gov`): Zonen-
+  3–12-Untergrenzen für `zone_min_temp_c()` und als Bezug für Arten mit
+  veröffentlichter USDA-Zone
+- **NC State Extension** (Yucca, Cordyline, Rosmarin), **Missouri Botanical
+  Garden** (Winterhärte/Zonen je Art), **RHS** (Chamaedorea, Aspidistra,
+  Yucca), **University of Minnesota / Wisconsin Extension** (Minze, Petersilie,
+  Schnittlauch), **Washington State / Penn State Extension** (Sempervivum,
+  Aloe, Hibiskus)
+- Topf vs. Beet: **RHS** und **Royal Horticultural Society / Gardeners' World**
+  weisen einheitlich darauf hin, dass Wurzeln im Topf deutlich früher
+  durchfrieren; die App formuliert das als Hinweis, nicht als Verbot.
+
 Für die **Katalogerweiterung** zusätzlich: **NC State** (Dracaena, Syngonium,
 Schlumbergera), **Penn State Extension** (Ficus lyrata, Pilea, Holiday Cacti),
 **University of Maryland Extension** + **Missouri Botanical Garden** +
@@ -172,30 +188,106 @@ konsistent bleibt. `speciesCatalog(country, month)` liefert die konkrete
 Empfehlung (`recommended_interval_days`) plus `spring_days` / `summer_days` /
 `autumn_days` / `winter_days` für die UI.
 
-### Klimatisierung (kühle Räume)
+### Standort: drinnen, saisonal draußen, ganzjährig draußen
 
-In den Einstellungen lässt sich **Klimatisierung** aktivieren
-(`Settings.air_conditioned`, gerätelokal, nicht im Backup). Für Zimmerpflanzen
-in klimatisierten Räumen bleibt die Temperatur über das Jahr praktisch
-konstant — im Sommer wird es nicht wärmer, es ändern sich im Wesentlichen nur
-die **Lichtverhältnisse**. Deshalb setzt `Climate::heat_amplitude()` dann auf
-`0.0`: der Hitze-Term entfällt (`heat_factor = 1.0`), und das Intervall
-ergibt sich allein aus `Basis × Saisonfaktor`. Das lichtgetriebene
-4-Jahreszeiten-Profil bleibt also voll wirksam, die temperaturbedingte
-Verkürzung im Sommer entfällt. `configure_air_conditioning` speichert den
-Haken und ruft **sofort** `Store::refresh_schedules` auf — damit werden die
-abgeleiteten `interval_days` aller Pflanzen neu geschrieben (Rückgabe
-`recalculated`), und `Store::due()` / `plant_schedule()` / `stats()` lesen das
-Klima über `climate_at(now)` immer live. `updated_at` bleibt unangetastet
-(kein Sync-Churn). Dasselbe gilt umgekehrt beim **Entfernen** des Hakens:
-`heat_amplitude()` springt zurück auf den Wert des Klimabands. Zusätzlich
-läuft `refresh_schedules` bei App-Start und in `onResume()` (Monatswechsel).
-Die UI lädt die Liste nach dem Schließen der Einstellungen neu, damit die
-angezeigten Intervalle nicht hinterherhinken; der Schreibvorgang läuft im
-Activity-Scope, damit ein schnelles Schließen ihn nicht abbricht. Die Auswahl
-des **Landes** erfolgt in der App über eine Liste (kein Freitext), da das Land
+Das Land allein beschreibt den Standort einer Pflanze nicht. Eine Monstera auf
+dem Balkon in Sizilien lebt anders als dieselbe Monstera im Zimmer in
+Helsinki. Deshalb hat **jede Pflanze** ein Feld `location`
+(`PlantLocation::Indoor` / `OutdoorSeasonal` / `OutdoorYearRound`) und ein
+eigenes `air_conditioned`; das frühere globale `Settings.air_conditioned` ist
+seit Schema v3 nur noch ein totes Altfeld (Migration kopiert den Wert einmal
+auf die bestehenden Pflanzen, damit Backups lesbar bleiben).
+
+**Drinnen** (`Indoor`) gilt ein eigener Temperaturrahmen: Wohnräume liegen
+üblicherweise bei **19–26 °C**, unabhängig vom Land und von der Jahreszeit.
+Das Klimaband des Landes wird deshalb für den Hitze-Term ignoriert
+(`Climate::for_plant`), es bleiben nur die lichtgetriebenen Saisonfaktoren.
+Ein *klimatisiertes* Zimmer (`air_conditioned = true`) setzt
+`heat_amplitude_at(month) = 0.0` — im Sommer wird es nicht wärmer, es ändern
+sich nur die Lichtverhältnisse. Der Hitze-Term entfällt
+(`heat_factor = 1.0`), das Intervall ergibt sich allein aus
+`Basis × Saisonfaktor`. Das 4-Jahreszeiten-Profil bleibt voll wirksam.
+
+**Draußen** (`OutdoorSeasonal`, `OutdoorYearRound`) kommt das echte Wetter ins
+Spiel. Gegenüber dem alten Zimmer-Modell sind drei Dinge anders:
+
+| Standort | Hitze-Amplitude | Saisonfaktoren |
+|---|---|---|
+| `Indoor` | `0.15` (A/C: `0.0`) | unverändert (lichtgetrieben) |
+| `OutdoorSeasonal` | im Sommer `0.30`/`0.35`, in der kalten Jahreszeit der **Indoor**-Wert | Sommer ×0,85 · Frühjahr/Herbst ×0,95 · Winter ×2,20 |
+| `OutdoorYearRound` | wie `OutdoorSeasonal`, aber auch im Winter draußen | wie `OutdoorSeasonal` |
+
+Die Faktoren bilden ab, was draußen wirklich passiert: intensive Sonne und Wind
+trocknen einen Topf im Sommer deutlich schneller aus (×0,85 = häufiger gießen),
+und die **Winterruhe** verlangt ein Vielfaches des Zimmer-Intervalls (×2,20),
+weil die Pflanze bei Kälte kaum transpiriert. Alle Werte werden auf
+`0.2 … 6.0` geklemmt. Die Faktoren stehen als `seasonal_factors` **in der
+Pflanze** (nicht im Katalog), damit `Store::refresh_schedules` sie beim
+Monats-/Landeswechsel unverändert weiterverwenden kann; ein Standortwechsel
+schreibt sie über `catalog::seasonal_factors_for` neu.
+
+`heat_amplitude_at` rechnet den Standort **pro Monat** aus: `OutdoorSeasonal`
+verwendet in seiner kalten Jahreszeit (Nordhalbkugel Oktober–März, Südhalbkugel
+umgekehrt) den Indoor-Wert, weil die Pflanze dann drinnen steht. Damit bleibt
+das Intervall über den Winter konsistent, ohne dass der Nutzer zweimal im Jahr
+etwas umstellen muss.
+
+`Store::set_plant_location` (FFI: `configure_plant_location`) schreibt
+Standort, A/C, Saisonfaktoren und `interval_days` in einem Schritt und ruft
+`Plant::touch()`. `Store::due()` / `plant_schedule()` / `stats()` lesen das
+Klima über `Store::climate_for(&plant, now)` immer live, `updated_at` bleibt
+bei `refresh_schedules` unangetastet (kein Sync-Churn). `refresh_schedules`
+läuft bei App-Start und in `onResume()` (Monatswechsel). Die Auswahl des
+**Landes** erfolgt in der App über eine Liste (kein Freitext), da das Land
 Hemisphäre und Klimaband festlegt; auch sie wird nach dem Schließen sofort in
 der Liste wirksam.
+
+### Winterhärte und Frost-Warnungen
+
+Ob eine Art ganzjährig draußen überlebt, hängt von ihrer Winterhärte ab.
+`catalog/hardiness.rs` ordnet **allen 100 Arten** ein Band zu (untere Grenze
+der überstandenen Tiefsttemperatur):
+
+| Band | untere Grenze | typische Vertreter (echte Tabelleneinträge) |
+|---|---|---|
+| `Tender` | **+2 °C** | Monstera, Gummibaum, Pothos, Calathea, Orchidee, Basilikum, Tomate, Gurke |
+| `HalfHardy` | **−5 °C** | Bogenhanf, Grünlilie, Kakteen, Glücksfeder (ZZ), Citrus, Yucca, Cordyline, Hibiskus |
+| `FrostHardy` | **−10 °C** | Aloe, Schusterpalme (Aspidistra), Rosmarin |
+| `Hardy` | **−15 °C** | Dill, Thymian, Salbei, Speisezwiebel, Lauch, Karotte, Sternwurz |
+| `VeryHardy` | **−30 °C** | Minze, Petersilie, Schnittlauch, Oregano, Knoblauch, Sempervivum, Primel |
+
+Gemüse und Kräuter liegen bewusst bei den Bändern ihrer **Freilandkultur**,
+nicht bei „Zimmerpflanze": eine Tomate im Topf auf dem Balkon erfriert bei
++2 °C, Petersilie übersteht den Winter. Die Zuordnung folgt der
+**RHS-Härteskala** (H1–H7, „hardy in most of the UK") und den veröffentlichten
+**USDA-Zonen** der Artbeschreibungen; sie ist bewusst konservativ, weil
+Topfpflanzen früher frieren als ausgepflanzte. `VeryHardy` liegt bei −30 °C,
+damit Minze in Finnland (Zone 5 ≈ −29 °C) nicht fälschlich gewarnt wird.
+
+Dazu kommt ein **Länderband**: `COUNTRY_ZONES` ordnet 42 Länder einer
+typischen Mindesttemperatur zu (DE/AT/CH ≈ −17 °C, ES ≈ −5 °C, SE/FI ≈ −25 °C,
+PH/SG ≈ +15 °C …). Für Länder mit extrem großer Klima-Spreizung — **US, CA,
+AU, CN, RU** — ist ein einzelner Wert sinnlos: dort fragt die App einmalig die
+**USDA-Zone** (3–12) ab (`Settings.usda_zone`, `configure_usda_zone`) und
+rechnet sie über `zone_min_temp_c()` in eine Mindesttemperatur um. Die App
+zeigt dafür einen kurzen Hinweis mit Verweis auf die USDA-Karte
+(planthardiness.ars.usda.gov) — ohne Zone warnt sie nicht, statt zu raten.
+
+`warnings::outdoor_warning` liefert für **ganzjährig draußen** stehende
+Pflanzen drei Arten von Hinweisen:
+
+- `FrostRisk` — Art-Grenze liegt über der Länder-/Zonen-Mindesttemperatur.
+- `JuvenileRisk` — die Art ist nur als ausgewachsene Pflanze winterhart
+  (`JUVENILE_SENSITIVE`, Jungpflanzen-Aufschlag **+4 °C**, Alter < **2 Jahre**
+  aus `Plant.acquired_on`).
+- `ZoneMissing` — Land braucht eine Zone, es ist keine gesetzt.
+
+Die Hinweise sind **Hinweise, keine Sperren**: `plant_add`,
+`configure_plant_location` und `plant_warnings` geben sie zurück, die App zeigt
+sie einmal pro Sitzung in einem Dialog mit „Trotzdem draußen lassen". Der
+Hinweis erinnert zusätzlich daran, dass ein Topf schneller friert als das Beet
+und eine Hauswand schützt. `FrostRisk`/`JuvenileRisk` tragen die Zahlen der Art
+und des Landes mit, damit die UI keine Klimaformel nachbaut.
 
 ### Anfangsdaten, Düngung und Fälligkeit
 
@@ -309,6 +401,13 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   (aus dem Katalog, falls `species_key` bekannt, sonst aus dem gespeicherten
   Intervall). `refresh_schedules` berührt `updated_at` **nicht** — abgeleitete
   Daten sollen keine Sync-Konflikte erzeugen.
+- **Schema v3**: `Plant.location` + `Plant.air_conditioned`. Die Migration
+  kopiert das alte globale `Settings.air_conditioned` **einmal** auf alle
+  vorhandenen Pflanzen (Standort bleibt `indoor`, weil das dem alten Modell
+  entspricht) und lässt das Feld danach als totes Legacy-Feld stehen, damit
+  ältere Backups weiter validieren. Die Saisonfaktoren werden nicht umgeschrieben
+  (Bestandsprofile behalten ihre Zimmer-Werte), neue und per
+  `set_plant_location` verschobene Pflanzen bekommen die Standort-Faktoren.
 
 ## bewusste Entscheidungen
 
@@ -331,6 +430,18 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   Pflegehinweise sind editierbare Felder; leere Felder → Katalogwert.
 - **Dünge-Erinnerung**: `fertilizer_interval_days` + `fertilize()`-Event;
   `stats().fertilizer_due` zählt fällige Pflanzen.
+- **Standort statt „Zimmerpflanze"**: Drei Standorte (drinnen / saisonal /
+  ganzjährig draußen) und A/C **pro Pflanze**, nicht global. Ein Balkon im
+  Sommer und ein Fensterbrett im Winter sind derselbe Topf — deshalb
+  `OutdoorSeasonal` mit automatischem Rückfall auf das Indoor-Profil in der
+  kalten Jahreszeit, statt den Nutzer zweimal im Jahr umstellen zu lassen.
+- **Winterhärte ist ein Hinweis, keine Sperre.** Die App warnt (Frost,
+  Jungpflanze, fehlende Zone), lässt aber jede Kombination zu — der Nutzer
+  kennt seinen geschützten Innenhof besser als eine Länder-Tabelle. Wo die
+  Zone fehlt, wird **nicht geraten**: lieber kein Hinweis als ein falscher.
+- **Konservative Härtung**: Bänder liegen eher zu kalt als zu warm, und
+  Topfpflanzen frieren früher als ausgepflanzte. `VeryHardy` bei −30 °C, damit
+  eine Minze in Finnland nicht dauerhaft gewarnt wird.
 
 ## Mehrsprachigkeit (6 volle + 16 UI-only-Sprachen)
 

@@ -14,11 +14,13 @@ pub mod remote;
 pub mod store;
 pub mod sync;
 pub mod trend;
+pub mod warnings;
 
 pub use error::{Error, Result};
 pub use model::{
-    DuePlant, EventId, EventSource, LightLevel, Plant, PlantId, Season, SeasonalFactor, Settings,
-    SpeciesProfile, UnitSystem, WateringEvent, WateringMethod, WateringSchedule,
+    DuePlant, EventId, EventSource, LightLevel, Plant, PlantId, PlantLocation, Season,
+    SeasonalFactor, Settings, SpeciesProfile, UnitSystem, WateringEvent, WateringMethod,
+    WateringSchedule,
 };
 pub use remote::{DropboxProvider, GoogleDriveProvider, OneDriveProvider};
 pub use store::Store;

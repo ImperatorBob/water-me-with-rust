@@ -109,4 +109,21 @@
     <string name="trend_offer">실제로는 %2$d일이 아니라 %1$d일마다입니다. 새 간격: %3$d일?</string>
     <string name="trend_done">간격을 조정했습니다.</string>
     <string name="action_keep">유지</string>
+    <string name="label_location">위치</string>
+    <string name="location_indoor">실내</string>
+    <string name="location_seasonal">실외(계절)</string>
+    <string name="location_year_round">연중 실외</string>
+    <string name="location_hint">실내는 19~26 °C로 유지되어 나라의 영향이 거의 없습니다. 실외는 실제 날씨로 계산하며, “계절”은 여름에는 밖, 겨울에는 안이라는 뜻입니다.</string>
+    <string name="plant_year_round_hint">겨울에도 밖에 둡니다. 앱이 품종의 내한성을 확인합니다.</string>
+    <string name="settings_zone">내한성 구역(USDA)</string>
+    <string name="settings_zone_value">구역 %1$d</string>
+    <string name="settings_zone_missing">아직 없음</string>
+    <string name="settings_zone_hint">이 나라는 지역에 따라 겨울이 몇 구역씩 차이 나므로 값 하나로는 부족합니다. 자신의 USDA 구역을 선택하세요(지도: planthardiness.ars.usda.gov). 구역이 없으면 앱이 경고하지 않습니다.</string>
+    <string name="warning_outdoor_title">동해 위험</string>
+    <string name="warning_frost_risk">%1$s은(는) 이곳의 일반적인 겨울 추위를 견디지 못합니다(품종 %2$d °C까지, 이곳 %3$d °C까지).</string>
+    <string name="warning_juvenile_risk">%1$s은(는) 성체가 되어야 내한성이 생깁니다(어린 개체 %2$d °C까지, 이곳 %3$d °C까지).</string>
+    <string name="warning_zone_missing">이 나라의 내한성 구역이 없습니다. %1$s은(는) %2$d °C까지 견딥니다.</string>
+    <string name="warning_outdoor_note">화분은 땅에 심은 것보다 빨리 얼고, 벽이나 처마가 보호해 줍니다. 앱은 알려주기만 하며 금지하지 않습니다.</string>
+    <string name="warning_outdoor_keep">그래도 밖에 두기</string>
+    <string name="action_select">선택</string>
 </resources>

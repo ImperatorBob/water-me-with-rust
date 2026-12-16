@@ -119,4 +119,21 @@
     <string name="trend_offer">En réalité tous les %1$d jours au lieu de %2$d. Nouvel intervalle : %3$d jours ?</string>
     <string name="trend_done">Intervalle ajusté.</string>
     <string name="action_keep">Conserver</string>
+    <string name="label_location">Emplacement</string>
+    <string name="location_indoor">À l\'intérieur</string>
+    <string name="location_seasonal">Dehors (saisonnier)</string>
+    <string name="location_year_round">Dehors toute l\'année</string>
+    <string name="location_hint">À l\'intérieur, la température reste entre 19 et 26 °C : le pays compte peu. Dehors, c\'est la météo réelle qui s\'applique ; « saisonnier » signifie dehors en été, dedans en hiver.</string>
+    <string name="plant_year_round_hint">Reste dehors en hiver aussi – l\'app vérifie la rusticité de l\'espèce.</string>
+    <string name="settings_zone">Zone de rusticité (USDA)</string>
+    <string name="settings_zone_value">Zone %1$d</string>
+    <string name="settings_zone_missing">Pas encore indiquée</string>
+    <string name="settings_zone_hint">Une seule valeur ne suffit pas pour ce pays : les hivers varient de plusieurs zones selon la région. Choisissez votre zone USDA (carte : planthardiness.ars.usda.gov). Sans zone, l\'app n\'avertit pas.</string>
+    <string name="warning_outdoor_title">Risque de gel</string>
+    <string name="warning_frost_risk">%1$s ne supporte pas le froid hivernal habituel ici (espèce jusqu\'à %2$d °C, ici jusqu\'à %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s n\'est rustique qu\'à l\'âge adulte (jeune jusqu\'à %2$d °C, ici jusqu\'à %3$d °C).</string>
+    <string name="warning_zone_missing">Aucune zone de rusticité n\'est définie pour ce pays – %1$s supporte jusqu\'à %2$d °C.</string>
+    <string name="warning_outdoor_note">En pot, une plante gèle plus vite qu\'en pleine terre ; un mur ou un auvent la protège. L\'app avertit seulement, elle n\'interdit rien.</string>
+    <string name="warning_outdoor_keep">Laisser dehors quand même</string>
+    <string name="action_select">Choisir</string>
 </resources>

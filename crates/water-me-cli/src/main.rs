@@ -3,11 +3,13 @@ use chrono::{Datelike, Duration, Utc};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::Path;
 use water_me_core::backup::{self, BackupBundle};
+use water_me_core::catalog::{self, hardiness};
 use water_me_core::cloud::{self, CloudProvider, ProviderKind};
 use water_me_core::model::*;
 use water_me_core::store::Store;
 use water_me_core::sync::SyncEngine;
 use water_me_core::trend;
+use water_me_core::warnings;
 
 #[derive(Parser)]
 #[command(
@@ -49,6 +51,27 @@ enum Command {
         /// Vorschlag direkt übernehmen (braucht eine Pflanze)
         #[arg(long)]
         apply: bool,
+    },
+    /// Standort einer Pflanze ändern (drinnen / saisonal draußen / ganzjährig draußen)
+    Location {
+        /// Name oder UUID der Pflanze
+        plant: String,
+        /// Standort
+        #[arg(value_enum)]
+        location: LocationArg,
+        /// Klimatisierter Raum (nur drinnen wirksam)
+        #[arg(long)]
+        ac: bool,
+    },
+    /// Frost-Warnungen für ganzjährig draußen stehende Pflanzen
+    Warnings,
+    /// Land (ISO 3166-1 alpha-2) und optional die USDA-Winterhärtezone setzen
+    Climate {
+        /// Land, z. B. DE, AT, US
+        country: Option<String>,
+        /// USDA-Zone 3-12 (nur für US, CA, AU, CN, RU nötig)
+        #[arg(long)]
+        zone: Option<u8>,
     },
     /// Gieß-Historie anzeigen
     History(HistoryArgs),
@@ -102,6 +125,42 @@ struct PlantAddArgs {
     notes: String,
     #[arg(long, value_delimiter = ',')]
     tags: Vec<String>,
+    /// Standort: drinnen, saisonal draußen oder ganzjährig draußen
+    #[arg(long, value_enum, default_value_t = LocationArg::Indoor)]
+    location: LocationArg,
+    /// Klimatisierter Raum (nur bei `--location indoor` wirksam)
+    #[arg(long)]
+    ac: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+enum LocationArg {
+    /// Zimmerpflanze
+    Indoor,
+    /// Im Sommer draußen, im Winter drinnen
+    Seasonal,
+    /// Ganzjährig draußen
+    YearRound,
+}
+
+impl LocationArg {
+    fn into_core(self) -> PlantLocation {
+        match self {
+            LocationArg::Indoor => PlantLocation::Indoor,
+            LocationArg::Seasonal => PlantLocation::OutdoorSeasonal,
+            LocationArg::YearRound => PlantLocation::OutdoorYearRound,
+        }
+    }
+}
+
+impl std::fmt::Display for LocationArg {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            LocationArg::Indoor => "indoor",
+            LocationArg::Seasonal => "seasonal",
+            LocationArg::YearRound => "year-round",
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -283,6 +342,8 @@ fn main() -> Result<()> {
                 plant.room = a.room.clone();
                 plant.notes = a.notes.clone();
                 plant.tags = a.tags.clone();
+                plant.location = a.location.into_core();
+                plant.air_conditioned = a.ac && !plant.location.is_outdoor();
                 if let Some(key) = &a.species {
                     match store.species_by_key(key)? {
                         Some(profile) => {
@@ -293,14 +354,39 @@ fn main() -> Result<()> {
                         None => plant.species_display = key.clone(),
                     }
                 }
+                // The stored profile follows the location (outdoor plants get
+                // the summer-evaporation / winter-rest multipliers).
+                if let Some(care) = plant.species_key.as_deref().and_then(catalog::find) {
+                    plant.schedule.seasonal_factors =
+                        catalog::seasonal_factors_for(care, plant.location);
+                }
                 if let Some(days) = a.interval_days {
+                    plant.schedule.base_interval_days = Some(days);
                     plant.schedule.interval_days = days;
                 }
                 if let Some(ml) = a.amount_ml {
                     plant.schedule.amount_ml = ml;
                 }
+                let now = Utc::now();
+                let climate = store.climate_for(&plant, now)?;
+                plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
                 store.upsert_plant(&plant)?;
-                println!("✓ {} ({})", plant.name, plant.id);
+                println!(
+                    "✓ {} ({}) – {} – {} Tage",
+                    plant.name,
+                    plant.id,
+                    plant.location.as_str(),
+                    plant.schedule.interval_days
+                );
+                if let Some(warning) = warnings::outdoor_warning(
+                    store.settings()?.country.as_deref().unwrap_or_default(),
+                    store.settings()?.usda_zone,
+                    plant.location,
+                    plant.species_key.as_deref(),
+                    warnings::age_years(plant.acquired_on, now.date_naive()),
+                ) {
+                    println!("  ! {}", warnings::describe(&warning));
+                }
             }
             PlantAction::List { all } => {
                 let plants = store.plants(all)?;
@@ -315,9 +401,10 @@ fn main() -> Result<()> {
                     };
                     let short = p.id.to_string();
                     println!(
-                        "{:<20} {:<18} {:>3} Tage {:>4} ml  {:<14} {}  {}",
+                        "{:<20} {:<18} {:<18} {:>3} Tage {:>4} ml  {:<14} {}  {}",
                         p.name,
                         species,
+                        p.location.as_str(),
                         p.schedule.interval_days,
                         p.schedule.amount_ml,
                         p.room,
@@ -399,7 +486,7 @@ fn main() -> Result<()> {
                     trend::TrendDirection::Earlier => "früher",
                 };
                 let now = Utc::now();
-                let climate = store.climate_at(now)?;
+                let climate = store.climate_for(&p, now)?;
                 let mut proposed = p.schedule.clone();
                 proposed.base_interval_days = Some(trend.suggested_base_days);
                 let new_effective = climate.effective_days(&proposed, now.month());
@@ -428,6 +515,96 @@ fn main() -> Result<()> {
             if found == 0 {
                 println!("Keine Abweichung erkannt – alles im geplanten Rhythmus.");
             }
+        }
+
+        Command::Location {
+            plant,
+            location,
+            ac,
+        } => {
+            let found = one_plant(&store, &plant)?;
+            let now = Utc::now();
+            let updated = store.set_plant_location(found.id, location.into_core(), ac, now)?;
+            println!(
+                "{}: {} – {} Tage bis zur nächsten Kontrolle",
+                updated.name,
+                updated.location.as_str(),
+                updated.schedule.interval_days
+            );
+            if updated.air_conditioned {
+                println!("  Raum klimatisiert: Sommerhitze verkürzt das Intervall nicht.");
+            }
+            let settings = store.settings()?;
+            if let Some(warning) = warnings::outdoor_warning(
+                settings.country.as_deref().unwrap_or_default(),
+                settings.usda_zone,
+                updated.location,
+                updated.species_key.as_deref(),
+                warnings::age_years(updated.acquired_on, now.date_naive()),
+            ) {
+                println!("  ! {}", warnings::describe(&warning));
+            }
+        }
+
+        Command::Warnings => {
+            let settings = store.settings()?;
+            let country = settings.country.clone().unwrap_or_default();
+            let now = Utc::now();
+            if hardiness::needs_zone(&country) && settings.usda_zone.is_none() {
+                println!(
+                    "Für {country} fehlt die USDA-Zone – z. B. 'water-me climate {country} --zone 8'."
+                );
+            }
+            let mut count = 0;
+            for plant in store.plants(false)? {
+                if let Some(warning) = warnings::outdoor_warning(
+                    &country,
+                    settings.usda_zone,
+                    plant.location,
+                    plant.species_key.as_deref(),
+                    warnings::age_years(plant.acquired_on, now.date_naive()),
+                ) {
+                    count += 1;
+                    println!("{:<20} {}", plant.name, warnings::describe(&warning));
+                }
+            }
+            if count == 0 {
+                println!(
+                    "Keine Frost-Warnungen: alle ganzjährig draußen stehenden Pflanzen passen."
+                );
+            }
+        }
+
+        Command::Climate { country, zone } => {
+            let mut settings = store.settings()?;
+            if let Some(code) = country {
+                let code = code.trim().to_uppercase();
+                if code.len() != 2 {
+                    bail!("Land muss ein ISO-3166-1-alpha-2-Code sein (z. B. DE)");
+                }
+                settings.country = Some(code);
+            }
+            if let Some(value) = zone {
+                if !(hardiness::MIN_ZONE..=hardiness::MAX_ZONE).contains(&value) {
+                    bail!(
+                        "USDA-Zone muss zwischen {} und {} liegen",
+                        hardiness::MIN_ZONE,
+                        hardiness::MAX_ZONE
+                    );
+                }
+                settings.usda_zone = Some(value);
+            }
+            store.set_settings(&settings)?;
+            let recalculated = store.refresh_schedules(Utc::now())?;
+            println!(
+                "✓ Land {}, Zone {} – {} Pflanzen neu berechnet",
+                settings.country.as_deref().unwrap_or("-"),
+                settings
+                    .usda_zone
+                    .map(|z| z.to_string())
+                    .unwrap_or_else(|| "-".to_string()),
+                recalculated
+            );
         }
 
         Command::Due { json } => {
@@ -470,13 +647,17 @@ fn main() -> Result<()> {
         Command::Species(cmd) => match cmd.action {
             SpeciesAction::List => {
                 for s in store.species()? {
+                    let winter = hardiness::hardiness(&s.key)
+                        .map(|band| format!("{} ({} °C)", band.as_str(), band.min_temp_c()))
+                        .unwrap_or_else(|| "-".to_string());
                     println!(
-                        "{:<14} {:<20} {:>3} Tage {:>4} ml  {:<8} {}",
+                        "{:<14} {:<20} {:>3} Tage {:>4} ml  {:<8} {:<22} {}",
                         s.key,
                         s.display_name,
                         s.default_schedule.interval_days,
                         s.default_schedule.amount_ml,
                         if s.builtin { "builtin" } else { "custom" },
+                        winter,
                         s.water_notes
                     );
                 }
@@ -608,10 +789,49 @@ fn main() -> Result<()> {
 
         Command::Stats => {
             let settings = store.settings()?;
-            println!("Pflanzen (aktiv) : {}", store.plants(false)?.len());
+            let plants = store.plants(false)?;
+            println!("Pflanzen (aktiv) : {}", plants.len());
+            println!(
+                "  drinnen        : {}",
+                plants.iter().filter(|p| !p.location.is_outdoor()).count()
+            );
+            println!(
+                "  saisonal draußen: {}",
+                plants
+                    .iter()
+                    .filter(|p| p.location == PlantLocation::OutdoorSeasonal)
+                    .count()
+            );
+            println!(
+                "  ganzjährig draußen: {}",
+                plants
+                    .iter()
+                    .filter(|p| p.location.is_year_round_outdoor())
+                    .count()
+            );
+            println!(
+                "  klimatisiert   : {}",
+                plants.iter().filter(|p| p.air_conditioned).count()
+            );
             println!("Gießvorgänge    : {}", store.all_events()?.len());
             println!("Arten im Katalog: {}", store.species()?.len());
             println!("Fällig          : {}", store.due(Utc::now())?.len());
+            println!(
+                "Klima           : {} / {}{}",
+                settings.country.as_deref().unwrap_or("-"),
+                Utc::now().month(),
+                if hardiness::needs_zone(settings.country.as_deref().unwrap_or_default()) {
+                    format!(
+                        " (USDA-Zone {})",
+                        settings
+                            .usda_zone
+                            .map(|z| z.to_string())
+                            .unwrap_or_else(|| "fehlt".to_string())
+                    )
+                } else {
+                    String::new()
+                }
+            );
             println!("Gerät           : {}", settings.device_id);
             println!(
                 "Letzter Sync    : {}",
@@ -624,21 +844,42 @@ fn main() -> Result<()> {
 
         Command::Demo => {
             let samples = [
-                ("Monstera", "monstera", "Wohnzimmer"),
-                ("Bogenhanf", "sansevieria", "Schlafzimmer"),
-                ("Gummibaum", "ficus", "Büro"),
+                ("Monstera", "monstera", "Wohnzimmer", PlantLocation::Indoor),
+                (
+                    "Bogenhanf",
+                    "sansevieria",
+                    "Schlafzimmer",
+                    PlantLocation::Indoor,
+                ),
+                ("Gummibaum", "ficus", "Büro", PlantLocation::Indoor),
+                // A balcony plant showcases the outdoor profile and the
+                // (non-blocking) frost warning for a tender species.
+                (
+                    "Balkonmonstera",
+                    "monstera",
+                    "Balkon",
+                    PlantLocation::OutdoorSeasonal,
+                ),
             ];
-            for (name, key, room) in samples {
+            let now = Utc::now();
+            for (name, key, room, location) in samples {
                 if !store.find_plant(name)?.is_empty() {
                     continue;
                 }
                 let mut plant = Plant::new(name);
                 plant.room = room.to_string();
+                plant.location = location;
                 if let Some(profile) = store.species_by_key(key)? {
                     plant.species_key = Some(profile.key.clone());
                     plant.species_display = profile.display_name.clone();
                     plant.schedule = profile.default_schedule.clone();
+                    if let Some(care) = catalog::find(&profile.key) {
+                        plant.schedule.seasonal_factors =
+                            catalog::seasonal_factors_for(care, location);
+                    }
                 }
+                let climate = store.climate_for(&plant, now)?;
+                plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
                 store.upsert_plant(&plant)?;
                 let mut event = WateringEvent::new(plant.id, plant.schedule.amount_ml);
                 // Bewusst überfällig, damit `water-me due` das Feature zeigt
@@ -648,6 +889,7 @@ fn main() -> Result<()> {
                 store.add_event(&event)?;
             }
             println!("✓ Demo-Daten angelegt. 'water-me due' zeigt die Fälligkeiten.");
+            println!("  'water-me warnings' zeigt Frost-Hinweise (falls vorhanden).");
         }
     }
 

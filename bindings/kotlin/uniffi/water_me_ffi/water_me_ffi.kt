@@ -751,11 +751,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore(
     ): Int
-    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_air_conditioning(
-    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_language(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_air_conditioning(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_location(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_usda_zone(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_demo(
     ): Int
@@ -790,6 +794,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_trends(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_update(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_warnings(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules(
     ): Int
@@ -854,11 +860,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_cloud_restore(`ptr`: Long,`provider`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_air_conditioning(`ptr`: Long,`enabled`: Byte,uniffi_out_err: Pointer, 
-    ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_climate(`ptr`: Long,`country`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_language(`ptr`: Long,`language`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_plant_air_conditioning(`ptr`: Long,`needle`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_plant_location(`ptr`: Long,`needle`: RustBuffer.ByValue,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_usda_zone(`ptr`: Long,`zone`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_demo(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -868,7 +878,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_history(`ptr`: Long,`needle`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`name`: RustBuffer.ByValue,`species`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`lastWateredAt`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`name`: RustBuffer.ByValue,`species`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`lastWateredAt`: RustBuffer.ByValue,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_apply_trend(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -892,13 +902,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_trends(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_update(`ptr`: Long,`needle`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_update(`ptr`: Long,`needle`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_warnings(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_refresh_schedules(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_species_add(`ptr`: Long,`key`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`intervalDays`: Int,`amountMl`: Int,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_species_catalog(`ptr`: Long,`country`: RustBuffer.ByValue,`month`: Int,uniffi_out_err: Pointer, 
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_species_catalog(`ptr`: Long,`country`: RustBuffer.ByValue,`month`: Int,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_species_list(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1064,13 +1076,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore() and 0xFFFF) != 61195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_air_conditioning() and 0xFFFF) != 1961) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 37987) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_language() and 0xFFFF) != 37117) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_air_conditioning() and 0xFFFF) != 34001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_location() and 0xFFFF) != 62117) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_usda_zone() and 0xFFFF) != 46501) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_demo() and 0xFFFF) != 5399) {
@@ -1085,7 +1103,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_history() and 0xFFFF) != 15105) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 620) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 51674) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_apply_trend() and 0xFFFF) != 39712) {
@@ -1121,7 +1139,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_trends() and 0xFFFF) != 40278) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_update() and 0xFFFF) != 29554) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_update() and 0xFFFF) != 52283) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_warnings() and 0xFFFF) != 19222) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules() and 0xFFFF) != 7658) {
@@ -1130,7 +1151,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_add() and 0xFFFF) != 18587) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_catalog() and 0xFFFF) != 36310) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_catalog() and 0xFFFF) != 24079) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_list() and 0xFFFF) != 52228) {
@@ -1312,6 +1333,33 @@ private class JavaLangRefCleanable(
     val cleanable: java.lang.ref.Cleaner.Cleanable
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterUByte: FfiConverter<UByte, Byte> {
+    override fun lift(value: Byte): UByte {
+        return value.toUByte()
+    }
+
+    fun lift(value: Int): UByte {
+        return value.toUByte()
+    }
+
+    override fun read(buf: ByteBuffer): UByte {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: UByte): Byte {
+        return value.toByte()
+    }
+
+    override fun allocationSize(value: UByte) = 1UL
+
+    override fun write(value: UByte, buf: ByteBuffer) {
+        buf.put(value.toByte())
+    }
 }
 
 /**
@@ -1538,13 +1586,6 @@ public interface WaterMeAppInterface {
     fun `cloudRestore`(`provider`: kotlin.String, `token`: kotlin.String?): kotlin.String
     
     /**
-     * Enable/disable the air-conditioned-room model: with A/C the heat term
-     * is zero, so only the light-driven seasonal profile changes intervals.
-     * Device-local setting, recalculates all plant schedules immediately.
-     */
-    fun `configureAirConditioning`(`enabled`: kotlin.Boolean): kotlin.String
-    
-    /**
      * Store the device country (ISO 3166-1 alpha-2) and immediately
      * recalculate every plant's effective interval (country change).
      */
@@ -1558,6 +1599,27 @@ public interface WaterMeAppInterface {
      * an English catalogue; `supported` lists the fully translated ones.
      */
     fun `configureLanguage`(`language`: kotlin.String): kotlin.String
+    
+    /**
+     * Enable/disable the air-conditioned-room model **for one plant**: with
+     * A/C the heat term is zero, so only the light-driven seasonal profile
+     * changes intervals. A room property, so outdoor plants ignore it.
+     * Recalculates that plant's schedule immediately.
+     */
+    fun `configurePlantAirConditioning`(`needle`: kotlin.String, `enabled`: kotlin.Boolean): kotlin.String
+    
+    /**
+     * Move a plant between indoor, seasonal outdoor and year-round outdoor.
+     * Rewrites its seasonal profile and derived interval immediately, and
+     * reports the frost warning this location implies (if any).
+     */
+    fun `configurePlantLocation`(`needle`: kotlin.String, `location`: kotlin.String, `airConditioned`: kotlin.Boolean?): kotlin.String
+    
+    /**
+     * Store the USDA hardiness zone (3–12) for countries whose climate is too
+     * varied for a single country value (US, CA, AU, CN, RU).
+     */
+    fun `configureUsdaZone`(`zone`: kotlin.UByte?): kotlin.String
     
     /**
      * Seed a few example plants (idempotent).
@@ -1582,7 +1644,7 @@ public interface WaterMeAppInterface {
      * event so a newly added plant starts in the correct cycle instead of
      * being immediately due.
      */
-    fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?): kotlin.String
+    fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?): kotlin.String
     
     /**
      * Accept the proposal for one plant: the freshly recomputed suggestion
@@ -1660,7 +1722,15 @@ public interface WaterMeAppInterface {
      * current value, an empty string clears a text field, `0` removes the
      * fertilizing interval. `touch()` keeps Last-Write-Wins correct.
      */
-    fun `plantUpdate`(`needle`: kotlin.String, `name`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?): kotlin.String
+    fun `plantUpdate`(`needle`: kotlin.String, `name`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?): kotlin.String
+    
+    /**
+     * Frost warnings for every year-round outdoor plant: which species do
+     * not survive the typical winter of the configured country (or USDA
+     * zone), and which ones are only at risk while still young. Indoor and
+     * seasonal plants are never warned (they come inside).
+     */
+    fun `plantWarnings`(): kotlin.String
     
     /**
      * Recalculate all plant intervals for the current country + month.
@@ -1673,9 +1743,11 @@ public interface WaterMeAppInterface {
     /**
      * Full researched catalogue with climate-adjusted recommendations.
      * Text fields follow the language set with `configure_language`; all
-     * care values are language-independent.
+     * care values are language-independent. `location` and `air_conditioned`
+     * are the values the add dialog currently has selected, so the
+     * recommendation already matches the plant that is about to be created.
      */
-    fun `speciesCatalog`(`country`: kotlin.String, `month`: kotlin.UInt): kotlin.String
+    fun `speciesCatalog`(`country`: kotlin.String, `month`: kotlin.UInt, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?): kotlin.String
     
     fun `speciesList`(): kotlin.String
     
@@ -1920,26 +1992,6 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
-     * Enable/disable the air-conditioned-room model: with A/C the heat term
-     * is zero, so only the light-driven seasonal profile changes intervals.
-     * Device-local setting, recalculates all plant schedules immediately.
-     */
-    @Throws(WaterMeException::class)override fun `configureAirConditioning`(`enabled`: kotlin.Boolean): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(WaterMeException) { _status ->
-    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_air_conditioning(
-        it,
-        
-        FfiConverterBoolean.lower(`enabled`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
      * Store the device country (ISO 3166-1 alpha-2) and immediately
      * recalculate every plant's effective interval (country change).
      */
@@ -1973,6 +2025,69 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`language`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Enable/disable the air-conditioned-room model **for one plant**: with
+     * A/C the heat term is zero, so only the light-driven seasonal profile
+     * changes intervals. A room property, so outdoor plants ignore it.
+     * Recalculates that plant's schedule immediately.
+     */
+    @Throws(WaterMeException::class)override fun `configurePlantAirConditioning`(`needle`: kotlin.String, `enabled`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_plant_air_conditioning(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Move a plant between indoor, seasonal outdoor and year-round outdoor.
+     * Rewrites its seasonal profile and derived interval immediately, and
+     * reports the frost warning this location implies (if any).
+     */
+    @Throws(WaterMeException::class)override fun `configurePlantLocation`(`needle`: kotlin.String, `location`: kotlin.String, `airConditioned`: kotlin.Boolean?): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_plant_location(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`location`),
+        FfiConverterOptionalBoolean.lower(`airConditioned`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Store the USDA hardiness zone (3–12) for countries whose climate is too
+     * varied for a single country value (US, CA, AU, CN, RU).
+     */
+    @Throws(WaterMeException::class)override fun `configureUsdaZone`(`zone`: kotlin.UByte?): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_usda_zone(
+        it,
+        
+        FfiConverterOptionalUByte.lower(`zone`),_status)
 }
     }
     )
@@ -2055,7 +2170,7 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
      * event so a newly added plant starts in the correct cycle instead of
      * being immediately due.
      */
-    @Throws(WaterMeException::class)override fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?): kotlin.String {
+    @Throws(WaterMeException::class)override fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
@@ -2070,7 +2185,9 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         FfiConverterOptionalUInt.lower(`fertilizerIntervalDays`),
         FfiConverterOptionalString.lower(`photoPath`),
         FfiConverterOptionalString.lower(`careNotes`),
-        FfiConverterOptionalString.lower(`lastWateredAt`),_status)
+        FfiConverterOptionalString.lower(`lastWateredAt`),
+        FfiConverterOptionalString.lower(`location`),
+        FfiConverterOptionalBoolean.lower(`airConditioned`),_status)
 }
     }
     )
@@ -2298,7 +2415,7 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
      * current value, an empty string clears a text field, `0` removes the
      * fertilizing interval. `touch()` keeps Last-Write-Wins correct.
      */
-    @Throws(WaterMeException::class)override fun `plantUpdate`(`needle`: kotlin.String, `name`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?): kotlin.String {
+    @Throws(WaterMeException::class)override fun `plantUpdate`(`needle`: kotlin.String, `name`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
@@ -2312,7 +2429,29 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         FfiConverterOptionalUInt.lower(`amountMl`),
         FfiConverterOptionalUInt.lower(`fertilizerIntervalDays`),
         FfiConverterOptionalString.lower(`photoPath`),
-        FfiConverterOptionalString.lower(`careNotes`),_status)
+        FfiConverterOptionalString.lower(`careNotes`),
+        FfiConverterOptionalString.lower(`location`),
+        FfiConverterOptionalBoolean.lower(`airConditioned`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Frost warnings for every year-round outdoor plant: which species do
+     * not survive the typical winter of the configured country (or USDA
+     * zone), and which ones are only at risk while still young. Indoor and
+     * seasonal plants are never warned (they come inside).
+     */
+    @Throws(WaterMeException::class)override fun `plantWarnings`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_warnings(
+        it,
+        _status)
 }
     }
     )
@@ -2360,9 +2499,11 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     /**
      * Full researched catalogue with climate-adjusted recommendations.
      * Text fields follow the language set with `configure_language`; all
-     * care values are language-independent.
+     * care values are language-independent. `location` and `air_conditioned`
+     * are the values the add dialog currently has selected, so the
+     * recommendation already matches the plant that is about to be created.
      */
-    @Throws(WaterMeException::class)override fun `speciesCatalog`(`country`: kotlin.String, `month`: kotlin.UInt): kotlin.String {
+    @Throws(WaterMeException::class)override fun `speciesCatalog`(`country`: kotlin.String, `month`: kotlin.UInt, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
@@ -2370,7 +2511,9 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`country`),
-        FfiConverterUInt.lower(`month`),_status)
+        FfiConverterUInt.lower(`month`),
+        FfiConverterOptionalString.lower(`location`),
+        FfiConverterOptionalBoolean.lower(`airConditioned`),_status)
 }
     }
     )
@@ -2597,6 +2740,38 @@ public object FfiConverterTypeWaterMeError : FfiConverterRustBuffer<WaterMeExcep
 /**
  * @suppress
  */
+public object FfiConverterOptionalUByte: FfiConverterRustBuffer<kotlin.UByte?> {
+    override fun read(buf: ByteBuffer): kotlin.UByte? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUByte.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UByte?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUByte.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UByte?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUByte.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
     override fun read(buf: ByteBuffer): kotlin.UInt? {
         if (buf.get().toInt() == 0) {
@@ -2619,6 +2794,38 @@ public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
         } else {
             buf.put(1)
             FfiConverterUInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalBoolean: FfiConverterRustBuffer<kotlin.Boolean?> {
+    override fun read(buf: ByteBuffer): kotlin.Boolean? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterBoolean.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Boolean?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterBoolean.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Boolean?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterBoolean.write(value, buf)
         }
     }
 }

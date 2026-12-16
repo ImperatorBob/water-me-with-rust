@@ -109,4 +109,21 @@
     <string name="trend_offer">Насправді кожні %1$d днів замість %2$d. Новий інтервал: %3$d днів?</string>
     <string name="trend_done">Інтервал оновлено.</string>
     <string name="action_keep">Залишити</string>
+    <string name="label_location">Місце</string>
+    <string name="location_indoor">У приміщенні</string>
+    <string name="location_seasonal">Надворі (сезонно)</string>
+    <string name="location_year_round">Надворі цілий рік</string>
+    <string name="location_hint">У приміщенні температура тримається 19–26 °C, тому країна майже не важлива. Надворі враховується справжня погода; «сезонно» — улітку надворі, узимку в приміщенні.</string>
+    <string name="plant_year_round_hint">Залишається надворі й узимку — застосунок перевіряє морозостійкість виду.</string>
+    <string name="settings_zone">Зона морозостійкості (USDA)</string>
+    <string name="settings_zone_value">Зона %1$d</string>
+    <string name="settings_zone_missing">Ще не вказано</string>
+    <string name="settings_zone_hint">Для цієї країни одного значення мало: зими різняться на кілька зон залежно від регіону. Вкажіть свою зону USDA (карта: planthardiness.ars.usda.gov). Без зони застосунок не попереджає.</string>
+    <string name="warning_outdoor_title">Ризик заморозків</string>
+    <string name="warning_frost_risk">%1$s не витримує тутешніх типових зимових морозів (вид до %2$d °C, тут до %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s морозостійка лише дорослою (молода до %2$d °C, тут до %3$d °C).</string>
+    <string name="warning_zone_missing">Для цієї країни не задано зону морозостійкості — %1$s витримує до %2$d °C.</string>
+    <string name="warning_outdoor_note">У горщику рослина вимерзає швидше, ніж у ґрунті; стіна чи навіс захищають. Застосунок лише попереджає, нічого не забороняє.</string>
+    <string name="warning_outdoor_keep">Усе одно залишити надворі</string>
+    <string name="action_select">Вибрати</string>
 </resources>

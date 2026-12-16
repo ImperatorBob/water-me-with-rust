@@ -109,7 +109,7 @@ HI, ID, VI): dort ist nur die UI übersetzt, der Katalog fällt auf **Englisch**
 zurück (bewusst gemischtsprachig, `Language::UiOnly`). `configureLanguage`
 meldet `language`, `catalogue_language`, `supported` und `ui_only` zurück.
 
-Alle 46 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
+Alle 127 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
 sowie `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code `fil`
 braucht die `b+`-Syntax) und 16 weiteren `values-xx/`.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
@@ -143,7 +143,9 @@ kopierten (überschreibbaren) Pflegetexte.
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen (inkl. Benachrichtigungszeit, Export/Import), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl (komprimiert), „Zuletzt gegossen" | ✅ |
 | Pflanzenfotos als Kartenhintergrund + Vorschau in den Dialogen | ✅ |
-| Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
+| Bearbeiten/Entfernen, Land-Auswahl, Umlaute + Guard-Test | ✅ |
+| Standort pro Pflanze (drinnen / saisonal / ganzjährig draußen), A/C pro Zimmer, USDA-Zone für US/CA/AU/CN/RU | ✅ |
+| Frost-Warnungen aus Winterhärte-Bändern (alle 100 Arten), nicht blockierend | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung in einer ausklappbaren Minimal-Kopfzeile | ✅ |
 | Snooze (⏰) bei fälligen Pflanzen: 1–10 Tage nach hinten, ohne Gieß-Event | ✅ |
 | Adaptives Intervall: drei Gießungen in dieselbe Richtung → Pop-up mit kaufmännisch gerundeter Anpassung | ✅ |

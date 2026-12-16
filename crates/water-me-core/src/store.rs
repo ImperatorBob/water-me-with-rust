@@ -8,7 +8,7 @@ use std::path::Path;
 
 /// Bump this whenever the SQL schema / plant shape changes and add an ordered
 /// migration in [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -115,6 +115,27 @@ impl Store {
             }
             self.set_meta("schema_version", "2")?;
         }
+        if version < 3 {
+            // v3: air conditioning became a property of the plant (a room with
+            // an AC unit, not the whole household). Copy the old global switch
+            // once, so existing users keep their intervals. New plants default
+            // to indoor without AC.
+            let legacy = self.settings()?.air_conditioned;
+            if legacy {
+                for mut plant in self.plants(true)? {
+                    if plant.air_conditioned {
+                        continue;
+                    }
+                    plant.air_conditioned = true;
+                    self.upsert_plant(&plant)?;
+                }
+            }
+            let mut settings = self.settings()?;
+            // The switch is now legacy: it must not influence any calculation.
+            settings.air_conditioned = false;
+            self.set_settings(&settings)?;
+            self.set_meta("schema_version", "3")?;
+        }
         if version < SCHEMA_VERSION {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
         }
@@ -140,12 +161,12 @@ impl Store {
     /// current country + month. Returns the number of changed plants. Does not
     /// touch `updated_at` (derived data, no sync churn).
     pub fn refresh_schedules(&self, now: DateTime<Utc>) -> Result<usize> {
-        let climate = self.climate_at(now)?;
         let mut changed = 0usize;
         for mut plant in self.plants(true)? {
             if plant.schedule.base_interval_days.is_none() {
                 continue; // legacy plant without a profile
             }
+            let climate = self.climate_for(&plant, now)?;
             let effective = climate.effective_days(&plant.schedule, now.month());
             if plant.schedule.interval_days != effective {
                 plant.schedule.interval_days = effective;
@@ -400,10 +421,10 @@ impl Store {
     /// configured country + current month, so a country change takes effect
     /// immediately.
     pub fn due(&self, now: DateTime<Utc>) -> Result<Vec<DuePlant>> {
-        let climate = self.climate_at(now)?;
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             let last = self.last_watered(plant.id)?;
+            let climate = self.climate_for(&plant, now)?;
             let days = climate.effective_days(&plant.schedule, now.month());
             let due_at = plant.due_at(last, days, now);
             if due_at <= now {
@@ -559,23 +580,60 @@ impl Store {
         Ok(())
     }
 
-    /// Climate context for the current device settings, including the
-    /// air-conditioning flag. Single source of truth for every interval
-    /// calculation (due list, refresh, catalogue recommendation).
+    /// Climate context for the current device settings. Indoor, without air
+    /// conditioning: the location and the AC flag live on the plant now, so
+    /// anything plant-specific must use [`Store::climate_for`].
     pub fn climate_at(&self, now: DateTime<Utc>) -> Result<crate::catalog::Climate> {
         let settings = self.settings()?;
-        Ok(crate::catalog::Climate::with_air_conditioning(
+        Ok(crate::catalog::Climate::for_plant(
             settings.country.unwrap_or_default(),
             now.month(),
-            settings.air_conditioned,
+            crate::model::PlantLocation::Indoor,
+            false,
         ))
     }
 
-    /// Persist the air-conditioning flag. Device-local, never exported.
-    pub fn set_air_conditioning(&self, enabled: bool) -> Result<()> {
-        let mut settings = self.settings()?;
-        settings.air_conditioned = enabled;
-        self.set_settings(&settings)
+    /// Climate for **one plant**: its own location and air-conditioning flag,
+    /// the country/zone from the device settings.
+    pub fn climate_for(
+        &self,
+        plant: &crate::model::Plant,
+        now: DateTime<Utc>,
+    ) -> Result<crate::catalog::Climate> {
+        let settings = self.settings()?;
+        Ok(crate::catalog::Climate::for_plant(
+            settings.country.unwrap_or_default(),
+            now.month(),
+            plant.location,
+            plant.air_conditioned,
+        ))
+    }
+
+    /// Where a plant stands, plus its room's air conditioning. Rewrites the
+    /// plant's seasonal profile (the outdoor profile waters less in winter and
+    /// more in summer) and the derived interval immediately, so the list does
+    /// not wait for the next month tick. `updated_at` is touched because this
+    /// is user data, not a derived refresh.
+    pub fn set_plant_location(
+        &self,
+        plant_id: PlantId,
+        location: crate::model::PlantLocation,
+        air_conditioned: bool,
+        now: DateTime<Utc>,
+    ) -> Result<Plant> {
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        plant.location = location;
+        plant.air_conditioned = air_conditioned && !location.is_outdoor();
+        if let Some(care) = plant.species_key.as_deref().and_then(crate::catalog::find) {
+            plant.schedule.seasonal_factors = crate::catalog::seasonal_factors_for(care, location);
+        }
+        let climate = self.climate_for(&plant, now)?;
+        plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
     }
 }
 
@@ -592,36 +650,77 @@ mod tests {
     }
 
     #[test]
-    fn toggling_air_conditioning_recalculates_stored_intervals() {
+    fn location_and_air_conditioning_are_per_plant() {
+        use crate::model::PlantLocation;
         use chrono::TimeZone;
         let store = Store::in_memory().unwrap();
-        let mut p = plant("Monstera", 10);
-        p.schedule.base_interval_days = Some(10);
-        p.schedule.seasonal_factors =
-            crate::catalog::full_seasonal_factors(crate::catalog::find("monstera").unwrap());
-        store.upsert_plant(&p).unwrap();
+        let care = crate::catalog::find("monstera").unwrap();
 
-        // Summer: without A/C the heat term shortens the interval.
+        let mut indoor = plant("Zimmer", 10);
+        indoor.species_key = Some("monstera".to_string());
+        indoor.schedule.base_interval_days = Some(10);
+        indoor.schedule.seasonal_factors = crate::catalog::full_seasonal_factors(care);
+        store.upsert_plant(&indoor).unwrap();
+
+        let mut outdoor = plant("Balkon", 10);
+        outdoor.species_key = Some("monstera".to_string());
+        outdoor.schedule.base_interval_days = Some(10);
+        outdoor.location = PlantLocation::OutdoorYearRound;
+        outdoor.schedule.seasonal_factors =
+            crate::catalog::seasonal_factors_for(care, PlantLocation::OutdoorYearRound);
+        store.upsert_plant(&outdoor).unwrap();
+
+        // Summer: the air-conditioned room keeps a longer interval than the
+        // sun-exposed balcony of the same species.
         let summer = Utc.with_ymd_and_hms(2026, 7, 15, 12, 0, 0).unwrap();
-        store.set_air_conditioning(false).unwrap();
-        store.refresh_schedules(summer).unwrap();
-        let warm = store.plants(false).unwrap()[0].schedule.interval_days;
-
-        store.set_air_conditioning(true).unwrap();
-        store.refresh_schedules(summer).unwrap();
-        let cooled = store.plants(false).unwrap()[0].schedule.interval_days;
-
+        let cooled = store
+            .set_plant_location(indoor.id, PlantLocation::Indoor, true, summer)
+            .unwrap();
+        let sun = store
+            .set_plant_location(outdoor.id, PlantLocation::OutdoorYearRound, false, summer)
+            .unwrap();
         assert!(
-            cooled > warm,
-            "setting/removing A/C must rewrite derived intervals ({warm} -> {cooled})"
+            cooled.schedule.interval_days > sun.schedule.interval_days,
+            "A/C room {} days vs. outdoor {} days in summer",
+            cooled.schedule.interval_days,
+            sun.schedule.interval_days
         );
-        store.set_air_conditioning(false).unwrap();
-        store.refresh_schedules(summer).unwrap();
-        assert_eq!(
-            store.plants(false).unwrap()[0].schedule.interval_days,
-            warm,
-            "removing A/C restores the original interval"
+
+        // Winter: the outdoor plant rests, the room keeps its cycle.
+        let winter = Utc.with_ymd_and_hms(2026, 1, 15, 12, 0, 0).unwrap();
+        let inside = store
+            .set_plant_location(indoor.id, PlantLocation::Indoor, false, winter)
+            .unwrap();
+        let outside = store
+            .set_plant_location(outdoor.id, PlantLocation::OutdoorYearRound, false, winter)
+            .unwrap();
+        assert!(
+            outside.schedule.interval_days > inside.schedule.interval_days * 2,
+            "winter rest must clearly stretch the outdoor interval ({} vs. {} days)",
+            outside.schedule.interval_days,
+            inside.schedule.interval_days
         );
+
+        // A/C is a room property: outdoors it is ignored.
+        let balcony = store
+            .set_plant_location(outdoor.id, PlantLocation::OutdoorYearRound, true, summer)
+            .unwrap();
+        assert!(
+            !balcony.air_conditioned,
+            "outdoor plants cannot be air-conditioned"
+        );
+
+        // Switching back to indoor restores the indoor profile.
+        let back = store
+            .set_plant_location(outdoor.id, PlantLocation::Indoor, false, summer)
+            .unwrap();
+        assert_eq!(back.location, PlantLocation::Indoor);
+        let expected = crate::catalog::season_multiplier_for(
+            care,
+            crate::model::Season::Summer,
+            PlantLocation::Indoor,
+        );
+        assert!((back.schedule.seasonal_factors[1].interval_multiplier - expected).abs() < 1e-9);
     }
 
     #[test]
@@ -909,7 +1008,7 @@ mod tests {
         }
         {
             let reopened = Store::open(&path).unwrap();
-            assert_eq!(reopened.schema_version(), 2);
+            assert_eq!(reopened.schema_version(), SCHEMA_VERSION);
             let mut all = reopened.plants(false).unwrap();
             let p = all.remove(0);
             assert!(p.schedule.base_interval_days.is_some());

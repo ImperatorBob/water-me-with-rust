@@ -29,7 +29,10 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         amountMl: UInt? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
-            app.plantAdd(name, species, room, intervalDays, amountMl, null, null, null, null)
+            app.plantAdd(
+                name, species, room, intervalDays, amountMl,
+                null, null, null, null, null, null,
+            )
         )
     }
 
@@ -64,8 +67,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun refreshSchedules(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.refreshSchedules()) }
 
-    suspend fun speciesCatalog(country: String, month: Int): JSONArray =
-        withContext(Dispatchers.IO) { JSONArray(app.speciesCatalog(country, month.toUInt())) }
+    suspend fun speciesCatalog(
+        country: String,
+        month: Int,
+        location: String? = null,
+        airConditioned: Boolean? = null,
+    ): JSONArray = withContext(Dispatchers.IO) {
+        JSONArray(app.speciesCatalog(country, month.toUInt(), location, airConditioned))
+    }
 
     suspend fun speciesSuggest(query: String): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.speciesSuggest(query)) }
@@ -80,11 +89,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         photoPath: String?,
         careNotes: String?,
         lastWateredAt: String? = null,
+        location: String? = null,
+        airConditioned: Boolean? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
                 name, speciesKey, room, intervalDays, amountMl,
                 fertilizerDays, photoPath, careNotes, lastWateredAt,
+                location, airConditioned,
             )
         )
     }
@@ -98,11 +110,13 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         fertilizerDays: UInt? = null,
         photoPath: String? = null,
         careNotes: String? = null,
+        location: String? = null,
+        airConditioned: Boolean? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantUpdate(
                 needle, name, room, intervalDays, amountMl,
-                fertilizerDays, photoPath, careNotes,
+                fertilizerDays, photoPath, careNotes, location, airConditioned,
             )
         )
     }
@@ -111,8 +125,36 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun removePlant(needle: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantRemove(needle)) }
 
-    suspend fun configureAirConditioning(enabled: Boolean): JSONObject =
-        withContext(Dispatchers.IO) { JSONObject(app.configureAirConditioning(enabled)) }
+    /**
+     * Move a plant between indoor, seasonal outdoor and year-round outdoor.
+     * Returns `{ plant, warning }`; the warning is null for safe combinations.
+     */
+    suspend fun configurePlantLocation(
+        needle: String,
+        location: String,
+        airConditioned: Boolean? = null,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(app.configurePlantLocation(needle, location, airConditioned))
+    }
+
+    /** Air conditioning is a room property of one plant, not a global setting. */
+    suspend fun configurePlantAirConditioning(needle: String, enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configurePlantAirConditioning(needle, enabled))
+        }
+
+    /**
+     * USDA hardiness zone (3-12) for countries whose climate varies too much
+     * for a single value (US, CA, AU, CN, RU).
+     */
+    suspend fun configureUsdaZone(zone: Int?): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configureUsdaZone(zone?.toUByte()))
+        }
+
+    /** Frost warnings for plants that stay outside all year. */
+    suspend fun plantWarnings(): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantWarnings()) }
 
     /** Seed an initial "last fertilized" date for a just-created plant. */
     suspend fun seedFertilization(needle: String, date: String): JSONObject =

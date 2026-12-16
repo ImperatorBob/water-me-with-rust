@@ -31,9 +31,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         room: String? = null,
         intervalDays: UInt? = null,
         amountMl: UInt? = null,
+        location: String? = null,
+        airConditioned: Boolean? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
-            app.plantAdd(name, species, room, intervalDays, amountMl, null, null, null, null)
+            app.plantAdd(
+                name, species, room, intervalDays, amountMl,
+                null, null, null, null, location, airConditioned,
+            )
         )
     }
 
@@ -48,6 +53,29 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
 
     suspend fun stats(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.stats()) }
+
+    /** Standort einer Pflanze ändern inkl. Frost-Hinweis für den neuen Ort. */
+    suspend fun configurePlantLocation(
+        needle: String,
+        location: String,
+        airConditioned: Boolean? = null,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(app.configurePlantLocation(needle, location, airConditioned))
+    }
+
+    /** Klimatisierung ist eine Eigenschaft der Pflanze, nicht des Haushalts. */
+    suspend fun configurePlantAirConditioning(needle: String, enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configurePlantAirConditioning(needle, enabled))
+        }
+
+    /** USDA-Winterhärtezone (3-12) für Länder mit großer Klima-Spreizung. */
+    suspend fun configureUsdaZone(zone: Int?): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureUsdaZone(zone?.toUByte())) }
+
+    /** Frost-Warnungen für ganzjährig draußen stehende Pflanzen. */
+    suspend fun plantWarnings(): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantWarnings()) }
 
     /** Interval-adjustment proposals (last three waterings drifted). */
     suspend fun trends(): JSONArray =

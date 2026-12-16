@@ -124,19 +124,6 @@ class MainActivity : ComponentActivity() {
             // recalculated intervals from the DB.
             var settingsEpoch by remember { mutableStateOf(0) }
 
-            // Activity scope: survives the settings dialog being dismissed,
-            // so an immediate close cannot cancel the A/C write.
-            fun applyAirConditioning(enabled: Boolean) {
-                lifecycleScope.launch {
-                    try {
-                        repo.configureAirConditioning(enabled)
-                    } catch (e: Exception) {
-                        Log.w(TAG, "air conditioning: ${e.message}")
-                    }
-                    settingsEpoch++
-                }
-            }
-
             WaterMeTheme(themeMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -176,9 +163,6 @@ class MainActivity : ComponentActivity() {
                                 code
                             }
                             settingsEpoch++
-                        },
-                        onAirConditioningChange = { enabled ->
-                            applyAirConditioning(enabled)
                         },
                         notificationHour = notifyHour,
                         notificationMinute = notifyMinute,

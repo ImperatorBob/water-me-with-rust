@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,7 +92,6 @@ fun SettingsDialog(
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onCountryChange: (String) -> Unit,
-    onAirConditioningChange: (Boolean) -> Unit,
     notificationHour: Int,
     notificationMinute: Int,
     onNotificationTimeChange: (Int, Int) -> Unit,
@@ -103,7 +101,9 @@ fun SettingsDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var country by remember { mutableStateOf("") }
-    var airConditioned by remember { mutableStateOf(false) }
+    var usdaZone by remember { mutableStateOf<Int?>(null) }
+    var needsZone by remember { mutableStateOf(false) }
+    var showZones by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showCountries by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
@@ -113,7 +113,10 @@ fun SettingsDialog(
         try {
             val stats = repo.stats()
             country = stats.optString("country", "")
-            airConditioned = stats.optBoolean("air_conditioned", false)
+            needsZone = stats.optBoolean("needs_zone", false)
+            if (stats.has("usda_zone") && !stats.isNull("usda_zone")) {
+                usdaZone = stats.optInt("usda_zone")
+            }
         } catch (_: Exception) {
             // Settings are best-effort; fields stay editable.
         }
@@ -209,11 +212,29 @@ fun SettingsDialog(
             try {
                 // Empty code = back to the device country.
                 val chosen = code.ifBlank { effectiveCountry(context) }
-                repo.configureClimate(chosen)
+                val result = repo.configureClimate(chosen)
                 onCountryChange(code)
                 country = chosen
+                needsZone = result.optBoolean("needs_zone", false)
+                usdaZone = if (result.has("usda_zone") && !result.isNull("usda_zone")) {
+                    result.optInt("usda_zone")
+                } else {
+                    null
+                }
                 showCountries = false
                 message = context.getString(R.string.sync_ok)
+            } catch (e: Exception) {
+                message = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    fun applyZone(zone: Int?) {
+        scope.launch {
+            try {
+                repo.configureUsdaZone(zone)
+                usdaZone = zone
+                showZones = false
             } catch (e: Exception) {
                 message = context.getString(R.string.error_generic, e.message ?: "")
             }
@@ -321,28 +342,56 @@ fun SettingsDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                // --- Air conditioning --------------------------------------
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = airConditioned,
-                        onCheckedChange = { enabled ->
-                            airConditioned = enabled
-                            // Runs on the Activity scope in MainActivity so a
-                            // quick dismiss cannot cancel the DB write.
-                            onAirConditioningChange(enabled)
-                        },
+                // --- Winter hardiness zone (only for very varied countries) --
+                // A single country value is meaningless for the US, Canada,
+                // Australia, China and Russia, so the app asks once for the
+                // USDA zone instead of guessing. The hint explains why.
+                if (needsZone) {
+                    Text(
+                        stringResource(R.string.settings_zone),
+                        style = MaterialTheme.typography.titleMedium,
                     )
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_air_conditioned))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            stringResource(R.string.settings_air_conditioned_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            usdaZone?.let {
+                                stringResource(R.string.settings_zone_value, it)
+                            } ?: stringResource(R.string.settings_zone_missing),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
                         )
+                        TextButton(onClick = { showZones = !showZones }) {
+                            Text(stringResource(R.string.action_select))
+                        }
                     }
-                }
+                    Text(
+                        stringResource(R.string.settings_zone_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (showZones) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 200.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            (3..12).forEach { zone ->
+                                TextButton(
+                                    onClick = { applyZone(zone) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    val label = stringResource(R.string.settings_zone_value, zone)
+                                    Text(
+                                        if (zone == usdaZone) "✓ $label" else label,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
+                        }
+                    }
 
-                Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(12.dp))
+                }
 
                 // --- Theme -------------------------------------------------
                 Text(

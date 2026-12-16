@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
@@ -55,6 +57,8 @@ fun EditPlantDialog(
 
     var name by remember { mutableStateOf(plant.optString("name", "")) }
     var room by remember { mutableStateOf(plant.optString("room", "")) }
+    var location by remember { mutableStateOf(plant.optString("location", "indoor")) }
+    var airConditioned by remember { mutableStateOf(plant.optBoolean("air_conditioned", false)) }
     var interval by remember {
         mutableStateOf(
             schedule?.optInt("base_interval_days", 0)
@@ -127,6 +131,8 @@ fun EditPlantDialog(
                     // Empty or 0 clears the fertilizing interval.
                     fertilizerDays = fertilizer.toUIntOrNull() ?: 0u,
                     careNotes = careNotes,
+                    location = location,
+                    airConditioned = airConditioned,
                 )
                 if (lastWateredAt != null && lastWateredAt != originalWatered) {
                     repo.recordWateringAt(needle, lastWateredAt!!)
@@ -190,6 +196,61 @@ fun EditPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+
+                // --- Location + room air conditioning ----------------------
+                Text(
+                    stringResource(R.string.label_location),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(
+                        "indoor" to stringResource(R.string.location_indoor),
+                        "outdoor_seasonal" to stringResource(R.string.location_seasonal),
+                        "outdoor_year_round" to stringResource(R.string.location_year_round),
+                    ).forEach { (value, label) ->
+                        if (location == value) {
+                            Button(
+                                onClick = { location = value },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 1.dp),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        } else {
+                            TextButton(
+                                onClick = { location = value },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.location_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (location == "indoor") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = airConditioned,
+                            onCheckedChange = { airConditioned = it },
+                        )
+                        Text(
+                            stringResource(R.string.settings_air_conditioned),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                } else if (location == "outdoor_year_round") {
+                    Text(
+                        stringResource(R.string.plant_year_round_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 OutlinedTextField(
                     value = interval,
                     onValueChange = { interval = it },

@@ -118,4 +118,21 @@
     <string name="trend_offer">Na prática, a cada %1$d dias em vez de %2$d. Novo intervalo: %3$d dias?</string>
     <string name="trend_done">Intervalo ajustado.</string>
     <string name="action_keep">Manter</string>
+    <string name="label_location">Local</string>
+    <string name="location_indoor">Interior</string>
+    <string name="location_seasonal">Exterior (sazonal)</string>
+    <string name="location_year_round">Exterior todo o ano</string>
+    <string name="location_hint">No interior a temperatura fica entre 19 e 26 °C, por isso o país pouco importa. No exterior conta o clima real; «sazonal» significa fora no verão e dentro no inverno.</string>
+    <string name="plant_year_round_hint">Fica fora também no inverno – a app verifica a resistência ao frio da espécie.</string>
+    <string name="settings_zone">Zona de rusticidade (USDA)</string>
+    <string name="settings_zone_value">Zona %1$d</string>
+    <string name="settings_zone_missing">Ainda não indicada</string>
+    <string name="settings_zone_hint">Um único valor não chega para este país: os invernos variam várias zonas conforme a região. Escolhe a tua zona USDA (mapa: planthardiness.ars.usda.gov). Sem zona a app não avisa.</string>
+    <string name="warning_outdoor_title">Risco de geada</string>
+    <string name="warning_frost_risk">%1$s não suporta o frio de inverno habitual aqui (espécie até %2$d °C, aqui até %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s só é resistente em adulta (jovem até %2$d °C, aqui até %3$d °C).</string>
+    <string name="warning_zone_missing">Falta a zona de rusticidade deste país – %1$s tolera até %2$d °C.</string>
+    <string name="warning_outdoor_note">Em vaso a planta gela mais depressa do que no solo; uma parede ou um telhado protege. A app só avisa, nunca proíbe.</string>
+    <string name="warning_outdoor_keep">Deixar fora mesmo assim</string>
+    <string name="action_select">Escolher</string>
 </resources>

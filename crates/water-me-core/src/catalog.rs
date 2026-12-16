@@ -15,13 +15,14 @@
 
 mod en;
 mod forms;
+pub mod hardiness;
 mod species_es;
 mod species_fr;
 mod species_tl;
 mod species_zh;
 mod tier2;
 
-use crate::model::{LightLevel, Season, SeasonalFactor, WateringSchedule};
+use crate::model::{LightLevel, PlantLocation, Season, SeasonalFactor, WateringSchedule};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -943,6 +944,59 @@ pub fn full_seasonal_factors(care: &SpeciesCare) -> Vec<SeasonalFactor> {
     .collect()
 }
 
+// --- Outdoor profile -------------------------------------------------------
+//
+// Draußen gießt man im Sommer öfter (Sonne, Wind, mehr Verdunstung) und im
+// Winter deutlich seltener: frostharte Arten ruhen, die Tage sind kurz, und
+// nasse kalte Erde schadet mehr als Trockenheit. Die Faktoren sind bewusste,
+// dokumentierte Gartenbau-Faustregeln (siehe docs/PLANT_CARE_RESEARCH.md),
+// keine Messwerte — und wie alle Pflegewerte pro Pflanze überschreibbar.
+
+/// Draußen im Sommer: mehr Verdunstung.
+pub const OUTDOOR_SUMMER_FACTOR: f64 = 0.85;
+/// Draußen im Frühjahr/Herbst: etwas mehr als drinnen.
+pub const OUTDOOR_SHOULDER_FACTOR: f64 = 0.95;
+/// Ganzjährig draußen: Winterruhe, viel längeres Intervall.
+pub const OUTDOOR_WINTER_REST: f64 = 2.20;
+
+/// Seasonal multiplier for one species **at the given location**. Indoor keeps
+/// the catalogue profile; outdoor applies the extra evaporation/rest factors.
+pub fn season_multiplier_for(care: &SpeciesCare, season: Season, location: PlantLocation) -> f64 {
+    let indoor = season_multiplier(care, season);
+    let factor = match season {
+        Season::Summer => OUTDOOR_SUMMER_FACTOR,
+        Season::Spring | Season::Autumn => OUTDOOR_SHOULDER_FACTOR,
+        // "Saisonal draußen" steht im Winter drinnen: Innenprofil.
+        Season::Winter => {
+            if location.is_year_round_outdoor() {
+                OUTDOOR_WINTER_REST
+            } else {
+                1.0
+            }
+        }
+    };
+    if !location.is_outdoor() {
+        return indoor;
+    }
+    (indoor * factor).clamp(0.2, 6.0)
+}
+
+/// Four multipliers for a plant's location; stored on the plant itself.
+pub fn seasonal_factors_for(care: &SpeciesCare, location: PlantLocation) -> Vec<SeasonalFactor> {
+    [
+        Season::Spring,
+        Season::Summer,
+        Season::Autumn,
+        Season::Winter,
+    ]
+    .into_iter()
+    .map(|season| SeasonalFactor {
+        season,
+        interval_multiplier: season_multiplier_for(care, season, location),
+    })
+    .collect()
+}
+
 /// UI language for catalogue presentation. German is the canonical source of
 /// truth for care data; the other languages are translation layers only.
 /// Unknown codes fall back to German, so an unsupported device language
@@ -1182,15 +1236,19 @@ pub fn suggest(query: &str) -> Vec<&'static SpeciesCare> {
 /// Country/climate context. Country is an ISO 3166-1 alpha-2 code supplied by
 /// the platform locale (no GPS permission needed), month is 1-12.
 ///
-/// `air_conditioned` models an indoor plant in a cooled room: summer heat no
-/// longer shortens the interval, so only the light-driven seasonal profile
-/// (summer/winter multipliers) changes the recommendation.
+/// The profile depends on **where the plant stands**: indoor rooms have a
+/// narrow temperature band (~19–26 °C) that barely follows the country, while
+/// outdoor plants get the country's seasonal swing (`location`). In an
+/// air-conditioned room the summer peak disappears entirely.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Climate {
     pub country: String,
     pub month: u32,
     #[serde(default)]
     pub air_conditioned: bool,
+    /// Standort der Pflanze (drinnen / saisonal draußen / ganzjährig draußen).
+    #[serde(default)]
+    pub location: PlantLocation,
 }
 
 const SOUTHERN: &[&str] = &[
@@ -1213,6 +1271,7 @@ impl Climate {
             country: country.into().to_uppercase(),
             month: month.clamp(1, 12),
             air_conditioned: false,
+            location: PlantLocation::Indoor,
         }
     }
 
@@ -1226,6 +1285,24 @@ impl Climate {
             country: country.into().to_uppercase(),
             month: month.clamp(1, 12),
             air_conditioned,
+            location: PlantLocation::Indoor,
+        }
+    }
+
+    /// Profile for one plant's own location; the single constructor the app
+    /// and the store should use.
+    pub fn for_plant(
+        country: impl Into<String>,
+        month: u32,
+        location: PlantLocation,
+        air_conditioned: bool,
+    ) -> Self {
+        Self {
+            country: country.into().to_uppercase(),
+            month: month.clamp(1, 12),
+            // Air conditioning is a room property; outdoors it means nothing.
+            air_conditioned: air_conditioned && !location.is_outdoor(),
+            location,
         }
     }
 
@@ -1252,17 +1329,38 @@ impl Climate {
         Season::for_month_in(self.month, self.hemisphere())
     }
 
-    /// How strongly heat shortens the interval, per climate band.
-    /// In an air-conditioned room the temperature is roughly constant, so the
-    /// heat term is zero and only the seasonal (light-driven) profile remains.
+    /// How strongly heat shortens the interval.
+    ///
+    /// Indoors the temperature stays in a narrow band (~19–26 °C) regardless of
+    /// the country, so the peak is small; an air-conditioned room removes it
+    /// entirely. Outdoors the country's climate band applies in full, and a
+    /// plant that is only outside for the season keeps the indoor profile
+    /// during the winter months.
     pub fn heat_amplitude(&self) -> f64 {
-        if self.air_conditioned {
-            return 0.0;
+        self.heat_amplitude_at(self.month)
+    }
+
+    fn heat_amplitude_at(&self, month: u32) -> f64 {
+        let outdoors_now = match self.location {
+            PlantLocation::Indoor => false,
+            PlantLocation::OutdoorYearRound => true,
+            // Seasonal plants stand inside during their cold season.
+            PlantLocation::OutdoorSeasonal => {
+                matches!(
+                    self.season_at(month),
+                    Season::Summer | Season::Spring | Season::Autumn
+                )
+            }
+        };
+        if !outdoors_now {
+            // Indoor rooms stay in a narrow band (~19–26 °C): about half the
+            // temperate outdoor swing, zero with air conditioning.
+            return if self.air_conditioned { 0.0 } else { 0.15 };
         }
         match self.band() {
-            ClimateBand::Temperate => 0.25,
-            ClimateBand::Arid => 0.30,
-            ClimateBand::Tropical => 0.08,
+            ClimateBand::Temperate => 0.30,
+            ClimateBand::Arid => 0.35,
+            ClimateBand::Tropical => 0.10,
         }
     }
 
@@ -1281,7 +1379,7 @@ impl Climate {
     }
 
     fn heat_at(&self, month: u32) -> f64 {
-        1.0 - self.heat_amplitude() * self.heat_index_at(month)
+        1.0 - self.heat_amplitude_at(month) * self.heat_index_at(month)
     }
 
     /// Interval for the current country + month, including all four seasons
@@ -1291,7 +1389,7 @@ impl Climate {
     }
 
     pub fn effective_interval_at(&self, care: &SpeciesCare, month: u32) -> u32 {
-        let factor = season_multiplier(care, self.season_at(month));
+        let factor = season_multiplier_for(care, self.season_at(month), self.location);
         let days = care.watering_interval_days as f64 * factor * self.heat_at(month);
         days.round().max(1.0) as u32
     }

@@ -109,4 +109,21 @@
     <string name="trend_offer">Gerçekte her %2$d gün yerine %1$d günde bir. Yeni aralık: %3$d gün?</string>
     <string name="trend_done">Aralık güncellendi.</string>
     <string name="action_keep">Koru</string>
+    <string name="label_location">Konum</string>
+    <string name="location_indoor">İç mekân</string>
+    <string name="location_seasonal">Dış mekân (mevsimlik)</string>
+    <string name="location_year_round">Yıl boyu dış mekân</string>
+    <string name="location_hint">İç mekânda sıcaklık 19–26 °C arasında kalır, bu yüzden ülke pek önemli değildir. Dış mekânda gerçek hava geçerlidir; “mevsimlik” yazın dışarıda, kışın içeride demektir.</string>
+    <string name="plant_year_round_hint">Kışın da dışarıda kalır – uygulama türün soğuğa dayanıklılığını kontrol eder.</string>
+    <string name="settings_zone">Dayanıklılık bölgesi (USDA)</string>
+    <string name="settings_zone_value">Bölge %1$d</string>
+    <string name="settings_zone_missing">Henüz girilmedi</string>
+    <string name="settings_zone_hint">Bu ülke için tek bir değer yetmez: kışlar bölgeye göre birkaç bölge fark eder. USDA bölgenizi seçin (harita: planthardiness.ars.usda.gov). Bölge yoksa uygulama uyarmaz.</string>
+    <string name="warning_outdoor_title">Don riski</string>
+    <string name="warning_frost_risk">%1$s buradaki tipik kış soğuğuna dayanmaz (tür %2$d °C’ye kadar, burada %3$d °C’ye kadar).</string>
+    <string name="warning_juvenile_risk">%1$s yalnızca yetişkin hâlinde dayanıklıdır (genç %2$d °C’ye kadar, burada %3$d °C’ye kadar).</string>
+    <string name="warning_zone_missing">Bu ülke için dayanıklılık bölgesi yok – %1$s %2$d °C’ye kadar dayanır.</string>
+    <string name="warning_outdoor_note">Saksıdaki bir bitki topraktakinden daha çabuk donar; duvar veya saçak korur. Uygulama yalnızca uyarır, hiçbir şeyi yasaklamaz.</string>
+    <string name="warning_outdoor_keep">Yine de dışarıda bırak</string>
+    <string name="action_select">Seç</string>
 </resources>

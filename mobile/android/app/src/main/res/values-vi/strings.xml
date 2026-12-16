@@ -109,4 +109,21 @@
     <string name="trend_offer">Thực tế là mỗi %1$d ngày thay vì %2$d. Khoảng cách mới: %3$d ngày?</string>
     <string name="trend_done">Đã điều chỉnh khoảng cách.</string>
     <string name="action_keep">Giữ nguyên</string>
+    <string name="label_location">Vị trí</string>
+    <string name="location_indoor">Trong nhà</string>
+    <string name="location_seasonal">Ngoài trời (theo mùa)</string>
+    <string name="location_year_round">Ngoài trời cả năm</string>
+    <string name="location_hint">Trong nhà nhiệt độ ổn định 19–26 °C nên quốc gia gần như không ảnh hưởng. Ngoài trời dùng thời tiết thật; “theo mùa” nghĩa là mùa hè để ngoài, mùa đông mang vào.</string>
+    <string name="plant_year_round_hint">Vẫn để ngoài vào mùa đông – ứng dụng kiểm tra khả năng chịu lạnh của loài.</string>
+    <string name="settings_zone">Vùng chịu lạnh (USDA)</string>
+    <string name="settings_zone_value">Vùng %1$d</string>
+    <string name="settings_zone_missing">Chưa nhập</string>
+    <string name="settings_zone_hint">Một giá trị không đủ cho quốc gia này: mùa đông chênh nhau vài vùng tùy khu vực. Hãy chọn vùng USDA của bạn (bản đồ: planthardiness.ars.usda.gov). Không có vùng, ứng dụng sẽ không cảnh báo.</string>
+    <string name="warning_outdoor_title">Nguy cơ giá rét</string>
+    <string name="warning_frost_risk">%1$s không chịu được lạnh mùa đông thường thấy ở đây (loài đến %2$d °C, ở đây đến %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s chỉ chịu lạnh khi đã trưởng thành (cây non đến %2$d °C, ở đây đến %3$d °C).</string>
+    <string name="warning_zone_missing">Chưa có vùng chịu lạnh cho quốc gia này – %1$s chịu được đến %2$d °C.</string>
+    <string name="warning_outdoor_note">Trong chậu cây đóng băng nhanh hơn dưới đất; tường hoặc mái hiên sẽ che chắn. Ứng dụng chỉ nhắc nhở, không cấm.</string>
+    <string name="warning_outdoor_keep">Vẫn để ngoài trời</string>
+    <string name="action_select">Chọn</string>
 </resources>

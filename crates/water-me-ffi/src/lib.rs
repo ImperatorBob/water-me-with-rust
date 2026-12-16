@@ -14,13 +14,14 @@ uniffi::setup_scaffolding!();
 use chrono::Datelike;
 use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
-use water_me_core::catalog::{self, Climate, Language};
+use water_me_core::catalog::{self, hardiness, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
 use water_me_core::model::{
-    LightLevel, Plant, Season, SpeciesProfile, WateringEvent, WateringSchedule,
+    LightLevel, Plant, PlantLocation, Season, SpeciesProfile, WateringEvent, WateringSchedule,
 };
 use water_me_core::store::Store;
 use water_me_core::sync::SyncEngine;
+use water_me_core::warnings;
 use water_me_http::UreqTransport;
 
 /// Errors crossing the FFI boundary. All Rust errors are flattened into a
@@ -200,6 +201,8 @@ impl WaterMeApp {
         photo_path: Option<String>,
         care_notes: Option<String>,
         last_watered_at: Option<String>,
+        location: Option<String>,
+        air_conditioned: Option<bool>,
     ) -> FfiResult<String> {
         let language = self.lang()?;
         // Validate the optional date up front: a malformed value must not
@@ -220,11 +223,17 @@ impl WaterMeApp {
         };
         let store = self.lock()?;
         let now = chrono::Utc::now();
-        let climate = store.climate_at(now).map_err(err)?;
         let month = now.month();
         let mut plant = Plant::new(&name);
         plant.room = room.unwrap_or_default();
         plant.photo_path = photo_path;
+        plant.location = location
+            .as_deref()
+            .and_then(PlantLocation::parse)
+            .unwrap_or_default();
+        plant.air_conditioned = air_conditioned.unwrap_or(false) && !plant.location.is_outdoor();
+        // Indoor vs. outdoor decides which seasonal profile is used.
+        let climate = store.climate_for(&plant, now).map_err(err)?;
 
         if let Some(key) = species {
             match catalog::find(&key) {
@@ -232,8 +241,10 @@ impl WaterMeApp {
                     let text = catalog::localized(care, language);
                     plant.species_key = Some(care.key.to_string());
                     plant.species_display = text.display_name.to_string();
-                    // The four-season profile is the plant's own copy.
-                    plant.schedule.seasonal_factors = catalog::full_seasonal_factors(care);
+                    // The four-season profile is the plant's own copy and
+                    // depends on where the plant stands.
+                    plant.schedule.seasonal_factors =
+                        catalog::seasonal_factors_for(care, plant.location);
                     plant.schedule.base_interval_days = Some(care.watering_interval_days);
                     plant.schedule.amount_ml = care.amount_ml;
                     plant.fertilizer_interval_days = care.fertilizer_interval_days;
@@ -276,10 +287,25 @@ impl WaterMeApp {
 
     /// Full researched catalogue with climate-adjusted recommendations.
     /// Text fields follow the language set with `configure_language`; all
-    /// care values are language-independent.
-    pub fn species_catalog(&self, country: String, month: u32) -> FfiResult<String> {
-        let air_conditioned = self.lock()?.settings().map_err(err)?.air_conditioned;
-        let climate = Climate::with_air_conditioning(country, month, air_conditioned);
+    /// care values are language-independent. `location` and `air_conditioned`
+    /// are the values the add dialog currently has selected, so the
+    /// recommendation already matches the plant that is about to be created.
+    pub fn species_catalog(
+        &self,
+        country: String,
+        month: u32,
+        location: Option<String>,
+        air_conditioned: Option<bool>,
+    ) -> FfiResult<String> {
+        let climate = Climate::for_plant(
+            country,
+            month,
+            location
+                .as_deref()
+                .and_then(PlantLocation::parse)
+                .unwrap_or_default(),
+            air_conditioned.unwrap_or(false),
+        );
         let language = self.lang()?;
         let list: Vec<_> = catalog::CATALOG
             .iter()
@@ -364,20 +390,137 @@ impl WaterMeApp {
         to_json(&serde_json::json!({
             "country": settings.country,
             "month": chrono::Utc::now().month(),
-            "recalculated": recalculated
+            "recalculated": recalculated,
+            "usda_zone": settings.usda_zone,
+            "needs_zone": settings
+                .country
+                .as_deref()
+                .map(hardiness::needs_zone)
+                .unwrap_or(false),
         }))
     }
 
-    /// Enable/disable the air-conditioned-room model: with A/C the heat term
-    /// is zero, so only the light-driven seasonal profile changes intervals.
-    /// Device-local setting, recalculates all plant schedules immediately.
-    pub fn configure_air_conditioning(&self, enabled: bool) -> FfiResult<String> {
+    /// Enable/disable the air-conditioned-room model **for one plant**: with
+    /// A/C the heat term is zero, so only the light-driven seasonal profile
+    /// changes intervals. A room property, so outdoor plants ignore it.
+    /// Recalculates that plant's schedule immediately.
+    pub fn configure_plant_air_conditioning(
+        &self,
+        needle: String,
+        enabled: bool,
+    ) -> FfiResult<String> {
         let store = self.lock()?;
-        store.set_air_conditioning(enabled).map_err(err)?;
-        let recalculated = store.refresh_schedules(chrono::Utc::now()).map_err(err)?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let updated = store
+            .set_plant_location(plant.id, plant.location, enabled, chrono::Utc::now())
+            .map_err(err)?;
+        to_json(&updated)
+    }
+
+    /// Move a plant between indoor, seasonal outdoor and year-round outdoor.
+    /// Rewrites its seasonal profile and derived interval immediately, and
+    /// reports the frost warning this location implies (if any).
+    pub fn configure_plant_location(
+        &self,
+        needle: String,
+        location: String,
+        air_conditioned: Option<bool>,
+    ) -> FfiResult<String> {
+        let parsed = PlantLocation::parse(&location).ok_or_else(|| WaterMeError::Generic {
+            detail: format!("unknown location '{location}'"),
+        })?;
+        let store = self.lock()?;
+        let now = chrono::Utc::now();
+        let plant = self.one_plant_for(&store, &needle)?;
+        let updated = store
+            .set_plant_location(
+                plant.id,
+                parsed,
+                air_conditioned.unwrap_or(plant.air_conditioned),
+                now,
+            )
+            .map_err(err)?;
+        let settings = store.settings().map_err(err)?;
+        let warning = warnings::outdoor_warning(
+            settings.country.as_deref().unwrap_or_default(),
+            settings.usda_zone,
+            updated.location,
+            updated.species_key.as_deref(),
+            warnings::age_years(updated.acquired_on, now.date_naive()),
+        );
         to_json(&serde_json::json!({
-            "air_conditioned": enabled,
-            "recalculated": recalculated
+            "plant": updated,
+            "warning": warning,
+        }))
+    }
+
+    /// Store the USDA hardiness zone (3–12) for countries whose climate is too
+    /// varied for a single country value (US, CA, AU, CN, RU).
+    pub fn configure_usda_zone(&self, zone: Option<u8>) -> FfiResult<String> {
+        if let Some(value) = zone {
+            if !(hardiness::MIN_ZONE..=hardiness::MAX_ZONE).contains(&value) {
+                return Err(WaterMeError::Generic {
+                    detail: format!(
+                        "usda zone must be {}..={}, got {value}",
+                        hardiness::MIN_ZONE,
+                        hardiness::MAX_ZONE
+                    ),
+                });
+            }
+        }
+        let store = self.lock()?;
+        let mut settings = store.settings().map_err(err)?;
+        settings.usda_zone = zone;
+        store.set_settings(&settings).map_err(err)?;
+        to_json(&serde_json::json!({
+            "usda_zone": zone,
+            "needs_zone": settings
+                .country
+                .as_deref()
+                .map(hardiness::needs_zone)
+                .unwrap_or(false),
+        }))
+    }
+
+    /// Frost warnings for every year-round outdoor plant: which species do
+    /// not survive the typical winter of the configured country (or USDA
+    /// zone), and which ones are only at risk while still young. Indoor and
+    /// seasonal plants are never warned (they come inside).
+    pub fn plant_warnings(&self) -> FfiResult<String> {
+        let store = self.lock()?;
+        let now = chrono::Utc::now();
+        let settings = store.settings().map_err(err)?;
+        let country = settings.country.clone().unwrap_or_default();
+        let list: Vec<_> = store
+            .plants(false)
+            .map_err(err)?
+            .into_iter()
+            .filter_map(|plant| {
+                let warning = warnings::outdoor_warning(
+                    &country,
+                    settings.usda_zone,
+                    plant.location,
+                    plant.species_key.as_deref(),
+                    warnings::age_years(plant.acquired_on, now.date_naive()),
+                )?;
+                Some(serde_json::json!({
+                    "id": plant.id.to_string(),
+                    "name": plant.name,
+                    "species_key": plant.species_key,
+                    "species_display": plant.species_display,
+                    "kind": warning.kind.as_str(),
+                    "species_min_temp_c": warning.species_min_temp_c,
+                    "juvenile_min_temp_c": warning.juvenile_min_temp_c,
+                    "country_min_temp_c": warning.country_min_temp_c,
+                    "hardiness": warning.hardiness.as_str(),
+                }))
+            })
+            .collect();
+        to_json(&serde_json::json!({
+            "country": country,
+            "usda_zone": settings.usda_zone,
+            "needs_zone": hardiness::needs_zone(&country),
+            "warnings": list,
         }))
     }
 
@@ -458,7 +601,7 @@ impl WaterMeApp {
     pub fn plant_schedule(&self) -> FfiResult<String> {
         let store = self.lock()?;
         let now = chrono::Utc::now();
-        let climate = store.climate_at(now).map_err(err)?;
+        let country = store.settings().map_err(err)?.country.unwrap_or_default();
         let list: Vec<_> = store
             .plants(false)
             .map_err(err)?
@@ -466,6 +609,14 @@ impl WaterMeApp {
             .map(|plant| {
                 let last = store.last_watered(plant.id).ok().flatten();
                 let last_fed = store.last_fertilized(plant.id).ok().flatten();
+                // Each plant has its own location + A/C flag; only the country
+                // is a device setting.
+                let climate = Climate::for_plant(
+                    &country,
+                    now.month(),
+                    plant.location,
+                    plant.air_conditioned,
+                );
                 let days = climate.effective_days(&plant.schedule, now.month());
                 let due_at = plant.due_at(last, days, now);
                 // Fertilizing is rare: only offer the action shortly before
@@ -486,6 +637,9 @@ impl WaterMeApp {
                     "last_watered_at": last.map(|t| t.to_rfc3339()),
                     "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
                     "snoozed_until": plant.snoozed_until.map(|d| d.to_string()),
+                    "location": plant.location.as_str(),
+                    "air_conditioned": plant.air_conditioned,
+                    "effective_days": days,
                     "fertilizer_due_soon": fertilizer_due_soon,
                 })
             })
@@ -506,7 +660,6 @@ impl WaterMeApp {
     pub fn plant_trends(&self) -> FfiResult<String> {
         let store = self.lock()?;
         let now = chrono::Utc::now();
-        let climate = store.climate_at(now).map_err(err)?;
         let mut list = Vec::new();
         for plant in store.plants(false).map_err(err)? {
             let Some(trend) = store.interval_trend(plant.id).map_err(err)? else {
@@ -516,6 +669,7 @@ impl WaterMeApp {
                 continue;
             }
             // What the plant list will show once the suggestion is accepted.
+            let climate = store.climate_for(&plant, now).map_err(err)?;
             let mut proposed = plant.schedule.clone();
             proposed.base_interval_days = Some(trend.suggested_base_days);
             let new_effective = climate.effective_days(&proposed, now.month());
@@ -551,7 +705,7 @@ impl WaterMeApp {
             })?;
         plant.schedule.base_interval_days = Some(trend.suggested_base_days);
         let now = chrono::Utc::now();
-        let climate = store.climate_at(now).map_err(err)?;
+        let climate = store.climate_for(&plant, now).map_err(err)?;
         plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
         plant.trend_dismissed_days = None;
         // The waterings that led to this suggestion are now reflected in the
@@ -594,9 +748,12 @@ impl WaterMeApp {
         fertilizer_interval_days: Option<u32>,
         photo_path: Option<String>,
         care_notes: Option<String>,
+        location: Option<String>,
+        air_conditioned: Option<bool>,
     ) -> FfiResult<String> {
         let store = self.lock()?;
         let mut plant = self.one_plant_for(&store, &needle)?;
+        let mut profile_changed = false;
         if let Some(value) = name {
             if !value.trim().is_empty() {
                 plant.name = value.trim().to_string();
@@ -620,9 +777,28 @@ impl WaterMeApp {
         if let Some(notes) = care_notes {
             plant.care_notes = notes;
         }
+        if let Some(value) = location {
+            if let Some(parsed) = PlantLocation::parse(&value) {
+                if parsed != plant.location {
+                    plant.location = parsed;
+                    profile_changed = true;
+                }
+            }
+        }
+        if let Some(enabled) = air_conditioned {
+            plant.air_conditioned = enabled && !plant.location.is_outdoor();
+        } else if plant.location.is_outdoor() {
+            plant.air_conditioned = false;
+        }
+        if profile_changed {
+            if let Some(care) = plant.species_key.as_deref().and_then(catalog::find) {
+                plant.schedule.seasonal_factors =
+                    catalog::seasonal_factors_for(care, plant.location);
+            }
+        }
         // `interval_days` is derived; recompute from the (possibly new) base.
         let now = chrono::Utc::now();
-        let climate = store.climate_at(now).map_err(err)?;
+        let climate = store.climate_for(&plant, now).map_err(err)?;
         plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
         plant.touch();
         store.upsert_plant(&plant).map_err(err)?;
@@ -821,18 +997,32 @@ impl WaterMeApp {
         let store = self.lock()?;
         let settings = store.settings().map_err(err)?;
         let now = chrono::Utc::now();
+        // Global stat only: the season/heat numbers describe an indoor room
+        // without A/C. Anything per plant (intervals, due dates) must go
+        // through `Store::climate_for(&plant, now)` instead.
         let climate = store.climate_at(now).map_err(err)?;
+        let plants = store.plants(false).map_err(err)?;
         to_json(&serde_json::json!({
-            "air_conditioned": settings.air_conditioned,
-            "plants": store.plants(false).map_err(err)?.len(),
+            "plants": plants.len(),
             "events": store.all_events().map_err(err)?.len(),
             "species": store.species().map_err(err)?.len(),
             "due": store.due(chrono::Utc::now()).map_err(err)?.len(),
             "fertilizer_due": store.fertilizer_due(chrono::Utc::now()).map_err(err)?.len(),
             "country": settings.country,
+            "usda_zone": settings.usda_zone,
+            "needs_zone": settings
+                .country
+                .as_deref()
+                .map(hardiness::needs_zone)
+                .unwrap_or(false),
             "month": chrono::Utc::now().month(),
             "season": format!("{:?}", climate.season()).to_lowercase(),
             "heat_factor": climate.heat_factor(),
+            "outdoor_year_round": plants
+                .iter()
+                .filter(|p| p.location.is_year_round_outdoor())
+                .count(),
+            "air_conditioned_plants": plants.iter().filter(|p| p.air_conditioned).count(),
             "device_id": settings.device_id,
             "last_sync_at": settings.last_sync_at,
             "schema_version": store.schema_version(),
@@ -844,29 +1034,45 @@ impl WaterMeApp {
         let language = self.lang()?;
         let store = self.lock()?;
         let samples = [
-            ("Monstera", "monstera", "Wohnzimmer"),
-            ("Bogenhanf", "sansevieria", "Schlafzimmer"),
-            ("Gummibaum", "ficus", "Büro"),
+            ("Monstera", "monstera", "Wohnzimmer", PlantLocation::Indoor),
+            (
+                "Bogenhanf",
+                "sansevieria",
+                "Schlafzimmer",
+                PlantLocation::Indoor,
+            ),
+            ("Gummibaum", "ficus", "Büro", PlantLocation::Indoor),
+            // A balcony plant so the demo also shows the outdoor profile and
+            // the frost hint for a tender species.
+            (
+                "Balkonmonstera",
+                "monstera",
+                "Balkon",
+                PlantLocation::OutdoorSeasonal,
+            ),
         ];
         let mut created = 0usize;
-        for (name, key, room) in samples {
+        for (name, key, room, location) in samples {
             if !store.find_plant(name).map_err(err)?.is_empty() {
                 continue;
             }
             let mut plant = Plant::new(name);
             plant.room = room.to_string();
+            plant.location = location;
             if let Some(care) = catalog::find(key) {
                 let text = catalog::localized(care, language);
                 plant.species_key = Some(care.key.to_string());
                 plant.species_display = text.display_name.to_string();
                 plant.schedule.base_interval_days = Some(care.watering_interval_days);
                 plant.schedule.amount_ml = care.amount_ml;
-                plant.schedule.seasonal_factors = catalog::full_seasonal_factors(care);
+                // The seasonal profile follows the location (outdoor plants
+                // get summer evaporation / winter rest multipliers).
+                plant.schedule.seasonal_factors = catalog::seasonal_factors_for(care, location);
                 plant.fertilizer_interval_days = care.fertilizer_interval_days;
                 plant.care_notes = text.care_notes.to_string();
                 plant.water_quality = care.water_quality;
                 let now = chrono::Utc::now();
-                let climate = store.climate_at(now).map_err(err)?;
+                let climate = store.climate_for(&plant, now).map_err(err)?;
                 plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
             }
             store.upsert_plant(&plant).map_err(err)?;
@@ -963,6 +1169,8 @@ mod tests {
                 None,
                 None,
                 None,
+                None,
+                None,
             )
             .unwrap(),
         )
@@ -988,10 +1196,10 @@ mod tests {
         let target = WaterMeApp::in_memory().unwrap();
         let report: serde_json::Value =
             serde_json::from_str(&target.backup_import(bundle.clone()).unwrap()).unwrap();
-        assert_eq!(report["plants_added"], 3);
+        assert_eq!(report["plants_added"], 4);
         let again: serde_json::Value =
             serde_json::from_str(&target.backup_import(bundle).unwrap()).unwrap();
-        assert_eq!(again["events_duplicate"], 3);
+        assert_eq!(again["events_duplicate"], 4);
     }
 
     #[test]
@@ -1006,11 +1214,13 @@ mod tests {
     fn species_catalog_autofill_and_suggestions() {
         let app = WaterMeApp::in_memory().unwrap();
         let catalog: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("DE".into(), 12, None, None).unwrap())
+                .unwrap();
         assert_eq!(catalog.as_array().unwrap().len(), 100);
         let winter = catalog[0]["recommended_interval_days"].as_u64().unwrap();
         let catalog_summer: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("DE".into(), 7, None, None).unwrap())
+                .unwrap();
         assert!(
             catalog_summer[0]["recommended_interval_days"]
                 .as_u64()
@@ -1027,6 +1237,8 @@ mod tests {
                 None,
                 None,
                 Some("/photos/1.jpg".into()),
+                None,
+                None,
                 None,
                 None,
             )
@@ -1070,6 +1282,8 @@ mod tests {
             None,
             None,
             None,
+            None,
+            None,
         )
         .unwrap();
         let before: serde_json::Value =
@@ -1095,9 +1309,11 @@ mod tests {
     fn southern_hemisphere_catalog_inverts_season() {
         let app = WaterMeApp::in_memory().unwrap();
         let north: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 1).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("DE".into(), 1, None, None).unwrap())
+                .unwrap();
         let south: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("AU".into(), 1).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("AU".into(), 1, None, None).unwrap())
+                .unwrap();
         assert_ne!(north[0]["season"], south[0]["season"]);
         assert_eq!(north[0]["hemisphere"], "north");
         assert_eq!(south[0]["hemisphere"], "south");
@@ -1137,7 +1353,8 @@ mod tests {
         };
 
         let german: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("DE".into(), 12, None, None).unwrap())
+                .unwrap();
         let de = entry(&german, "sansevieria");
         assert_eq!(de["display_name"], "Bogenhanf");
         assert!(de["care_notes"].as_str().unwrap().contains("Umtopfen"));
@@ -1147,7 +1364,8 @@ mod tests {
         assert_eq!(config["language"], "en");
 
         let english: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("DE".into(), 12, None, None).unwrap())
+                .unwrap();
         let en = entry(&english, "sansevieria");
         assert_eq!(english.as_array().unwrap().len(), 100);
         assert_eq!(en["display_name"], "Snake Plant");
@@ -1182,6 +1400,8 @@ mod tests {
                 None,
                 None,
                 None,
+                None,
+                None,
             )
             .unwrap(),
         )
@@ -1199,7 +1419,8 @@ mod tests {
         // Unknown language codes fall back to German ("it" is UI-only now).
         app.configure_language("el".into()).unwrap();
         let fallback: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+            serde_json::from_str(&app.species_catalog("DE".into(), 12, None, None).unwrap())
+                .unwrap();
         assert_eq!(entry(&fallback, "sansevieria")["display_name"], "Bogenhanf");
     }
 
@@ -1232,7 +1453,8 @@ mod tests {
             assert_eq!(config["ui_only"].as_array().unwrap().len(), 16);
 
             let catalog: serde_json::Value =
-                serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+                serde_json::from_str(&app.species_catalog("DE".into(), 12, None, None).unwrap())
+                    .unwrap();
             assert_eq!(catalog.as_array().unwrap().len(), 100);
             let snake = entry(&catalog, "sansevieria");
             assert_eq!(snake["display_name"], name, "language {code}");
@@ -1281,7 +1503,8 @@ mod tests {
             assert_eq!(config["ui_only"].as_array().unwrap().len(), 16);
 
             let catalog: serde_json::Value =
-                serde_json::from_str(&app.species_catalog("DE".into(), 12).unwrap()).unwrap();
+                serde_json::from_str(&app.species_catalog("DE".into(), 12, None, None).unwrap())
+                    .unwrap();
             let snake = entry(&catalog, "sansevieria");
             assert_eq!(snake["display_name"], "Snake Plant", "code {code}");
             assert!(
@@ -1313,6 +1536,8 @@ mod tests {
             None,
             None,
             Some(recent),
+            None,
+            None,
         )
         .unwrap();
 
@@ -1343,6 +1568,8 @@ mod tests {
             None,
             None,
             Some(old),
+            None,
+            None,
         )
         .unwrap();
         let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
@@ -1366,6 +1593,8 @@ mod tests {
                 None,
                 None,
                 Some("not-a-date".into()),
+                None,
+                None,
             )
             .unwrap_err();
         assert!(err.to_string().contains("invalid last_watered_at"));
@@ -1394,6 +1623,8 @@ mod tests {
             None,
             None,
             None,
+            None,
+            None,
         )
         .unwrap();
 
@@ -1407,6 +1638,8 @@ mod tests {
                 Some(0), // 0 clears the fertilizing interval
                 None,
                 Some("Neue Notiz".into()),
+                None,
+                None,
             )
             .unwrap(),
         )
@@ -1422,6 +1655,8 @@ mod tests {
         let kept: serde_json::Value = serde_json::from_str(
             &app.plant_update(
                 "Monstera groß".into(),
+                None,
+                None,
                 None,
                 None,
                 None,
@@ -1448,30 +1683,110 @@ mod tests {
     }
 
     #[test]
-    fn air_conditioning_is_persisted_and_changes_intervals() {
+    fn location_and_air_conditioning_are_per_plant() {
         let app = WaterMeApp::in_memory().unwrap();
-        let before: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();
-        let config: serde_json::Value =
-            serde_json::from_str(&app.configure_air_conditioning(true).unwrap()).unwrap();
-        assert_eq!(config["air_conditioned"], true);
-        assert!(config["recalculated"].as_u64().is_some());
+        app.configure_climate("DE".into()).unwrap();
 
-        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
-        assert_eq!(stats["air_conditioned"], true);
+        let indoor: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Kueche".into(),
+                Some("monstera".into()),
+                Some("Kueche".into()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some("indoor".into()),
+                Some(true),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(indoor["location"], "indoor");
+        assert_eq!(indoor["air_conditioned"], true);
 
-        let after: serde_json::Value =
-            serde_json::from_str(&app.species_catalog("DE".into(), 7).unwrap()).unwrap();
-        let warm = before[0]["recommended_interval_days"].as_u64().unwrap();
-        let cooled = after[0]["recommended_interval_days"].as_u64().unwrap();
+        let balcony: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Balkon".into(),
+                Some("monstera".into()),
+                Some("Balkon".into()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some("outdoor_year_round".into()),
+                Some(true),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(balcony["location"], "outdoor_year_round");
+        // A/C is a room property; outdoors it is dropped.
+        assert_eq!(balcony["air_conditioned"], false);
+
+        // The cooled room keeps a longer interval than the sun-exposed balcony.
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let row = |plant: &serde_json::Value| {
+            let id = &plant["id"];
+            schedule
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| &row["id"] == id)
+                .cloned()
+                .unwrap()
+        };
         assert!(
-            cooled >= warm,
-            "A/C rooms must not shorten intervals through summer heat"
+            row(&indoor)["effective_days"].as_u64().unwrap()
+                < row(&balcony)["effective_days"].as_u64().unwrap(),
+            "outdoor summer heat must shorten the interval"
         );
 
-        let off: serde_json::Value =
-            serde_json::from_str(&app.configure_air_conditioning(false).unwrap()).unwrap();
-        assert_eq!(off["air_conditioned"], false);
+        // Year-round outdoor in Germany is a frost risk for a monstera.
+        let warnings: serde_json::Value =
+            serde_json::from_str(&app.plant_warnings().unwrap()).unwrap();
+        let list = warnings["warnings"].as_array().unwrap();
+        assert_eq!(list.len(), 1, "only the outdoor plant is at risk");
+        assert_eq!(list[0]["name"], "Balkon");
+        assert_eq!(list[0]["kind"], "frost_risk");
+
+        // Moving it back inside removes the warning and restores the profile.
+        let moved: serde_json::Value = serde_json::from_str(
+            &app.configure_plant_location("Balkon".into(), "indoor".into(), Some(false))
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(moved["plant"]["location"], "indoor");
+        assert!(moved["warning"].is_null());
+        let warnings: serde_json::Value =
+            serde_json::from_str(&app.plant_warnings().unwrap()).unwrap();
+        assert!(warnings["warnings"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn usda_zone_is_validation_checked_and_persisted() {
+        let app = WaterMeApp::in_memory().unwrap();
+        app.configure_climate("US".into()).unwrap();
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["needs_zone"], true, "US asks for a zone");
+        assert!(stats["usda_zone"].is_null());
+
+        assert!(
+            app.configure_usda_zone(Some(1)).is_err(),
+            "zone 1 is not offered"
+        );
+        let stored: serde_json::Value =
+            serde_json::from_str(&app.configure_usda_zone(Some(9)).unwrap()).unwrap();
+        assert_eq!(stored["usda_zone"], 9);
+        assert_eq!(stored["needs_zone"], true);
+
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["usda_zone"], 9);
     }
 
     #[test]
@@ -1496,6 +1811,8 @@ mod tests {
                 None,
                 None,
                 None,
+                None,
+                None,
             )
             .unwrap(),
         )
@@ -1504,6 +1821,8 @@ mod tests {
             &app.plant_add(
                 "Ficus".into(),
                 Some("ficus".into()),
+                None,
+                None,
                 None,
                 None,
                 None,
@@ -1549,11 +1868,15 @@ mod tests {
             None,
             None,
             None,
+            None,
+            None,
         )
         .unwrap();
         app.plant_add(
             "Bogenhanf".into(),
             Some("sansevieria".into()),
+            None,
+            None,
             None,
             None,
             None,
@@ -1601,6 +1924,8 @@ mod tests {
                     None,
                     None,
                     None,
+                    None,
+                    None,
                 )
                 .unwrap(),
             )
@@ -1638,6 +1963,8 @@ mod tests {
             &app.plant_add(
                 "Farn".into(),
                 Some("monstera".into()),
+                None,
+                None,
                 None,
                 None,
                 None,
@@ -1695,6 +2022,8 @@ mod tests {
                 Some("monstera".into()),
                 None,
                 Some(7),
+                None,
+                None,
                 None,
                 None,
                 None,
@@ -1764,6 +2093,8 @@ mod tests {
                 None,
                 None,
                 None,
+                None,
+                None,
             )
             .unwrap(),
         )
@@ -1788,6 +2119,8 @@ mod tests {
             &app.plant_add(
                 "Monstera".into(),
                 Some("monstera".into()),
+                None,
+                None,
                 None,
                 None,
                 None,

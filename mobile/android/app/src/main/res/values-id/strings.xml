@@ -109,4 +109,21 @@
     <string name="trend_offer">Kenyataannya setiap %1$d hari, bukan %2$d. Interval baru: %3$d hari?</string>
     <string name="trend_done">Interval disesuaikan.</string>
     <string name="action_keep">Pertahankan</string>
+    <string name="label_location">Lokasi</string>
+    <string name="location_indoor">Di dalam ruangan</string>
+    <string name="location_seasonal">Di luar (musiman)</string>
+    <string name="location_year_round">Di luar sepanjang tahun</string>
+    <string name="location_hint">Di dalam ruangan suhu bertahan 19–26 °C, jadi negara hampir tidak berpengaruh. Di luar berlaku cuaca sebenarnya; “musiman” berarti di luar saat musim panas dan di dalam saat musim dingin.</string>
+    <string name="plant_year_round_hint">Tetap di luar saat musim dingin – aplikasi memeriksa ketahanan dingin spesiesnya.</string>
+    <string name="settings_zone">Zona ketahanan (USDA)</string>
+    <string name="settings_zone_value">Zona %1$d</string>
+    <string name="settings_zone_missing">Belum diisi</string>
+    <string name="settings_zone_hint">Satu nilai tidak cukup untuk negara ini: musim dingin berbeda beberapa zona antarwilayah. Pilih zona USDA Anda (peta: planthardiness.ars.usda.gov). Tanpa zona aplikasi tidak memberi peringatan.</string>
+    <string name="warning_outdoor_title">Risiko beku</string>
+    <string name="warning_frost_risk">%1$s tidak tahan dingin musim dingin yang biasa di sini (spesies hingga %2$d °C, di sini hingga %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s baru tahan dingin setelah dewasa (muda hingga %2$d °C, di sini hingga %3$d °C).</string>
+    <string name="warning_zone_missing">Zona ketahanan untuk negara ini belum ada – %1$s tahan hingga %2$d °C.</string>
+    <string name="warning_outdoor_note">Di pot tanaman lebih cepat membeku daripada di tanah; dinding atau atap melindungi. Aplikasi hanya mengingatkan, tidak melarang.</string>
+    <string name="warning_outdoor_keep">Tetap biarkan di luar</string>
+    <string name="action_select">Pilih</string>
 </resources>

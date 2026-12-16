@@ -37,7 +37,8 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Foto: Wahl Kamera/Galerie, komprimiert (max. 1600 px / JPEG 82), Foto als Kartenhintergrund, „zuletzt gegossen" startet den Gießzyklus | ✅ |
 | Export/Import der Pflanzen als JSON-Datei über die Einstellungen (Import führt zusammen) | ✅ |
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
-| Klimatisierungs-Haken (Hitze-Term entfällt), OAuth-Platzhalter abgefangen | ✅ |
+| Standort pro Pflanze: drinnen / saisonal draußen / ganzjährig draußen, Klimatisierung pro Zimmer, Winterhärte-Hinweise (100 Arten, Länderband + USDA-Zone) | ✅ |
+| OAuth-Platzhalter abgefangen | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
 | Minimalistische Kopfzeile: Lupe klappt die Suche (Name/Zimmer/Art) aus, Filter-Chip zeigt nur den aktiven Zimmer-/Fällig-Filter, Sortier-Pfeil mit aufklappbaren Optionen (2. Tipp kehrt die Reihenfolge um) | ✅ |
@@ -71,6 +72,14 @@ Ohne `--db` wird `water-me.db` im aktuellen Verzeichnis verwendet.
 water-me plant add --name "Monstera Ecke" --species monstera --room Wohnzimmer --tags groß,grün
 water-me plant list
 water-me plant show "Monstera"
+
+# Standort pro Pflanze: drinnen (Default), saisonal draußen, ganzjährig draußen
+water-me plant add --name Balkonmonstera --species monstera --location seasonal
+water-me plant add --name "Küchenmonstera" --species monstera --ac
+water-me location "Balkonmonstera" year-round
+water-me warnings
+water-me climate DE
+water-me climate US --zone 8     # US/CA/AU/CN/RU brauchen die USDA-Zone
 
 # Gießen
 water-me water "Monstera" --amount-ml 400 --method bottom --fertilized
@@ -128,12 +137,23 @@ Speichern verkleinert `PhotoStore` jedes Foto auf max. 1600 px und
 komprimiert es als JPEG (Qualität 82, EXIF-Drehung angewendet). Ein optionales
 Datum **„Zuletzt gegossen"** erzeugt beim Anlegen ein append-only
 `WateringEvent`, sodass die Pflanze sofort im richtigen Zyklus startet statt
-sofort fällig zu sein. In den **Einstellungen** lässt sich außerdem
-**Klimatisierung** aktivieren: In klimatisierten Räumen bleibt die Temperatur
-konstant, der Hitze-Term der Formel entfällt und nur noch das
-lichtgetriebene Saisonprofil verändert das Intervall. Das **Land** wird dort
-aus einer Liste gewählt (kein Freitext), weil es Hemisphäre und Klimazone
-bestimmt.
+sofort fällig zu sein. Jede Pflanze hat außerdem einen **Standort** — drinnen,
+**saisonal draußen** (Sommer draußen, Winter drinnen) oder **ganzjährig
+draußen** — und ein eigenes **Klimatisierungs**-Häkchen (nur drinnen): In
+klimatisierten Räumen bleibt die Temperatur konstant, der Hitze-Term der Formel
+entfällt und nur noch das lichtgetriebene Saisonprofil verändert das Intervall.
+Draußen trocknet der Topf im Sommer schneller aus (×0,85) und braucht im
+Winter deutlich länger (×2,20 Winterruhe). Das **Land** wird in den
+Einstellungen aus einer Liste gewählt (kein Freitext), weil es Hemisphäre und
+Klimazone bestimmt. Für **US, CA, AU, CN, RU** fragt die App zusätzlich die
+**USDA-Winterhärtezone** (3–12) ab, weil ein Landwert dort nichts aussagt.
+
+Ganzjährig draußen stehende Pflanzen prüft die App gegen die **Winterhärte der
+Art** (RHS-Skala/USDA-Zonen, alle 100 Profile) und gegen das Länderband. Bei
+Frostgefahr, bei Jungpflanzen und bei fehlender Zone erscheint ein **Hinweis** —
+nie eine Sperre: „Trotzdem draußen lassen" ist immer möglich, denn ein
+geschützter Innenhof schlägt jede Länder-Tabelle. Ohne Zone wird bewusst nicht
+geraten.
 
 Deutsche Anzeigetexte verwenden konsequent **ä/ö/ü/ß** (nicht `ae/oe/ue/ss`).
 `crates/water-me-core/tests/display_text.rs` prüft das samt

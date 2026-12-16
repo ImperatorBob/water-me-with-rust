@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
@@ -67,6 +69,11 @@ fun AddPlantDialog(
     // inside coroutine/activity-result callbacks.
     val labelSpecies = stringResource(R.string.label_species)
     val labelRoom = stringResource(R.string.label_room)
+    val labelLocation = stringResource(R.string.label_location)
+    val locationHint = stringResource(R.string.location_hint)
+    val locationIndoor = stringResource(R.string.location_indoor)
+    val locationSeasonal = stringResource(R.string.location_seasonal)
+    val locationYearRound = stringResource(R.string.location_year_round)
     val labelInterval = stringResource(R.string.label_interval_base)
     val hintInterval = stringResource(R.string.hint_interval_base)
     val labelAmount = stringResource(R.string.label_amount_ml)
@@ -91,6 +98,8 @@ fun AddPlantDialog(
 
     var name by remember { mutableStateOf("") }
     var room by remember { mutableStateOf("") }
+    var location by remember { mutableStateOf("indoor") }
+    var airConditioned by remember { mutableStateOf(false) }
     var speciesQuery by remember { mutableStateOf("") }
     var selectedKey by remember { mutableStateOf<String?>(null) }
     var suggestions by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -214,6 +223,52 @@ fun AddPlantDialog(
         }
     }
 
+    /**
+     * Catalogue entry for the selected species. The recommendation depends on
+     * the plant's location and room (indoor / outdoor, air conditioning), so
+     * both are passed through to Rust instead of recomputing anything here.
+     */
+    suspend fun catalogEntry(key: String): JSONObject? {
+        val catalog = repo.speciesCatalog(country, month, location, airConditioned)
+        for (i in 0 until catalog.length()) {
+            val entry = catalog.getJSONObject(i)
+            if (entry.optString("key") == key) return entry
+        }
+        return null
+    }
+
+    fun climateLine(entry: JSONObject): String {
+        val seasonKey = entry.optString("season")
+        val seasonLabel = when (seasonKey) {
+            "spring" -> seasonSpring
+            "summer" -> seasonSummer
+            "autumn" -> seasonAutumn
+            "winter" -> seasonWinter
+            else -> seasonKey
+        }
+        val waterQualityKey = entry.optString("water_quality")
+        val waterLabel = when (waterQualityKey) {
+            "tap" -> waterTap
+            "filtered" -> waterFiltered
+            "distilled" -> waterDistilled
+            else -> waterQualityKey
+        }
+        return context.getString(
+            R.string.climate_line,
+            country,
+            month,
+            seasonLabel,
+            entry.optInt("recommended_interval_days"),
+            waterLabel,
+        ) + "\n" + context.getString(
+            R.string.season_profile,
+            entry.optInt("spring_days"),
+            entry.optInt("summer_days"),
+            entry.optInt("autumn_days"),
+            entry.optInt("winter_days"),
+        )
+    }
+
     fun applySpecies(item: JSONObject) {
         val key = item.optString("key")
         selectedKey = key
@@ -221,52 +276,29 @@ fun AddPlantDialog(
         suggestions = emptyList()
         scope.launch {
             try {
-                val catalog = repo.speciesCatalog(country, month)
-                for (i in 0 until catalog.length()) {
-                    val entry = catalog.getJSONObject(i)
-                    if (entry.optString("key") != key) continue
-                    // Das Feld ist das stabile BASISINTERVALL; Land+Monat
-                    // werden jeden Monat automatisch neu berechnet.
-                    interval = entry.optInt("watering_interval_days").toString()
-                    amount = entry.optInt("amount_ml").toString()
-                    val fert = entry.optInt("fertilizer_interval_days", 0)
-                    fertilizer = if (fert > 0) fert.toString() else ""
-                    careNotes = entry.optString("care_notes")
-
-                    val seasonKey = entry.optString("season")
-                    val seasonLabel = when (seasonKey) {
-                        "spring" -> seasonSpring
-                        "summer" -> seasonSummer
-                        "autumn" -> seasonAutumn
-                        "winter" -> seasonWinter
-                        else -> seasonKey
-                    }
-                    val waterQualityKey = entry.optString("water_quality")
-                    val waterLabel = when (waterQualityKey) {
-                        "tap" -> waterTap
-                        "filtered" -> waterFiltered
-                        "distilled" -> waterDistilled
-                        else -> waterQualityKey
-                    }
-                    climateInfo = context.getString(
-                        R.string.climate_line,
-                        country,
-                        month,
-                        seasonLabel,
-                        entry.optInt("recommended_interval_days"),
-                        waterLabel,
-                    ) + "\n" + context.getString(
-                        R.string.season_profile,
-                        entry.optInt("spring_days"),
-                        entry.optInt("summer_days"),
-                        entry.optInt("autumn_days"),
-                        entry.optInt("winter_days"),
-                    )
-                    break
-                }
+                val entry = catalogEntry(key) ?: return@launch
+                // Das Feld ist das stabile BASISINTERVALL; Land+Monat
+                // werden jeden Monat automatisch neu berechnet.
+                interval = entry.optInt("watering_interval_days").toString()
+                amount = entry.optInt("amount_ml").toString()
+                val fert = entry.optInt("fertilizer_interval_days", 0)
+                fertilizer = if (fert > 0) fert.toString() else ""
+                careNotes = entry.optString("care_notes")
+                climateInfo = climateLine(entry)
             } catch (e: Exception) {
                 error = context.getString(R.string.error_catalog, e.message ?: "")
             }
+        }
+    }
+
+    // Changing the location or the A/C state changes the recommendation, but
+    // must not overwrite intervals the user already typed by hand.
+    LaunchedEffect(selectedKey, location, airConditioned) {
+        val key = selectedKey ?: return@LaunchedEffect
+        try {
+            catalogEntry(key)?.let { climateInfo = climateLine(it) }
+        } catch (_: Exception) {
+            // The preview is optional; saving reports real errors.
         }
     }
 
@@ -274,6 +306,8 @@ fun AddPlantDialog(
     fun hasInput(): Boolean =
         name.isNotBlank() ||
             room.isNotBlank() ||
+            location != "indoor" ||
+            airConditioned ||
             speciesQuery.isNotBlank() ||
             interval.isNotBlank() ||
             amount.isNotBlank() ||
@@ -340,6 +374,68 @@ fun AddPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+
+                // --- Where does the plant stand? --------------------------
+                // Indoor rooms stay ~19-26 °C regardless of the country;
+                // outdoor plants get the country's real seasonal swing, and a
+                // plant that is only outside for the season is treated as
+                // indoor in winter. Air conditioning is a per-room property.
+                Text(
+                    labelLocation,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(
+                        "indoor" to locationIndoor,
+                        "outdoor_seasonal" to locationSeasonal,
+                        "outdoor_year_round" to locationYearRound,
+                    ).forEach { (value, label) ->
+                        if (location == value) {
+                            Button(
+                                onClick = { location = value },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 1.dp),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        } else {
+                            TextButton(
+                                onClick = { location = value },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
+                }
+                Text(
+                    locationHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (location == "indoor") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = airConditioned,
+                            onCheckedChange = { airConditioned = it },
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.settings_air_conditioned))
+                            Text(
+                                stringResource(R.string.settings_air_conditioned_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else if (location == "outdoor_year_round") {
+                    Text(
+                        stringResource(R.string.plant_year_round_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (climateInfo.isNotEmpty()) {
                     Text(
                         climateInfo,
@@ -470,6 +566,8 @@ fun AddPlantDialog(
                             photoPath = photoPath,
                             careNotes = careNotes.ifBlank { null },
                             lastWateredAt = lastWateredAt,
+                            location = location,
+                            airConditioned = airConditioned,
                         )
                         // Separate append-only event: a fertilizing record is
                         // not a watering and must not reset the water cycle.

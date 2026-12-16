@@ -119,4 +119,21 @@
     <string name="trend_offer">实际每 %1$d 天一次，而不是 %2$d 天。新的间隔：%3$d 天？</string>
     <string name="trend_done">间隔已调整。</string>
     <string name="action_keep">保持不变</string>
+    <string name="label_location">位置</string>
+    <string name="location_indoor">室内</string>
+    <string name="location_seasonal">室外（季节性）</string>
+    <string name="location_year_round">全年室外</string>
+    <string name="location_hint">室内温度通常在 19 至 26 °C 之间，国家影响很小。室外按真实天气计算；“季节性”指夏天在室外、冬天搬回室内。</string>
+    <string name="plant_year_round_hint">冬天也留在室外——应用会检查该品种的耐寒性。</string>
+    <string name="settings_zone">耐寒区（USDA）</string>
+    <string name="settings_zone_value">%1$d 区</string>
+    <string name="settings_zone_missing">尚未填写</string>
+    <string name="settings_zone_hint">这个国家地域广阔，单一数值不够：不同地区冬季可相差数个耐寒区。请选择你的 USDA 耐寒区（地图：planthardiness.ars.usda.gov）。没有耐寒区时应用不会发出警告。</string>
+    <string name="warning_outdoor_title">霜冻风险</string>
+    <string name="warning_frost_risk">%1$s 无法承受当地常见的冬季低温（品种耐至 %2$d °C，当地低至 %3$d °C）。</string>
+    <string name="warning_juvenile_risk">%1$s 成年后才耐寒（幼株耐至 %2$d °C，当地低至 %3$d °C）。</string>
+    <string name="warning_zone_missing">该国尚未设置耐寒区——%1$s 可耐至 %2$d °C。</string>
+    <string name="warning_outdoor_note">盆栽比地栽更容易冻伤，墙边或屋檐下会暖和一些。应用只是提醒，不会禁止。</string>
+    <string name="warning_outdoor_keep">仍留在室外</string>
+    <string name="action_select">选择</string>
 </resources>

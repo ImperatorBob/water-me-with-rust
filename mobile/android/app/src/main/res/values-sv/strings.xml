@@ -118,4 +118,21 @@
     <string name="trend_offer">Faktiskt var %1$d:e dag i stället för %2$d. Nytt intervall: %3$d dagar?</string>
     <string name="trend_done">Intervallet justerat.</string>
     <string name="action_keep">Behåll</string>
+    <string name="label_location">Placering</string>
+    <string name="location_indoor">Inomhus</string>
+    <string name="location_seasonal">Utomhus (säsong)</string>
+    <string name="location_year_round">Utomhus året runt</string>
+    <string name="location_hint">Inomhus håller temperaturen sig mellan 19 och 26 °C, så landet spelar knappt någon roll. Utomhus gäller det verkliga vädret; ”säsong” betyder ute på sommaren och inne på vintern.</string>
+    <string name="plant_year_round_hint">Står ute även på vintern – appen kontrollerar artens vinterhärdighet.</string>
+    <string name="settings_zone">Härdighetszon (USDA)</string>
+    <string name="settings_zone_value">Zon %1$d</string>
+    <string name="settings_zone_missing">Inte angiven än</string>
+    <string name="settings_zone_hint">Ett enda värde räcker inte för det här landet: vintrarna skiljer flera zoner mellan regioner. Välj din USDA-zon (karta: planthardiness.ars.usda.gov). Utan zon varnar appen inte.</string>
+    <string name="warning_outdoor_title">Frostrisk</string>
+    <string name="warning_frost_risk">%1$s klarar inte den vanliga vinterkylan här (arten till %2$d °C, här till %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s är härdig först som vuxen (ung till %2$d °C, här till %3$d °C).</string>
+    <string name="warning_zone_missing">Härdighetszon saknas för det här landet – %1$s tål ner till %2$d °C.</string>
+    <string name="warning_outdoor_note">I kruka fryser en växt snabbare än i jorden; en vägg eller ett tak skyddar. Appen varnar bara, den förbjuder inget.</string>
+    <string name="warning_outdoor_keep">Låt den stå ute ändå</string>
+    <string name="action_select">Välj</string>
 </resources>

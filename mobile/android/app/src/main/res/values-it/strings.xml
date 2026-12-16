@@ -119,4 +119,21 @@
     <string name="trend_offer">In realtà ogni %1$d giorni invece di %2$d. Nuovo intervallo: %3$d giorni?</string>
     <string name="trend_done">Intervallo adattato.</string>
     <string name="action_keep">Mantieni</string>
+    <string name="label_location">Posizione</string>
+    <string name="location_indoor">In casa</string>
+    <string name="location_seasonal">All\'aperto (stagionale)</string>
+    <string name="location_year_round">All\'aperto tutto l\'anno</string>
+    <string name="location_hint">In casa la temperatura resta tra 19 e 26 °C, quindi il paese conta poco. All\'aperto vale il meteo reale; «stagionale» significa fuori d\'estate e dentro d\'inverno.</string>
+    <string name="plant_year_round_hint">Resta fuori anche d\'inverno: l\'app controlla la resistenza al freddo della specie.</string>
+    <string name="settings_zone">Zona di rusticità (USDA)</string>
+    <string name="settings_zone_value">Zona %1$d</string>
+    <string name="settings_zone_missing">Non ancora indicata</string>
+    <string name="settings_zone_hint">Un solo valore non basta per questo paese: gli inverni variano di più zone tra le regioni. Scegli la tua zona USDA (mappa: planthardiness.ars.usda.gov). Senza zona l\'app non avvisa.</string>
+    <string name="warning_outdoor_title">Rischio di gelo</string>
+    <string name="warning_frost_risk">%1$s non sopporta il freddo invernale tipico qui (specie fino a %2$d °C, qui fino a %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s è rustica solo da adulta (giovane fino a %2$d °C, qui fino a %3$d °C).</string>
+    <string name="warning_zone_missing">Manca la zona di rusticità per questo paese – %1$s tollera fino a %2$d °C.</string>
+    <string name="warning_outdoor_note">In vaso una pianta gela prima che in piena terra; un muro o una tettoia la proteggono. L\'app avvisa soltanto, non vieta nulla.</string>
+    <string name="warning_outdoor_keep">Lasciala fuori comunque</string>
+    <string name="action_select">Seleziona</string>
 </resources>

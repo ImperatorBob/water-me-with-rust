@@ -109,4 +109,21 @@
     <string name="trend_offer">На самом деле раз в %1$d дней вместо %2$d. Новый интервал: %3$d дней?</string>
     <string name="trend_done">Интервал обновлён.</string>
     <string name="action_keep">Оставить</string>
+    <string name="label_location">Местоположение</string>
+    <string name="location_indoor">В помещении</string>
+    <string name="location_seasonal">На улице (сезонно)</string>
+    <string name="location_year_round">На улице круглый год</string>
+    <string name="location_hint">В помещении температура держится между 19 и 26 °C, поэтому страна почти не важна. На улице учитывается настоящая погода; «сезонно» — летом на улице, зимой в помещении.</string>
+    <string name="plant_year_round_hint">Остаётся на улице и зимой — приложение проверяет морозостойкость вида.</string>
+    <string name="settings_zone">Зона морозостойкости (USDA)</string>
+    <string name="settings_zone_value">Зона %1$d</string>
+    <string name="settings_zone_missing">Пока не указана</string>
+    <string name="settings_zone_hint">Для этой страны одного значения мало: зимы различаются на несколько зон в зависимости от региона. Укажите свою зону USDA (карта: planthardiness.ars.usda.gov). Без зоны приложение не предупреждает.</string>
+    <string name="warning_outdoor_title">Риск заморозков</string>
+    <string name="warning_frost_risk">%1$s не переносит обычные здесь зимние холода (вид до %2$d °C, здесь до %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s морозостоек только взрослым (молодое растение до %2$d °C, здесь до %3$d °C).</string>
+    <string name="warning_zone_missing">Для этой страны не задана зона морозостойкости — %1$s выдерживает до %2$d °C.</string>
+    <string name="warning_outdoor_note">В горшке растение замерзает быстрее, чем в грунте; стена или навес защищают. Приложение только предупреждает и ничего не запрещает.</string>
+    <string name="warning_outdoor_keep">Всё равно оставить на улице</string>
+    <string name="action_select">Выбрать</string>
 </resources>

@@ -109,4 +109,21 @@
     <string name="trend_offer">W rzeczywistości co %1$d dni zamiast %2$d. Nowy interwał: %3$d dni?</string>
     <string name="trend_done">Interwał zmieniony.</string>
     <string name="action_keep">Zostaw</string>
+    <string name="label_location">Stanowisko</string>
+    <string name="location_indoor">W domu</string>
+    <string name="location_seasonal">Na zewnątrz (sezonowo)</string>
+    <string name="location_year_round">Na zewnątrz cały rok</string>
+    <string name="location_hint">W domu temperatura wynosi 19–26 °C, więc kraj ma niewielkie znaczenie. Na zewnątrz liczy się prawdziwa pogoda; „sezonowo” oznacza latem na zewnątrz, zimą w domu.</string>
+    <string name="plant_year_round_hint">Zostaje na zewnątrz także zimą – aplikacja sprawdza mrozoodporność gatunku.</string>
+    <string name="settings_zone">Strefa mrozoodporności (USDA)</string>
+    <string name="settings_zone_value">Strefa %1$d</string>
+    <string name="settings_zone_missing">Jeszcze nie podano</string>
+    <string name="settings_zone_hint">Dla tego kraju jedna wartość nie wystarcza: zimy różnią się o kilka stref w zależności od regionu. Wybierz swoją strefę USDA (mapa: planthardiness.ars.usda.gov). Bez strefy aplikacja nie ostrzega.</string>
+    <string name="warning_outdoor_title">Ryzyko przymrozków</string>
+    <string name="warning_frost_risk">%1$s nie przetrwa typowych tu zimowych mrozów (gatunek do %2$d °C, tutaj do %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s jest mrozoodporna dopiero jako dorosła (młoda do %2$d °C, tutaj do %3$d °C).</string>
+    <string name="warning_zone_missing">Brak strefy mrozoodporności dla tego kraju – %1$s znosi do %2$d °C.</string>
+    <string name="warning_outdoor_note">W doniczce roślina przemarza szybciej niż w gruncie; ściana lub daszek chroni. Aplikacja tylko ostrzega, niczego nie zabrania.</string>
+    <string name="warning_outdoor_keep">Zostaw na zewnątrz mimo to</string>
+    <string name="action_select">Wybierz</string>
 </resources>

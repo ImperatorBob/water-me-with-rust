@@ -34,9 +34,10 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
-| `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
+| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre/**Standort**), `hardiness.rs` (Winterhärte-Bänder für alle 100 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
+| `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Standortwechsel (`set_plant_location`) | rusqlite (bundled) |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
+| `warnings` | Frost-Hinweise für ganzjährig draußen stehende Pflanzen (`FrostRisk`, `JuvenileRisk`, `ZoneMissing`) | — |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
 | `remote` | 6 REST-Provider: Drive, Dropbox, OneDrive, WebDAV, S3 (SigV4) | `HttpTransport` (injiziert) |
@@ -71,10 +72,21 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 - **Events sind append-only**, Pflanzen/Arten LWW über `updated_at`. Das macht
   Sync idempotent und offline-fähig; Konflikte werden gemeldet statt
   geschluckt.
+- **Standort gehört in die Pflanze, nicht in die Einstellungen.** Ein Haushalt
+  hat Balkonpflanzen, Zimmerpflanzen und eine Kübelpflanze im Treppenhaus —
+  eine globale „ist klimatisiert"-Flagge konnte das nie abbilden. Deshalb
+  `Plant.location` + `Plant.air_conditioned`; die Saisonfaktoren liegen aus
+  demselben Grund pro Pflanze in `WateringSchedule`, nicht im Katalog.
+  `Climate::heat_amplitude_at(month)` rechnet den Standort pro Monat, damit
+  `OutdoorSeasonal` im Winter automatisch das Indoor-Profil bekommt.
+- **Winterhärte ist eine Warntabelle, keine Pflegelogik.** `hardiness.rs` und
+  `warnings.rs` hängen an keiner Gießformel; sie liefern nur Zahlen und einen
+  Hinweis. Fehlt die Zone, wird **nicht** geraten (`ZoneMissing` statt einer
+  erfundenen Temperatur) — die App fragt sie einmalig ab.
 - **Geräteeinstellungen werden nie exportiert** (Geräte-ID, Backup-Pfad,
   Tokens, letzter Sync).
 
-## Datenbankschema (v1)
+## Datenbankschema (v3)
 
 ```
 meta(key PK, value)                  -- schema_version, sequence
@@ -83,6 +95,14 @@ plants(id PK, updated_at, archived, data JSON)
 events(id PK, plant_id, occurred_at, data JSON)   -- idx_events_plant_time
 species(key PK, updated_at, data JSON)
 ```
+
+Das Schema selbst bleibt bei v1 — die Version zählt nur die
+JSON-Migrationen. v2 ergänzte fehlende `seasonal_factors`, v3 hebt pro Pflanze
+`Plant.location` (`indoor` / `outdoor_seasonal` / `outdoor_year_round`) und
+`Plant.air_conditioned` an, plus `Settings.usda_zone`. Das alte globale
+`Settings.air_conditioned` wird dabei **einmal** auf die bestehenden Pflanzen
+kopiert und bleibt danach als totes Legacy-Feld stehen, damit ältere Backups
+weiter durch `BackupBundle::validate` gehen.
 
 Bei Schemaänderungen: `store::SCHEMA_VERSION` erhöhen und in
 `Store::migrate` einen geordneten Migrationsschritt ergänzen.
@@ -205,7 +225,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 46 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 127 UI-Texte.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys (`season`,
 `water_quality`, `light`) aus dem FFI-JSON werden erst in
@@ -289,6 +309,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 - [x] Mehrsprachigkeit: 6 volle Sprachen (inkl. artspezifischer Pflegetexte)
       + 16 UI-only-Sprachen, `configureLanguage`, reine Übersetzungsschichten
       ohne neue Pflegewerte
+- [x] Standort pro Pflanze (drinnen / saisonal draußen / ganzjährig draußen)
+      + Klimatisierung pro Pflanze statt global (`configure_plant_location`,
+      `configure_plant_air_conditioning`, Schema v3 mit Einmal-Migration)
+- [x] Winterhärte für alle 100 Arten (`catalog/hardiness.rs`), Länderband +
+      optionale USDA-Zone für US/CA/AU/CN/RU, Frost-/Jungpflanzen-/
+      Zonen-Hinweise (`warnings.rs`, `plant_warnings`), nicht blockierend
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

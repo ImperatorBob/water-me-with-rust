@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -44,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -87,6 +91,9 @@ fun PlantListScreen(
     // proposals once, then waits for the next start, so it never nags.
     var trendQueue by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var trendsFetched by remember { mutableStateOf(false) }
+    // Frost warnings for year-round outdoor plants, shown once per session.
+    var warnings by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var warningsAcknowledged by remember { mutableStateOf(false) }
     // Minimal toolbar: search field, filter list and sort list stay collapsed
     // until the user taps the magnifier, the current filter or the arrow.
     var searchOpen by remember { mutableStateOf(false) }
@@ -155,6 +162,14 @@ fun PlantListScreen(
                 val proposals = repo.trends()
                 trendQueue = (0 until proposals.length()).map { proposals.getJSONObject(it) }
                 trendsFetched = true
+            }
+            // Frost check: only year-round outdoor plants can be at risk, so
+            // the list is usually empty and nothing pops up.
+            val frost = repo.plantWarnings().optJSONArray("warnings")
+            warnings = if (frost == null) {
+                emptyList()
+            } else {
+                (0 until frost.length()).map { frost.getJSONObject(it) }
             }
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
@@ -462,12 +477,21 @@ fun PlantListScreen(
                                 )
                             },
                             supportingContent = {
+                                // Outdoor plants are marked so a glance at the
+                                // list shows which cycle follows the weather.
+                                val locationTag = when (plant.optString("location", "indoor")) {
+                                    "outdoor_seasonal" -> stringResource(R.string.location_seasonal)
+                                    "outdoor_year_round" ->
+                                        stringResource(R.string.location_year_round)
+                                    else -> null
+                                }
+                                val summary = stringResource(
+                                    R.string.schedule_summary,
+                                    plantSchedule?.optInt("interval_days", 0) ?: 0,
+                                    plantSchedule?.optInt("amount_ml", 0) ?: 0,
+                                )
                                 Text(
-                                    stringResource(
-                                        R.string.schedule_summary,
-                                        plantSchedule?.optInt("interval_days", 0) ?: 0,
-                                        plantSchedule?.optInt("amount_ml", 0) ?: 0,
-                                    ),
+                                    if (locationTag == null) summary else "$locationTag · $summary",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (hasPhoto) {
                                         Color.White.copy(alpha = 0.85f)
@@ -637,5 +661,68 @@ fun PlantListScreen(
                 onDismiss = { trendQueue = emptyList() },
             )
         }
+    }
+
+    // Frost warnings for plants that stay outside all year: the species does
+    // not survive the typical winter here (or only as an adult). Shown once
+    // per session and never blocking — the plant stays exactly as it is.
+    if (!showAdd && selectedPlant == null && snoozeTarget == null &&
+        warnings.isNotEmpty() && !warningsAcknowledged
+    ) {
+        AlertDialog(
+            onDismissRequest = { warningsAcknowledged = true },
+            title = { Text(stringResource(R.string.warning_outdoor_title)) },
+            text = {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.5f).dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    warnings.forEach { warning ->
+                        val name = warning.optString("name")
+                        val kind = warning.optString("kind")
+                        val speciesMin = warning.optInt("species_min_temp_c", 0)
+                        val juvenileMin = if (warning.isNull("juvenile_min_temp_c")) {
+                            speciesMin
+                        } else {
+                            warning.optInt("juvenile_min_temp_c", speciesMin)
+                        }
+                        val countryMin = if (warning.isNull("country_min_temp_c")) {
+                            null
+                        } else {
+                            warning.optInt("country_min_temp_c")
+                        }
+                        val line = when (kind) {
+                            "juvenile_risk" -> context.getString(
+                                R.string.warning_juvenile_risk, name, juvenileMin, countryMin ?: 0
+                            )
+                            "zone_missing" -> context.getString(
+                                R.string.warning_zone_missing, name, speciesMin
+                            )
+                            else -> context.getString(
+                                R.string.warning_frost_risk, name, speciesMin, countryMin ?: 0
+                            )
+                        }
+                        Text(
+                            "• $line",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.warning_outdoor_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { warningsAcknowledged = true }) {
+                    Text(stringResource(R.string.warning_outdoor_keep))
+                }
+            },
+        )
     }
 }

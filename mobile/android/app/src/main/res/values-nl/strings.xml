@@ -119,4 +119,21 @@
     <string name="trend_offer">Feitelijk elke %1$d dagen in plaats van %2$d. Nieuw interval: %3$d dagen?</string>
     <string name="trend_done">Interval aangepast.</string>
     <string name="action_keep">Behouden</string>
+    <string name="label_location">Locatie</string>
+    <string name="location_indoor">Binnen</string>
+    <string name="location_seasonal">Buiten (seizoensgebonden)</string>
+    <string name="location_year_round">Het hele jaar buiten</string>
+    <string name="location_hint">Binnen blijft de temperatuur tussen 19 en 26 °C, dus het land maakt weinig uit. Buiten geldt het echte weer; ‘seizoensgebonden’ betekent in de zomer buiten en in de winter binnen.</string>
+    <string name="plant_year_round_hint">Blijft ook in de winter buiten – de app controleert de winterhardheid van de soort.</string>
+    <string name="settings_zone">Winterhardheidszone (USDA)</string>
+    <string name="settings_zone_value">Zone %1$d</string>
+    <string name="settings_zone_missing">Nog niet ingevuld</string>
+    <string name="settings_zone_hint">Eén waarde is niet genoeg voor dit land: winters verschillen per regio meerdere zones. Kies je USDA-zone (kaart: planthardiness.ars.usda.gov). Zonder zone waarschuwt de app niet.</string>
+    <string name="warning_outdoor_title">Vorstrisico</string>
+    <string name="warning_frost_risk">%1$s overleeft de gebruikelijke winterkou hier niet (soort tot %2$d °C, hier tot %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s is pas winterhard als volwassen plant (jong tot %2$d °C, hier tot %3$d °C).</string>
+    <string name="warning_zone_missing">Voor dit land ontbreekt de winterhardheidszone – %1$s verdraagt tot %2$d °C.</string>
+    <string name="warning_outdoor_note">In een pot bevriest een plant sneller dan in de volle grond; een muur of dakoverstek beschermt. De app waarschuwt alleen, ze verbiedt niets.</string>
+    <string name="warning_outdoor_keep">Toch buiten laten</string>
+    <string name="action_select">Kiezen</string>
 </resources>

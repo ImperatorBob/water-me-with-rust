@@ -154,6 +154,55 @@ pub enum UnitSystem {
 
 /// A plant, including its care metadata. `data` lives as JSON in SQLite so the
 /// model can evolve without heavyweight column migrations.
+/// Wo eine Pflanze steht. Der Standort entscheidet, mit welchem Klimaprofil
+/// gerechnet wird: drinnen herrscht ein enges Temperaturband (ca. 19–26 °C),
+/// draußen gilt das Landeswetter mit deutlich größerer Winteramplitude.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum PlantLocation {
+    /// Zimmerpflanze.
+    #[default]
+    Indoor,
+    /// Im Sommer draußen, im Winter drinnen (Balkon, Terrasse, Kübel).
+    OutdoorSeasonal,
+    /// Ganzjährig draußen (Garten, Beet, Balkon mit Winterharten).
+    OutdoorYearRound,
+}
+
+impl PlantLocation {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PlantLocation::Indoor => "indoor",
+            PlantLocation::OutdoorSeasonal => "outdoor_seasonal",
+            PlantLocation::OutdoorYearRound => "outdoor_year_round",
+        }
+    }
+
+    /// Parse the value that comes over the FFI (`"indoor"`, ...).
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_lowercase().as_str() {
+            "indoor" | "drinnen" => Some(PlantLocation::Indoor),
+            "outdoor_seasonal" | "outdoor" | "seasonal" | "draussen" => {
+                Some(PlantLocation::OutdoorSeasonal)
+            }
+            "outdoor_year_round" | "year_round" | "ganzjaehrig" => {
+                Some(PlantLocation::OutdoorYearRound)
+            }
+            _ => None,
+        }
+    }
+
+    /// Steht die Pflanze in diesem Monat überhaupt draußen?
+    pub fn is_outdoor(self) -> bool {
+        !matches!(self, PlantLocation::Indoor)
+    }
+
+    /// Ganzjährig draußen: nur dann ist Frost ein Überlebensrisiko.
+    pub fn is_year_round_outdoor(self) -> bool {
+        matches!(self, PlantLocation::OutdoorYearRound)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plant {
     pub id: PlantId,
@@ -162,6 +211,15 @@ pub struct Plant {
     pub species_key: Option<String>,
     pub species_display: String,
     pub room: String,
+    /// Wo die Pflanze steht: drinnen, nur im Sommer draußen oder ganzjährig
+    /// draußen. Bestimmt, welches Klimaprofil (Innenraum vs. Landeswetter)
+    /// für die Intervallberechnung gilt.
+    #[serde(default)]
+    pub location: PlantLocation,
+    /// Klimatisierter Raum (nur bei `Indoor` wirksam): die Sommerhitze
+    /// verkürzt das Intervall dann nicht.
+    #[serde(default)]
+    pub air_conditioned: bool,
     pub pot_size_cm: Option<u32>,
     pub soil: Option<String>,
     pub light: LightLevel,
@@ -207,6 +265,8 @@ impl Plant {
             species_key: None,
             species_display: String::new(),
             room: String::new(),
+            location: PlantLocation::default(),
+            air_conditioned: false,
             pot_size_cm: None,
             soil: None,
             light: LightLevel::default(),
@@ -307,8 +367,13 @@ pub struct Settings {
     /// ISO 3166-1 alpha-2, aus der Geraete-Locale (kein GPS noetig).
     #[serde(default)]
     pub country: Option<String>,
-    /// Klimatisierter Raum: Hitze verkuerzt das Intervall nicht, nur das
-    /// lichtgetriebene Saisonprofil bleibt wirksam.
+    /// USDA-Winterhärtezone (3–12). Nur für Länder mit so großer Spreizung,
+    /// dass ein Landeswert nichts taugt (US, CA, AU, CN, RU).
+    #[serde(default)]
+    pub usda_zone: Option<u8>,
+    /// Legacy: die Klimatisierung war früher eine Haushalts-Einstellung und
+    /// ist jetzt eine Eigenschaft der Pflanze (`Plant::air_conditioned`). Das
+    /// Feld bleibt nur für Backup-Kompatibilität und wird nicht mehr benutzt.
     #[serde(default)]
     pub air_conditioned: bool,
 }
@@ -322,6 +387,7 @@ impl Default for Settings {
             preferred_provider: Some("local".to_string()),
             last_sync_at: None,
             country: None,
+            usda_zone: None,
             air_conditioned: false,
         }
     }

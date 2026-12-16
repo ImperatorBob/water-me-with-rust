@@ -122,4 +122,21 @@
     <string name="trend_offer">Tatsächlich alle %1$d Tage statt %2$d. Neues Intervall: %3$d Tage?</string>
     <string name="trend_done">Intervall angepasst.</string>
     <string name="action_keep">Beibehalten</string>
+    <string name="label_location">Standort</string>
+    <string name="location_indoor">Drinnen</string>
+    <string name="location_seasonal">Draußen (saisonal)</string>
+    <string name="location_year_round">Ganzjährig draußen</string>
+    <string name="location_hint">Drinnen bleibt die Temperatur zwischen 19 und 26 °C – das Land spielt kaum eine Rolle. Draußen gilt das echte Wetter; „saisonal“ heißt im Sommer draußen, im Winter drinnen.</string>
+    <string name="plant_year_round_hint">Bleibt auch im Winter draußen – die App prüft die Winterhärte der Art.</string>
+    <string name="settings_zone">Winterhärtezone (USDA)</string>
+    <string name="settings_zone_value">Zone %1$d</string>
+    <string name="settings_zone_missing">Noch nicht angegeben</string>
+    <string name="settings_zone_hint">Für dieses Land reicht ein einzelner Wert nicht: Die Winter unterscheiden sich je nach Region um mehrere Zonen. Bitte die eigene USDA-Zone wählen (Karte: planthardiness.ars.usda.gov). Ohne Zone warnt die App nicht.</string>
+    <string name="warning_outdoor_title">Frostgefahr</string>
+    <string name="warning_frost_risk">%1$s übersteht die typische Winterkälte hier nicht (Art bis %2$d °C, hier bis %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s ist erst als ausgewachsene Pflanze winterhart (jung bis %2$d °C, hier bis %3$d °C).</string>
+    <string name="warning_zone_missing">Für dieses Land fehlt die Winterhärtezone – %1$s hält bis %2$d °C.</string>
+    <string name="warning_outdoor_note">Im Topf friert eine Pflanze schneller als im Beet, eine Hauswand oder ein Dach schützt. Die App warnt nur – sie verbietet nichts.</string>
+    <string name="warning_outdoor_keep">Trotzdem draußen lassen</string>
+    <string name="action_select">Auswählen</string>
 </resources>

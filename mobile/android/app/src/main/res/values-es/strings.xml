@@ -119,4 +119,21 @@
     <string name="trend_offer">En realidad cada %1$d días en lugar de %2$d. ¿Nuevo intervalo: %3$d días?</string>
     <string name="trend_done">Intervalo ajustado.</string>
     <string name="action_keep">Mantener</string>
+    <string name="label_location">Ubicación</string>
+    <string name="location_indoor">Interior</string>
+    <string name="location_seasonal">Exterior (temporada)</string>
+    <string name="location_year_round">Exterior todo el año</string>
+    <string name="location_hint">En interior la temperatura se mantiene entre 19 y 26 °C, así que el país apenas importa. En exterior cuenta el clima real; «temporada» significa fuera en verano y dentro en invierno.</string>
+    <string name="plant_year_round_hint">Se queda fuera también en invierno: la app comprueba la resistencia al frío de la especie.</string>
+    <string name="settings_zone">Zona de rusticidad (USDA)</string>
+    <string name="settings_zone_value">Zona %1$d</string>
+    <string name="settings_zone_missing">Aún sin indicar</string>
+    <string name="settings_zone_hint">Un solo valor no basta para este país: los inviernos varían varias zonas según la región. Elige tu zona USDA (mapa: planthardiness.ars.usda.gov). Sin zona la app no avisa.</string>
+    <string name="warning_outdoor_title">Riesgo de helada</string>
+    <string name="warning_frost_risk">%1$s no soporta el frío invernal habitual aquí (especie hasta %2$d °C, aquí hasta %3$d °C).</string>
+    <string name="warning_juvenile_risk">%1$s solo resiste de adulta (joven hasta %2$d °C, aquí hasta %3$d °C).</string>
+    <string name="warning_zone_missing">Falta la zona de rusticidad de este país: %1$s tolera hasta %2$d °C.</string>
+    <string name="warning_outdoor_note">En maceta una planta se hiela antes que en el suelo; una pared o un alero la protege. La app solo avisa, nunca lo prohíbe.</string>
+    <string name="warning_outdoor_keep">Dejarla fuera igualmente</string>
+    <string name="action_select">Elegir</string>
 </resources>

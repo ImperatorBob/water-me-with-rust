@@ -90,7 +90,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**110 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**127 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
@@ -115,15 +115,34 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`
   prüfen das; bei neuen Umschreibungen Fixture ergänzen.
 - `plant_update` / `plant_remove` (Soft-Delete, `archived = true` + `touch()`)
-  für Bearbeiten/Entfernen; `configure_air_conditioning` setzt
-  `Settings.air_conditioned` → `Climate::heat_amplitude() = 0` (nur noch das
-  lichtgetriebene Saisonprofil) und ruft **sofort** `refresh_schedules`
-  (beim Setzen wie beim Entfernen). Alle drei über `Store::climate_at(now)`
-  statt `Climate::new`. Land in der App als **Auswahlliste**, kein Freitext.
-  Nach Settings-Änderungen `settingsEpoch` erhöhen, damit `PlantListScreen`
-  die neu berechneten Intervalle neu lädt; A/C-Schreibvorgang im
-  Activity-`lifecycleScope` (nicht im Dialog-`rememberCoroutineScope`), sonst
-  kann schnelles Schließen ihn canceln.
+  für Bearbeiten/Entfernen. **Standort + Klimatisierung sind pro Pflanze**:
+  `Plant.location` (`indoor` / `outdoor_seasonal` / `outdoor_year_round`) und
+  `Plant.air_conditioned`; `configure_plant_location(needle, location, ac)`
+  schreibt Standort, Saisonfaktoren (`catalog::seasonal_factors_for`) und
+  `interval_days` in einem Schritt und ruft `Plant::touch()`.
+  `configure_plant_air_conditioning` ändert nur den Haken. Drinnen gilt
+  19–26 °C (`heat_amplitude` 0,15, mit A/C 0,0); draußen Sommer ×0,85,
+  Frühjahr/Herbst ×0,95, Winter ×2,20, Hitze-Amplitude 0,30/0,35.
+  `Climate::heat_amplitude_at(month)` gibt `OutdoorSeasonal` in der kalten
+  Jahreszeit das Indoor-Profil. Klima **immer** über
+  `Store::climate_for(&plant, now)` (nicht `climate_at`) lesen — `climate_at`
+  ist nur noch der Indoor-ohne-A/C-Fall. Das alte globale
+  `Settings.air_conditioned` ist totes Legacy (Schema v3 kopiert es einmal).
+  Land in der App als **Auswahlliste**, kein Freitext. Nach Änderungen
+  `settingsEpoch` erhöhen, damit `PlantListScreen` die neu berechneten
+  Intervalle neu lädt.
+- Winterhärte (`crates/water-me-core/src/catalog/hardiness.rs`): jedes der 100
+  Profile hat ein Band (`Tender` +2 °C, `HalfHardy` −5, `FrostHardy` −10,
+  `Hardy` −15, `VeryHardy` −30). **Neue Art ⇒ Pflichtzeile in `HARDINESS`.**
+  `COUNTRY_ZONES` liefert das Länderband (42 Länder); für **US, CA, AU, CN, RU**
+  ist ein einzelner Wert sinnlos → `Settings.usda_zone` (3–12,
+  `configure_usda_zone`), sonst `ZoneMissing`. `warnings::outdoor_warning`
+  liefert für ganzjährig draußen stehende Pflanzen `FrostRisk` /
+  `JuvenileRisk` (`JUVENILE_SENSITIVE`, +4 °C, < 2 Jahre aus
+  `Plant.acquired_on`) / `ZoneMissing`; `plant_warnings` gibt sie als JSON mit
+  `name` zurück. Warnungen sind **Hinweise, keine Sperren** — nie eine
+  Pflegezahl ohne Quelle in `docs/PLANT_CARE_RESEARCH.md` erfinden, und ohne
+  Zone lieber gar nicht warnen als raten.
 - `plant_seed_fertilization(needle, JJJJ-MM-TT)` legt ein append-only
   Dünge-Event an; `Store::last_watered` schließt `fertilized = true` aus
   (Düngen ist kein Gießen). `plant_schedule()` liefert `due_at`,

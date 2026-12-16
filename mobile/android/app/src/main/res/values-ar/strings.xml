@@ -109,4 +109,21 @@
     <string name="trend_offer">في الواقع كل %1$d أيام بدل %2$d. الفترة الجديدة: %3$d أيام؟</string>
     <string name="trend_done">تم تعديل الفترة.</string>
     <string name="action_keep">إبقاء</string>
+    <string name="label_location">الموقع</string>
+    <string name="location_indoor">داخل المنزل</string>
+    <string name="location_seasonal">خارج المنزل (موسمي)</string>
+    <string name="location_year_round">خارج المنزل طوال السنة</string>
+    <string name="location_hint">داخل المنزل تبقى الحرارة بين 19 و26 °م، لذا لا يكاد يهم البلد. في الخارج يُحتسب الطقس الحقيقي؛ «موسمي» يعني في الخارج صيفًا وفي الداخل شتاءً.</string>
+    <string name="plant_year_round_hint">يبقى في الخارج في الشتاء أيضًا — يتحقق التطبيق من مقاومة النوع للصقيع.</string>
+    <string name="settings_zone">منطقة الصلابة (USDA)</string>
+    <string name="settings_zone_value">المنطقة %1$d</string>
+    <string name="settings_zone_missing">لم تُحدَّد بعد</string>
+    <string name="settings_zone_hint">قيمة واحدة لا تكفي لهذا البلد: تختلف الشتاءات بعدة مناطق بحسب الإقليم. اختر منطقة USDA الخاصة بك (الخريطة: planthardiness.ars.usda.gov). بدون منطقة لا ينبّه التطبيق.</string>
+    <string name="warning_outdoor_title">خطر الصقيع</string>
+    <string name="warning_frost_risk">%1$s لا يتحمل برد الشتاء المعتاد هنا (النوع حتى %2$d °م، وهنا حتى %3$d °م).</string>
+    <string name="warning_juvenile_risk">%1$s يتحمل البرد فقط عند اكتمال النمو (الصغير حتى %2$d °م، وهنا حتى %3$d °م).</string>
+    <string name="warning_zone_missing">لا توجد منطقة صلابة لهذا البلد — %1$s يتحمل حتى %2$d °م.</string>
+    <string name="warning_outdoor_note">في الأصص تتجمد النبتة أسرع من التربة، والجدار أو السقف يحميها. التطبيق ينبّه فقط ولا يمنع.</string>
+    <string name="warning_outdoor_keep">اتركه في الخارج على أي حال</string>
+    <string name="action_select">اختيار</string>
 </resources>
