@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 35`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` |
-| `app/src/main/res/values/strings.xml` | Alle 127 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 135 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |

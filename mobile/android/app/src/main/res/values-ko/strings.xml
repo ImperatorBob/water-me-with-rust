@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">화분은 땅에 심은 것보다 빨리 얼고, 벽이나 처마가 보호해 줍니다. 앱은 알려주기만 하며 금지하지 않습니다.</string>
     <string name="warning_outdoor_keep">그래도 밖에 두기</string>
     <string name="action_select">선택</string>
+    <string name="label_light">빛</string>
+    <string name="light_low">그늘</string>
+    <string name="light_indirect">밝은 간접광</string>
+    <string name="light_bright">반그늘</string>
+    <string name="light_direct">직사광선</string>
+    <string name="light_hint">실외에서는 햇빛도 계산에 들어갑니다. 직사광선에서 화분이 그늘보다 빨리 마릅니다.</string>
+    <string name="label_heated_in_winter">겨울에 난방</string>
+    <string name="heated_hint">난방 공기는 건조해서 겨울에 화분이 더 빨리 마릅니다. 실내와 겨울에 실내로 들이는 식물에 적용됩니다.</string>
 </resources>

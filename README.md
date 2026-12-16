@@ -37,7 +37,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Foto: Wahl Kamera/Galerie, komprimiert (max. 1600 px / JPEG 82), Foto als Kartenhintergrund, „zuletzt gegossen" startet den Gießzyklus | ✅ |
 | Export/Import der Pflanzen als JSON-Datei über die Einstellungen (Import führt zusammen) | ✅ |
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
-| Standort pro Pflanze: drinnen / saisonal draußen / ganzjährig draußen, Klimatisierung pro Zimmer, Winterhärte-Hinweise (100 Arten, Länderband + USDA-Zone) | ✅ |
+| Standort pro Pflanze: drinnen / saisonal draußen / ganzjährig draußen, Licht- und Winterheizungs-Faktor, Klimatisierung pro Zimmer, Winterhärte-Hinweise (100 Arten, Länderband + USDA-Zone) | ✅ |
 | OAuth-Platzhalter abgefangen | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
@@ -74,8 +74,9 @@ water-me plant list
 water-me plant show "Monstera"
 
 # Standort pro Pflanze: drinnen (Default), saisonal draußen, ganzjährig draußen
-water-me plant add --name Balkonmonstera --species monstera --location seasonal
-water-me plant add --name "Küchenmonstera" --species monstera --ac
+# --light low|indirect|bright|direct (Default: Artvorschlag), --heated, --ac
+water-me plant add --name Balkonmonstera --species monstera --location seasonal --light bright
+water-me plant add --name "Küchenmonstera" --species monstera --ac --heated
 water-me location "Balkonmonstera" year-round
 water-me warnings
 water-me climate DE
@@ -139,11 +140,13 @@ Datum **„Zuletzt gegossen"** erzeugt beim Anlegen ein append-only
 `WateringEvent`, sodass die Pflanze sofort im richtigen Zyklus startet statt
 sofort fällig zu sein. Jede Pflanze hat außerdem einen **Standort** — drinnen,
 **saisonal draußen** (Sommer draußen, Winter drinnen) oder **ganzjährig
-draußen** — und ein eigenes **Klimatisierungs**-Häkchen (nur drinnen): In
-klimatisierten Räumen bleibt die Temperatur konstant, der Hitze-Term der Formel
-entfällt und nur noch das lichtgetriebene Saisonprofil verändert das Intervall.
-Draußen trocknet der Topf im Sommer schneller aus (×0,85) und braucht im
-Winter deutlich länger (×2,20 Winterruhe). Das **Land** wird in den
+draußen** —, ihr **Licht** (`LightLevel`: Schatten bis volle Sonne; draußen
+trocknet der Topf in der Sonne schneller aus, drinnen ist es Pflegeinfo) und
+zwei Häkchen: **Klimatisierung** (nur drinnen im Sommer: der Hitze-Term
+entfällt) und **im Winter geheizt** (drinnen bzw. saisonal draußen: trockene
+Heizungsluft verkürzt das Winterintervall). Im Sommer trocknet ein Topf
+draußen schneller aus (×0,85), ganzjährig draußen verlangt der Winter ein
+Vielfaches des Zimmer-Intervalls (×2,20 Winterruhe). Das **Land** wird in den
 Einstellungen aus einer Liste gewählt (kein Freitext), weil es Hemisphäre und
 Klimazone bestimmt. Für **US, CA, AU, CN, RU** fragt die App zusätzlich die
 **USDA-Winterhärtezone** (3–12) ab, weil ein Landwert dort nichts aussagt.

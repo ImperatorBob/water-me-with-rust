@@ -135,4 +135,12 @@
     <string name="warning_outdoor_note">Em vaso a planta gela mais depressa do que no solo; uma parede ou um telhado protege. A app só avisa, nunca proíbe.</string>
     <string name="warning_outdoor_keep">Deixar fora mesmo assim</string>
     <string name="action_select">Escolher</string>
+    <string name="label_light">Luz</string>
+    <string name="light_low">Sombra</string>
+    <string name="light_indirect">Luz indireta</string>
+    <string name="light_bright">Meia-sombra</string>
+    <string name="light_direct">Sol pleno</string>
+    <string name="light_hint">No exterior o sol também conta: sol pleno seca o vaso mais rápido do que sombra.</string>
+    <string name="label_heated_in_winter">Aquecido no inverno</string>
+    <string name="heated_hint">O ar do aquecimento é seco – o vaso seca mais rápido no inverno. Vale para interiores e para plantas que passam o inverno dentro.</string>
 </resources>

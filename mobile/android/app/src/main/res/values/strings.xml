@@ -139,4 +139,12 @@
     <string name="warning_outdoor_note">Im Topf friert eine Pflanze schneller als im Beet, eine Hauswand oder ein Dach schützt. Die App warnt nur – sie verbietet nichts.</string>
     <string name="warning_outdoor_keep">Trotzdem draußen lassen</string>
     <string name="action_select">Auswählen</string>
+    <string name="label_light">Licht</string>
+    <string name="light_low">Schatten</string>
+    <string name="light_indirect">Indirekt hell</string>
+    <string name="light_bright">Halbschatten</string>
+    <string name="light_direct">Volle Sonne</string>
+    <string name="light_hint">Draußen entscheidet die Sonne mit: volle Sonne trocknet den Topf schneller aus als Schatten.</string>
+    <string name="label_heated_in_winter">Im Winter geheizt</string>
+    <string name="heated_hint">Heizungsluft ist trocken – der Topf trocknet im Winter schneller aus. Gilt drinnen und für Pflanzen, die im Winter hereinkommen.</string>
 </resources>

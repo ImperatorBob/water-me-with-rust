@@ -74,6 +74,14 @@ fun AddPlantDialog(
     val locationIndoor = stringResource(R.string.location_indoor)
     val locationSeasonal = stringResource(R.string.location_seasonal)
     val locationYearRound = stringResource(R.string.location_year_round)
+    val labelLight = stringResource(R.string.label_light)
+    val lightLow = stringResource(R.string.light_low)
+    val lightIndirect = stringResource(R.string.light_indirect)
+    val lightBright = stringResource(R.string.light_bright)
+    val lightDirect = stringResource(R.string.light_direct)
+    val lightHint = stringResource(R.string.light_hint)
+    val labelHeated = stringResource(R.string.label_heated_in_winter)
+    val heatedHint = stringResource(R.string.heated_hint)
     val labelInterval = stringResource(R.string.label_interval_base)
     val hintInterval = stringResource(R.string.hint_interval_base)
     val labelAmount = stringResource(R.string.label_amount_ml)
@@ -100,6 +108,8 @@ fun AddPlantDialog(
     var room by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("indoor") }
     var airConditioned by remember { mutableStateOf(false) }
+    var light by remember { mutableStateOf("indirect") }
+    var heatedInWinter by remember { mutableStateOf(false) }
     var speciesQuery by remember { mutableStateOf("") }
     var selectedKey by remember { mutableStateOf<String?>(null) }
     var suggestions by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -225,11 +235,14 @@ fun AddPlantDialog(
 
     /**
      * Catalogue entry for the selected species. The recommendation depends on
-     * the plant's location and room (indoor / outdoor, air conditioning), so
-     * both are passed through to Rust instead of recomputing anything here.
+     * where the plant will stand (location, air conditioning, light, winter
+     * heating), so all of it is passed through to Rust instead of recomputing
+     * anything here.
      */
     suspend fun catalogEntry(key: String): JSONObject? {
-        val catalog = repo.speciesCatalog(country, month, location, airConditioned)
+        val catalog = repo.speciesCatalog(
+            country, month, location, airConditioned, light, heatedInWinter
+        )
         for (i in 0 until catalog.length()) {
             val entry = catalog.getJSONObject(i)
             if (entry.optString("key") == key) return entry
@@ -283,6 +296,8 @@ fun AddPlantDialog(
                 amount = entry.optInt("amount_ml").toString()
                 val fert = entry.optInt("fertilizer_interval_days", 0)
                 fertilizer = if (fert > 0) fert.toString() else ""
+                // The species proposal also fills the light field (overridable).
+                entry.optString("light").takeIf { it.isNotBlank() }?.let { light = it }
                 careNotes = entry.optString("care_notes")
                 climateInfo = climateLine(entry)
             } catch (e: Exception) {
@@ -291,9 +306,9 @@ fun AddPlantDialog(
         }
     }
 
-    // Changing the location or the A/C state changes the recommendation, but
-    // must not overwrite intervals the user already typed by hand.
-    LaunchedEffect(selectedKey, location, airConditioned) {
+    // Changing the location, light, heating or A/C state changes the
+    // recommendation, but must not overwrite intervals typed by hand.
+    LaunchedEffect(selectedKey, location, airConditioned, light, heatedInWinter) {
         val key = selectedKey ?: return@LaunchedEffect
         try {
             catalogEntry(key)?.let { climateInfo = climateLine(it) }
@@ -308,6 +323,8 @@ fun AddPlantDialog(
             room.isNotBlank() ||
             location != "indoor" ||
             airConditioned ||
+            light != "indirect" ||
+            heatedInWinter ||
             speciesQuery.isNotBlank() ||
             interval.isNotBlank() ||
             amount.isNotBlank() ||
@@ -319,6 +336,17 @@ fun AddPlantDialog(
 
     fun requestDismiss() {
         if (hasInput()) confirmDiscard = true else onDismiss()
+    }
+
+    fun chooseLocation(value: String) {
+        location = value
+        if (value == "outdoor_year_round") {
+            // Year-round outdoor plants are neither air-conditioned nor heated.
+            airConditioned = false
+            heatedInWinter = false
+        } else if (value == "outdoor_seasonal") {
+            airConditioned = false
+        }
     }
 
     AlertDialog(
@@ -396,14 +424,14 @@ fun AddPlantDialog(
                     ).forEach { (value, label) ->
                         if (location == value) {
                             Button(
-                                onClick = { location = value },
+                                onClick = { chooseLocation(value) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(horizontal = 1.dp),
                             ) { Text(label, style = MaterialTheme.typography.labelSmall) }
                         } else {
                             TextButton(
-                                onClick = { location = value },
+                                onClick = { chooseLocation(value) },
                                 modifier = Modifier.weight(1f),
                             ) { Text(label, style = MaterialTheme.typography.labelSmall) }
                         }
@@ -435,6 +463,61 @@ fun AddPlantDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+
+                // --- Light: care info indoors, a watering factor outdoors ----
+                Text(
+                    labelLight,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(
+                        "low" to lightLow,
+                        "indirect" to lightIndirect,
+                        "bright" to lightBright,
+                        "direct" to lightDirect,
+                    ).forEach { (value, label) ->
+                        if (light == value) {
+                            Button(
+                                onClick = { light = value },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 1.dp),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        } else {
+                            TextButton(
+                                onClick = { light = value },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
+                }
+                Text(
+                    lightHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                // --- Winter heating: indoor rooms and seasonal plants ---------
+                if (location != "outdoor_year_round") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = heatedInWinter,
+                            onCheckedChange = { heatedInWinter = it },
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(labelHeated)
+                            Text(
+                                heatedHint,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
                 if (climateInfo.isNotEmpty()) {
                     Text(
@@ -568,6 +651,8 @@ fun AddPlantDialog(
                             lastWateredAt = lastWateredAt,
                             location = location,
                             airConditioned = airConditioned,
+                            light = light,
+                            heatedInWinter = heatedInWinter,
                         )
                         // Separate append-only event: a fertilizing record is
                         // not a watering and must not reset the water cycle.

@@ -59,6 +59,10 @@ fun EditPlantDialog(
     var room by remember { mutableStateOf(plant.optString("room", "")) }
     var location by remember { mutableStateOf(plant.optString("location", "indoor")) }
     var airConditioned by remember { mutableStateOf(plant.optBoolean("air_conditioned", false)) }
+    var light by remember { mutableStateOf(plant.optString("light", "indirect")) }
+    var heatedInWinter by remember {
+        mutableStateOf(plant.optBoolean("heated_in_winter", false))
+    }
     var interval by remember {
         mutableStateOf(
             schedule?.optInt("base_interval_days", 0)
@@ -117,6 +121,17 @@ fun EditPlantDialog(
         }
     }
 
+    fun chooseLocation(value: String) {
+        location = value
+        if (value == "outdoor_year_round") {
+            // Year-round outdoor plants are neither air-conditioned nor heated.
+            airConditioned = false
+            heatedInWinter = false
+        } else if (value == "outdoor_seasonal") {
+            airConditioned = false
+        }
+    }
+
     fun save() {
         scope.launch {
             try {
@@ -133,6 +148,8 @@ fun EditPlantDialog(
                     careNotes = careNotes,
                     location = location,
                     airConditioned = airConditioned,
+                    light = light,
+                    heatedInWinter = heatedInWinter,
                 )
                 if (lastWateredAt != null && lastWateredAt != originalWatered) {
                     repo.recordWateringAt(needle, lastWateredAt!!)
@@ -214,14 +231,14 @@ fun EditPlantDialog(
                     ).forEach { (value, label) ->
                         if (location == value) {
                             Button(
-                                onClick = { location = value },
+                                onClick = { chooseLocation(value) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(horizontal = 1.dp),
                             ) { Text(label, style = MaterialTheme.typography.labelSmall) }
                         } else {
                             TextButton(
-                                onClick = { location = value },
+                                onClick = { chooseLocation(value) },
                                 modifier = Modifier.weight(1f),
                             ) { Text(label, style = MaterialTheme.typography.labelSmall) }
                         }
@@ -250,6 +267,64 @@ fun EditPlantDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+
+                // --- Light: care info indoors, a watering factor outdoors ----
+                Text(
+                    stringResource(R.string.label_light),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(
+                        "low" to stringResource(R.string.light_low),
+                        "indirect" to stringResource(R.string.light_indirect),
+                        "bright" to stringResource(R.string.light_bright),
+                        "direct" to stringResource(R.string.light_direct),
+                    ).forEach { (value, label) ->
+                        if (light == value) {
+                            Button(
+                                onClick = { light = value },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 1.dp),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        } else {
+                            TextButton(
+                                onClick = { light = value },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.light_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                // --- Winter heating: indoor rooms and seasonal plants ---------
+                if (location != "outdoor_year_round") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = heatedInWinter,
+                            onCheckedChange = { heatedInWinter = it },
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.label_heated_in_winter),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                stringResource(R.string.heated_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
                 OutlinedTextField(
                     value = interval,

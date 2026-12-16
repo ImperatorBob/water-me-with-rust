@@ -33,11 +33,13 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         amountMl: UInt? = null,
         location: String? = null,
         airConditioned: Boolean? = null,
+        light: String? = null,
+        heatedInWinter: Boolean? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
                 name, species, room, intervalDays, amountMl,
-                null, null, null, null, location, airConditioned,
+                null, null, null, null, location, airConditioned, light, heatedInWinter,
             )
         )
     }
@@ -67,6 +69,18 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun configurePlantAirConditioning(needle: String, enabled: Boolean): JSONObject =
         withContext(Dispatchers.IO) {
             JSONObject(app.configurePlantAirConditioning(needle, enabled))
+        }
+
+    /** Im Winter geheizt: trockene Heizungsluft verkürzt das Winterintervall. */
+    suspend fun configurePlantHeating(needle: String, enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configurePlantHeating(needle, enabled))
+        }
+
+    /** Licht am Standort (low/indirect/bright/direct); draußen ein Gießfaktor. */
+    suspend fun configurePlantLight(needle: String, light: String): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configurePlantLight(needle, light))
         }
 
     /** USDA-Winterhärtezone (3-12) für Länder mit großer Klima-Spreizung. */

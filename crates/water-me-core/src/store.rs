@@ -8,7 +8,7 @@ use std::path::Path;
 
 /// Bump this whenever the SQL schema / plant shape changes and add an ordered
 /// migration in [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 3;
+pub const SCHEMA_VERSION: u32 = 4;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -135,6 +135,29 @@ impl Store {
             settings.air_conditioned = false;
             self.set_settings(&settings)?;
             self.set_meta("schema_version", "3")?;
+        }
+        if version < 4 {
+            // v4: light became an outdoor watering factor and "heated in
+            // winter" shortens the indoor winter interval. Existing plants
+            // never had a light value applied (everything was `indirect` by
+            // default), so seed it from the species and rebuild the stored
+            // seasonal profile once. `updated_at` stays untouched: the profile
+            // is derived data, not a user edit.
+            for mut plant in self.plants(true)? {
+                if let Some(care) = plant.species_key.as_deref().and_then(crate::catalog::find) {
+                    plant.light = care.light;
+                    let profile = crate::catalog::PlantClimate::from_plant(&plant);
+                    plant.schedule.seasonal_factors =
+                        crate::catalog::seasonal_factors_for(care, profile);
+                }
+                // Invariant: year-round outdoor plants have no indoor switches.
+                if plant.location.is_year_round_outdoor() {
+                    plant.air_conditioned = false;
+                    plant.heated_in_winter = false;
+                }
+                self.upsert_plant(&plant)?;
+            }
+            self.set_meta("schema_version", "4")?;
         }
         if version < SCHEMA_VERSION {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
@@ -588,13 +611,13 @@ impl Store {
         Ok(crate::catalog::Climate::for_plant(
             settings.country.unwrap_or_default(),
             now.month(),
-            crate::model::PlantLocation::Indoor,
+            crate::catalog::PlantClimate::default(),
             false,
         ))
     }
 
-    /// Climate for **one plant**: its own location and air-conditioning flag,
-    /// the country/zone from the device settings.
+    /// Climate for **one plant**: its own location, light, heating and
+    /// air-conditioning flags, the country/zone from the device settings.
     pub fn climate_for(
         &self,
         plant: &crate::model::Plant,
@@ -604,30 +627,35 @@ impl Store {
         Ok(crate::catalog::Climate::for_plant(
             settings.country.unwrap_or_default(),
             now.month(),
-            plant.location,
+            crate::catalog::PlantClimate::from_plant(plant),
             plant.air_conditioned,
         ))
     }
 
-    /// Where a plant stands, plus its room's air conditioning. Rewrites the
-    /// plant's seasonal profile (the outdoor profile waters less in winter and
-    /// more in summer) and the derived interval immediately, so the list does
-    /// not wait for the next month tick. `updated_at` is touched because this
-    /// is user data, not a derived refresh.
-    pub fn set_plant_location(
+    /// Where a plant stands, its light, whether the room is heated in winter
+    /// and whether it is air-conditioned. Rewrites the plant's seasonal profile
+    /// (outdoor evaporation/rest, light, winter heating) and the derived
+    /// interval immediately, so the list does not wait for the next month tick.
+    /// `updated_at` is touched because this is user data, not a derived refresh.
+    pub fn set_plant_profile(
         &self,
         plant_id: PlantId,
-        location: crate::model::PlantLocation,
+        profile: crate::catalog::PlantClimate,
         air_conditioned: bool,
         now: DateTime<Utc>,
     ) -> Result<Plant> {
         let mut plant = self
             .plant(plant_id)?
             .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
-        plant.location = location;
-        plant.air_conditioned = air_conditioned && !location.is_outdoor();
+        plant.location = profile.location;
+        plant.light = profile.light;
+        plant.heated_in_winter =
+            profile.heated_in_winter && !profile.location.is_year_round_outdoor();
+        plant.air_conditioned = air_conditioned && !profile.location.is_outdoor();
         if let Some(care) = plant.species_key.as_deref().and_then(crate::catalog::find) {
-            plant.schedule.seasonal_factors = crate::catalog::seasonal_factors_for(care, location);
+            let normalized = crate::catalog::PlantClimate::from_plant(&plant);
+            plant.schedule.seasonal_factors =
+                crate::catalog::seasonal_factors_for(care, normalized);
         }
         let climate = self.climate_for(&plant, now)?;
         plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
@@ -651,7 +679,8 @@ mod tests {
 
     #[test]
     fn location_and_air_conditioning_are_per_plant() {
-        use crate::model::PlantLocation;
+        use crate::catalog::PlantClimate;
+        use crate::model::{LightLevel, PlantLocation};
         use chrono::TimeZone;
         let store = Store::in_memory().unwrap();
         let care = crate::catalog::find("monstera").unwrap();
@@ -666,18 +695,33 @@ mod tests {
         outdoor.species_key = Some("monstera".to_string());
         outdoor.schedule.base_interval_days = Some(10);
         outdoor.location = PlantLocation::OutdoorYearRound;
-        outdoor.schedule.seasonal_factors =
-            crate::catalog::seasonal_factors_for(care, PlantLocation::OutdoorYearRound);
+        outdoor.light = LightLevel::Direct;
+        outdoor.schedule.seasonal_factors = crate::catalog::seasonal_factors_for(
+            care,
+            PlantClimate::new(PlantLocation::OutdoorYearRound, LightLevel::Direct, false),
+        );
         store.upsert_plant(&outdoor).unwrap();
+
+        let profile = |location, light, heated| PlantClimate::new(location, light, heated);
 
         // Summer: the air-conditioned room keeps a longer interval than the
         // sun-exposed balcony of the same species.
         let summer = Utc.with_ymd_and_hms(2026, 7, 15, 12, 0, 0).unwrap();
         let cooled = store
-            .set_plant_location(indoor.id, PlantLocation::Indoor, true, summer)
+            .set_plant_profile(
+                indoor.id,
+                profile(PlantLocation::Indoor, LightLevel::Indirect, false),
+                true,
+                summer,
+            )
             .unwrap();
         let sun = store
-            .set_plant_location(outdoor.id, PlantLocation::OutdoorYearRound, false, summer)
+            .set_plant_profile(
+                outdoor.id,
+                profile(PlantLocation::OutdoorYearRound, LightLevel::Direct, false),
+                false,
+                summer,
+            )
             .unwrap();
         assert!(
             cooled.schedule.interval_days > sun.schedule.interval_days,
@@ -689,36 +733,94 @@ mod tests {
         // Winter: the outdoor plant rests, the room keeps its cycle.
         let winter = Utc.with_ymd_and_hms(2026, 1, 15, 12, 0, 0).unwrap();
         let inside = store
-            .set_plant_location(indoor.id, PlantLocation::Indoor, false, winter)
+            .set_plant_profile(
+                indoor.id,
+                profile(PlantLocation::Indoor, LightLevel::Indirect, false),
+                false,
+                winter,
+            )
             .unwrap();
         let outside = store
-            .set_plant_location(outdoor.id, PlantLocation::OutdoorYearRound, false, winter)
+            .set_plant_profile(
+                outdoor.id,
+                profile(PlantLocation::OutdoorYearRound, LightLevel::Direct, false),
+                false,
+                winter,
+            )
             .unwrap();
+        // Winter rest (×2.20) outweighs the sun factor (×0.90 → ~1.98×).
         assert!(
-            outside.schedule.interval_days > inside.schedule.interval_days * 2,
+            outside.schedule.interval_days > inside.schedule.interval_days * 3 / 2,
             "winter rest must clearly stretch the outdoor interval ({} vs. {} days)",
             outside.schedule.interval_days,
             inside.schedule.interval_days
         );
 
-        // A/C is a room property: outdoors it is ignored.
+        // A heated room dries out faster in winter than an unheated one.
+        let heated = store
+            .set_plant_profile(
+                indoor.id,
+                profile(PlantLocation::Indoor, LightLevel::Indirect, true),
+                false,
+                winter,
+            )
+            .unwrap();
+        assert!(
+            heated.schedule.interval_days < inside.schedule.interval_days,
+            "heated winter {} days vs. unheated {} days",
+            heated.schedule.interval_days,
+            inside.schedule.interval_days
+        );
+
+        // Outdoor light changes evaporation: shade keeps the pot wet longer.
+        let shade = store
+            .set_plant_profile(
+                outdoor.id,
+                profile(PlantLocation::OutdoorYearRound, LightLevel::Low, false),
+                false,
+                summer,
+            )
+            .unwrap();
+        assert!(
+            shade.schedule.interval_days > sun.schedule.interval_days,
+            "shade {} days vs. full sun {} days",
+            shade.schedule.interval_days,
+            sun.schedule.interval_days
+        );
+
+        // A/C is a room property: outdoors it is ignored. Heating is only for
+        // plants that come inside in winter.
         let balcony = store
-            .set_plant_location(outdoor.id, PlantLocation::OutdoorYearRound, true, summer)
+            .set_plant_profile(
+                outdoor.id,
+                profile(PlantLocation::OutdoorYearRound, LightLevel::Direct, true),
+                true,
+                summer,
+            )
             .unwrap();
         assert!(
             !balcony.air_conditioned,
             "outdoor plants cannot be air-conditioned"
         );
+        assert!(
+            !balcony.heated_in_winter,
+            "year-round outdoor plants are never heated in winter"
+        );
 
         // Switching back to indoor restores the indoor profile.
         let back = store
-            .set_plant_location(outdoor.id, PlantLocation::Indoor, false, summer)
+            .set_plant_profile(
+                outdoor.id,
+                profile(PlantLocation::Indoor, LightLevel::Direct, false),
+                false,
+                summer,
+            )
             .unwrap();
         assert_eq!(back.location, PlantLocation::Indoor);
         let expected = crate::catalog::season_multiplier_for(
             care,
             crate::model::Season::Summer,
-            PlantLocation::Indoor,
+            profile(PlantLocation::Indoor, LightLevel::Direct, false),
         );
         assert!((back.schedule.seasonal_factors[1].interval_multiplier - expected).abs() < 1e-9);
     }
@@ -1013,6 +1115,53 @@ mod tests {
             let p = all.remove(0);
             assert!(p.schedule.base_interval_days.is_some());
             assert_eq!(p.schedule.seasonal_factors.len(), 4);
+        }
+        std::fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn migration_v4_seeds_light_and_enforces_outdoor_invariants() {
+        use crate::model::{LightLevel, PlantLocation};
+        let path = std::env::temp_dir().join(format!("water-me-v4-{}.db", uuid::Uuid::new_v4()));
+        {
+            let store = Store::open(&path).unwrap();
+            let mut legacy = plant("Bogenhanf", 21);
+            legacy.species_key = Some("sansevieria".to_string());
+            legacy.schedule.base_interval_days = Some(21);
+            legacy.location = PlantLocation::OutdoorYearRound;
+            legacy.air_conditioned = true;
+            legacy.heated_in_winter = true;
+            store.upsert_plant(&legacy).unwrap();
+            // Simulate a v3 database.
+            store.set_meta("schema_version", "3").unwrap();
+        }
+        {
+            let reopened = Store::open(&path).unwrap();
+            assert_eq!(reopened.schema_version(), SCHEMA_VERSION);
+            let mut all = reopened.plants(false).unwrap();
+            let p = all.remove(0);
+            assert_eq!(p.light, LightLevel::Low, "light is seeded from the species");
+            assert!(
+                !p.heated_in_winter,
+                "year-round outdoor plants are never heated in winter"
+            );
+            assert!(!p.air_conditioned);
+            let care = crate::catalog::find("sansevieria").unwrap();
+            let expected = crate::catalog::seasonal_factors_for(
+                care,
+                crate::catalog::PlantClimate::new(
+                    PlantLocation::OutdoorYearRound,
+                    LightLevel::Low,
+                    false,
+                ),
+            );
+            assert_eq!(p.schedule.seasonal_factors.len(), 4);
+            assert!(
+                (p.schedule.seasonal_factors[1].interval_multiplier
+                    - expected[1].interval_multiplier)
+                    .abs()
+                    < 1e-9
+            );
         }
         std::fs::remove_file(path).ok();
     }

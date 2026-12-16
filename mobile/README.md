@@ -109,7 +109,7 @@ HI, ID, VI): dort ist nur die UI übersetzt, der Katalog fällt auf **Englisch**
 zurück (bewusst gemischtsprachig, `Language::UiOnly`). `configureLanguage`
 meldet `language`, `catalogue_language`, `supported` und `ui_only` zurück.
 
-Alle 127 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
+Alle 135 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
 sowie `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code `fil`
 braucht die `b+`-Syntax) und 16 weiteren `values-xx/`.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die

@@ -92,6 +92,7 @@ fun SettingsDialog(
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onCountryChange: (String) -> Unit,
+    onUsdaZoneChange: () -> Unit,
     notificationHour: Int,
     notificationMinute: Int,
     onNotificationTimeChange: (Int, Int) -> Unit,
@@ -235,6 +236,9 @@ fun SettingsDialog(
                 repo.configureUsdaZone(zone)
                 usdaZone = zone
                 showZones = false
+                // The frost verdict for existing outdoor plants may have
+                // changed: the list shows the warning again.
+                onUsdaZoneChange()
             } catch (e: Exception) {
                 message = context.getString(R.string.error_generic, e.message ?: "")
             }

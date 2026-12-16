@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">Di pot tanaman lebih cepat membeku daripada di tanah; dinding atau atap melindungi. Aplikasi hanya mengingatkan, tidak melarang.</string>
     <string name="warning_outdoor_keep">Tetap biarkan di luar</string>
     <string name="action_select">Pilih</string>
+    <string name="label_light">Cahaya</string>
+    <string name="light_low">Teduh</string>
+    <string name="light_indirect">Cahaya tidak langsung</string>
+    <string name="light_bright">Naungan sebagian</string>
+    <string name="light_direct">Sinar matahari penuh</string>
+    <string name="light_hint">Di luar, matahari juga diperhitungkan: sinar penuh mengeringkan pot lebih cepat daripada teduh.</string>
+    <string name="label_heated_in_winter">Dipanaskan di musim dingin</string>
+    <string name="heated_hint">Udara pemanas kering – pot lebih cepat kering di musim dingin. Berlaku di dalam ruangan dan tanaman yang masuk ruangan saat musim dingin.</string>
 </resources>

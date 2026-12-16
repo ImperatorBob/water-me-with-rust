@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">गमले में पौधा ज़मीन से जल्दी जम जाता है; दीवार या छज्जा बचाव करता है। ऐप केवल चेतावनी देता है, रोकता नहीं।</string>
     <string name="warning_outdoor_keep">फिर भी बाहर रखें</string>
     <string name="action_select">चुनें</string>
+    <string name="label_light">रोशनी</string>
+    <string name="light_low">छाया</string>
+    <string name="light_indirect">अप्रत्यक्ष रोशनी</string>
+    <string name="light_bright">आंशिक छाया</string>
+    <string name="light_direct">पूरी धूप</string>
+    <string name="light_hint">बाहर धूप भी गिनी जाती है: पूरी धूप में गमला छाया की तुलना में जल्दी सूखता है।</string>
+    <string name="label_heated_in_winter">सर्दियों में गर्म कमरा</string>
+    <string name="heated_hint">हीटर की हवा सूखी होती है – सर्दियों में गमला जल्दी सूखता है। घर के अंदर और सर्दियों में अंदर लाए जाने वाले पौधों पर लागू।</string>
 </resources>

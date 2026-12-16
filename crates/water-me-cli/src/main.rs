@@ -62,6 +62,15 @@ enum Command {
         /// Klimatisierter Raum (nur drinnen wirksam)
         #[arg(long)]
         ac: bool,
+        /// Im Winter geheizt (drinnen bzw. saisonal draußen)
+        #[arg(long)]
+        heated: bool,
+        /// Heizung im Winter wieder aus
+        #[arg(long, conflicts_with = "heated")]
+        no_heated: bool,
+        /// Licht am Standort: low, indirect, bright, direct (Standard: bisheriger Wert)
+        #[arg(long)]
+        light: Option<String>,
     },
     /// Frost-Warnungen für ganzjährig draußen stehende Pflanzen
     Warnings,
@@ -131,6 +140,12 @@ struct PlantAddArgs {
     /// Klimatisierter Raum (nur bei `--location indoor` wirksam)
     #[arg(long)]
     ac: bool,
+    /// Im Winter geheizt (drinnen bzw. saisonal draußen)
+    #[arg(long)]
+    heated: bool,
+    /// Licht am Standort: low, indirect, bright, direct (Standard: Art-Vorschlag)
+    #[arg(long)]
+    light: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -344,21 +359,32 @@ fn main() -> Result<()> {
                 plant.tags = a.tags.clone();
                 plant.location = a.location.into_core();
                 plant.air_conditioned = a.ac && !plant.location.is_outdoor();
+                plant.heated_in_winter = a.heated && !plant.location.is_year_round_outdoor();
+                if let Some(raw) = &a.light {
+                    plant.light = LightLevel::parse(raw).with_context(|| {
+                        format!("unbekanntes Licht '{raw}' (low, indirect, bright, direct)")
+                    })?;
+                }
                 if let Some(key) = &a.species {
                     match store.species_by_key(key)? {
                         Some(profile) => {
                             plant.species_key = Some(profile.key.clone());
                             plant.species_display = profile.display_name.clone();
                             plant.schedule = profile.default_schedule.clone();
+                            if a.light.is_none() {
+                                if let Some(care) = catalog::find(&profile.key) {
+                                    plant.light = care.light;
+                                }
+                            }
                         }
                         None => plant.species_display = key.clone(),
                     }
                 }
-                // The stored profile follows the location (outdoor plants get
-                // the summer-evaporation / winter-rest multipliers).
+                // The stored profile follows the plant's location, light and
+                // winter heating (outdoor evaporation/rest, sun vs. shade).
                 if let Some(care) = plant.species_key.as_deref().and_then(catalog::find) {
-                    plant.schedule.seasonal_factors =
-                        catalog::seasonal_factors_for(care, plant.location);
+                    let profile = catalog::PlantClimate::from_plant(&plant);
+                    plant.schedule.seasonal_factors = catalog::seasonal_factors_for(care, profile);
                 }
                 if let Some(days) = a.interval_days {
                     plant.schedule.base_interval_days = Some(days);
@@ -521,18 +547,39 @@ fn main() -> Result<()> {
             plant,
             location,
             ac,
+            heated,
+            no_heated,
+            light,
         } => {
             let found = one_plant(&store, &plant)?;
             let now = Utc::now();
-            let updated = store.set_plant_location(found.id, location.into_core(), ac, now)?;
+            let mut profile = catalog::PlantClimate::from_plant(&found);
+            profile.location = location.into_core();
+            if heated {
+                profile.heated_in_winter = true;
+            } else if no_heated {
+                profile.heated_in_winter = false;
+            }
+            if let Some(raw) = &light {
+                profile.light = LightLevel::parse(raw).with_context(|| {
+                    format!("unbekanntes Licht '{raw}' (low, indirect, bright, direct)")
+                })?;
+            }
+            let updated = store.set_plant_profile(found.id, profile, ac, now)?;
             println!(
-                "{}: {} – {} Tage bis zur nächsten Kontrolle",
+                "{}: {} · Licht {} · {} Tage bis zur nächsten Kontrolle",
                 updated.name,
                 updated.location.as_str(),
+                updated.light.as_str(),
                 updated.schedule.interval_days
             );
             if updated.air_conditioned {
                 println!("  Raum klimatisiert: Sommerhitze verkürzt das Intervall nicht.");
+            }
+            if updated.winter_heating_applies() {
+                println!(
+                    "  Im Winter geheizt: trockene Heizungsluft verkürzt das Winterintervall."
+                );
             }
             let settings = store.settings()?;
             if let Some(warning) = warnings::outdoor_warning(
@@ -595,7 +642,8 @@ fn main() -> Result<()> {
                 settings.usda_zone = Some(value);
             }
             store.set_settings(&settings)?;
-            let recalculated = store.refresh_schedules(Utc::now())?;
+            let now = Utc::now();
+            let recalculated = store.refresh_schedules(now)?;
             println!(
                 "✓ Land {}, Zone {} – {} Pflanzen neu berechnet",
                 settings.country.as_deref().unwrap_or("-"),
@@ -605,6 +653,24 @@ fn main() -> Result<()> {
                     .unwrap_or_else(|| "-".to_string()),
                 recalculated
             );
+            // A new country or zone can flip the frost verdict of plants that
+            // stay outside all year — show it right away instead of leaving
+            // them silently wrong.
+            let country = settings.country.clone().unwrap_or_default();
+            if hardiness::needs_zone(&country) && settings.usda_zone.is_none() {
+                println!("  Für {country} fehlt die USDA-Zone – ohne Zone wird nicht gewarnt.");
+            }
+            for plant in store.plants(false)? {
+                if let Some(warning) = warnings::outdoor_warning(
+                    &country,
+                    settings.usda_zone,
+                    plant.location,
+                    plant.species_key.as_deref(),
+                    warnings::age_years(plant.acquired_on, now.date_naive()),
+                ) {
+                    println!("  ! {}: {}", plant.name, warnings::describe(&warning));
+                }
+            }
         }
 
         Command::Due { json } => {
@@ -813,6 +879,10 @@ fn main() -> Result<()> {
                 "  klimatisiert   : {}",
                 plants.iter().filter(|p| p.air_conditioned).count()
             );
+            println!(
+                "  im Winter geheizt: {}",
+                plants.iter().filter(|p| p.winter_heating_applies()).count()
+            );
             println!("Gießvorgänge    : {}", store.all_events()?.len());
             println!("Arten im Katalog: {}", store.species()?.len());
             println!("Fällig          : {}", store.due(Utc::now())?.len());
@@ -874,8 +944,10 @@ fn main() -> Result<()> {
                     plant.species_display = profile.display_name.clone();
                     plant.schedule = profile.default_schedule.clone();
                     if let Some(care) = catalog::find(&profile.key) {
+                        plant.light = care.light;
+                        let plant_profile = catalog::PlantClimate::from_plant(&plant);
                         plant.schedule.seasonal_factors =
-                            catalog::seasonal_factors_for(care, location);
+                            catalog::seasonal_factors_for(care, plant_profile);
                     }
                 }
                 let climate = store.climate_for(&plant, now)?;

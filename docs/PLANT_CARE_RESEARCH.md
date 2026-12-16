@@ -193,10 +193,11 @@ Empfehlung (`recommended_interval_days`) plus `spring_days` / `summer_days` /
 Das Land allein beschreibt den Standort einer Pflanze nicht. Eine Monstera auf
 dem Balkon in Sizilien lebt anders als dieselbe Monstera im Zimmer in
 Helsinki. Deshalb hat **jede Pflanze** ein Feld `location`
-(`PlantLocation::Indoor` / `OutdoorSeasonal` / `OutdoorYearRound`) und ein
-eigenes `air_conditioned`; das frühere globale `Settings.air_conditioned` ist
-seit Schema v3 nur noch ein totes Altfeld (Migration kopiert den Wert einmal
-auf die bestehenden Pflanzen, damit Backups lesbar bleiben).
+(`PlantLocation::Indoor` / `OutdoorSeasonal` / `OutdoorYearRound`), ein
+eigenes `air_conditioned`, ein `heated_in_winter` und ihr vorhandenes `light`
+(`LightLevel`); das frühere globale `Settings.air_conditioned` ist seit
+Schema v3 nur noch ein totes Altfeld (Migration kopiert den Wert einmal auf die
+bestehenden Pflanzen, damit Backups lesbar bleiben).
 
 **Drinnen** (`Indoor`) gilt ein eigener Temperaturrahmen: Wohnräume liegen
 üblicherweise bei **19–26 °C**, unabhängig vom Land und von der Jahreszeit.
@@ -213,18 +214,53 @@ Spiel. Gegenüber dem alten Zimmer-Modell sind drei Dinge anders:
 
 | Standort | Hitze-Amplitude | Saisonfaktoren |
 |---|---|---|
-| `Indoor` | `0.15` (A/C: `0.0`) | unverändert (lichtgetrieben) |
-| `OutdoorSeasonal` | im Sommer `0.30`/`0.35`, in der kalten Jahreszeit der **Indoor**-Wert | Sommer ×0,85 · Frühjahr/Herbst ×0,95 · Winter ×2,20 |
-| `OutdoorYearRound` | wie `OutdoorSeasonal`, aber auch im Winter draußen | wie `OutdoorSeasonal` |
+| `Indoor` | `0.15` (A/C: `0.0`) | Katalogprofil, im Winter bei Heizung ×0,85 |
+| `OutdoorSeasonal` | in der warmen Jahreszeit `0.30`/`0.35`, im Winter der **Indoor**-Wert | Sommer ×0,85 · Frühjahr/Herbst ×0,95 · Winter = Innenprofil |
+| `OutdoorYearRound` | wie `OutdoorSeasonal`, aber auch im Winter draußen | wie `OutdoorSeasonal`, Winter zusätzlich ×2,20 (Winterruhe) |
 
 Die Faktoren bilden ab, was draußen wirklich passiert: intensive Sonne und Wind
 trocknen einen Topf im Sommer deutlich schneller aus (×0,85 = häufiger gießen),
-und die **Winterruhe** verlangt ein Vielfaches des Zimmer-Intervalls (×2,20),
-weil die Pflanze bei Kälte kaum transpiriert. Alle Werte werden auf
+und die **Winterruhe** verlangt bei ganzjährig draußen stehenden Pflanzen ein
+Vielfaches des Zimmer-Intervalls (×2,20), weil die Pflanze bei Kälte kaum
+transpiriert. Dazu kommt der **Lichtfaktor** für die Jahreszeiten, die die
+Pflanze wirklich draußen steht (siehe unten). Alle Werte werden auf
 `0.2 … 6.0` geklemmt. Die Faktoren stehen als `seasonal_factors` **in der
 Pflanze** (nicht im Katalog), damit `Store::refresh_schedules` sie beim
-Monats-/Landeswechsel unverändert weiterverwenden kann; ein Standortwechsel
-schreibt sie über `catalog::seasonal_factors_for` neu.
+Monats-/Landeswechsel unverändert weiterverwenden kann; ein Standort-, Licht-
+oder Heizungswechsel schreibt sie über `catalog::seasonal_factors_for` neu.
+
+**Licht** (`Plant.light`, dieselbe `LightLevel` wie im Artprofil — kein zweites
+Feld „Außenlicht“): Drinnen ist der Wert reine Pflegeinformation, draußen
+entscheidet er mit, wie schnell der Topf austrocknet. Volle Sonne erwärmt Topf
+und Blätter stärker und verdunstet mehr Wasser als Schatten; die Faktoren
+gelten nur, solange die Pflanze tatsächlich draußen steht (`PlantClimate::
+is_outdoors_in`, bei `OutdoorSeasonal` also nicht im Winter):
+
+| `light` | Faktor draußen |
+|---|---|
+| `direct` (volle Sonne) | ×0,90 |
+| `bright` (Halbschatten) | ×1,00 |
+| `indirect` (hell, ohne Sonne) | ×1,10 |
+| `low` (Schatten) | ×1,20 |
+
+Beim Anlegen füllt die Art den Wert vor (`care.light`), der Nutzer kann ihn im
+Dialog jederzeit überschreiben. Die Faktoren sind wie die übrigen eine
+dokumentierte Faustregel (Verdunstungskraft ~ Dampfdruckdefizit, das mit
+Sonneneinstrahlung und Blatttemperatur steigt; vgl. RHS/Gartenbau-Extension-
+Hinweise „full sun dries out faster") und keine Messwerte.
+
+**Im Winter geheizt** (`Plant.heated_in_winter`): In Europa ist im Winter die
+**Heizung** der größere Effekt auf die Verdunstung, nicht die Klimaanlage.
+Beheizte Räume haben im Winter relative Luftfeuchten um 30–40 % statt ~50 %;
+die trockenere Luft vergrößert das Dampfdruckdefizit, der Topf trocknet
+schneller aus. Ein eigener Haken erfasst das, weil A/C (Sommer, Temperatur)
+und Heizung (Winter, Luftfeuchte) verschiedene Jahreszeiten betreffen:
+
+- gilt für `Indoor` und `OutdoorSeasonal` (die im Winter drinnen steht),
+- **nie** für `OutdoorYearRound` (bleibt draußen; Normalisierung in
+  `PlantClimate::from_plant` und im Store),
+- wirkt nur auf den Winterfaktor (×0,85 = kürzeres Intervall), nicht auf
+  Sommer oder Übergangszeiten — die Heizperiode ist in der App der Winter.
 
 `heat_amplitude_at` rechnet den Standort **pro Monat** aus: `OutdoorSeasonal`
 verwendet in seiner kalten Jahreszeit (Nordhalbkugel Oktober–März, Südhalbkugel
@@ -232,15 +268,19 @@ umgekehrt) den Indoor-Wert, weil die Pflanze dann drinnen steht. Damit bleibt
 das Intervall über den Winter konsistent, ohne dass der Nutzer zweimal im Jahr
 etwas umstellen muss.
 
-`Store::set_plant_location` (FFI: `configure_plant_location`) schreibt
-Standort, A/C, Saisonfaktoren und `interval_days` in einem Schritt und ruft
-`Plant::touch()`. `Store::due()` / `plant_schedule()` / `stats()` lesen das
-Klima über `Store::climate_for(&plant, now)` immer live, `updated_at` bleibt
-bei `refresh_schedules` unangetastet (kein Sync-Churn). `refresh_schedules`
-läuft bei App-Start und in `onResume()` (Monatswechsel). Die Auswahl des
-**Landes** erfolgt in der App über eine Liste (kein Freitext), da das Land
-Hemisphäre und Klimaband festlegt; auch sie wird nach dem Schließen sofort in
-der Liste wirksam.
+`Store::set_plant_profile` (FFI: `configure_plant_location`,
+`configure_plant_air_conditioning`, `configure_plant_heating`,
+`configure_plant_light`) schreibt Profil, Saisonfaktoren und `interval_days` in
+einem Schritt und ruft `Plant::touch()`. `Store::due()` / `plant_schedule()` /
+`stats()` lesen das Klima über `Store::climate_for(&plant, now)` immer live,
+`updated_at` bleibt bei `refresh_schedules` unangetastet (kein Sync-Churn).
+`refresh_schedules` läuft bei App-Start und in `onResume()` (Monatswechsel).
+Die Auswahl des **Landes** erfolgt in der App über eine Liste (kein Freitext),
+da das Land Hemisphäre und Klimaband festlegt; auch sie wird nach dem Schließen
+sofort in der Liste wirksam. Schema v4 füllt bei der Migration einmalig
+`light` aus der Art (vorher gab es keinen UI-Weg, es zu setzen) und berechnet
+das gespeicherte Saisonprofil neu; `heated_in_winter` startet für alle
+bestehenden Pflanzen als `false`.
 
 ### Winterhärte und Frost-Warnungen
 
@@ -287,7 +327,12 @@ Die Hinweise sind **Hinweise, keine Sperren**: `plant_add`,
 sie einmal pro Sitzung in einem Dialog mit „Trotzdem draußen lassen". Der
 Hinweis erinnert zusätzlich daran, dass ein Topf schneller friert als das Beet
 und eine Hauswand schützt. `FrostRisk`/`JuvenileRisk` tragen die Zahlen der Art
-und des Landes mit, damit die UI keine Klimaformel nachbaut.
+und des Landes mit, damit die UI keine Klimaformel nachbaut. **Wechselt der
+Nutzer das Land oder die USDA-Zone**, gilt die frühere Bestätigung nicht mehr:
+die App merkt sich den Klimawechsel (`climateEpoch`) und zeigt den Dialog für
+die bestehenden Außenpflanzen erneut, die CLI gibt die neuen Hinweise direkt
+nach `water-me climate …` aus. Sonst würden Pflanzen nach einem Umzug
+stillschweigend mit einem veralteten Urteil weiterlaufen.
 
 ### Anfangsdaten, Düngung und Fälligkeit
 
@@ -407,7 +452,12 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   entspricht) und lässt das Feld danach als totes Legacy-Feld stehen, damit
   ältere Backups weiter validieren. Die Saisonfaktoren werden nicht umgeschrieben
   (Bestandsprofile behalten ihre Zimmer-Werte), neue und per
-  `set_plant_location` verschobene Pflanzen bekommen die Standort-Faktoren.
+  `set_plant_profile` verschobene Pflanzen bekommen die Standort-Faktoren.
+- **Schema v4**: `Plant.light` wird einmalig aus der Art gefüllt (vorher gab
+  es keinen Weg, es zu setzen) und das gespeicherte Saisonprofil für alle
+  Pflanzen neu berechnet (Lichtfaktor + Heizung); `Plant.heated_in_winter`
+  startet als `false`, ganzjährig draußen stehende Pflanzen verlieren A/C und
+  Heizung (Invariante). `updated_at` bleibt unangetastet.
 
 ## bewusste Entscheidungen
 
@@ -435,6 +485,25 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   Sommer und ein Fensterbrett im Winter sind derselbe Topf — deshalb
   `OutdoorSeasonal` mit automatischem Rückfall auf das Indoor-Profil in der
   kalten Jahreszeit, statt den Nutzer zweimal im Jahr umstellen zu lassen.
+- **Licht wiederverwendet statt neues Feld.** `Plant.light` (`LightLevel`)
+  gab es bereits pro Pflanze; draußen ist „volle Sonne / Halbschatten" der
+  dominante Verdunstungsfaktor. Statt ein zweites „Außenlicht"-Feld
+  einzuführen, füllt die Art es beim Anlegen vor und der Dialog erlaubt das
+  Überschreiben; drinnen bleibt der Wert reine Information.
+- **Heizung als eigener Haken, nicht A/C.** Die Klimaanlage wirkt im Sommer
+  auf die Temperatur, die Heizung im Winter auf die Luftfeuchte — in Europa
+  ist Letztere der größere Effekt. Deshalb `heated_in_winter` (nur drinnen und
+  bei saisonal draußen stehenden Pflanzen, nie ganzjährig draußen) mit einem
+  eigenen Winterfaktor ×0,85; die App entscheidet das bewusst so, statt A/C
+  überzustrapazieren.
+- **Empfehlungen kennen den geplanten Standort**: `species_catalog` bekommt
+  `location`, `air_conditioned`, `light` und `heated_in_winter` aus dem
+  Anlegen-Dialog, damit die Vorschau im Dialog schon das richtige
+  Saisonprofil zeigt (nichts wird in Kotlin nachgerechnet).
+- **Frost-Warnung nach Landes-/Zonenwechsel erneut.** Die einmalige
+  Bestätigung pro Sitzung gilt nur für das damalige Klima; ein Wechsel des
+  Landes oder der USDA-Zone setzt sie zurück, weil bestehende Außenpflanzen
+  sonst mit einem veralteten Urteil weiterlaufen würden.
 - **Winterhärte ist ein Hinweis, keine Sperre.** Die App warnt (Frost,
   Jungpflanze, fehlende Zone), lässt aber jede Kombination zu — der Nutzer
   kennt seinen geschützten Innenhof besser als eine Länder-Tabelle. Wo die

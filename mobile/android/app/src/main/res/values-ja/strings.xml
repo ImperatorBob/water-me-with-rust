@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">鉢植えは地植えより早く凍り、壁や軒下は保護になります。アプリは警告するだけで、禁止はしません。</string>
     <string name="warning_outdoor_keep">それでも屋外に置く</string>
     <string name="action_select">選択</string>
+    <string name="label_light">光</string>
+    <string name="light_low">日陰</string>
+    <string name="light_indirect">明るい日陰</string>
+    <string name="light_bright">半日陰</string>
+    <string name="light_direct">直射日光</string>
+    <string name="light_hint">屋外では日光も計算に入ります。直射日光の下では日陰より早く鉢が乾きます。</string>
+    <string name="label_heated_in_winter">冬は暖房あり</string>
+    <string name="heated_hint">暖房の空気は乾燥しているため、冬は鉢が早く乾きます。屋内と冬に室内へ取り込む植物に適用されます。</string>
 </resources>

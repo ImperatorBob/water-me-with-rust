@@ -135,4 +135,12 @@
     <string name="warning_outdoor_note">I kruka fryser en växt snabbare än i jorden; en vägg eller ett tak skyddar. Appen varnar bara, den förbjuder inget.</string>
     <string name="warning_outdoor_keep">Låt den stå ute ändå</string>
     <string name="action_select">Välj</string>
+    <string name="label_light">Ljus</string>
+    <string name="light_low">Skugga</string>
+    <string name="light_indirect">Indirekt ljus</string>
+    <string name="light_bright">Halvskugga</string>
+    <string name="light_direct">Full sol</string>
+    <string name="light_hint">Utomhus räknas solen också: full sol torkar krukan snabbare än skugga.</string>
+    <string name="label_heated_in_winter">Uppvärmt på vintern</string>
+    <string name="heated_hint">Värmeluften är torr – krukan torkar snabbare på vintern. Gäller inomhus och växter som tas in över vintern.</string>
 </resources>

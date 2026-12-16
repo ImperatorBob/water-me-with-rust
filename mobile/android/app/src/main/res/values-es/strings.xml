@@ -136,4 +136,12 @@
     <string name="warning_outdoor_note">En maceta una planta se hiela antes que en el suelo; una pared o un alero la protege. La app solo avisa, nunca lo prohíbe.</string>
     <string name="warning_outdoor_keep">Dejarla fuera igualmente</string>
     <string name="action_select">Elegir</string>
+    <string name="label_light">Luz</string>
+    <string name="light_low">Sombra</string>
+    <string name="light_indirect">Luz indirecta</string>
+    <string name="light_bright">Semisombra</string>
+    <string name="light_direct">Pleno sol</string>
+    <string name="light_hint">En exterior el sol también cuenta: el pleno sol seca la maceta más rápido que la sombra.</string>
+    <string name="label_heated_in_winter">Calefacción en invierno</string>
+    <string name="heated_hint">El aire de la calefacción es seco: la maceta se seca más rápido en invierno. Aplica en interiores y a plantas que pasan el invierno dentro.</string>
 </resources>

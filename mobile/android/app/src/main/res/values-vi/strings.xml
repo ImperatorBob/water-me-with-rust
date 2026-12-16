@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">Trong chậu cây đóng băng nhanh hơn dưới đất; tường hoặc mái hiên sẽ che chắn. Ứng dụng chỉ nhắc nhở, không cấm.</string>
     <string name="warning_outdoor_keep">Vẫn để ngoài trời</string>
     <string name="action_select">Chọn</string>
+    <string name="label_light">Ánh sáng</string>
+    <string name="light_low">Bóng râm</string>
+    <string name="light_indirect">Ánh sáng gián tiếp</string>
+    <string name="light_bright">Bán râm</string>
+    <string name="light_direct">Nắng đầy đủ</string>
+    <string name="light_hint">Ở ngoài trời nắng cũng được tính: nắng đầy đủ làm chậu khô nhanh hơn bóng râm.</string>
+    <string name="label_heated_in_winter">Sưởi vào mùa đông</string>
+    <string name="heated_hint">Không khí sưởi khô – chậu khô nhanh hơn vào mùa đông. Áp dụng trong nhà và cho cây đưa vào nhà qua đông.</string>
 </resources>

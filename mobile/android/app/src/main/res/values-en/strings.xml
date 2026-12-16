@@ -138,4 +138,12 @@
     <string name="warning_outdoor_note">In a pot a plant freezes faster than in the ground, and a wall or roof overhang protects it. The app only warns, it never forbids.</string>
     <string name="warning_outdoor_keep">Keep it outside anyway</string>
     <string name="action_select">Select</string>
+    <string name="label_light">Light</string>
+    <string name="light_low">Shade</string>
+    <string name="light_indirect">Bright, no direct sun</string>
+    <string name="light_bright">Partial shade</string>
+    <string name="light_direct">Full sun</string>
+    <string name="light_hint">Outdoors the sun matters too: full sun dries the pot faster than shade.</string>
+    <string name="label_heated_in_winter">Heated in winter</string>
+    <string name="heated_hint">Heating air is dry – the pot dries out faster in winter. Applies indoors and to plants that come inside for winter.</string>
 </resources>

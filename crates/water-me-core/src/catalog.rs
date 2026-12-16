@@ -22,7 +22,7 @@ mod species_tl;
 mod species_zh;
 mod tier2;
 
-use crate::model::{LightLevel, PlantLocation, Season, SeasonalFactor, WateringSchedule};
+use crate::model::{LightLevel, Plant, PlantLocation, Season, SeasonalFactor, WateringSchedule};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -958,31 +958,101 @@ pub const OUTDOOR_SUMMER_FACTOR: f64 = 0.85;
 pub const OUTDOOR_SHOULDER_FACTOR: f64 = 0.95;
 /// Ganzjährig draußen: Winterruhe, viel längeres Intervall.
 pub const OUTDOOR_WINTER_REST: f64 = 2.20;
+/// Draußen in voller Sonne: Topf und Blätter verdunsten mehr.
+pub const OUTDOOR_SUN_FACTOR: f64 = 0.90;
+/// Draußen hell, aber ohne pralle Mittagssonne (Bezugswert).
+pub const OUTDOOR_BRIGHT_FACTOR: f64 = 1.00;
+/// Draußen im Halbschatten: der Boden bleibt länger feucht.
+pub const OUTDOOR_PARTIAL_SHADE_FACTOR: f64 = 1.10;
+/// Draußen im Schatten: kaum Sonnenwärme am Topf.
+pub const OUTDOOR_SHADE_FACTOR: f64 = 1.20;
+/// Drinnen im Winter geheizt: trockene Heizungsluft, kürzeres Intervall.
+pub const INDOOR_HEATED_WINTER_FACTOR: f64 = 0.85;
 
-/// Seasonal multiplier for one species **at the given location**. Indoor keeps
-/// the catalogue profile; outdoor applies the extra evaporation/rest factors.
-pub fn season_multiplier_for(care: &SpeciesCare, season: Season, location: PlantLocation) -> f64 {
-    let indoor = season_multiplier(care, season);
-    let factor = match season {
-        Season::Summer => OUTDOOR_SUMMER_FACTOR,
-        Season::Spring | Season::Autumn => OUTDOOR_SHOULDER_FACTOR,
-        // "Saisonal draußen" steht im Winter drinnen: Innenprofil.
-        Season::Winter => {
-            if location.is_year_round_outdoor() {
-                OUTDOOR_WINTER_REST
-            } else {
-                1.0
-            }
+/// Per-plant climate profile: where the plant stands, how much light it gets
+/// and whether it spends the cold season in a heated room. Everything in here
+/// is stored on the plant; only country, month and the USDA zone come from the
+/// device settings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct PlantClimate {
+    /// Standort (drinnen / saisonal draußen / ganzjährig draußen).
+    #[serde(default)]
+    pub location: PlantLocation,
+    /// Licht am Standort. Drinnen nur Info, draußen ein Gießfaktor.
+    #[serde(default)]
+    pub light: LightLevel,
+    /// Im Winter geheizt (drinnen bzw. saisonal draußen im Winter).
+    #[serde(default)]
+    pub heated_in_winter: bool,
+}
+
+impl PlantClimate {
+    pub fn new(location: PlantLocation, light: LightLevel, heated_in_winter: bool) -> Self {
+        Self {
+            location,
+            light,
+            heated_in_winter,
         }
-    };
-    if !location.is_outdoor() {
-        return indoor;
     }
+
+    /// Profile of a stored plant, normalized: year-round outdoor plants are
+    /// never "heated in winter" (they stay outside).
+    pub fn from_plant(plant: &Plant) -> Self {
+        Self {
+            location: plant.location,
+            light: plant.light,
+            heated_in_winter: plant.winter_heating_applies(),
+        }
+    }
+
+    /// Whether the plant is actually standing outdoors during `season`.
+    /// A seasonal plant spends the winter inside, so the indoor rules apply.
+    pub fn is_outdoors_in(self, season: Season) -> bool {
+        match self.location {
+            PlantLocation::Indoor => false,
+            PlantLocation::OutdoorYearRound => true,
+            PlantLocation::OutdoorSeasonal => season != Season::Winter,
+        }
+    }
+}
+
+/// How much light changes evaporation **outdoors** (indoors the room keeps
+/// the light value purely informational). Sun dries the pot faster, shade
+/// keeps it wet longer.
+pub fn light_factor_for(light: LightLevel) -> f64 {
+    match light {
+        LightLevel::Direct => OUTDOOR_SUN_FACTOR,
+        LightLevel::Bright => OUTDOOR_BRIGHT_FACTOR,
+        LightLevel::Indirect => OUTDOOR_PARTIAL_SHADE_FACTOR,
+        LightLevel::Low => OUTDOOR_SHADE_FACTOR,
+    }
+}
+
+/// Seasonal multiplier for one species **with the plant's profile**: indoor
+/// keeps the catalogue profile (shorter in winter when the room is heated),
+/// outdoor adds evaporation/rest and the light factor for the seasons the
+/// plant really spends outside.
+pub fn season_multiplier_for(care: &SpeciesCare, season: Season, profile: PlantClimate) -> f64 {
+    let indoor = season_multiplier(care, season);
+    let factor = if profile.is_outdoors_in(season) {
+        let weather = match season {
+            Season::Summer => OUTDOOR_SUMMER_FACTOR,
+            Season::Spring | Season::Autumn => OUTDOOR_SHOULDER_FACTOR,
+            // Only year-round outdoor plants reach the winter branch.
+            Season::Winter => OUTDOOR_WINTER_REST,
+        };
+        weather * light_factor_for(profile.light)
+    } else if season == Season::Winter && profile.heated_in_winter {
+        // Heated room in the cold season: dry air dries the soil faster.
+        INDOOR_HEATED_WINTER_FACTOR
+    } else {
+        1.0
+    };
     (indoor * factor).clamp(0.2, 6.0)
 }
 
-/// Four multipliers for a plant's location; stored on the plant itself.
-pub fn seasonal_factors_for(care: &SpeciesCare, location: PlantLocation) -> Vec<SeasonalFactor> {
+/// Four multipliers for a plant's profile; stored on the plant itself.
+pub fn seasonal_factors_for(care: &SpeciesCare, profile: PlantClimate) -> Vec<SeasonalFactor> {
     [
         Season::Spring,
         Season::Summer,
@@ -992,7 +1062,7 @@ pub fn seasonal_factors_for(care: &SpeciesCare, location: PlantLocation) -> Vec<
     .into_iter()
     .map(|season| SeasonalFactor {
         season,
-        interval_multiplier: season_multiplier_for(care, season, location),
+        interval_multiplier: season_multiplier_for(care, season, profile),
     })
     .collect()
 }
@@ -1238,17 +1308,18 @@ pub fn suggest(query: &str) -> Vec<&'static SpeciesCare> {
 ///
 /// The profile depends on **where the plant stands**: indoor rooms have a
 /// narrow temperature band (~19–26 °C) that barely follows the country, while
-/// outdoor plants get the country's seasonal swing (`location`). In an
-/// air-conditioned room the summer peak disappears entirely.
+/// outdoor plants get the country's seasonal swing (`profile.location`). In an
+/// air-conditioned room the summer peak disappears entirely; heated rooms dry
+/// out faster in winter, and outdoor light changes evaporation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Climate {
     pub country: String,
     pub month: u32,
     #[serde(default)]
     pub air_conditioned: bool,
-    /// Standort der Pflanze (drinnen / saisonal draußen / ganzjährig draußen).
+    /// Standort, Licht und Heizung der Pflanze.
     #[serde(default)]
-    pub location: PlantLocation,
+    pub profile: PlantClimate,
 }
 
 const SOUTHERN: &[&str] = &[
@@ -1271,7 +1342,7 @@ impl Climate {
             country: country.into().to_uppercase(),
             month: month.clamp(1, 12),
             air_conditioned: false,
-            location: PlantLocation::Indoor,
+            profile: PlantClimate::default(),
         }
     }
 
@@ -1285,24 +1356,24 @@ impl Climate {
             country: country.into().to_uppercase(),
             month: month.clamp(1, 12),
             air_conditioned,
-            location: PlantLocation::Indoor,
+            profile: PlantClimate::default(),
         }
     }
 
-    /// Profile for one plant's own location; the single constructor the app
-    /// and the store should use.
+    /// Profile for one plant's own climate fields; the single constructor the
+    /// app and the store should use.
     pub fn for_plant(
         country: impl Into<String>,
         month: u32,
-        location: PlantLocation,
+        profile: PlantClimate,
         air_conditioned: bool,
     ) -> Self {
         Self {
             country: country.into().to_uppercase(),
             month: month.clamp(1, 12),
             // Air conditioning is a room property; outdoors it means nothing.
-            air_conditioned: air_conditioned && !location.is_outdoor(),
-            location,
+            air_conditioned: air_conditioned && !profile.location.is_outdoor(),
+            profile,
         }
     }
 
@@ -1341,17 +1412,8 @@ impl Climate {
     }
 
     fn heat_amplitude_at(&self, month: u32) -> f64 {
-        let outdoors_now = match self.location {
-            PlantLocation::Indoor => false,
-            PlantLocation::OutdoorYearRound => true,
-            // Seasonal plants stand inside during their cold season.
-            PlantLocation::OutdoorSeasonal => {
-                matches!(
-                    self.season_at(month),
-                    Season::Summer | Season::Spring | Season::Autumn
-                )
-            }
-        };
+        // Seasonal plants stand inside during their cold season.
+        let outdoors_now = self.profile.is_outdoors_in(self.season_at(month));
         if !outdoors_now {
             // Indoor rooms stay in a narrow band (~19–26 °C): about half the
             // temperate outdoor swing, zero with air conditioning.
@@ -1389,7 +1451,7 @@ impl Climate {
     }
 
     pub fn effective_interval_at(&self, care: &SpeciesCare, month: u32) -> u32 {
-        let factor = season_multiplier_for(care, self.season_at(month), self.location);
+        let factor = season_multiplier_for(care, self.season_at(month), self.profile);
         let days = care.watering_interval_days as f64 * factor * self.heat_at(month);
         days.round().max(1.0) as u32
     }
@@ -1862,5 +1924,71 @@ mod tests {
             assert_eq!(ui.botanical_name, care.botanical_name);
         }
         assert_eq!(suggest_in("", Language::UiOnly("it")).len(), 100);
+    }
+
+    #[test]
+    fn light_and_winter_heating_shape_the_seasonal_profile() {
+        let care = find("monstera").unwrap();
+        let indoor = PlantClimate::new(PlantLocation::Indoor, LightLevel::Indirect, false);
+        let heated = PlantClimate::new(PlantLocation::Indoor, LightLevel::Indirect, true);
+        let base = |season| season_multiplier(care, season);
+
+        // Heating shortens the winter interval and nothing else.
+        assert!(season_multiplier_for(care, Season::Winter, heated) < base(Season::Winter));
+        assert_eq!(
+            season_multiplier_for(care, Season::Winter, indoor),
+            base(Season::Winter)
+        );
+        assert_eq!(
+            season_multiplier_for(care, Season::Summer, heated),
+            base(Season::Summer)
+        );
+        assert_eq!(
+            season_multiplier_for(care, Season::Spring, heated),
+            base(Season::Spring)
+        );
+
+        // A seasonal plant is indoors in winter: no winter rest, no sun factor
+        // — unless the room is heated in winter.
+        let seasonal = PlantClimate::new(PlantLocation::OutdoorSeasonal, LightLevel::Direct, false);
+        let yearly = PlantClimate::new(PlantLocation::OutdoorYearRound, LightLevel::Direct, false);
+        assert!(
+            (season_multiplier_for(care, Season::Winter, seasonal) - base(Season::Winter)).abs()
+                < 1e-9
+        );
+        assert!(
+            season_multiplier_for(care, Season::Winter, yearly)
+                > season_multiplier_for(care, Season::Winter, seasonal)
+        );
+        let seasonal_heated =
+            PlantClimate::new(PlantLocation::OutdoorSeasonal, LightLevel::Direct, true);
+        assert!(
+            season_multiplier_for(care, Season::Winter, seasonal_heated)
+                < season_multiplier_for(care, Season::Winter, seasonal)
+        );
+
+        // Outdoors full sun dries faster than shade; indoors light does not
+        // touch the interval.
+        let sun = PlantClimate::new(PlantLocation::OutdoorSeasonal, LightLevel::Direct, false);
+        let shade = PlantClimate::new(PlantLocation::OutdoorSeasonal, LightLevel::Low, false);
+        assert!(
+            season_multiplier_for(care, Season::Summer, sun)
+                < season_multiplier_for(care, Season::Summer, shade)
+        );
+        let indoor_sun = PlantClimate::new(PlantLocation::Indoor, LightLevel::Direct, false);
+        assert_eq!(
+            season_multiplier_for(care, Season::Summer, indoor_sun),
+            base(Season::Summer)
+        );
+
+        // A year-round outdoor plant is never "heated": the normalized profile
+        // from a plant drops that flag.
+        let mut plant = Plant::new("Balkon");
+        plant.location = PlantLocation::OutdoorYearRound;
+        plant.light = LightLevel::Bright;
+        plant.heated_in_winter = true;
+        let profile = PlantClimate::from_plant(&plant);
+        assert!(!profile.heated_in_winter);
+        assert_eq!(profile.light, LightLevel::Bright);
     }
 }

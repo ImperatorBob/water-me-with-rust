@@ -136,4 +136,12 @@
     <string name="warning_outdoor_note">In een pot bevriest een plant sneller dan in de volle grond; een muur of dakoverstek beschermt. De app waarschuwt alleen, ze verbiedt niets.</string>
     <string name="warning_outdoor_keep">Toch buiten laten</string>
     <string name="action_select">Kiezen</string>
+    <string name="label_light">Licht</string>
+    <string name="light_low">Schaduw</string>
+    <string name="light_indirect">Indirect licht</string>
+    <string name="light_bright">Halfschaduw</string>
+    <string name="light_direct">Volle zon</string>
+    <string name="light_hint">Buiten telt de zon mee: volle zon droogt de pot sneller uit dan schaduw.</string>
+    <string name="label_heated_in_winter">Verwarmd in de winter</string>
+    <string name="heated_hint">Verwarmingslucht is droog – de pot droogt in de winter sneller uit. Geldt binnen en voor planten die in de winter binnenstaan.</string>
 </resources>

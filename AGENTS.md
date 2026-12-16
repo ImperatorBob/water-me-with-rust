@@ -90,7 +90,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**127 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**135 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
@@ -115,22 +115,32 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`
   prüfen das; bei neuen Umschreibungen Fixture ergänzen.
 - `plant_update` / `plant_remove` (Soft-Delete, `archived = true` + `touch()`)
-  für Bearbeiten/Entfernen. **Standort + Klimatisierung sind pro Pflanze**:
-  `Plant.location` (`indoor` / `outdoor_seasonal` / `outdoor_year_round`) und
-  `Plant.air_conditioned`; `configure_plant_location(needle, location, ac)`
-  schreibt Standort, Saisonfaktoren (`catalog::seasonal_factors_for`) und
+  für Bearbeiten/Entfernen. **Standort, Licht, Heizung + Klimatisierung sind
+  pro Pflanze** (`catalog::PlantClimate`): `Plant.location` (`indoor` /
+  `outdoor_seasonal` / `outdoor_year_round`), `Plant.light` (`LightLevel`,
+  wiederverwendet statt neuem Außenlicht-Feld), `Plant.heated_in_winter`
+  (gilt für `Indoor` und `OutdoorSeasonal`, nie `OutdoorYearRound`) und
+  `Plant.air_conditioned`; `Store::set_plant_profile` schreibt Profil,
+  Saisonfaktoren (`catalog::seasonal_factors_for(care, profile)`) und
   `interval_days` in einem Schritt und ruft `Plant::touch()`.
-  `configure_plant_air_conditioning` ändert nur den Haken. Drinnen gilt
-  19–26 °C (`heat_amplitude` 0,15, mit A/C 0,0); draußen Sommer ×0,85,
-  Frühjahr/Herbst ×0,95, Winter ×2,20, Hitze-Amplitude 0,30/0,35.
+  FFI: `configure_plant_location(needle, location, ac)`,
+  `configure_plant_air_conditioning`, `configure_plant_heating`,
+  `configure_plant_light`, plus `light`/`heated_in_winter` an
+  `plant_add`/`plant_update`/`species_catalog`. Drinnen gilt 19–26 °C
+  (`heat_amplitude` 0,15, mit A/C 0,0); draußen Sommer ×0,85,
+  Frühjahr/Herbst ×0,95, ganzjährig Winter ×2,20, Hitze-Amplitude 0,30/0,35;
+  draußen Lichtfaktor ×0,90 (Sonne) … ×1,20 (Schatten), drinnen nur Info;
+  im Winter geheizt ×0,85. `seasonal_factors_for` klemmt auf 0,2–6,0.
   `Climate::heat_amplitude_at(month)` gibt `OutdoorSeasonal` in der kalten
   Jahreszeit das Indoor-Profil. Klima **immer** über
   `Store::climate_for(&plant, now)` (nicht `climate_at`) lesen — `climate_at`
   ist nur noch der Indoor-ohne-A/C-Fall. Das alte globale
   `Settings.air_conditioned` ist totes Legacy (Schema v3 kopiert es einmal).
+  Schema v4 füllt `light` aus der Art und berechnet Saisonfaktoren neu.
   Land in der App als **Auswahlliste**, kein Freitext. Nach Änderungen
   `settingsEpoch` erhöhen, damit `PlantListScreen` die neu berechneten
-  Intervalle neu lädt.
+  Intervalle neu lädt; Land-/USDA-Zonenwechsel erhöht zusätzlich
+  `climateEpoch`, damit die Frost-Warnung erneut erscheint.
 - Winterhärte (`crates/water-me-core/src/catalog/hardiness.rs`): jedes der 100
   Profile hat ein Band (`Tender` +2 °C, `HalfHardy` −5, `FrostHardy` −10,
   `Hardy` −15, `VeryHardy` −30). **Neue Art ⇒ Pflichtzeile in `HARDINESS`.**

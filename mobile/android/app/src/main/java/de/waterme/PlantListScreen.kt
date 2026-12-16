@@ -69,6 +69,7 @@ fun PlantListScreen(
     onConnect: () -> Unit,
     onSettings: () -> Unit,
     settingsEpoch: Int = 0,
+    climateEpoch: Int = 0,
 ) {
     val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -179,6 +180,13 @@ fun PlantListScreen(
     // Re-read the list whenever settings (e.g. air conditioning, country)
     // have changed — those immediately rewrite the stored intervals.
     LaunchedEffect(settingsEpoch) { reload() }
+
+    // A new country or USDA zone can flip the frost verdict for existing
+    // outdoor plants. Forget earlier "keep it outside" decisions so the
+    // warning is shown again instead of leaving the plants silently wrong.
+    LaunchedEffect(climateEpoch) {
+        if (climateEpoch > 0) warningsAcknowledged = false
+    }
 
     fun isOverdue(plant: JSONObject): Boolean =
         (schedule[plant.optString("id")]?.optInt("days_overdue", 0) ?: 0) > 0

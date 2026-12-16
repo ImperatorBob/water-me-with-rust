@@ -136,4 +136,12 @@
     <string name="warning_outdoor_note">Mas mabilis magyelo ang nasa paso kaysa sa lupa; may proteksyon ang tabi ng pader o bubong. Nagpapaalala lang ang app, hindi ito nagbabawal.</string>
     <string name="warning_outdoor_keep">Iwan pa rin sa labas</string>
     <string name="action_select">Piliin</string>
+    <string name="label_light">Ilaw</string>
+    <string name="light_low">Lilim</string>
+    <string name="light_indirect">Maliwanag na walang direktang araw</string>
+    <string name="light_bright">Bahagyang lilim</string>
+    <string name="light_direct">Buong araw</string>
+    <string name="light_hint">Sa labas, mahalaga rin ang araw: mas mabilis matuyo ang paso sa buong araw kaysa sa lilim.</string>
+    <string name="label_heated_in_winter">Pinainit sa taglamig</string>
+    <string name="heated_hint">Tuyo ang hangin ng heater – mas mabilis matuyo ang paso sa taglamig. Para sa loob ng bahay at sa mga halamang ipinasok sa taglamig.</string>
 </resources>

@@ -136,4 +136,12 @@
     <string name="warning_outdoor_note">En pot, une plante gèle plus vite qu\'en pleine terre ; un mur ou un auvent la protège. L\'app avertit seulement, elle n\'interdit rien.</string>
     <string name="warning_outdoor_keep">Laisser dehors quand même</string>
     <string name="action_select">Choisir</string>
+    <string name="label_light">Lumière</string>
+    <string name="light_low">Ombre</string>
+    <string name="light_indirect">Lumière indirecte</string>
+    <string name="light_bright">Mi-ombre</string>
+    <string name="light_direct">Plein soleil</string>
+    <string name="light_hint">Dehors, le soleil compte aussi : le plein soleil dessèche le pot plus vite que l\'ombre.</string>
+    <string name="label_heated_in_winter">Chauffé en hiver</string>
+    <string name="heated_hint">L\'air du chauffage est sec : le pot sèche plus vite en hiver. Vaut pour l\'intérieur et pour les plantes rentrées en hiver.</string>
 </resources>

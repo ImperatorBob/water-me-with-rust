@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">V květináči rostlina promrzne dřív než v zemi; zeď nebo převis ji chrání. Aplikace jen varuje, nic nezakazuje.</string>
     <string name="warning_outdoor_keep">Přesto nechat venku</string>
     <string name="action_select">Vybrat</string>
+    <string name="label_light">Světlo</string>
+    <string name="light_low">Stín</string>
+    <string name="light_indirect">Nepřímé světlo</string>
+    <string name="light_bright">Polostín</string>
+    <string name="light_direct">Plné slunce</string>
+    <string name="light_hint">Venku se počítá i slunce: na plném slunci květináč vyschne rychleji než ve stínu.</string>
+    <string name="label_heated_in_winter">V zimě vytápěno</string>
+    <string name="heated_hint">Vzduch z topení je suchý – květináč v zimě vysychá rychleji. Platí pro interiér a rostliny, které zimují doma.</string>
 </resources>

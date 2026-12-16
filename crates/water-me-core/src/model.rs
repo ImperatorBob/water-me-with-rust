@@ -5,14 +5,45 @@ use uuid::Uuid;
 pub type PlantId = Uuid;
 pub type EventId = Uuid;
 
+/// Licht am Standort. Drinnen beschreibt es nur, was die Art braucht; draußen
+/// entscheidet es mit, wie schnell der Topf austrocknet (Sonne = mehr
+/// Verdunstung, Schatten = weniger). Deshalb gibt es kein zweites Feld
+/// „Außenlicht“ — die Pflanze hat genau einen Lichtwert.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LightLevel {
+    /// Schatten / Nordfenster.
     Low,
+    /// Hell ohne pralle Sonne (Standard).
     #[default]
     Indirect,
+    /// Halbschatten, Sonne nur zeitweise.
     Bright,
+    /// Volle Sonne.
     Direct,
+}
+
+impl LightLevel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Low => "low",
+            Self::Indirect => "indirect",
+            Self::Bright => "bright",
+            Self::Direct => "direct",
+        }
+    }
+
+    /// Accepts the JSON keys plus a few German words, so CLI users do not have
+    /// to remember the English identifiers.
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "low" | "schatten" | "dunkel" => Some(Self::Low),
+            "indirect" | "indirekt" | "hell" => Some(Self::Indirect),
+            "bright" | "halbschatten" => Some(Self::Bright),
+            "direct" | "sonne" | "vollsonne" => Some(Self::Direct),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -220,6 +251,13 @@ pub struct Plant {
     /// verkürzt das Intervall dann nicht.
     #[serde(default)]
     pub air_conditioned: bool,
+    /// Im Winter geheizt. Heizungsluft ist trocken, der Topf trocknet schneller
+    /// aus als in einem ungeheizten Raum — deshalb ein eigener Haken statt
+    /// „Klimaanlage“ (die wirkt im Sommer, die Heizung im Winter). Gilt für
+    /// drinnen und für saisonal draußen stehende Pflanzen (die im Winter
+    /// drinnen stehen), nie für ganzjährig draußen.
+    #[serde(default)]
+    pub heated_in_winter: bool,
     pub pot_size_cm: Option<u32>,
     pub soil: Option<String>,
     pub light: LightLevel,
@@ -267,6 +305,7 @@ impl Plant {
             room: String::new(),
             location: PlantLocation::default(),
             air_conditioned: false,
+            heated_in_winter: false,
             pot_size_cm: None,
             soil: None,
             light: LightLevel::default(),
@@ -290,6 +329,12 @@ impl Plant {
     /// Call after any field change so sync can detect the edit.
     pub fn touch(&mut self) {
         self.updated_at = Utc::now();
+    }
+
+    /// Whether the plant spends its cold season in a heated room. Only
+    /// year-round outdoor plants never do — they stay outside.
+    pub fn winter_heating_applies(&self) -> bool {
+        self.heated_in_winter && !self.location.is_year_round_outdoor()
     }
 
     /// Next watering date: last watering plus the effective (climate-adjusted)

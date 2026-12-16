@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">في الأصص تتجمد النبتة أسرع من التربة، والجدار أو السقف يحميها. التطبيق ينبّه فقط ولا يمنع.</string>
     <string name="warning_outdoor_keep">اتركه في الخارج على أي حال</string>
     <string name="action_select">اختيار</string>
+    <string name="label_light">الضوء</string>
+    <string name="light_low">ظل</string>
+    <string name="light_indirect">ضوء غير مباشر</string>
+    <string name="light_bright">ظل جزئي</string>
+    <string name="light_direct">شمس كاملة</string>
+    <string name="light_hint">في الخارج تُحسب الشمس أيضاً: الشمس الكاملة تجفف الأصيص أسرع من الظل.</string>
+    <string name="label_heated_in_winter">تدفئة في الشتاء</string>
+    <string name="heated_hint">هواء التدفئة جاف — يجف الأصيص أسرع في الشتاء. ينطبق في الداخل وعلى النباتات التي تدخل المنزل في الشتاء.</string>
 </resources>

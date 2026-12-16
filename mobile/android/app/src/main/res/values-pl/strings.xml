@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">W doniczce roślina przemarza szybciej niż w gruncie; ściana lub daszek chroni. Aplikacja tylko ostrzega, niczego nie zabrania.</string>
     <string name="warning_outdoor_keep">Zostaw na zewnątrz mimo to</string>
     <string name="action_select">Wybierz</string>
+    <string name="label_light">Światło</string>
+    <string name="light_low">Cień</string>
+    <string name="light_indirect">Światło rozproszone</string>
+    <string name="light_bright">Półcień</string>
+    <string name="light_direct">Pełne słońce</string>
+    <string name="light_hint">Na zewnątrz słońce też się liczy: w pełnym słońcu doniczka wysycha szybciej niż w cieniu.</string>
+    <string name="label_heated_in_winter">Ogrzewane zimą</string>
+    <string name="heated_hint">Powietrze od ogrzewania jest suche – doniczka wysycha zimą szybciej. Dotyczy pomieszczeń i roślin wnoszonych na zimę do domu.</string>
 </resources>

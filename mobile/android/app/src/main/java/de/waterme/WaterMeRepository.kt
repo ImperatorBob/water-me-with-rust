@@ -31,7 +31,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         JSONObject(
             app.plantAdd(
                 name, species, room, intervalDays, amountMl,
-                null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null,
             )
         )
     }
@@ -72,8 +72,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         month: Int,
         location: String? = null,
         airConditioned: Boolean? = null,
+        light: String? = null,
+        heatedInWinter: Boolean? = null,
     ): JSONArray = withContext(Dispatchers.IO) {
-        JSONArray(app.speciesCatalog(country, month.toUInt(), location, airConditioned))
+        JSONArray(
+            app.speciesCatalog(
+                country, month.toUInt(), location, airConditioned, light, heatedInWinter
+            )
+        )
     }
 
     suspend fun speciesSuggest(query: String): JSONArray =
@@ -91,12 +97,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         lastWateredAt: String? = null,
         location: String? = null,
         airConditioned: Boolean? = null,
+        light: String? = null,
+        heatedInWinter: Boolean? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
                 name, speciesKey, room, intervalDays, amountMl,
                 fertilizerDays, photoPath, careNotes, lastWateredAt,
-                location, airConditioned,
+                location, airConditioned, light, heatedInWinter,
             )
         )
     }
@@ -112,11 +120,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         careNotes: String? = null,
         location: String? = null,
         airConditioned: Boolean? = null,
+        light: String? = null,
+        heatedInWinter: Boolean? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantUpdate(
                 needle, name, room, intervalDays, amountMl,
                 fertilizerDays, photoPath, careNotes, location, airConditioned,
+                light, heatedInWinter,
             )
         )
     }
@@ -141,6 +152,24 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun configurePlantAirConditioning(needle: String, enabled: Boolean): JSONObject =
         withContext(Dispatchers.IO) {
             JSONObject(app.configurePlantAirConditioning(needle, enabled))
+        }
+
+    /**
+     * "Heated in winter": dry heating air shortens the winter interval. Applies
+     * to indoor plants and to seasonal outdoor plants (winter is spent inside).
+     */
+    suspend fun configurePlantHeating(needle: String, enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configurePlantHeating(needle, enabled))
+        }
+
+    /**
+     * Light level of the plant (low / indirect / bright / direct). Indoors it
+     * is care information; outdoors it changes how fast the pot dries out.
+     */
+    suspend fun configurePlantLight(needle: String, light: String): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.configurePlantLight(needle, light))
         }
 
     /**

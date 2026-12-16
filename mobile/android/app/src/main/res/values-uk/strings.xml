@@ -126,4 +126,12 @@
     <string name="warning_outdoor_note">У горщику рослина вимерзає швидше, ніж у ґрунті; стіна чи навіс захищають. Застосунок лише попереджає, нічого не забороняє.</string>
     <string name="warning_outdoor_keep">Усе одно залишити надворі</string>
     <string name="action_select">Вибрати</string>
+    <string name="label_light">Світло</string>
+    <string name="light_low">Тінь</string>
+    <string name="light_indirect">Непряме світло</string>
+    <string name="light_bright">Півтінь</string>
+    <string name="light_direct">Повне сонце</string>
+    <string name="light_hint">Надворі сонце теж враховується: на повному сонці горщик висихає швидше, ніж у тіні.</string>
+    <string name="label_heated_in_winter">Опалення взимку</string>
+    <string name="heated_hint">Повітря від опалення сухе — горщик взимку висихає швидше. Стосується приміщень і рослин, які зимують у домі.</string>
 </resources>
