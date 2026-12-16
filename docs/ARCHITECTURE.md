@@ -228,7 +228,7 @@ Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 127 UI-Texte.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys (`season`,
-`water_quality`, `light`) aus dem FFI-JSON werden erst in
+`water_quality`, `light`, `location`) aus dem FFI-JSON werden erst in
 `AddPlantDialog.kt` über `R.string.*` übersetzt.
 
 Eine weitere **volle** Sprache = ein `Language`-Variant, eine Spalte in
@@ -260,8 +260,7 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Land-Auswahl statt Freitext, Benachrichtigungen), grünes Pflanzen-Theme,
       „Zuletzt gegossen" als initiales `WateringEvent` beim Anlegen
 - [x] Pflanzen bearbeiten (`plant_update`) / entfernen (`plant_remove`,
-      Soft-Delete), Klimatisierungs-Haken (`Settings.air_conditioned` →
-      `Climate::heat_amplitude() = 0`), OAuth-Platzhalter abgefangen,
+      Soft-Delete), OAuth-Platzhalter abgefangen,
       deutsche Umlaute/ß im Katalog + Guard-Test `display_text.rs`
 - [x] „Zuletzt gedüngt" (`plant_seed_fertilization`, Dünge-Events zählen
       nicht als Gießen), `plant_schedule` für Fälligkeitsdaten, rote
