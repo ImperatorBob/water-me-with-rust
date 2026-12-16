@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import uniffi.water_me_ffi.NewPlant
 import uniffi.water_me_ffi.WaterMeApp
 
 /**
@@ -38,8 +39,21 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
-                name, species, room, intervalDays, amountMl,
-                null, null, null, null, location, airConditioned, light, heatedInWinter,
+                NewPlant(
+                    name = name,
+                    species = species,
+                    room = room,
+                    intervalDays = intervalDays,
+                    amountMl = amountMl,
+                    fertilizerIntervalDays = null,
+                    photoPath = null,
+                    careNotes = null,
+                    lastWateredAt = null,
+                    location = location,
+                    airConditioned = airConditioned,
+                    light = light,
+                    heatedInWinter = heatedInWinter,
+                )
             )
         )
     }

@@ -26,6 +26,47 @@ use water_me_http::UreqTransport;
 
 /// Errors crossing the FFI boundary. All Rust errors are flattened into a
 /// human-readable message so foreign code has one stable error type.
+/// Input for `plant_add`: everything the add dialog collected. A single
+/// UniFFI record instead of a dozen separate `Option<...>` parameters — each
+/// one of those crosses the FFI as a by-value `RustBuffer` (24 bytes), and
+/// more than six of them overflow the 8 AArch64 argument registers. The
+/// libffi bundled with JNA (< 3.7.1) then corrupts the spilled arguments
+/// (`RustBuffer length exceeds capacity`). A record is serialized into one
+/// buffer, so the shim always stays in registers.
+#[derive(Debug, Clone, Default, uniffi::Record)]
+pub struct NewPlant {
+    pub name: String,
+    pub species: Option<String>,
+    pub room: Option<String>,
+    pub interval_days: Option<u32>,
+    pub amount_ml: Option<u32>,
+    pub fertilizer_interval_days: Option<u32>,
+    pub photo_path: Option<String>,
+    pub care_notes: Option<String>,
+    pub last_watered_at: Option<String>,
+    pub location: Option<String>,
+    pub air_conditioned: Option<bool>,
+    pub light: Option<String>,
+    pub heated_in_winter: Option<bool>,
+}
+
+/// Changed fields for `plant_update`; `None` means "keep the current value".
+/// Same FFI reason as [`NewPlant`]: one record keeps the argument list short.
+#[derive(Debug, Clone, Default, uniffi::Record)]
+pub struct PlantChanges {
+    pub name: Option<String>,
+    pub room: Option<String>,
+    pub interval_days: Option<u32>,
+    pub amount_ml: Option<u32>,
+    pub fertilizer_interval_days: Option<u32>,
+    pub photo_path: Option<String>,
+    pub care_notes: Option<String>,
+    pub location: Option<String>,
+    pub air_conditioned: Option<bool>,
+    pub light: Option<String>,
+    pub heated_in_winter: Option<bool>,
+}
+
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum WaterMeError {
     #[error("{detail}")]
@@ -189,23 +230,22 @@ impl WaterMeApp {
     /// `last_watered_at` (`YYYY-MM-DD`) seeds an append-only initial watering
     /// event so a newly added plant starts in the correct cycle instead of
     /// being immediately due.
-    #[allow(clippy::too_many_arguments)]
-    pub fn plant_add(
-        &self,
-        name: String,
-        species: Option<String>,
-        room: Option<String>,
-        interval_days: Option<u32>,
-        amount_ml: Option<u32>,
-        fertilizer_interval_days: Option<u32>,
-        photo_path: Option<String>,
-        care_notes: Option<String>,
-        last_watered_at: Option<String>,
-        location: Option<String>,
-        air_conditioned: Option<bool>,
-        light: Option<String>,
-        heated_in_winter: Option<bool>,
-    ) -> FfiResult<String> {
+    pub fn plant_add(&self, draft: NewPlant) -> FfiResult<String> {
+        let NewPlant {
+            name,
+            species,
+            room,
+            interval_days,
+            amount_ml,
+            fertilizer_interval_days,
+            photo_path,
+            care_notes,
+            last_watered_at,
+            location,
+            air_conditioned,
+            light,
+            heated_in_winter,
+        } = draft;
         let language = self.lang()?;
         // Validate the optional date up front: a malformed value must not
         // leave a half-created plant behind.
@@ -794,21 +834,20 @@ impl WaterMeApp {
     /// current value, an empty string clears a text field, `0` removes the
     /// fertilizing interval. `touch()` keeps Last-Write-Wins correct.
     #[allow(clippy::too_many_arguments)]
-    pub fn plant_update(
-        &self,
-        needle: String,
-        name: Option<String>,
-        room: Option<String>,
-        interval_days: Option<u32>,
-        amount_ml: Option<u32>,
-        fertilizer_interval_days: Option<u32>,
-        photo_path: Option<String>,
-        care_notes: Option<String>,
-        location: Option<String>,
-        air_conditioned: Option<bool>,
-        light: Option<String>,
-        heated_in_winter: Option<bool>,
-    ) -> FfiResult<String> {
+    pub fn plant_update(&self, needle: String, changes: PlantChanges) -> FfiResult<String> {
+        let PlantChanges {
+            name,
+            room,
+            interval_days,
+            amount_ml,
+            fertilizer_interval_days,
+            photo_path,
+            care_notes,
+            location,
+            air_conditioned,
+            light,
+            heated_in_winter,
+        } = changes;
         let store = self.lock()?;
         let mut plant = self.one_plant_for(&store, &needle)?;
         let mut profile_changed = false;
@@ -1233,25 +1272,63 @@ mod tests {
         WaterMeApp::new(path.to_string_lossy().into_owned()).unwrap()
     }
 
+    /// Guard against the AArch64 argument-register limit (JNA/libffi bug).
+    ///
+    /// Every `String`/`Option<...>` FFI argument is a 24-byte `RustBuffer`
+    /// passed by value. AArch64 has eight argument registers (x0–x7): one is
+    /// the handle, one the status pointer, so a shim with more than six
+    /// buffers spills them onto the stack. The libffi bundled with JNA
+    /// (< 3.7.1) under-budgets that argument slab and corrupts the spilled
+    /// buffers ("RustBuffer length exceeds capacity"). Wide inputs belong in a
+    /// `uniffi::Record` (like `NewPlant`). Checked on the generated Kotlin
+    /// bindings, so it also covers functions added later.
+    #[test]
+    fn ffi_shims_stay_within_eight_arguments() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../bindings/kotlin/uniffi/water_me_ffi/water_me_ffi.kt");
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "cannot read {}: {e} (run scripts/generate-bindings.ps1)",
+                path.display()
+            )
+        });
+        let marker = "external fun uniffi_water_me_ffi_fn_";
+        let mut checked = 0usize;
+        let mut rest = text.as_str();
+        while let Some(pos) = rest.find(marker) {
+            rest = &rest[pos + marker.len()..];
+            let name_end = rest.find('(').expect("malformed shim signature");
+            let name = &rest[..name_end];
+            let after = &rest[name_end + 1..];
+            let close = after.find(')').expect("unclosed shim signature");
+            let params = after[..close]
+                .split(',')
+                .map(str::trim)
+                .filter(|param| !param.is_empty())
+                .count();
+            assert!(
+                params <= 8,
+                "FFI shim {name} takes {params} arguments (limit 8 on AArch64); \
+                 pack the inputs into a uniffi::Record"
+            );
+            checked += 1;
+        }
+        assert!(
+            checked >= 30,
+            "did not find the generated shims (found {checked})"
+        );
+    }
+
     #[test]
     fn facade_round_trip() {
         let app = app();
         let created: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Monstera".into(),
-                Some("monstera".into()),
-                Some("Wohnzimmer".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: Some("monstera".into()),
+                room: Some("Wohnzimmer".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -1313,21 +1390,13 @@ mod tests {
         );
 
         let plant: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Bogenhanf".into(),
-                Some("sansevieria".into()),
-                Some("Wohnzimmer".into()),
-                None,
-                None,
-                None,
-                Some("/photos/1.jpg".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Bogenhanf".into(),
+                species: Some("sansevieria".into()),
+                room: Some("Wohnzimmer".into()),
+                photo_path: Some("/photos/1.jpg".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -1358,21 +1427,11 @@ mod tests {
     #[test]
     fn climate_change_recalculates_plants_over_ffi() {
         let app = WaterMeApp::in_memory().unwrap();
-        app.plant_add(
-            "Monstera".into(),
-            Some("monstera".into()),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-        )
+        app.plant_add(NewPlant {
+            name: "Monstera".into(),
+            species: Some("monstera".into()),
+            ..Default::default()
+        })
         .unwrap();
         let before: serde_json::Value =
             serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
@@ -1486,21 +1545,11 @@ mod tests {
             .any(|e| e["display_name"] == "Snake Plant"));
 
         let plant: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "My snake plant".into(),
-                Some("sansevieria".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "My snake plant".into(),
+                species: Some("sansevieria".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -1630,21 +1679,12 @@ mod tests {
         let recent = (today - chrono::Duration::days(2))
             .format("%Y-%m-%d")
             .to_string();
-        app.plant_add(
-            "Monstera".into(),
-            Some("monstera".into()),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            Some(recent),
-            None,
-            None,
-            None,
-            None,
-        )
+        app.plant_add(NewPlant {
+            name: "Monstera".into(),
+            species: Some("monstera".into()),
+            last_watered_at: Some(recent),
+            ..Default::default()
+        })
         .unwrap();
 
         // A recent initial watering means the plant is NOT immediately due.
@@ -1664,21 +1704,12 @@ mod tests {
         let old = (today - chrono::Duration::days(60))
             .format("%Y-%m-%d")
             .to_string();
-        app.plant_add(
-            "Ficus".into(),
-            Some("ficus".into()),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            Some(old),
-            None,
-            None,
-            None,
-            None,
-        )
+        app.plant_add(NewPlant {
+            name: "Ficus".into(),
+            species: Some("ficus".into()),
+            last_watered_at: Some(old),
+            ..Default::default()
+        })
         .unwrap();
         let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
         assert!(
@@ -1691,21 +1722,11 @@ mod tests {
 
         // Malformed dates fail cleanly and leave no half-created plant.
         let err = app
-            .plant_add(
-                "Bad".into(),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                Some("not-a-date".into()),
-                None,
-                None,
-                None,
-                None,
-            )
+            .plant_add(NewPlant {
+                name: "Bad".into(),
+                last_watered_at: Some("not-a-date".into()),
+                ..Default::default()
+            })
             .unwrap_err();
         assert!(err.to_string().contains("invalid last_watered_at"));
         let plants: serde_json::Value =
@@ -1723,37 +1744,19 @@ mod tests {
     #[test]
     fn editing_and_removing_a_plant_work_over_ffi() {
         let app = WaterMeApp::in_memory().unwrap();
-        app.plant_add(
-            "Monstera".into(),
-            Some("monstera".into()),
-            Some("Wohnzimmer".into()),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-        )
+        app.plant_add(NewPlant {
+            name: "Monstera".into(),
+            species: Some("monstera".into()),
+            room: Some("Wohnzimmer".into()),
+            ..Default::default()
+        })
         .unwrap();
 
         let updated: serde_json::Value = serde_json::from_str(
             &app.plant_update(
                 "Monstera".into(),
-                Some("Monstera groß".into()),
-                Some("Büro".into()),
-                Some(10),
-                Some(500),
-                Some(0), // 0 clears the fertilizing interval
-                None,
-                Some("Neue Notiz".into()),
-                None,
-                None,
-                None,
-                None,
+                PlantChanges { name: Some("Monstera groß".into()), room: Some("Büro".into()), interval_days: Some(10), amount_ml: Some(500), fertilizer_interval_days: Some(0), photo_path: // 0 clears the fertilizing interval
+                None, care_notes: Some("Neue Notiz".into()), ..Default::default() },
             )
             .unwrap(),
         )
@@ -1769,17 +1772,9 @@ mod tests {
         let kept: serde_json::Value = serde_json::from_str(
             &app.plant_update(
                 "Monstera groß".into(),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
+                PlantChanges {
+                    ..Default::default()
+                },
             )
             .unwrap(),
         )
@@ -1804,21 +1799,14 @@ mod tests {
         app.configure_climate("DE".into()).unwrap();
 
         let indoor: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Kueche".into(),
-                Some("monstera".into()),
-                Some("Kueche".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                Some("indoor".into()),
-                Some(true),
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Kueche".into(),
+                species: Some("monstera".into()),
+                room: Some("Kueche".into()),
+                location: Some("indoor".into()),
+                air_conditioned: Some(true),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -1826,21 +1814,14 @@ mod tests {
         assert_eq!(indoor["air_conditioned"], true);
 
         let balcony: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Balkon".into(),
-                Some("monstera".into()),
-                Some("Balkon".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                Some("outdoor_year_round".into()),
-                Some(true),
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Balkon".into(),
+                species: Some("monstera".into()),
+                room: Some("Balkon".into()),
+                location: Some("outdoor_year_round".into()),
+                air_conditioned: Some(true),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -1955,21 +1936,14 @@ mod tests {
 
         // Explicit light wins; heating is dropped for year-round outdoor plants.
         let balcony: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Balkon".into(),
-                Some("monstera".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                Some("outdoor_year_round".into()),
-                None,
-                Some("direct".into()),
-                Some(true),
-            )
+            &app.plant_add(NewPlant {
+                name: "Balkon".into(),
+                species: Some("monstera".into()),
+                location: Some("outdoor_year_round".into()),
+                light: Some("direct".into()),
+                heated_in_winter: Some(true),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -1990,21 +1964,14 @@ mod tests {
 
         // Without an explicit light the species proposal fills the field.
         let inside: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Zimmer".into(),
-                Some("sansevieria".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                Some("indoor".into()),
-                Some(false),
-                None,
-                Some(true),
-            )
+            &app.plant_add(NewPlant {
+                name: "Zimmer".into(),
+                species: Some("sansevieria".into()),
+                location: Some("indoor".into()),
+                air_conditioned: Some(false),
+                heated_in_winter: Some(true),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -2045,40 +2012,20 @@ mod tests {
             .to_string();
 
         let a: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Monstera".into(),
-                Some("monstera".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: Some("monstera".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
         let b: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Ficus".into(),
-                Some("ficus".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Ficus".into(),
+                species: Some("ficus".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -2106,37 +2053,17 @@ mod tests {
     #[test]
     fn plant_schedule_exposes_due_dates_for_all_plants() {
         let app = WaterMeApp::in_memory().unwrap();
-        app.plant_add(
-            "Monstera".into(),
-            Some("monstera".into()),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-        )
+        app.plant_add(NewPlant {
+            name: "Monstera".into(),
+            species: Some("monstera".into()),
+            ..Default::default()
+        })
         .unwrap();
-        app.plant_add(
-            "Bogenhanf".into(),
-            Some("sansevieria".into()),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-        )
+        app.plant_add(NewPlant {
+            name: "Bogenhanf".into(),
+            species: Some("sansevieria".into()),
+            ..Default::default()
+        })
         .unwrap();
         let list: serde_json::Value = serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
         let entries = list.as_array().unwrap();
@@ -2166,21 +2093,11 @@ mod tests {
 
         fn add(app: &WaterMeApp, name: &str, species: &str) -> String {
             let value: serde_json::Value = serde_json::from_str(
-                &app.plant_add(
-                    name.into(),
-                    Some(species.into()),
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                    None,
-                )
+                &app.plant_add(NewPlant {
+                    name: name.into(),
+                    species: Some(species.into()),
+                    ..Default::default()
+                })
                 .unwrap(),
             )
             .unwrap();
@@ -2214,21 +2131,11 @@ mod tests {
     fn snoozing_postpones_the_due_date_without_watering() {
         let app = WaterMeApp::in_memory().unwrap();
         let created: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Farn".into(),
-                Some("monstera".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Farn".into(),
+                species: Some("monstera".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -2273,21 +2180,12 @@ mod tests {
     fn interval_trend_offers_and_applies_an_adjustment() {
         let app = WaterMeApp::in_memory().unwrap();
         let created: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Trendy".into(),
-                Some("monstera".into()),
-                None,
-                Some(7),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Trendy".into(),
+                species: Some("monstera".into()),
+                interval_days: Some(7),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -2341,21 +2239,11 @@ mod tests {
 
         // A plant without a history has no proposal.
         let fresh: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Frisch".into(),
-                Some("monstera".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Frisch".into(),
+                species: Some("monstera".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();
@@ -2376,21 +2264,11 @@ mod tests {
             .format("%Y-%m-%d")
             .to_string();
         let created: serde_json::Value = serde_json::from_str(
-            &app.plant_add(
-                "Monstera".into(),
-                Some("monstera".into()),
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-                None,
-            )
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: Some("monstera".into()),
+                ..Default::default()
+            })
             .unwrap(),
         )
         .unwrap();

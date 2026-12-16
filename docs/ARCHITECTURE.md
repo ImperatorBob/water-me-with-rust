@@ -185,11 +185,22 @@ immer verschlüsselt. Der Schlüssel wird nie persistiert.
 ## Android-Bindung
 
 `water-me-ffi` ist eine **JSON-Fassade**: alle exportierten Methoden geben
-`String` (JSON) zurück und nehmen nur `String`, `bool`, `u32`, `Option<…>`.
+`String` (JSON) zurück und nehmen nur `String`, `bool`, `u32`, `Option<…>`
+sowie einfache `uniffi::Record`s aus diesen Typen (`NewPlant`, `PlantChanges`).
 Damit müssen `DateTime<Utc>`, `Uuid` und die Domänen-Enums nicht über die
 FFI-Grenze gemappt werden; Kotlin deserialisiert mit seinen eigenen
 JSON-Tools. `WaterMeApp` hält den `Store` in einem `Mutex` und ist damit
 thread-safe.
+
+**Argumentlimit:** Jedes `String`/`Option<…>`-Argument ist ein 24-Byte-
+`RustBuffer` by value und belegt auf AArch64 ein Argumentregister (x0 = Handle,
+x7 = Status), also höchstens **6 Buffer-Argumente** pro Methode. Das libffi
+in JNA (< 3.7.1) hat einen Slab-Bug bei vielen großen by-value-Structs
+(libffi 3.7.1: „aarch64: Fix argument slab under-budget for large by-value
+structs"); mehr Argumente führen zu korrupten Buffern (`RustBuffer length
+exceeds capacity`). Breite Eingaben gehören daher in ein Record (`NewPlant`,
+`PlantChanges`); der Test `ffi_shims_stay_within_eight_arguments` prüft die
+generierten Bindings auf das Limit.
 
 Die Bindings werden im **Library-Mode** aus der kompilierten `cdylib`
 erzeugt (`scripts/generate-bindings.*`), sind eingecheckt und werden von den

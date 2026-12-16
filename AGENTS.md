@@ -82,6 +82,16 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   damit ein append-only `WateringEvent` an — ohne Datum ist die Pflanze sofort
   fällig. Android- und JVM-Wrapper sowie Bindings bei Signaturänderungen
   mitziehen.
+- **FFI-Argumentlimit (AArch64/JNA):** jede `String`/`Option<…>`-Argument wird
+  als 24-Byte-`RustBuffer` by value übergeben; AArch64 hat 8 Argumentregister
+  (x0 Handle, x7 Status) → **höchstens 6 `RustBuffer`-Argumente pro exportierter
+  Methode**. Das von JNA (< 3.7.1) gebündelte libffi hat einen Slab-Bug
+  (libffi 3.7.1, Juli 2026: „aarch64: Fix argument slab under-budget for large
+  by-value structs“): mehr als 6 Buffer → Stack-Spill → `RustBuffer length
+  exceeds capacity`. Viele Felder deshalb in ein `#[derive(uniffi::Record)]`
+  mit `Default` packen (`NewPlant`, `PlantChanges`); Records enthalten nur
+  Primitive/Strings. Test `ffi_shims_stay_within_eight_arguments` prüft die
+  generierten Bindings.
 - Android: Foto beim Anlegen wahlweise Kamera (`TakePicture` + FileProvider,
   Datei VORHER anlegen, **absoluten Pfad** merken, nie `content://`-`uri.path`)
   oder Galerie (`GetContent`, in `filesDir` kopieren). Fotos laufen durch

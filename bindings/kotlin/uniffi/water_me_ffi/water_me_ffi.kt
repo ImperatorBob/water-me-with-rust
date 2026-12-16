@@ -886,7 +886,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_history(`ptr`: Long,`needle`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`name`: RustBuffer.ByValue,`species`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`lastWateredAt`: RustBuffer.ByValue,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,`light`: RustBuffer.ByValue,`heatedInWinter`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`draft`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_apply_trend(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -910,7 +910,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_trends(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_update(`ptr`: Long,`needle`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,`light`: RustBuffer.ByValue,`heatedInWinter`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_update(`ptr`: Long,`needle`: RustBuffer.ByValue,`changes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_warnings(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1117,7 +1117,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_history() and 0xFFFF) != 15105) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 3697) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 38628) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_apply_trend() and 0xFFFF) != 39712) {
@@ -1153,7 +1153,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_trends() and 0xFFFF) != 40278) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_update() and 0xFFFF) != 23827) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_update() and 0xFFFF) != 49463) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_warnings() and 0xFFFF) != 19222) {
@@ -1673,7 +1673,7 @@ public interface WaterMeAppInterface {
      * event so a newly added plant starts in the correct cycle instead of
      * being immediately due.
      */
-    fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?, `light`: kotlin.String?, `heatedInWinter`: kotlin.Boolean?): kotlin.String
+    fun `plantAdd`(`draft`: NewPlant): kotlin.String
     
     /**
      * Accept the proposal for one plant: the freshly recomputed suggestion
@@ -1751,7 +1751,7 @@ public interface WaterMeAppInterface {
      * current value, an empty string clears a text field, `0` removes the
      * fertilizing interval. `touch()` keeps Last-Write-Wins correct.
      */
-    fun `plantUpdate`(`needle`: kotlin.String, `name`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?, `light`: kotlin.String?, `heatedInWinter`: kotlin.Boolean?): kotlin.String
+    fun `plantUpdate`(`needle`: kotlin.String, `changes`: PlantChanges): kotlin.String
     
     /**
      * Frost warnings for every year-round outdoor plant: which species do
@@ -2243,26 +2243,14 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
      * event so a newly added plant starts in the correct cycle instead of
      * being immediately due.
      */
-    @Throws(WaterMeException::class)override fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?, `light`: kotlin.String?, `heatedInWinter`: kotlin.Boolean?): kotlin.String {
+    @Throws(WaterMeException::class)override fun `plantAdd`(`draft`: NewPlant): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
     UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_add(
         it,
         
-        FfiConverterString.lower(`name`),
-        FfiConverterOptionalString.lower(`species`),
-        FfiConverterOptionalString.lower(`room`),
-        FfiConverterOptionalUInt.lower(`intervalDays`),
-        FfiConverterOptionalUInt.lower(`amountMl`),
-        FfiConverterOptionalUInt.lower(`fertilizerIntervalDays`),
-        FfiConverterOptionalString.lower(`photoPath`),
-        FfiConverterOptionalString.lower(`careNotes`),
-        FfiConverterOptionalString.lower(`lastWateredAt`),
-        FfiConverterOptionalString.lower(`location`),
-        FfiConverterOptionalBoolean.lower(`airConditioned`),
-        FfiConverterOptionalString.lower(`light`),
-        FfiConverterOptionalBoolean.lower(`heatedInWinter`),_status)
+        FfiConverterTypeNewPlant.lower(`draft`),_status)
 }
     }
     )
@@ -2490,7 +2478,7 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
      * current value, an empty string clears a text field, `0` removes the
      * fertilizing interval. `touch()` keeps Last-Write-Wins correct.
      */
-    @Throws(WaterMeException::class)override fun `plantUpdate`(`needle`: kotlin.String, `name`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `location`: kotlin.String?, `airConditioned`: kotlin.Boolean?, `light`: kotlin.String?, `heatedInWinter`: kotlin.Boolean?): kotlin.String {
+    @Throws(WaterMeException::class)override fun `plantUpdate`(`needle`: kotlin.String, `changes`: PlantChanges): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
@@ -2498,17 +2486,7 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`needle`),
-        FfiConverterOptionalString.lower(`name`),
-        FfiConverterOptionalString.lower(`room`),
-        FfiConverterOptionalUInt.lower(`intervalDays`),
-        FfiConverterOptionalUInt.lower(`amountMl`),
-        FfiConverterOptionalUInt.lower(`fertilizerIntervalDays`),
-        FfiConverterOptionalString.lower(`photoPath`),
-        FfiConverterOptionalString.lower(`careNotes`),
-        FfiConverterOptionalString.lower(`location`),
-        FfiConverterOptionalBoolean.lower(`airConditioned`),
-        FfiConverterOptionalString.lower(`light`),
-        FfiConverterOptionalBoolean.lower(`heatedInWinter`),_status)
+        FfiConverterTypePlantChanges.lower(`changes`),_status)
 }
     }
     )
@@ -2750,12 +2728,199 @@ public object FfiConverterTypeWaterMeApp: FfiConverter<WaterMeApp, Long> {
 
 
 
-
-
 /**
  * Errors crossing the FFI boundary. All Rust errors are flattened into a
  * human-readable message so foreign code has one stable error type.
+ * Input for `plant_add`: everything the add dialog collected. A single
+ * UniFFI record instead of a dozen separate `Option<...>` parameters — each
+ * one of those crosses the FFI as a by-value `RustBuffer` (24 bytes), and
+ * more than six of them overflow the 8 AArch64 argument registers. The
+ * libffi bundled with JNA (< 3.7.1) then corrupts the spilled arguments
+ * (`RustBuffer length exceeds capacity`). A record is serialized into one
+ * buffer, so the shim always stays in registers.
  */
+data class NewPlant (
+    var `name`: kotlin.String
+    , 
+    var `species`: kotlin.String?
+    , 
+    var `room`: kotlin.String?
+    , 
+    var `intervalDays`: kotlin.UInt?
+    , 
+    var `amountMl`: kotlin.UInt?
+    , 
+    var `fertilizerIntervalDays`: kotlin.UInt?
+    , 
+    var `photoPath`: kotlin.String?
+    , 
+    var `careNotes`: kotlin.String?
+    , 
+    var `lastWateredAt`: kotlin.String?
+    , 
+    var `location`: kotlin.String?
+    , 
+    var `airConditioned`: kotlin.Boolean?
+    , 
+    var `light`: kotlin.String?
+    , 
+    var `heatedInWinter`: kotlin.Boolean?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
+    override fun read(buf: ByteBuffer): NewPlant {
+        return NewPlant(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NewPlant) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`species`) +
+            FfiConverterOptionalString.allocationSize(value.`room`) +
+            FfiConverterOptionalUInt.allocationSize(value.`intervalDays`) +
+            FfiConverterOptionalUInt.allocationSize(value.`amountMl`) +
+            FfiConverterOptionalUInt.allocationSize(value.`fertilizerIntervalDays`) +
+            FfiConverterOptionalString.allocationSize(value.`photoPath`) +
+            FfiConverterOptionalString.allocationSize(value.`careNotes`) +
+            FfiConverterOptionalString.allocationSize(value.`lastWateredAt`) +
+            FfiConverterOptionalString.allocationSize(value.`location`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`airConditioned`) +
+            FfiConverterOptionalString.allocationSize(value.`light`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`)
+    )
+
+    override fun write(value: NewPlant, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`species`, buf)
+            FfiConverterOptionalString.write(value.`room`, buf)
+            FfiConverterOptionalUInt.write(value.`intervalDays`, buf)
+            FfiConverterOptionalUInt.write(value.`amountMl`, buf)
+            FfiConverterOptionalUInt.write(value.`fertilizerIntervalDays`, buf)
+            FfiConverterOptionalString.write(value.`photoPath`, buf)
+            FfiConverterOptionalString.write(value.`careNotes`, buf)
+            FfiConverterOptionalString.write(value.`lastWateredAt`, buf)
+            FfiConverterOptionalString.write(value.`location`, buf)
+            FfiConverterOptionalBoolean.write(value.`airConditioned`, buf)
+            FfiConverterOptionalString.write(value.`light`, buf)
+            FfiConverterOptionalBoolean.write(value.`heatedInWinter`, buf)
+    }
+}
+
+
+
+/**
+ * Changed fields for `plant_update`; `None` means "keep the current value".
+ * Same FFI reason as [`NewPlant`]: one record keeps the argument list short.
+ */
+data class PlantChanges (
+    var `name`: kotlin.String?
+    , 
+    var `room`: kotlin.String?
+    , 
+    var `intervalDays`: kotlin.UInt?
+    , 
+    var `amountMl`: kotlin.UInt?
+    , 
+    var `fertilizerIntervalDays`: kotlin.UInt?
+    , 
+    var `photoPath`: kotlin.String?
+    , 
+    var `careNotes`: kotlin.String?
+    , 
+    var `location`: kotlin.String?
+    , 
+    var `airConditioned`: kotlin.Boolean?
+    , 
+    var `light`: kotlin.String?
+    , 
+    var `heatedInWinter`: kotlin.Boolean?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges> {
+    override fun read(buf: ByteBuffer): PlantChanges {
+        return PlantChanges(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PlantChanges) = (
+            FfiConverterOptionalString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`room`) +
+            FfiConverterOptionalUInt.allocationSize(value.`intervalDays`) +
+            FfiConverterOptionalUInt.allocationSize(value.`amountMl`) +
+            FfiConverterOptionalUInt.allocationSize(value.`fertilizerIntervalDays`) +
+            FfiConverterOptionalString.allocationSize(value.`photoPath`) +
+            FfiConverterOptionalString.allocationSize(value.`careNotes`) +
+            FfiConverterOptionalString.allocationSize(value.`location`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`airConditioned`) +
+            FfiConverterOptionalString.allocationSize(value.`light`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`)
+    )
+
+    override fun write(value: PlantChanges, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`room`, buf)
+            FfiConverterOptionalUInt.write(value.`intervalDays`, buf)
+            FfiConverterOptionalUInt.write(value.`amountMl`, buf)
+            FfiConverterOptionalUInt.write(value.`fertilizerIntervalDays`, buf)
+            FfiConverterOptionalString.write(value.`photoPath`, buf)
+            FfiConverterOptionalString.write(value.`careNotes`, buf)
+            FfiConverterOptionalString.write(value.`location`, buf)
+            FfiConverterOptionalBoolean.write(value.`airConditioned`, buf)
+            FfiConverterOptionalString.write(value.`light`, buf)
+            FfiConverterOptionalBoolean.write(value.`heatedInWinter`, buf)
+    }
+}
+
+
+
+
+
 sealed class WaterMeException: kotlin.Exception() {
     
     class Generic(

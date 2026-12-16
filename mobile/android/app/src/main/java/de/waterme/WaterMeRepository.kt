@@ -4,6 +4,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import uniffi.water_me_ffi.NewPlant
+import uniffi.water_me_ffi.PlantChanges
 import uniffi.water_me_ffi.WaterMeApp
 
 /**
@@ -30,8 +32,21 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
-                name, species, room, intervalDays, amountMl,
-                null, null, null, null, null, null, null, null,
+                NewPlant(
+                    name = name,
+                    species = species,
+                    room = room,
+                    intervalDays = intervalDays,
+                    amountMl = amountMl,
+                    fertilizerIntervalDays = null,
+                    photoPath = null,
+                    careNotes = null,
+                    lastWateredAt = null,
+                    location = null,
+                    airConditioned = null,
+                    light = null,
+                    heatedInWinter = null,
+                )
             )
         )
     }
@@ -102,9 +117,21 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
-                name, speciesKey, room, intervalDays, amountMl,
-                fertilizerDays, photoPath, careNotes, lastWateredAt,
-                location, airConditioned, light, heatedInWinter,
+                NewPlant(
+                    name = name,
+                    species = speciesKey,
+                    room = room,
+                    intervalDays = intervalDays,
+                    amountMl = amountMl,
+                    fertilizerIntervalDays = fertilizerDays,
+                    photoPath = photoPath,
+                    careNotes = careNotes,
+                    lastWateredAt = lastWateredAt,
+                    location = location,
+                    airConditioned = airConditioned,
+                    light = light,
+                    heatedInWinter = heatedInWinter,
+                )
             )
         )
     }
@@ -125,9 +152,20 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantUpdate(
-                needle, name, room, intervalDays, amountMl,
-                fertilizerDays, photoPath, careNotes, location, airConditioned,
-                light, heatedInWinter,
+                needle,
+                PlantChanges(
+                    name = name,
+                    room = room,
+                    intervalDays = intervalDays,
+                    amountMl = amountMl,
+                    fertilizerIntervalDays = fertilizerDays,
+                    photoPath = photoPath,
+                    careNotes = careNotes,
+                    location = location,
+                    airConditioned = airConditioned,
+                    light = light,
+                    heatedInWinter = heatedInWinter,
+                )
             )
         )
     }

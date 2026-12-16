@@ -99,6 +99,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     // UniFFI generated bindings use JNA to load libwater_me_ffi.so.
+    // JNA 5.17 bundles a libffi with an AArch64 argument-slab bug (fixed
+    // upstream in libffi 3.7.1, not yet in JNA 5.19.1): every FFI method must
+    // stay within six RustBuffer arguments — wide inputs go into a record
+    // (NewPlant / PlantChanges), guarded by ffi_shims_stay_within_eight_arguments.
     implementation("net.java.dev.jna:jna:5.17.0@aar")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
