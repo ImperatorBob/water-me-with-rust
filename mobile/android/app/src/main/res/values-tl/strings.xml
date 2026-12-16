@@ -112,4 +112,11 @@
     <string name="snooze_title">Ipagpaliban ang pagdidilig</string>
     <string name="snooze_hint">Basang-basa pa ba ang lupa ng %1$s? Ilang araw ipagpaliban ang takdang araw?</string>
     <string name="snooze_done">Naipagpaliban ang takdang araw.</string>
+    <string name="trend_title">Ayusin ang agwat ng pagdidilig?</string>
+    <string name="trend_message">Naidilig ang %1$s nang %2$d beses na %3$s kaysa plano.</string>
+    <string name="trend_later">mas huli</string>
+    <string name="trend_earlier">mas maaga</string>
+    <string name="trend_offer">Sa totoo lang bawat %1$d araw kaysa %2$d. Bagong agwat: %3$d araw?</string>
+    <string name="trend_done">Naayos ang agwat.</string>
+    <string name="action_keep">Panatilihin</string>
 </resources>

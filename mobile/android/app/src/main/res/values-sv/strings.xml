@@ -111,4 +111,11 @@
     <string name="snooze_title">Skjut upp vattningen</string>
     <string name="snooze_hint">Är jorden hos %1$s fortfarande blötare än väntat? Hur många dagar ska datumet skjutas fram?</string>
     <string name="snooze_done">Datumet framflyttat.</string>
+    <string name="trend_title">Justera vattningsintervallet?</string>
+    <string name="trend_message">%1$s vattnades %2$d gånger %3$s än planerat.</string>
+    <string name="trend_later">senare</string>
+    <string name="trend_earlier">tidigare</string>
+    <string name="trend_offer">Faktiskt var %1$d:e dag i stället för %2$d. Nytt intervall: %3$d dagar?</string>
+    <string name="trend_done">Intervallet justerat.</string>
+    <string name="action_keep">Behåll</string>
 </resources>

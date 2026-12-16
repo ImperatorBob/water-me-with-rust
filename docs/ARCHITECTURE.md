@@ -36,6 +36,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
 | `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings | rusqlite (bundled) |
+| `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
 | `cloud` | `CloudProvider`/`HttpTransport`-Traits, Registry, `LocalFolderProvider`, `CloudCredentials` | std::fs |
 | `remote` | 6 REST-Provider: Drive, Dropbox, OneDrive, WebDAV, S3 (SigV4) | `HttpTransport` (injiziert) |
@@ -271,6 +272,11 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       (1–10 Tage, `Store::snooze`), `due_at = max(Gießintervall, snooze)`,
       echtes Gießen löscht den Snooze (`Store::clear_snooze`), Button ⏰ nur
       bei Fälligkeit, Dialog mit Tages-Chips
+- [x] Adaptives Intervall: `trend.rs` vergleicht die letzten drei echten
+      Gießabstände mit dem Plan, `plant_trends` bietet die Anpassung per
+      Pop-up an (kaufmännisch gerundet, proportional zur Basis), Ablehnen
+      merkt den Wert (`trend_dismissed_days`), Übernehmen setzt
+      `trend_baseline_at` gegen Ping-Pong und rechnet `interval_days` nach
 - [x] Bestätigung beim Zurück/Abbrechen im Anlegen-Dialog, wenn bereits
       Eingaben vorhanden sind („Verwerfen" löscht auch das Foto)
 - [x] Pflanzenfotos als Kartenhintergrund in der Liste (dunkler Scrim,

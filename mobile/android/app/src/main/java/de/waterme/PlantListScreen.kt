@@ -83,6 +83,10 @@ fun PlantListScreen(
     var roomFilter by remember { mutableStateOf<String?>(null) }
     var dueOnly by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    // One round of nudges per app session: the pop-up walks through the
+    // proposals once, then waits for the next start, so it never nags.
+    var trendQueue by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var trendsFetched by remember { mutableStateOf(false) }
     // Minimal toolbar: search field, filter list and sort list stay collapsed
     // until the user taps the magnifier, the current filter or the arrow.
     var searchOpen by remember { mutableStateOf(false) }
@@ -145,6 +149,12 @@ fun PlantListScreen(
             // Header count matches the buttons that are actually visible.
             fertilizerDue = map.values.count {
                 it.optBoolean("fertilizer_due_soon", false)
+            }
+            // Ask once per session whether the cycle should follow reality.
+            if (!trendsFetched) {
+                val proposals = repo.trends()
+                trendQueue = (0 until proposals.length()).map { proposals.getJSONObject(it) }
+                trendsFetched = true
             }
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
@@ -587,5 +597,45 @@ fun PlantListScreen(
                 }
             },
         )
+    }
+
+    // Only ask while no other dialog is open.
+    if (!showAdd && selectedPlant == null && snoozeTarget == null) {
+        trendQueue.firstOrNull()?.let { proposal ->
+            val plantId = proposal.optString("id")
+            TrendDialog(
+                plantName = proposal.optString("name"),
+                direction = proposal.optString("direction", "later"),
+                consecutive = proposal.optInt("consecutive", 0),
+                averageGapDays = proposal.optInt("average_gap_days", 0),
+                currentEffectiveDays = proposal.optInt("current_effective_days", 0),
+                newEffectiveDays = proposal.optInt("new_effective_days", 0),
+                onApply = {
+                    // Drop the head first so the next proposal can show up.
+                    trendQueue = trendQueue.drop(1)
+                    scope.launch {
+                        try {
+                            repo.applyTrend(plantId)
+                            message = context.getString(R.string.trend_done)
+                            reload()
+                        } catch (e: Exception) {
+                            message = context.getString(R.string.error_generic, e.message ?: "")
+                        }
+                    }
+                },
+                onKeep = {
+                    trendQueue = trendQueue.drop(1)
+                    scope.launch {
+                        try {
+                            repo.dismissTrend(plantId)
+                        } catch (e: Exception) {
+                            message = context.getString(R.string.error_generic, e.message ?: "")
+                        }
+                        reload()
+                    }
+                },
+                onDismiss = { trendQueue = emptyList() },
+            )
+        }
     }
 }

@@ -146,6 +146,7 @@ kopierten (überschreibbaren) Pflegetexte.
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute + Guard-Test | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung in einer ausklappbaren Minimal-Kopfzeile | ✅ |
 | Snooze (⏰) bei fälligen Pflanzen: 1–10 Tage nach hinten, ohne Gieß-Event | ✅ |
+| Adaptives Intervall: drei Gießungen in dieselbe Richtung → Pop-up mit kaufmännisch gerundeter Anpassung | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten beim Bearbeiten, `Gießen: N / Düngen: N`, farbige Buttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |

@@ -112,4 +112,11 @@
     <string name="snooze_title">Water geven uitstellen</string>
     <string name="snooze_hint">Is de grond van %1$s nog natter dan gedacht? Hoeveel dagen mag de datum opschuiven?</string>
     <string name="snooze_done">Datum uitgesteld.</string>
+    <string name="trend_title">Waterinterval aanpassen?</string>
+    <string name="trend_message">%1$s is %2$d keer %3$s water gegeven dan gepland.</string>
+    <string name="trend_later">later</string>
+    <string name="trend_earlier">eerder</string>
+    <string name="trend_offer">Feitelijk elke %1$d dagen in plaats van %2$d. Nieuw interval: %3$d dagen?</string>
+    <string name="trend_done">Interval aangepast.</string>
+    <string name="action_keep">Behouden</string>
 </resources>

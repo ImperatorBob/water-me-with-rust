@@ -112,4 +112,11 @@
     <string name="snooze_title">Rinvia l’annaffiatura</string>
     <string name="snooze_hint">Il terriccio di %1$s è ancora più umido del previsto? Di quanti giorni rinviare la scadenza?</string>
     <string name="snooze_done">Scadenza rinviata.</string>
+    <string name="trend_title">Adattare l’intervallo di annaffiatura?</string>
+    <string name="trend_message">%1$s è stato annaffiato %2$d volte più %3$s del previsto.</string>
+    <string name="trend_later">tardi</string>
+    <string name="trend_earlier">presto</string>
+    <string name="trend_offer">In realtà ogni %1$d giorni invece di %2$d. Nuovo intervallo: %3$d giorni?</string>
+    <string name="trend_done">Intervallo adattato.</string>
+    <string name="action_keep">Mantieni</string>
 </resources>

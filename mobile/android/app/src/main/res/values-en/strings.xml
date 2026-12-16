@@ -114,4 +114,11 @@
     <string name="snooze_title">Postpone watering</string>
     <string name="snooze_hint">Is %1$s still wetter than expected? By how many days should the due date move?</string>
     <string name="snooze_done">Due date postponed.</string>
+    <string name="trend_title">Adjust the watering interval?</string>
+    <string name="trend_message">%1$s was watered %2$d times %3$s than planned.</string>
+    <string name="trend_later">later</string>
+    <string name="trend_earlier">earlier</string>
+    <string name="trend_offer">Actually every %1$d days instead of %2$d. New interval: %3$d days?</string>
+    <string name="trend_done">Interval adjusted.</string>
+    <string name="action_keep">Keep</string>
 </resources>

@@ -112,4 +112,11 @@
     <string name="snooze_title">Aplazar el riego</string>
     <string name="snooze_hint">¿La tierra de %1$s sigue más húmeda de lo esperado? ¿Cuántos días quieres aplazar el vencimiento?</string>
     <string name="snooze_done">Vencimiento aplazado.</string>
+    <string name="trend_title">¿Ajustar el intervalo de riego?</string>
+    <string name="trend_message">%1$s se regó %2$d veces más %3$s de lo previsto.</string>
+    <string name="trend_later">tarde</string>
+    <string name="trend_earlier">temprano</string>
+    <string name="trend_offer">En realidad cada %1$d días en lugar de %2$d. ¿Nuevo intervalo: %3$d días?</string>
+    <string name="trend_done">Intervalo ajustado.</string>
+    <string name="action_keep">Mantener</string>
 </resources>

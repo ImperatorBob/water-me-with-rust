@@ -126,6 +126,21 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun plantSchedule(): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.plantSchedule()) }
 
+    /**
+     * Proposals to adjust a plant's cycle because the last three waterings
+     * drifted in the same direction. Declined values are already filtered out.
+     */
+    suspend fun trends(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.plantTrends()) }
+
+    /** Accept a proposal; the Rust side recomputes and applies the interval. */
+    suspend fun applyTrend(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantApplyTrend(needle)) }
+
+    /** Decline a proposal for this exact value so it does not pop up again. */
+    suspend fun dismissTrend(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantDismissTrend(needle)) }
+
     suspend fun fertilize(name: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.fertilize(name, null)) }
 

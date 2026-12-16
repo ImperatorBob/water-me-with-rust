@@ -454,6 +454,43 @@ impl Store {
         Ok(Some(plant))
     }
 
+    // --- Adaptive interval ------------------------------------------------
+
+    /// Days between consecutive real waterings (oldest first). Multiple
+    /// events on the same day collapse into one, so an accidental double
+    /// watering does not look like a pattern; fertilizing is ignored and
+    /// waterings before `trend_baseline_at` are already baked into the
+    /// interval, so they are skipped.
+    pub fn watering_gaps(&self, plant_id: PlantId) -> Result<Vec<i64>> {
+        let baseline = self
+            .plant(plant_id)?
+            .and_then(|plant| plant.trend_baseline_at);
+        let events = self.events(Some(plant_id), 200)?;
+        let mut days: Vec<i64> = events
+            .iter()
+            .filter(|event| !event.fertilized)
+            .filter(|event| baseline.map_or(true, |since| event.occurred_at > since))
+            .map(|event| event.occurred_at.timestamp().div_euclid(86_400))
+            .collect();
+        days.sort_unstable();
+        days.dedup();
+        Ok(crate::trend::gaps_from_days(&days))
+    }
+
+    /// Compare the actual watering rhythm with the planned cycle. Returns a
+    /// proposal once the last three waterings drifted in the same direction
+    /// (see [`crate::trend`]); `None` means "as planned" or "not conclusive".
+    pub fn interval_trend(&self, plant_id: PlantId) -> Result<Option<crate::trend::IntervalTrend>> {
+        let plant = match self.plant(plant_id)? {
+            Some(plant) => plant,
+            None => return Ok(None),
+        };
+        let gaps = self.watering_gaps(plant_id)?;
+        let planned = plant.schedule.interval_days;
+        let base = plant.schedule.base_interval_days.unwrap_or(planned);
+        Ok(crate::trend::analyse(&gaps, planned, base))
+    }
+
     // --- Species catalogue -----------------------------------------------
 
     pub fn upsert_species(&self, species: &SpeciesProfile) -> Result<()> {
@@ -659,6 +696,43 @@ mod tests {
             at_least_one.snoozed_until,
             Some(now.date_naive() + Duration::days(1))
         );
+    }
+
+    #[test]
+    fn detected_trend_suggests_adjusting_the_interval() {
+        use chrono::TimeZone;
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Monstera", 7);
+        p.schedule.base_interval_days = Some(7);
+        store.upsert_plant(&p).unwrap();
+
+        let start = Utc.with_ymd_and_hms(2026, 1, 1, 12, 0, 0).unwrap();
+        // Four waterings, 9 days apart -> three late gaps of +2.
+        for i in 0..4 {
+            let mut event = WateringEvent::new(p.id, 300);
+            event.occurred_at = start + Duration::days(i * 9);
+            store.add_event(&event).unwrap();
+        }
+        // A fertilizing event is no watering and must not create a gap.
+        let mut fed = WateringEvent::new(p.id, 0);
+        fed.fertilized = true;
+        fed.occurred_at = start + Duration::days(5);
+        store.add_event(&fed).unwrap();
+
+        let trend = store.interval_trend(p.id).unwrap().expect("trend");
+        assert_eq!(trend.direction, crate::trend::TrendDirection::Later);
+        assert_eq!(trend.consecutive, 3);
+        assert_eq!(trend.rounded_deviation, 2);
+        assert_eq!(trend.current_base_days, 7);
+        assert_eq!(trend.suggested_base_days, 9);
+
+        // With only two waterings there is nothing to conclude yet.
+        let young = plant("Farn", 7);
+        store.upsert_plant(&young).unwrap();
+        let mut first = WateringEvent::new(young.id, 200);
+        first.occurred_at = start;
+        store.add_event(&first).unwrap();
+        assert!(store.interval_trend(young.id).unwrap().is_none());
     }
 
     #[test]

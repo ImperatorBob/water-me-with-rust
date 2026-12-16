@@ -42,6 +42,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
 | Minimalistische Kopfzeile: Lupe klappt die Suche (Name/Zimmer/Art) aus, Filter-Chip zeigt nur den aktiven Zimmer-/Fällig-Filter, Sortier-Pfeil mit aufklappbaren Optionen (2. Tipp kehrt die Reihenfolge um) | ✅ |
 | Snooze-Button (⏰) nur bei fälligen Pflanzen: Fälligkeit um 1–10 Tage verschieben, ohne zu gießen | ✅ |
+| Adaptives Intervall: nach drei Gießungen in dieselbe Richtung fragt die App, ob der Zyklus angepasst werden soll (kaufmännisch gerundet) | ✅ |
 | letzte Gieß-/Düngedaten auch beim Bearbeiten korrigierbar, Kopfzeile `Gießen: N / Düngen: N`, blaue/braune Aktionsbuttons | ✅ |
 | Düngen-Button erst 3 Tage vor Fälligkeit (Kopfzeilen-Zähler passend), frühes Düngen über Bearbeiten | ✅ |
 | „Fehlende Pflanzen oder Bugs melden" öffnet die GitHub Issues | ✅ |
@@ -75,6 +76,10 @@ water-me plant show "Monstera"
 water-me water "Monstera" --amount-ml 400 --method bottom --fertilized
 water-me history "Monstera" --limit 10
 water-me due --json
+
+# Abweichung vom Plan prüfen / übernehmen (adaptives Intervall)
+water-me trend
+water-me trend "Monstera" --apply
 
 # Arten-Katalog erweitern
 water-me species list

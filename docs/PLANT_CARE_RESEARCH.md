@@ -238,6 +238,32 @@ damit Anzeige und Aktion zusammenpassen. Wird **früher** gedüngt, trägt man
 das Datum im Bearbeiten-Dialog nach (append-only Event), wodurch sich der
 Zyklus und damit auch das Fenster neu berechnen.
 
+### Adaptives Intervall
+
+Die Intervalle aus dem Katalog sind **Vorschläge**, kein Gesetz: Manche Pflanze
+steht am Südfenster, manche im zugigen Flur. Deshalb vergleicht die App den
+**tatsächlichen** Rhythmus mit dem Plan (`trend.rs`):
+
+- Grundlage sind die Abstände zwischen echten Gieß-Ereignissen
+  (`Store::watering_gaps`). Düngen zählt nicht als Gießen, und mehrere
+  Gießungen am selben Tag zählen als eine.
+- Erst wenn die **letzten drei** Abstände **alle** in dieselbe Richtung
+  abweichen (mindestens ein Tag früher bzw. später), gibt es einen Vorschlag.
+  Zwei Ausreißer oder ein gemischter Rhythmus lösen nichts aus.
+- Der Vorschlag nennt den beobachteten Rhythmus („tatsächlich alle 10 statt 15
+  Tage") und das Intervall, das danach in der Liste steht. Gerundet wird
+  **kaufmännisch** (halbe Tage aufwärts), nie abgeschnitten.
+- Angepasst wird das **Basisintervall proportional**
+  (`base * Ø-Abstand / interval_days`), damit die saisonale Spreizung erhalten
+  bleibt: im Dezember ist das effektive Intervall oft doppelt so lang wie die
+  Basis, „5 Tage früher" heißt dann nur 2 Tage Basisänderung.
+- Ablehnen merkt sich den konkreten Wert (`trend_dismissed_days`): derselbe
+  Vorschlag kommt nicht wieder, ein anderer schon. Übernehmen setzt
+  `trend_baseline_at`, damit die bereits eingerechnete Historie nicht sofort
+  den Gegenvorschlag erzeugt.
+- Gefragt wird **einmal pro App-Start** und der Reihe nach (mehrere Pflanzen
+  hintereinander), nie während ein anderer Dialog offen ist.
+
 Die beiden Anfangsdaten lassen sich auch **beim Bearbeiten** korrigieren:
 `plant_record_watering_at` bzw. `plant_seed_fertilization` legen dazu je ein
 append-only Event am gewählten Datum an; `refresh_schedules` aktualisiert das

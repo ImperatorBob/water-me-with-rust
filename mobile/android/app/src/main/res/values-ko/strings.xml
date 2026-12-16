@@ -102,4 +102,11 @@
     <string name="snooze_title">물 주기 미루기</string>
     <string name="snooze_hint">%1$s의 흙이 예상보다 아직 촉촉한가요? 며칠 뒤로 미룰까요?</string>
     <string name="snooze_done">예정일을 미뤘습니다.</string>
+    <string name="trend_title">물 주기 간격을 조정할까요?</string>
+    <string name="trend_message">%1$s은(는) 예정보다 %2$d번 %3$s 물을 줬습니다.</string>
+    <string name="trend_later">늦게</string>
+    <string name="trend_earlier">일찍</string>
+    <string name="trend_offer">실제로는 %2$d일이 아니라 %1$d일마다입니다. 새 간격: %3$d일?</string>
+    <string name="trend_done">간격을 조정했습니다.</string>
+    <string name="action_keep">유지</string>
 </resources>

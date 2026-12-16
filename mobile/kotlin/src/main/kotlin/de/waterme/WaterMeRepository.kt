@@ -49,6 +49,16 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun stats(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.stats()) }
 
+    /** Interval-adjustment proposals (last three waterings drifted). */
+    suspend fun trends(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.plantTrends()) }
+
+    suspend fun applyTrend(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantApplyTrend(needle)) }
+
+    suspend fun dismissTrend(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantDismissTrend(needle)) }
+
     /** Postpone the next watering by 1-10 days without recording one. */
     suspend fun snooze(needle: String, days: Int): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantSnooze(needle, days.toUInt())) }

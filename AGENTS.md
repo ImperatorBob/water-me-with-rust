@@ -90,7 +90,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**103 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**110 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
@@ -144,6 +144,26 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   ruft `Store::clear_snooze` auf und startet den Zyklus neu. `refresh_schedules`
   lässt `snoozed_until` unangetastet. In der Liste erscheint der Button nur bei
   Fälligkeit (ID in `dueIds`), `plant_schedule` liefert `snoozed_until` mit.
+- Adaptives Intervall (`crates/water-me-core/src/trend.rs`): Der Kern vergleicht
+  die **letzten drei** echten Gießabstände (`Store::watering_gaps`, ohne
+  Düngen, ohne Doppel-Gießungen am selben Tag) mit `interval_days`. Weichen
+  alle drei in dieselbe Richtung ab (≥ 1 Tag), liefert `Store::interval_trend`
+  einen Vorschlag; `plant_trends` gibt die Pop-up-Daten (`average_gap_days`,
+  `current_effective_days`, `new_effective_days`, `rounded_deviation` …)
+  gefiltert um abgelehnte Werte zurück. **Kaufmännisch gerundet** wird immer
+  (`f64::round`), nie abgeschnitten.
+  Das Basisintervall wird **proportional** angepasst
+  (`base * Ø-Abstand / interval_days`), nicht roh um die Tagesdifferenz: im
+  Winter ist `interval_days` z. B. 15 bei Basis 7, und „5 Tage früher" darf
+  daraus nicht Basis 2 machen. `plant_apply_trend` setzt `base_interval_days`
+  neu, rechnet `interval_days` mit dem aktuellen Klima nach, **löscht**
+  `trend_dismissed_days` und setzt `trend_baseline_at = jetzt`; ältere
+  Gieß-Events zählen dann nicht mehr für den nächsten Vorschlag (sonst würde
+  die alte Historie sofort den Gegenvorschlag liefern). `plant_dismiss_trend`
+  merkt den abgelehnten Wert in `trend_dismissed_days` — derselbe Vorschlag
+  kommt nicht wieder, ein anderer schon. Die App fragt **einmal pro Sitzung**
+  (`trendQueue`), bietet die Vorschläge nacheinander an und zeigt im Dialog nur
+  die Rust-Zahlen (keine Klimaformel in Kotlin).
 - Kopfzeile `title_due` ist immer `"<action_water>: %1$d\n<action_fertilize>: %2$d"`
   (zwei Zeilen, Label zuerst, kein „Water Me"). Bei neuen Sprachen aus den
   vorhandenen `action_water`/`action_fertilize`-Werten bilden. Gieß-Button

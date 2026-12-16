@@ -493,6 +493,93 @@ impl WaterMeApp {
         to_json(&list)
     }
 
+    // --- Adaptive interval suggestions ------------------------------------
+
+    /// Plants whose last three waterings drifted in the same direction, as
+    /// ready-to-show pop-up proposals. The numbers the dialog shows are
+    /// `average_gap_days` (the rhythm actually kept), `current_effective_days`
+    /// and `new_effective_days` (what the list shows today / afterwards);
+    /// `direction`, `consecutive`, `average_deviation`, `rounded_deviation`
+    /// and the base intervals are included for context and testing.
+    /// Proposals the user already declined for that exact value are omitted,
+    /// so the app does not nag.
+    pub fn plant_trends(&self) -> FfiResult<String> {
+        let store = self.lock()?;
+        let now = chrono::Utc::now();
+        let climate = store.climate_at(now).map_err(err)?;
+        let mut list = Vec::new();
+        for plant in store.plants(false).map_err(err)? {
+            let Some(trend) = store.interval_trend(plant.id).map_err(err)? else {
+                continue;
+            };
+            if plant.trend_dismissed_days == Some(trend.suggested_base_days) {
+                continue;
+            }
+            // What the plant list will show once the suggestion is accepted.
+            let mut proposed = plant.schedule.clone();
+            proposed.base_interval_days = Some(trend.suggested_base_days);
+            let new_effective = climate.effective_days(&proposed, now.month());
+            list.push(serde_json::json!({
+                "id": plant.id.to_string(),
+                "name": plant.name,
+                "direction": trend.direction.as_str(),
+                "consecutive": trend.consecutive,
+                "average_deviation": trend.average_deviation,
+                "rounded_deviation": trend.rounded_deviation,
+                "average_gap_days": trend.average_gap_days,
+                "current_effective_days": plant.schedule.interval_days,
+                "new_effective_days": new_effective,
+                "current_base_days": trend.current_base_days,
+                "suggested_base_days": trend.suggested_base_days,
+            }));
+        }
+        to_json(&list)
+    }
+
+    /// Accept the proposal for one plant: the freshly recomputed suggestion
+    /// becomes the new base interval and the derived `interval_days` follows
+    /// the current climate. Recomputed in Rust so the client cannot send an
+    /// arbitrary interval.
+    pub fn plant_apply_trend(&self, needle: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let mut plant = self.one_plant_for(&store, &needle)?;
+        let trend = store
+            .interval_trend(plant.id)
+            .map_err(err)?
+            .ok_or_else(|| WaterMeError::Generic {
+                detail: format!("kein Intervall-Vorschlag für '{}'", plant.name),
+            })?;
+        plant.schedule.base_interval_days = Some(trend.suggested_base_days);
+        let now = chrono::Utc::now();
+        let climate = store.climate_at(now).map_err(err)?;
+        plant.schedule.interval_days = climate.effective_days(&plant.schedule, now.month());
+        plant.trend_dismissed_days = None;
+        // The waterings that led to this suggestion are now reflected in the
+        // new interval; excluding them keeps the app from immediately asking
+        // for the opposite adjustment.
+        plant.trend_baseline_at = Some(now);
+        plant.touch();
+        store.upsert_plant(&plant).map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Decline the proposal for this exact value (a different suggestion
+    /// still asks later).
+    pub fn plant_dismiss_trend(&self, needle: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let mut plant = self.one_plant_for(&store, &needle)?;
+        let trend = store
+            .interval_trend(plant.id)
+            .map_err(err)?
+            .ok_or_else(|| WaterMeError::Generic {
+                detail: format!("kein Intervall-Vorschlag für '{}'", plant.name),
+            })?;
+        plant.trend_dismissed_days = Some(trend.suggested_base_days);
+        plant.touch();
+        store.upsert_plant(&plant).map_err(err)?;
+        to_json(&plant)
+    }
+
     /// Edit an existing plant. Only supplied fields change: `None` keeps the
     /// current value, an empty string clears a text field, `0` removes the
     /// fertilizing interval. `touch()` keeps Last-Write-Wins correct.
@@ -1597,6 +1684,97 @@ mod tests {
         let list: serde_json::Value = serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
         assert_eq!(find(&list, &id)["snoozed_until"], serde_json::Value::Null);
         assert!(find(&list, &id)["last_watered_at"].is_string());
+    }
+
+    #[test]
+    fn interval_trend_offers_and_applies_an_adjustment() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Trendy".into(),
+                Some("monstera".into()),
+                None,
+                Some(7),
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+        let planned = created["schedule"]["interval_days"].as_u64().unwrap() as i64;
+        // Three gaps, each three days later than the planned cycle.
+        let today = chrono::Utc::now().date_naive();
+        for step in (0..4).rev() {
+            let date = (today - chrono::Duration::days(1 + step * (planned + 3)))
+                .format("%Y-%m-%d")
+                .to_string();
+            app.plant_record_watering_at(id.clone(), date).unwrap();
+        }
+
+        let trends: serde_json::Value = serde_json::from_str(&app.plant_trends().unwrap()).unwrap();
+        let trends = trends.as_array().unwrap();
+        assert_eq!(trends.len(), 1, "one proposal for the drifting plant");
+        let proposal = &trends[0];
+        assert_eq!(proposal["name"], "Trendy");
+        assert_eq!(proposal["direction"], "later");
+        assert_eq!(proposal["consecutive"], 3);
+        assert_eq!(proposal["rounded_deviation"], 3);
+        // The dialog shows the rhythm actually kept vs. the effective cycle...
+        assert_eq!(proposal["average_gap_days"], planned + 3);
+        assert_eq!(proposal["current_effective_days"], planned);
+        assert!(proposal["new_effective_days"].as_u64().unwrap() > planned as u64);
+        // ...while the stored base interval moves proportionally (the season
+        // scales it, so 3 days on a 15-day December cycle is not 3 days base).
+        let expected_base = (7.0 * (planned + 3) as f64 / planned as f64).round() as u64;
+        assert_eq!(proposal["current_base_days"], 7);
+        assert_eq!(proposal["suggested_base_days"], expected_base);
+
+        // Declining suppresses exactly this value.
+        app.plant_dismiss_trend(id.clone()).unwrap();
+        let trends: serde_json::Value = serde_json::from_str(&app.plant_trends().unwrap()).unwrap();
+        assert!(trends.as_array().unwrap().is_empty());
+
+        // Accepting applies the recomputed suggestion to the base interval.
+        let applied: serde_json::Value =
+            serde_json::from_str(&app.plant_apply_trend(id.clone()).unwrap()).unwrap();
+        assert_eq!(applied["schedule"]["base_interval_days"], expected_base);
+        assert_eq!(applied["trend_dismissed_days"], serde_json::Value::Null);
+        // The old waterings are now baked into the interval: no immediate
+        // counter-suggestion from the same history.
+        assert!(applied["trend_baseline_at"].is_string());
+        let trends: serde_json::Value = serde_json::from_str(&app.plant_trends().unwrap()).unwrap();
+        assert!(
+            trends.as_array().unwrap().is_empty(),
+            "the adjusted history must not ask again: {trends}"
+        );
+
+        // A plant without a history has no proposal.
+        let fresh: serde_json::Value = serde_json::from_str(
+            &app.plant_add(
+                "Frisch".into(),
+                Some("monstera".into()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let fresh_id = fresh["id"].as_str().unwrap().to_string();
+        let trends: serde_json::Value = serde_json::from_str(&app.plant_trends().unwrap()).unwrap();
+        assert!(trends
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|entry| entry["id"] != fresh_id.as_str()));
     }
 
     #[test]

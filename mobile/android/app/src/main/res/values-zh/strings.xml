@@ -112,4 +112,11 @@
     <string name="snooze_title">推迟浇水</string>
     <string name="snooze_hint">%1$s 的土壤还比预期湿润？想把到期日往后推几天？</string>
     <string name="snooze_done">到期日已推迟。</string>
+    <string name="trend_title">调整浇水间隔？</string>
+    <string name="trend_message">%1$s 有 %2$d 次比计划%3$s浇水。</string>
+    <string name="trend_later">更晚</string>
+    <string name="trend_earlier">更早</string>
+    <string name="trend_offer">实际每 %1$d 天一次，而不是 %2$d 天。新的间隔：%3$d 天？</string>
+    <string name="trend_done">间隔已调整。</string>
+    <string name="action_keep">保持不变</string>
 </resources>

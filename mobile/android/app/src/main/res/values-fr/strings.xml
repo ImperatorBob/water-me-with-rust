@@ -112,4 +112,11 @@
     <string name="snooze_title">Reporter l’arrosage</string>
     <string name="snooze_hint">La terre de %1$s est encore plus humide que prévu ? De combien de jours faut-il reporter l’échéance ?</string>
     <string name="snooze_done">Échéance reportée.</string>
+    <string name="trend_title">Ajuster l’intervalle d’arrosage ?</string>
+    <string name="trend_message">%1$s a été arrosé %2$d fois plus %3$s que prévu.</string>
+    <string name="trend_later">tard</string>
+    <string name="trend_earlier">tôt</string>
+    <string name="trend_offer">En réalité tous les %1$d jours au lieu de %2$d. Nouvel intervalle : %3$d jours ?</string>
+    <string name="trend_done">Intervalle ajusté.</string>
+    <string name="action_keep">Conserver</string>
 </resources>

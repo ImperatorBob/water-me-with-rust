@@ -102,4 +102,11 @@
     <string name="snooze_title">Odložit zalévání</string>
     <string name="snooze_hint">Je zemina u %1$s ještě vlhčí, než jste čekali? O kolik dní posunout termín?</string>
     <string name="snooze_done">Termín odložen.</string>
+    <string name="trend_title">Upravit interval zalévání?</string>
+    <string name="trend_message">%1$s: %2$d× mimo plán (%3$s).</string>
+    <string name="trend_later">později</string>
+    <string name="trend_earlier">dříve</string>
+    <string name="trend_offer">Ve skutečnosti každých %1$d dní místo %2$d. Nový interval: %3$d dní?</string>
+    <string name="trend_done">Interval upraven.</string>
+    <string name="action_keep">Ponechat</string>
 </resources>

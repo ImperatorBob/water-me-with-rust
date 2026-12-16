@@ -1,5 +1,5 @@
 use anyhow::{bail, Context, Result};
-use chrono::{Duration, Utc};
+use chrono::{Datelike, Duration, Utc};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::Path;
 use water_me_core::backup::{self, BackupBundle};
@@ -7,6 +7,7 @@ use water_me_core::cloud::{self, CloudProvider, ProviderKind};
 use water_me_core::model::*;
 use water_me_core::store::Store;
 use water_me_core::sync::SyncEngine;
+use water_me_core::trend;
 
 #[derive(Parser)]
 #[command(
@@ -40,6 +41,14 @@ enum Command {
     Due {
         #[arg(long)]
         json: bool,
+    },
+    /// Intervall-Vorschläge aus dem tatsächlichen Gießrhythmus anzeigen
+    Trend {
+        /// Nur diese Pflanze prüfen
+        plant: Option<String>,
+        /// Vorschlag direkt übernehmen (braucht eine Pflanze)
+        #[arg(long)]
+        apply: bool,
     },
     /// Gieß-Historie anzeigen
     History(HistoryArgs),
@@ -126,6 +135,9 @@ struct WaterArgs {
     fertilized: bool,
     #[arg(long, default_value = "")]
     notes: String,
+    /// Gießdatum nachtragen (JJJJ-MM-TT), Standard ist jetzt
+    #[arg(long)]
+    at: Option<String>,
 }
 
 #[derive(Args)]
@@ -336,6 +348,16 @@ fn main() -> Result<()> {
             event.method = a.method.into_core();
             event.fertilized = a.fertilized;
             event.notes = a.notes.clone();
+            if let Some(at) = &a.at {
+                // Backdated waterings must not look like they happened today:
+                // the gap analysis reads `occurred_at`.
+                let date = chrono::NaiveDate::parse_from_str(at, "%Y-%m-%d")
+                    .with_context(|| format!("ungültiges Datum '{at}' (JJJJ-MM-TT)"))?;
+                event.occurred_at = date
+                    .and_hms_opt(12, 0, 0)
+                    .context("ungültige Uhrzeit")?
+                    .and_utc();
+            }
             store.add_event(&event)?;
             store.clear_snooze(plant.id)?;
             println!("✓ {} gegossen: {} ml", plant.name, event.amount_ml);
@@ -359,6 +381,53 @@ fn main() -> Result<()> {
                 "{}: Fälligkeit um {days} Tag(e) verschoben, nächste Kontrolle {until}",
                 snoozed.name
             );
+        }
+
+        Command::Trend { plant, apply } => {
+            let plants = match plant {
+                Some(needle) => vec![one_plant(&store, &needle)?],
+                None => store.plants(false)?,
+            };
+            let mut found = 0;
+            for p in plants {
+                let Some(trend) = store.interval_trend(p.id)? else {
+                    continue;
+                };
+                found += 1;
+                let when = match trend.direction {
+                    trend::TrendDirection::Later => "später",
+                    trend::TrendDirection::Earlier => "früher",
+                };
+                let now = Utc::now();
+                let climate = store.climate_at(now)?;
+                let mut proposed = p.schedule.clone();
+                proposed.base_interval_days = Some(trend.suggested_base_days);
+                let new_effective = climate.effective_days(&proposed, now.month());
+                println!(
+                    "{:<20} {}x {} als geplant (Ø {} statt {} Tage) -> {} Tage",
+                    p.name,
+                    trend.consecutive,
+                    when,
+                    trend.average_gap_days,
+                    p.schedule.interval_days,
+                    new_effective
+                );
+                if apply {
+                    let mut updated = p.clone();
+                    updated.schedule.base_interval_days = Some(trend.suggested_base_days);
+                    updated.schedule.interval_days = new_effective;
+                    updated.trend_baseline_at = Some(now);
+                    updated.touch();
+                    store.upsert_plant(&updated)?;
+                    println!(
+                        "  übernommen: Basis {} Tage, aktuell {} Tage",
+                        trend.suggested_base_days, new_effective
+                    );
+                }
+            }
+            if found == 0 {
+                println!("Keine Abweichung erkannt – alles im geplanten Rhythmus.");
+            }
         }
 
         Command::Due { json } => {

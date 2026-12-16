@@ -24,6 +24,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, Klimatisierung, Benachrichtigungszeit, Benachrichtigungen, Export/Import, OAuth-Status, Version |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto-Vorschau |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
+| `TrendDialog.kt` | „Gießintervall anpassen?": zeigt beobachteten Rhythmus und neues Intervall (Zahlen kommen aus Rust) |
 | `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen, Minimal-Kopfzeile (Lupe/Filter-Chip/Sortier-Pfeil), FAB, Antippen → Bearbeiten, „Gießen"/⏰/„Düngen", Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Foto-Wahl (Kamera/Galerie) + Vorschau, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
@@ -125,6 +126,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Bearbeiten/Entfernen, Land-Auswahl, Klimatisierung, Umlaute, OAuth-Guard | ✅ |
 | „Zuletzt gedüngt", Überfällig rot, Suche über Lupe, Filter-Chip mit aktuellem Zimmer-/Fällig-Filter, Sortier-Pfeil mit aufklappbaren Optionen | ✅ |
 | Snooze-Button ⏰ bei Fälligkeit: Fälligkeit 1–10 Tage nach hinten, ohne zu gießen (`Plant.snoozed_until`) | ✅ |
+| Adaptiv: nach 3 Gießungen in dieselbe Richtung Pop-up „Intervall von 15 auf 11 Tage?", einmal pro Start | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
 | Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
 | Düngen-Button nur 3 Tage vor Fälligkeit (`fertilizer_due_soon`) | ✅ |

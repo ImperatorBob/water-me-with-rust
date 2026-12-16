@@ -102,4 +102,11 @@
     <string name="snooze_title">Отложить полив</string>
     <string name="snooze_hint">Земля у %1$s всё ещё влажнее, чем вы думали? На сколько дней сдвинуть срок?</string>
     <string name="snooze_done">Срок отложен.</string>
+    <string name="trend_title">Изменить интервал полива?</string>
+    <string name="trend_message">«%1$s»: %2$d раза подряд не по плану (%3$s).</string>
+    <string name="trend_later">позже</string>
+    <string name="trend_earlier">раньше</string>
+    <string name="trend_offer">На самом деле раз в %1$d дней вместо %2$d. Новый интервал: %3$d дней?</string>
+    <string name="trend_done">Интервал обновлён.</string>
+    <string name="action_keep">Оставить</string>
 </resources>

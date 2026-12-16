@@ -102,4 +102,11 @@
     <string name="snooze_title">水やりを延期</string>
     <string name="snooze_hint">%1$s の土はまだ思ったより湿っていますか？期日を何日先に延ばしますか？</string>
     <string name="snooze_done">期日を延期しました。</string>
+    <string name="trend_title">水やりの間隔を調整しますか？</string>
+    <string name="trend_message">%1$s は予定より %2$d 回%3$s水やりされました。</string>
+    <string name="trend_later">遅く</string>
+    <string name="trend_earlier">早く</string>
+    <string name="trend_offer">実際は %2$d 日ごとではなく %1$d 日ごとです。新しい間隔は %3$d 日？</string>
+    <string name="trend_done">間隔を調整しました。</string>
+    <string name="action_keep">そのまま</string>
 </resources>

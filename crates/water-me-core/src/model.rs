@@ -182,6 +182,16 @@ pub struct Plant {
     /// vor diesem Datum, ohne als Gießen zu zählen. Wird beim Gießen gelöscht.
     #[serde(default)]
     pub snoozed_until: Option<NaiveDate>,
+    /// Basisintervall, das der Nutzer als Trend-Vorschlag ("du gießt
+    /// konstant später") abgelehnt hat. Verhindert, dass dasselbe Pop-up
+    /// wiederholt erscheint; ein anderer Vorschlag fragt trotzdem.
+    #[serde(default)]
+    pub trend_dismissed_days: Option<u32>,
+    /// Waterings before this instant are already reflected in the current
+    /// interval (set when a trend suggestion was accepted), so they must not
+    /// trigger the opposite suggestion right away.
+    #[serde(default)]
+    pub trend_baseline_at: Option<DateTime<Utc>>,
     pub archived: bool,
     pub created_at: DateTime<Utc>,
     /// Last logical modification; used for last-write-wins conflict resolution.
@@ -209,6 +219,8 @@ impl Plant {
             care_notes: String::new(),
             water_quality: crate::catalog::WaterQuality::default(),
             snoozed_until: None,
+            trend_dismissed_days: None,
+            trend_baseline_at: None,
             archived: false,
             created_at: now,
             updated_at: now,

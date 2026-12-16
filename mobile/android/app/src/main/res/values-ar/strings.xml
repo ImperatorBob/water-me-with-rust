@@ -102,4 +102,11 @@
     <string name="snooze_title">تأجيل السقي</string>
     <string name="snooze_hint">هل تراب %1$s ما زال أكثر رطوبة مما توقعت؟ كم يومًا تريد تأجيل الموعد؟</string>
     <string name="snooze_done">تم تأجيل الموعد.</string>
+    <string name="trend_title">تعديل فترة السقي؟</string>
+    <string name="trend_message">%1$s: %2$d مرات %3$s من المخطط.</string>
+    <string name="trend_later">متأخرة</string>
+    <string name="trend_earlier">مبكرة</string>
+    <string name="trend_offer">في الواقع كل %1$d أيام بدل %2$d. الفترة الجديدة: %3$d أيام؟</string>
+    <string name="trend_done">تم تعديل الفترة.</string>
+    <string name="action_keep">إبقاء</string>
 </resources>

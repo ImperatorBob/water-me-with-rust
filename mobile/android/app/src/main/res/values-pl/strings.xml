@@ -102,4 +102,11 @@
     <string name="snooze_title">Przełóż podlewanie</string>
     <string name="snooze_hint">Ziemia w %1$s jest jeszcze wilgotniejsza niż myślałeś? O ile dni przesunąć termin?</string>
     <string name="snooze_done">Termin przesunięty.</string>
+    <string name="trend_title">Dostosować interwał podlewania?</string>
+    <string name="trend_message">%1$s: %2$d razy z rzędu nie w planie (%3$s).</string>
+    <string name="trend_later">później</string>
+    <string name="trend_earlier">wcześniej</string>
+    <string name="trend_offer">W rzeczywistości co %1$d dni zamiast %2$d. Nowy interwał: %3$d dni?</string>
+    <string name="trend_done">Interwał zmieniony.</string>
+    <string name="action_keep">Zostaw</string>
 </resources>

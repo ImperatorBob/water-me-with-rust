@@ -102,4 +102,11 @@
     <string name="snooze_title">पानी देना टालें</string>
     <string name="snooze_hint">क्या %1$s की मिट्टी अभी भी अपेक्षा से गीली है? कितने दिन देरी करें?</string>
     <string name="snooze_done">तारीख टाल दी गई।</string>
+    <string name="trend_title">पानी देने का अंतराल बदलें?</string>
+    <string name="trend_message">%1$s को नियोजित से %2$d बार %3$s पानी दिया गया।</string>
+    <string name="trend_later">देर से</string>
+    <string name="trend_earlier">जल्दी</string>
+    <string name="trend_offer">वास्तव में %2$d की बजाय हर %1$d दिन। नया अंतराल: %3$d दिन?</string>
+    <string name="trend_done">अंतराल बदल दिया गया।</string>
+    <string name="action_keep">रखें</string>
 </resources>

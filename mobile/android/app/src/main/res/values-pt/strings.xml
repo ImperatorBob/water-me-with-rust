@@ -111,4 +111,11 @@
     <string name="snooze_title">Adiar a rega</string>
     <string name="snooze_hint">A terra de %1$s ainda está mais húmida do que esperava? Quantos dias deve adiar o prazo?</string>
     <string name="snooze_done">Prazo adiado.</string>
+    <string name="trend_title">Ajustar o intervalo de rega?</string>
+    <string name="trend_message">%1$s teve %2$d regas mais %3$s do que o previsto.</string>
+    <string name="trend_later">tarde</string>
+    <string name="trend_earlier">cedo</string>
+    <string name="trend_offer">Na prática, a cada %1$d dias em vez de %2$d. Novo intervalo: %3$d dias?</string>
+    <string name="trend_done">Intervalo ajustado.</string>
+    <string name="action_keep">Manter</string>
 </resources>

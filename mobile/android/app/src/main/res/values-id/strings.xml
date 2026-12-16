@@ -102,4 +102,11 @@
     <string name="snooze_title">Tunda penyiraman</string>
     <string name="snooze_hint">Apakah tanah %1$s masih lebih basah dari perkiraan? Berapa hari ingin ditunda?</string>
     <string name="snooze_done">Tanggal ditunda.</string>
+    <string name="trend_title">Sesuaikan interval penyiraman?</string>
+    <string name="trend_message">%1$s disiram %2$d kali %3$s dari rencana.</string>
+    <string name="trend_later">lebih lambat</string>
+    <string name="trend_earlier">lebih awal</string>
+    <string name="trend_offer">Kenyataannya setiap %1$d hari, bukan %2$d. Interval baru: %3$d hari?</string>
+    <string name="trend_done">Interval disesuaikan.</string>
+    <string name="action_keep">Pertahankan</string>
 </resources>

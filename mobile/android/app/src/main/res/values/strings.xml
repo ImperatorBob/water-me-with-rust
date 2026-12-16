@@ -115,4 +115,11 @@
     <string name="snooze_title">Gießen verschieben</string>
     <string name="snooze_hint">Die Erde von %1$s ist noch feuchter als gedacht? Um wie viele Tage soll die Fälligkeit nach hinten rücken?</string>
     <string name="snooze_done">Fälligkeit verschoben.</string>
+    <string name="trend_title">Gießintervall anpassen?</string>
+    <string name="trend_message">%1$s wurde %2$d-mal %3$s gegossen als geplant.</string>
+    <string name="trend_later">später</string>
+    <string name="trend_earlier">früher</string>
+    <string name="trend_offer">Tatsächlich alle %1$d Tage statt %2$d. Neues Intervall: %3$d Tage?</string>
+    <string name="trend_done">Intervall angepasst.</string>
+    <string name="action_keep">Beibehalten</string>
 </resources>

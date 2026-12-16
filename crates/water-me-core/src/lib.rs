@@ -13,6 +13,7 @@ pub mod model;
 pub mod remote;
 pub mod store;
 pub mod sync;
+pub mod trend;
 
 pub use error::{Error, Result};
 pub use model::{

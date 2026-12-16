@@ -767,7 +767,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_add(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_apply_trend(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_archive(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_dismiss_trend(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_list(
     ): Int
@@ -782,6 +786,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_show(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_snooze(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_trends(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_update(
     ): Int
@@ -864,7 +870,11 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_add(`ptr`: Long,`name`: RustBuffer.ByValue,`species`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,`lastWateredAt`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_apply_trend(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_archive(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_dismiss_trend(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_list(`ptr`: Long,`includeArchived`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -879,6 +889,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_show(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_snooze(`ptr`: Long,`needle`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_trends(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_update(`ptr`: Long,`needle`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`room`: RustBuffer.ByValue,`intervalDays`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`fertilizerIntervalDays`: RustBuffer.ByValue,`photoPath`: RustBuffer.ByValue,`careNotes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1076,7 +1088,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 620) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_apply_trend() and 0xFFFF) != 39712) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_archive() and 0xFFFF) != 64585) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_dismiss_trend() and 0xFFFF) != 27451) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_list() and 0xFFFF) != 51164) {
@@ -1098,6 +1116,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_snooze() and 0xFFFF) != 40461) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_trends() and 0xFFFF) != 40278) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_update() and 0xFFFF) != 29554) {
@@ -1563,7 +1584,21 @@ public interface WaterMeAppInterface {
      */
     fun `plantAdd`(`name`: kotlin.String, `species`: kotlin.String?, `room`: kotlin.String?, `intervalDays`: kotlin.UInt?, `amountMl`: kotlin.UInt?, `fertilizerIntervalDays`: kotlin.UInt?, `photoPath`: kotlin.String?, `careNotes`: kotlin.String?, `lastWateredAt`: kotlin.String?): kotlin.String
     
+    /**
+     * Accept the proposal for one plant: the freshly recomputed suggestion
+     * becomes the new base interval and the derived `interval_days` follows
+     * the current climate. Recomputed in Rust so the client cannot send an
+     * arbitrary interval.
+     */
+    fun `plantApplyTrend`(`needle`: kotlin.String): kotlin.String
+    
     fun `plantArchive`(`needle`: kotlin.String): kotlin.String
+    
+    /**
+     * Decline the proposal for this exact value (a different suggestion
+     * still asks later).
+     */
+    fun `plantDismissTrend`(`needle`: kotlin.String): kotlin.String
     
     fun `plantList`(`includeArchived`: kotlin.Boolean): kotlin.String
     
@@ -1607,6 +1642,18 @@ public interface WaterMeAppInterface {
      * date moves. `plant_schedule` reports the new dates immediately.
      */
     fun `plantSnooze`(`needle`: kotlin.String, `days`: kotlin.UInt): kotlin.String
+    
+    /**
+     * Plants whose last three waterings drifted in the same direction, as
+     * ready-to-show pop-up proposals. The numbers the dialog shows are
+     * `average_gap_days` (the rhythm actually kept), `current_effective_days`
+     * and `new_effective_days` (what the list shows today / afterwards);
+     * `direction`, `consecutive`, `average_deviation`, `rounded_deviation`
+     * and the base intervals are included for context and testing.
+     * Proposals the user already declined for that exact value are omitted,
+     * so the app does not nag.
+     */
+    fun `plantTrends`(): kotlin.String
     
     /**
      * Edit an existing plant. Only supplied fields change: `None` keeps the
@@ -2031,11 +2078,51 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     
 
     
+    /**
+     * Accept the proposal for one plant: the freshly recomputed suggestion
+     * becomes the new base interval and the derived `interval_days` follows
+     * the current climate. Recomputed in Rust so the client cannot send an
+     * arbitrary interval.
+     */
+    @Throws(WaterMeException::class)override fun `plantApplyTrend`(`needle`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_apply_trend(
+        it,
+        
+        FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(WaterMeException::class)override fun `plantArchive`(`needle`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
     UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_archive(
+        it,
+        
+        FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Decline the proposal for this exact value (a different suggestion
+     * still asks later).
+     */
+    @Throws(WaterMeException::class)override fun `plantDismissTrend`(`needle`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_dismiss_trend(
         it,
         
         FfiConverterString.lower(`needle`),_status)
@@ -2175,6 +2262,30 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         
         FfiConverterString.lower(`needle`),
         FfiConverterUInt.lower(`days`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Plants whose last three waterings drifted in the same direction, as
+     * ready-to-show pop-up proposals. The numbers the dialog shows are
+     * `average_gap_days` (the rhythm actually kept), `current_effective_days`
+     * and `new_effective_days` (what the list shows today / afterwards);
+     * `direction`, `consecutive`, `average_deviation`, `rounded_deviation`
+     * and the base intervals are included for context and testing.
+     * Proposals the user already declined for that exact value are omitted,
+     * so the app does not nag.
+     */
+    @Throws(WaterMeException::class)override fun `plantTrends`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_trends(
+        it,
+        _status)
 }
     }
     )

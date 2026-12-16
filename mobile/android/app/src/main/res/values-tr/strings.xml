@@ -102,4 +102,11 @@
     <string name="snooze_title">Sulamayı ertele</string>
     <string name="snooze_hint">%1$s toprağı beklediğinizden hâlâ nemli mi? Tarihi kaç gün ertelemek istersiniz?</string>
     <string name="snooze_done">Tarih ertelendi.</string>
+    <string name="trend_title">Sulama aralığı güncellensin mi?</string>
+    <string name="trend_message">%1$s: %2$d kez üst üste planın dışında (%3$s).</string>
+    <string name="trend_later">geç</string>
+    <string name="trend_earlier">erken</string>
+    <string name="trend_offer">Gerçekte her %2$d gün yerine %1$d günde bir. Yeni aralık: %3$d gün?</string>
+    <string name="trend_done">Aralık güncellendi.</string>
+    <string name="action_keep">Koru</string>
 </resources>

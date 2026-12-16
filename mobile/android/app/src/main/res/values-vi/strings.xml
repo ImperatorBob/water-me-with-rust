@@ -102,4 +102,11 @@
     <string name="snooze_title">Hoãn tưới</string>
     <string name="snooze_hint">Đất của %1$s vẫn còn ẩm hơn bạn nghĩ? Hoãn bao nhiêu ngày?</string>
     <string name="snooze_done">Đã hoãn ngày tưới.</string>
+    <string name="trend_title">Điều chỉnh khoảng cách tưới?</string>
+    <string name="trend_message">%1$s được tưới %2$d lần %3$s so với kế hoạch.</string>
+    <string name="trend_later">muộn hơn</string>
+    <string name="trend_earlier">sớm hơn</string>
+    <string name="trend_offer">Thực tế là mỗi %1$d ngày thay vì %2$d. Khoảng cách mới: %3$d ngày?</string>
+    <string name="trend_done">Đã điều chỉnh khoảng cách.</string>
+    <string name="action_keep">Giữ nguyên</string>
 </resources>
