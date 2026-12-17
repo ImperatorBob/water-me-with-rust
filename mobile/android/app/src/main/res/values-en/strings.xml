@@ -211,4 +211,18 @@
     <string name="sitter_due">Next due date: %1$s</string>
     <string name="sitter_fertilize">Fertilizing: every %1$d days</string>
     <string name="sitter_no_plants">No active plants.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Week</string>
+    <string name="calendar_month">Month</string>
+    <string name="calendar_overdue">Overdue</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_empty">No care due in the coming days.</string>
+    <string name="selection_count">%1$d selected</string>
+    <string name="action_select_all">Select all</string>
+    <string name="batch_water_done">%1$d plants watered.</string>
+    <string name="batch_fertilize_done">%1$d plants fertilized.</string>
+    <string name="view_calendar">Calendar view</string>
+    <string name="view_list">List view</string>
+    <string name="selection_mode">Multi-select</string>
 </resources>

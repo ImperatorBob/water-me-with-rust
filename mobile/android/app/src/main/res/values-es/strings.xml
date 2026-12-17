@@ -209,4 +209,18 @@
     <string name="sitter_due">Próxima fecha de riego: %1$s</string>
     <string name="sitter_fertilize">Abono: cada %1$d días</string>
     <string name="sitter_no_plants">No hay plantas activas.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Semana</string>
+    <string name="calendar_month">Mes</string>
+    <string name="calendar_overdue">Atrasado</string>
+    <string name="calendar_today">Hoy</string>
+    <string name="calendar_empty">No hay cuidados pendientes en los próximos días.</string>
+    <string name="selection_count">%1$d seleccionadas</string>
+    <string name="action_select_all">Seleccionar todo</string>
+    <string name="batch_water_done">%1$d plantas regadas.</string>
+    <string name="batch_fertilize_done">%1$d plantas fertilizadas.</string>
+    <string name="view_calendar">Vista de calendario</string>
+    <string name="view_list">Vista de lista</string>
+    <string name="selection_mode">Selección múltiple</string>
 </resources>

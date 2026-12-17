@@ -209,4 +209,18 @@
     <string name="sitter_due">下次到期：%1$s</string>
     <string name="sitter_fertilize">施肥：每 %1$d 天</string>
     <string name="sitter_no_plants">没有活跃的植物。</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">周</string>
+    <string name="calendar_month">月</string>
+    <string name="calendar_overdue">已逾期</string>
+    <string name="calendar_today">今天</string>
+    <string name="calendar_empty">未来几天没有待办的护理。</string>
+    <string name="selection_count">已选择 %1$d 项</string>
+    <string name="action_select_all">全选</string>
+    <string name="batch_water_done">已浇水 %1$d 株植物。</string>
+    <string name="batch_fertilize_done">已施肥 %1$d 株植物。</string>
+    <string name="view_calendar">日历视图</string>
+    <string name="view_list">列表视图</string>
+    <string name="selection_mode">多选</string>
 </resources>

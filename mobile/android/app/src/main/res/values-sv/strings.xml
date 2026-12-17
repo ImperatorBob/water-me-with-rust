@@ -208,4 +208,18 @@
     <string name="sitter_due">Nästa förfallodatum: %1$s</string>
     <string name="sitter_fertilize">Gödsling: var %1$d dag</string>
     <string name="sitter_no_plants">Inga aktiva växter.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Vecka</string>
+    <string name="calendar_month">Månad</string>
+    <string name="calendar_overdue">Försenad</string>
+    <string name="calendar_today">I dag</string>
+    <string name="calendar_empty">Ingen skötsel planerad de närmaste dagarna.</string>
+    <string name="selection_count">%1$d valda</string>
+    <string name="action_select_all">Välj alla</string>
+    <string name="batch_water_done">%1$d växter vattnade.</string>
+    <string name="batch_fertilize_done">%1$d växter gödslade.</string>
+    <string name="view_calendar">Kalendervy</string>
+    <string name="view_list">Listvy</string>
+    <string name="selection_mode">Flerval</string>
 </resources>

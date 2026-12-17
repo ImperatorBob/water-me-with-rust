@@ -199,4 +199,18 @@
     <string name="sitter_due">Další termín: %1$s</string>
     <string name="sitter_fertilize">Hnojení: každých %1$d dní</string>
     <string name="sitter_no_plants">Žádné aktivní rostliny.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Týden</string>
+    <string name="calendar_month">Měsíc</string>
+    <string name="calendar_overdue">Po termínu</string>
+    <string name="calendar_today">Dnes</string>
+    <string name="calendar_empty">V příštích dnech není naplánovaná žádná péče.</string>
+    <string name="selection_count">Vybráno: %1$d</string>
+    <string name="action_select_all">Vybrat vše</string>
+    <string name="batch_water_done">Zalito rostlin: %1$d.</string>
+    <string name="batch_fertilize_done">Pohnojeno rostlin: %1$d.</string>
+    <string name="view_calendar">Zobrazení kalendáře</string>
+    <string name="view_list">Zobrazení seznamu</string>
+    <string name="selection_mode">Vícenásobný výběr</string>
 </resources>

@@ -199,4 +199,18 @@
     <string name="sitter_due">Следующая дата: %1$s</string>
     <string name="sitter_fertilize">Удобрение: каждые %1$d дн.</string>
     <string name="sitter_no_plants">Нет активных растений.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Неделя</string>
+    <string name="calendar_month">Месяц</string>
+    <string name="calendar_overdue">Просрочено</string>
+    <string name="calendar_today">Сегодня</string>
+    <string name="calendar_empty">В ближайшие дни уход не требуется.</string>
+    <string name="selection_count">Выбрано: %1$d</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="batch_water_done">Полито растений: %1$d.</string>
+    <string name="batch_fertilize_done">Удобрено растений: %1$d.</string>
+    <string name="view_calendar">Вид календаря</string>
+    <string name="view_list">Вид списка</string>
+    <string name="selection_mode">Множественный выбор</string>
 </resources>

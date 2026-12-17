@@ -209,4 +209,18 @@
     <string name="sitter_due">Prossima scadenza: %1$s</string>
     <string name="sitter_fertilize">Concimazione: ogni %1$d giorni</string>
     <string name="sitter_no_plants">Nessuna pianta attiva.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Settimana</string>
+    <string name="calendar_month">Mese</string>
+    <string name="calendar_overdue">In ritardo</string>
+    <string name="calendar_today">Oggi</string>
+    <string name="calendar_empty">Nessuna cura in scadenza nei prossimi giorni.</string>
+    <string name="selection_count">%1$d selezionate</string>
+    <string name="action_select_all">Seleziona tutto</string>
+    <string name="batch_water_done">%1$d piante annaffiate.</string>
+    <string name="batch_fertilize_done">%1$d piante concimate.</string>
+    <string name="view_calendar">Vista calendario</string>
+    <string name="view_list">Vista elenco</string>
+    <string name="selection_mode">Selezione multipla</string>
 </resources>

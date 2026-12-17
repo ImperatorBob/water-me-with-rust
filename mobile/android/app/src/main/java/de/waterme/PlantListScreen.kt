@@ -71,11 +71,31 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
+import java.text.DateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
 import android.util.Log
 
 private const val AUTO_SYNC_DELAY_MS = 2_000L
 
 private enum class SortMode { Default, Due, IntervalShort, IntervalLong }
+private enum class ScreenMode { List, Calendar }
+private enum class CareKind { Water, Fertilize }
+
+private data class CareTask(
+    val plant: JSONObject,
+    val kind: CareKind,
+    val dueAt: Instant,
+    val dueDate: LocalDate,
+)
+
+private data class AgendaGroup(
+    val key: String,
+    val title: String,
+    val tasks: List<CareTask>,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,6 +140,12 @@ fun PlantListScreen(
     var searchOpen by remember { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
     var sortOpen by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf(ScreenMode.List) }
+    var agendaDays by remember { mutableStateOf(7) }
+    var taskFilter by remember { mutableStateOf<CareKind?>(null) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var batchBusy by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -158,11 +184,17 @@ fun PlantListScreen(
     val sortDue = stringResource(R.string.sort_due)
     val sortIntervalShort = stringResource(R.string.sort_interval_short)
     val sortIntervalLong = stringResource(R.string.sort_interval_long)
+    val viewCalendarLabel = stringResource(R.string.view_calendar)
+    val viewListLabel = stringResource(R.string.view_list)
+    val selectionModeLabel = stringResource(R.string.selection_mode)
 
     suspend fun reload() {
         try {
             val array = repo.plants()
-            plants = (0 until array.length()).map { array.getJSONObject(it) }
+            val loadedPlants = (0 until array.length()).map { array.getJSONObject(it) }
+            plants = loadedPlants
+            // Drop selections of plants that disappeared (e.g. after a sync).
+            selectedIds = selectedIds.intersect(loadedPlants.map { it.optString("id") }.toSet())
             val dueArray = repo.due()
             due = dueArray.length()
             val ids = HashSet<String>()
@@ -283,6 +315,64 @@ fun PlantListScreen(
         }
     }
 
+    fun toggleSelection(id: String) {
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
+
+    /**
+     * Mark all selected plants as watered or fertilized in one go. Each plant
+     * gets its own append-only event (via the Rust FFI); afterwards the derived
+     * schedules are refreshed, the widget updated and the debounced auto sync
+     * triggered once for the whole batch.
+     */
+    fun runBatch(kind: CareKind) {
+        if (batchBusy || selectedIds.isEmpty()) return
+        val ids = selectedIds.toList()
+        batchBusy = true
+        scope.launch {
+            try {
+                var done = 0
+                for (id in ids) {
+                    if (kind == CareKind.Water) repo.water(id) else repo.fertilize(id)
+                    done++
+                }
+                repo.refreshSchedules()
+                message = context.getString(
+                    if (kind == CareKind.Water) R.string.batch_water_done
+                    else R.string.batch_fertilize_done,
+                    done,
+                )
+                selectionMode = false
+                selectedIds = emptySet()
+                reload()
+                scheduleAutoSync()
+            } catch (e: Exception) {
+                message = context.getString(R.string.error_generic, e.message ?: "")
+                reload()
+            } finally {
+                batchBusy = false
+            }
+        }
+    }
+
+    fun markTaskDone(task: CareTask) {
+        if (batchBusy) return
+        val id = task.plant.optString("id")
+        batchBusy = true
+        scope.launch {
+            try {
+                if (task.kind == CareKind.Water) repo.water(id) else repo.fertilize(id)
+                repo.refreshSchedules()
+                reload()
+                scheduleAutoSync()
+            } catch (e: Exception) {
+                message = context.getString(R.string.error_generic, e.message ?: "")
+            } finally {
+                batchBusy = false
+            }
+        }
+    }
+
     // Pull remote changes when the app starts or returns to the foreground.
     LaunchedEffect(Unit) { scheduleAutoSync(delayMs = 500) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -330,9 +420,8 @@ fun PlantListScreen(
         .distinct()
         .sorted()
 
-    val displayPlants = plants
+    val filteredPlants = plants
         .filter { roomFilter == null || it.optString("room", "") == roomFilter }
-        .filter { !dueOnly || it.getString("id") in dueIds }
         .filter { plant ->
             val q = query.trim()
             q.isEmpty() ||
@@ -340,6 +429,9 @@ fun PlantListScreen(
                 plant.optString("room").contains(q, ignoreCase = true) ||
                 plant.optString("species_display").contains(q, ignoreCase = true)
         }
+
+    val displayPlants = filteredPlants
+        .filter { !dueOnly || it.getString("id") in dueIds }
         .let { list ->
             val sorted = when (sortMode) {
                 SortMode.Default -> list
@@ -356,6 +448,78 @@ fun PlantListScreen(
             }
             if (sortReversed) sorted.reversed() else sorted
         }
+    val selectableIds = if (mode == ScreenMode.List) {
+        displayPlants.map { it.optString("id") }.toSet()
+    } else {
+        filteredPlants.map { it.optString("id") }.toSet()
+    }
+
+    // --- Agenda / calendar tasks (all dates come from the Rust schedule) ----
+    val todayDate = LocalDate.now()
+    val locale = context.resources.configuration.locales[0]
+    val agendaTasks = ArrayList<CareTask>()
+    for (plant in filteredPlants) {
+        val id = plant.optString("id")
+        val plantSchedule = schedule[id] ?: continue
+        if (taskFilter == null || taskFilter == CareKind.Water) {
+            parseInstantValue(plantSchedule.optString("due_at"))?.let { instant ->
+                agendaTasks.add(
+                    CareTask(
+                        plant, CareKind.Water, instant,
+                        instant.atZone(ZoneId.systemDefault()).toLocalDate(),
+                    )
+                )
+            }
+        }
+        if ((taskFilter == null || taskFilter == CareKind.Fertilize) &&
+            plant.optInt("fertilizer_interval_days", 0) > 0
+        ) {
+            parseInstantValue(plantSchedule.optString("fertilizer_due_at"))?.let { instant ->
+                agendaTasks.add(
+                    CareTask(
+                        plant, CareKind.Fertilize, instant,
+                        instant.atZone(ZoneId.systemDefault()).toLocalDate(),
+                    )
+                )
+            }
+        }
+    }
+    val rangeEnd = todayDate.plusDays((agendaDays - 1).toLong())
+    val agendaGroups: List<AgendaGroup> = buildList {
+        val overdue = agendaTasks
+            .filter { it.dueDate < todayDate }
+            .sortedWith(
+                compareBy({ it.dueAt }, { it.plant.optString("name").lowercase(locale) })
+            )
+        if (overdue.isNotEmpty()) {
+            add(AgendaGroup("overdue", context.getString(R.string.calendar_overdue), overdue))
+        }
+        agendaTasks
+            .filter { it.dueDate >= todayDate && it.dueDate <= rangeEnd }
+            .groupBy { it.dueDate }
+            .toSortedMap()
+            .forEach { (date, tasks) ->
+                val dateText = DateFormat.getDateInstance(DateFormat.FULL, locale)
+                    .format(Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant()))
+                val title = if (date == todayDate) {
+                    "${context.getString(R.string.calendar_today)} · $dateText"
+                } else {
+                    dateText
+                }
+                add(
+                    AgendaGroup(
+                        date.toString(),
+                        title,
+                        tasks.sortedWith(
+                            compareBy(
+                                { it.dueAt },
+                                { it.plant.optString("name").lowercase(locale) },
+                            )
+                        ),
+                    )
+                )
+            }
+    }
 
     Scaffold(
         topBar = {
@@ -423,6 +587,29 @@ fun PlantListScreen(
                     filtersOpen = false
                     sortOpen = false
                 }) { Text(if (searchOpen) "✕" else "🔍") }
+                TextButton(
+                    onClick = {
+                        mode = if (mode == ScreenMode.List) ScreenMode.Calendar else ScreenMode.List
+                        filtersOpen = false
+                        sortOpen = false
+                        searchOpen = false
+                        query = ""
+                        dueOnly = false
+                    },
+                    modifier = Modifier.semantics {
+                        contentDescription = if (mode == ScreenMode.List) viewCalendarLabel
+                        else viewListLabel
+                    },
+                ) { Text(if (mode == ScreenMode.List) "📅" else "☰") }
+                TextButton(
+                    onClick = {
+                        selectionMode = !selectionMode
+                        if (!selectionMode) selectedIds = emptySet()
+                        filtersOpen = false
+                        sortOpen = false
+                    },
+                    modifier = Modifier.semantics { contentDescription = selectionModeLabel },
+                ) { Text(if (selectionMode) "☑" else "☐") }
                 Spacer(Modifier.weight(1f))
                 FilterChip(
                     selected = filterActive,
@@ -439,15 +626,73 @@ fun PlantListScreen(
                         )
                     },
                 )
-                Spacer(Modifier.width(6.dp))
-                FilterChip(
-                    selected = sortMode != SortMode.Default,
-                    onClick = {
-                        sortOpen = !sortOpen
-                        filtersOpen = false
-                    },
-                    label = { Text(sortArrow) },
-                )
+                if (mode == ScreenMode.List) {
+                    Spacer(Modifier.width(6.dp))
+                    FilterChip(
+                        selected = sortMode != SortMode.Default,
+                        onClick = {
+                            sortOpen = !sortOpen
+                            filtersOpen = false
+                        },
+                        label = { Text(sortArrow) },
+                    )
+                }
+            }
+            // --- Multi-select actions (batch water / fertilize) ------------
+            if (selectionMode) {
+                Card(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
+                ) {
+                    Column(Modifier.padding(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.selection_count, selectedIds.size),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(
+                                onClick = { selectedIds = selectableIds },
+                                enabled = !batchBusy && selectableIds.isNotEmpty(),
+                            ) { Text(stringResource(R.string.action_select_all)) }
+                            TextButton(
+                                onClick = {
+                                    selectionMode = false
+                                    selectedIds = emptySet()
+                                },
+                                enabled = !batchBusy,
+                            ) { Text(stringResource(R.string.action_cancel)) }
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Button(
+                                onClick = { runBatch(CareKind.Water) },
+                                enabled = !batchBusy && selectedIds.isNotEmpty(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = WaterBlue,
+                                    contentColor = Color.White,
+                                ),
+                                modifier = Modifier.weight(1f),
+                            ) { Text(stringResource(R.string.action_water)) }
+                            Button(
+                                onClick = { runBatch(CareKind.Fertilize) },
+                                enabled = !batchBusy && selectedIds.isNotEmpty(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = FertilizeBrown,
+                                    contentColor = Color.White,
+                                ),
+                                modifier = Modifier.weight(1f),
+                            ) { Text(stringResource(R.string.action_fertilize)) }
+                        }
+                    }
+                }
             }
             if (searchOpen) {
                 OutlinedTextField(
@@ -471,18 +716,21 @@ fun PlantListScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     FilterChip(
-                        selected = !filterActive,
+                        selected = !filterActive && taskFilter == null,
                         onClick = {
                             roomFilter = null
                             dueOnly = false
+                            taskFilter = null
                         },
                         label = { Text(filterAll) },
                     )
-                    FilterChip(
-                        selected = dueOnly,
-                        onClick = { dueOnly = !dueOnly },
-                        label = { Text(filterDue) },
-                    )
+                    if (mode == ScreenMode.List) {
+                        FilterChip(
+                            selected = dueOnly,
+                            onClick = { dueOnly = !dueOnly },
+                            label = { Text(filterDue) },
+                        )
+                    }
                     rooms.forEach { room ->
                         FilterChip(
                             selected = roomFilter == room,
@@ -496,7 +744,7 @@ fun PlantListScreen(
                 }
             }
             // --- Sort list (only when expanded) -----------------------------
-            if (sortOpen) {
+            if (sortOpen && mode == ScreenMode.List) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -590,6 +838,136 @@ fun PlantListScreen(
                     }
                 }
             }
+            if (mode == ScreenMode.Calendar) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FilterChip(
+                        selected = agendaDays == 7,
+                        onClick = { agendaDays = 7 },
+                        label = { Text(stringResource(R.string.calendar_week)) },
+                    )
+                    FilterChip(
+                        selected = agendaDays == 30,
+                        onClick = { agendaDays = 30 },
+                        label = { Text(stringResource(R.string.calendar_month)) },
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    FilterChip(
+                        selected = taskFilter == null,
+                        onClick = { taskFilter = null },
+                        label = { Text(filterAll) },
+                    )
+                    FilterChip(
+                        selected = taskFilter == CareKind.Water,
+                        onClick = {
+                            taskFilter =
+                                if (taskFilter == CareKind.Water) null else CareKind.Water
+                        },
+                        label = { Text(stringResource(R.string.action_water)) },
+                    )
+                    FilterChip(
+                        selected = taskFilter == CareKind.Fertilize,
+                        onClick = {
+                            taskFilter =
+                                if (taskFilter == CareKind.Fertilize) null else CareKind.Fertilize
+                        },
+                        label = { Text(stringResource(R.string.action_fertilize)) },
+                    )
+                }
+                if (agendaGroups.isEmpty()) {
+                    Text(
+                        stringResource(R.string.calendar_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                } else {
+                    LazyColumn {
+                        agendaGroups.forEach { group ->
+                            item(key = "header-${group.key}") {
+                                Text(
+                                    group.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(
+                                        horizontal = 12.dp,
+                                        vertical = 8.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                group.tasks,
+                                key = { "${group.key}-${it.plant.optString("id")}-${it.kind}" },
+                            ) { task ->
+                                val plant = task.plant
+                                val id = plant.optString("id")
+                                val selected = id in selectedIds
+                                val taskLabel = stringResource(
+                                    if (task.kind == CareKind.Water) R.string.action_water
+                                    else R.string.action_fertilize
+                                )
+                                val detail = buildString {
+                                    append(taskLabel)
+                                    val room = plant.optString("room", "").trim()
+                                    if (room.isNotEmpty()) append(" · ").append(room)
+                                    if (task.dueDate < todayDate) {
+                                        val dueText = formatDateValue(
+                                            context,
+                                            schedule[id]?.optString(
+                                                if (task.kind == CareKind.Water) "due_at"
+                                                else "fertilizer_due_at"
+                                            ),
+                                        )
+                                        if (!dueText.isNullOrBlank()) {
+                                            append(" · ").append(dueText)
+                                        }
+                                    }
+                                }
+                                ListItem(
+                                    modifier = Modifier.clickable {
+                                        if (selectionMode) {
+                                            toggleSelection(id)
+                                        } else {
+                                            detailPlant = plant
+                                        }
+                                    },
+                                    leadingContent = if (selectionMode) {
+                                        {
+                                            Text(
+                                                if (selected) "☑" else "☐",
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = if (task.kind == CareKind.Water) {
+                                                    WaterBlue
+                                                } else {
+                                                    FertilizeBrown
+                                                },
+                                            )
+                                        }
+                                    } else null,
+                                    headlineContent = { Text(plant.optString("name")) },
+                                    supportingContent = { Text(detail) },
+                                    trailingContent = if (!selectionMode) {
+                                        {
+                                            TextButton(
+                                                onClick = { markTaskDone(task) },
+                                                enabled = !batchBusy,
+                                                modifier = Modifier.semantics {
+                                                    contentDescription = taskLabel
+                                                },
+                                            ) { Text("✓") }
+                                        }
+                                    } else null,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
             LazyColumn {
                 items(displayPlants, key = { it.getString("id") }) { plant ->
                     val plantSchedule = plant.optJSONObject("schedule")
@@ -614,7 +992,13 @@ fun PlantListScreen(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { detailPlant = plant }
+                            .clickable {
+                                if (selectionMode) {
+                                    toggleSelection(plant.getString("id"))
+                                } else {
+                                    detailPlant = plant
+                                }
+                            }
                     ) {
                         if (hasPhoto) {
                             // Original look: the plant photo fills the row and
@@ -640,6 +1024,15 @@ fun PlantListScreen(
                             colors = ListItemDefaults.colors(
                                 containerColor = if (hasPhoto) Color.Transparent else container
                             ),
+                            leadingContent = if (selectionMode) {
+                                {
+                                    Text(
+                                        if (plant.getString("id") in selectedIds) "☑" else "☐",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = textColor,
+                                    )
+                                }
+                            } else null,
                             headlineContent = {
                                 Text(
                                     plant.getString("name"),
@@ -672,7 +1065,7 @@ fun PlantListScreen(
                                 )
                             },
                             trailingContent = {
-                                Column {
+                                if (!selectionMode) Column {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Button(
                                             onClick = {
@@ -748,6 +1141,7 @@ fun PlantListScreen(
                         )
                     }
                 }
+            }
             }
         }
     }

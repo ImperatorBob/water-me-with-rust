@@ -781,16 +781,25 @@ impl WaterMeApp {
                     Some(until) => raw_due_at.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
                     None => raw_due_at,
                 };
+                // Exact fertilizing due date for the agenda/calendar view;
+                // never fertilized -> due now. Clamped to the return day
+                // during a care pause just like the watering date.
+                let fertilizer_due_at = plant.fertilizer_interval_days.map(|feed_days| {
+                    let raw = last_fed
+                        .map(|t| t + chrono::Duration::days(i64::from(feed_days)))
+                        .unwrap_or(now);
+                    match pause_until {
+                        Some(until) => raw.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
+                        None => raw,
+                    }
+                });
                 // Fertilizing is rare: only offer the action shortly before
-                // (or after) its due date. Never fertilized -> due now.
+                // (or after) its due date.
                 let fertilizer_due_soon = if pause_until.is_some() {
                     false
                 } else {
-                    match plant.fertilizer_interval_days {
-                        Some(feed_days) => {
-                            let next = last_fed
-                                .map(|t| t + chrono::Duration::days(i64::from(feed_days)))
-                                .unwrap_or(now);
+                    match fertilizer_due_at {
+                        Some(next) => {
                             next <= now + chrono::Duration::days(Store::FERTILIZER_LEAD_DAYS)
                         }
                         None => false,
@@ -806,6 +815,7 @@ impl WaterMeApp {
                     },
                     "last_watered_at": last.map(|t| t.to_rfc3339()),
                     "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
+                    "fertilizer_due_at": fertilizer_due_at.map(|t| t.to_rfc3339()),
                     "snoozed_until": plant.snoozed_until.map(|d| d.to_string()),
                     "location": plant.location.as_str(),
                     "light": plant.light.as_str(),
@@ -2672,6 +2682,10 @@ mod tests {
             serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
         let entry = &schedule.as_array().unwrap()[0];
         assert!(entry["due_at"].as_str().unwrap().starts_with(&until));
+        assert!(entry["fertilizer_due_at"]
+            .as_str()
+            .unwrap()
+            .starts_with(&until));
         assert_eq!(entry["days_overdue"], 0);
         assert_eq!(entry["fertilizer_due_soon"], false);
 

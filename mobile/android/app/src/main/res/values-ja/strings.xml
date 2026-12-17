@@ -199,4 +199,18 @@
     <string name="sitter_due">次回の期限: %1$s</string>
     <string name="sitter_fertilize">肥料: %1$d 日ごと</string>
     <string name="sitter_no_plants">対象の植物はありません。</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">週</string>
+    <string name="calendar_month">月</string>
+    <string name="calendar_overdue">期限切れ</string>
+    <string name="calendar_today">今日</string>
+    <string name="calendar_empty">今後数日間に予定されたお手入れはありません。</string>
+    <string name="selection_count">%1$d 件選択中</string>
+    <string name="action_select_all">すべて選択</string>
+    <string name="batch_water_done">%1$d 株に水やりしました。</string>
+    <string name="batch_fertilize_done">%1$d 株に肥料を与えました。</string>
+    <string name="view_calendar">カレンダー表示</string>
+    <string name="view_list">リスト表示</string>
+    <string name="selection_mode">複数選択</string>
 </resources>

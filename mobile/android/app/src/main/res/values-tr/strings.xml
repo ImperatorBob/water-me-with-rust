@@ -199,4 +199,18 @@
     <string name="sitter_due">Sonraki vade tarihi: %1$s</string>
     <string name="sitter_fertilize">Gübreleme: her %1$d günde bir</string>
     <string name="sitter_no_plants">Etkin bitki yok.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Hafta</string>
+    <string name="calendar_month">Ay</string>
+    <string name="calendar_overdue">Gecikmiş</string>
+    <string name="calendar_today">Bugün</string>
+    <string name="calendar_empty">Önümüzdeki günlerde bakım gerekmiyor.</string>
+    <string name="selection_count">%1$d seçildi</string>
+    <string name="action_select_all">Tümünü seç</string>
+    <string name="batch_water_done">%1$d bitki sulandı.</string>
+    <string name="batch_fertilize_done">%1$d bitki gübrelendi.</string>
+    <string name="view_calendar">Takvim görünümü</string>
+    <string name="view_list">Liste görünümü</string>
+    <string name="selection_mode">Çoklu seçim</string>
 </resources>

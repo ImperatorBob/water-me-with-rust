@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 192 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 204 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -29,7 +29,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
 | `TrendDialog.kt` | „Gießintervall anpassen?": zeigt beobachteten Rhythmus und neues Intervall (Zahlen kommen aus Rust) |
-| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Filter-Chip/Sortier-Pfeil), FAB, Antippen → Detailansicht, „Gießen"/⏰/„Düngen", Sync, Einstellungen |
+| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Düngen, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Düngen", Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Zimmer-Vorschläge, Foto-Wahl (Kamera/Galerie) + ziehbare Vorschau, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
@@ -77,6 +77,19 @@ Snackbar). Auto-Sync pullt beim Start/Resume und schreibt lokale Änderungen
 ~2 s später; `SyncWorker` erledigt dasselbe alle 6 h, solange ein Ordner
 verbunden ist. „Trennen" entfernt Grant und Ordnerwahl (die Datei im Ordner
 bleibt erhalten).
+
+## Pflegekalender und Sammelaktionen
+
+Die Kopfzeile schaltet per 📅 zwischen Pflanzenliste und Pflegekalender um.
+Der Kalender gruppiert Gieß- und Düngetermine aus `plant_schedule()` nach
+lokalem Tag („Überfällig“, „Heute · …“, weitere Tage), mit Umschaltung
+7/30 Tage sowie Filtern nach Zimmer (Filter-Chip) und Aufgabe
+(Alle/Gießen/Düngen). Ein Tipp auf einen Eintrag öffnet die Pflanze, „✓“
+markiert die Aufgabe direkt. Über ☐/☑ startet die Mehrfachauswahl (in Liste
+und Kalender); die Aktionsleiste wählt alle sichtbaren Pflanzen aus und
+markiert die Auswahl gesammelt als gegossen oder gedüngt (je Pflanze ein
+append-only Event, danach `refreshSchedules`, Widget-Update und gebündelter
+Auto-Sync).
 
 ## Urlaubsmodus / Pflegepause und Pflanzensitter
 

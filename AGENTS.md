@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**192 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**204 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -133,6 +133,16 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Pagination, Kopf-/Fußzeile; alle Labels über `R.string.*`, Datum über
   `formatDateValue`) und per SAF `CreateDocument("application/pdf")`
   exportiert (keine zusätzliche Bibliothek nötig).
+- Pflegekalender + Sammelaktionen (`PlantListScreen.kt`): Kopfzeile schaltet
+  per 📅 zwischen Liste und Kalender (7/30 Tage), Einträge kommen aus
+  `plant_schedule()` (`due_at` + neues `fertilizer_due_at`, lokal gruppiert
+  in Überfällig/Heute/Tage), Filter nach Zimmer (Filter-Chip) und Aufgabe
+  (Alle/Gießen/Düngen), „✓“ markiert einzeln. ☐/☑ startet die
+  Mehrfachauswahl (Liste + Kalender); Sammel-Gießen/-Düngen legt pro Pflanze
+  ein append-only Event an (Rust-FFI `water`/`fertilize`), danach
+  `refreshSchedules()`, `reload()` (inkl. Widget-Update) und gebündelter
+  `scheduleAutoSync()`. Datumsgrenzen über lokale Zeitzone, keine
+  Klimaformel in Kotlin.
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten

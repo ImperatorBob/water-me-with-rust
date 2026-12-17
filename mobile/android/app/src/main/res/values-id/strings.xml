@@ -199,4 +199,18 @@
     <string name="sitter_due">Tanggal jatuh tempo berikutnya: %1$s</string>
     <string name="sitter_fertilize">Pemupukan: setiap %1$d hari</string>
     <string name="sitter_no_plants">Tidak ada tanaman aktif.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Minggu</string>
+    <string name="calendar_month">Bulan</string>
+    <string name="calendar_overdue">Terlambat</string>
+    <string name="calendar_today">Hari ini</string>
+    <string name="calendar_empty">Tidak ada perawatan yang jatuh tempo dalam beberapa hari ke depan.</string>
+    <string name="selection_count">%1$d dipilih</string>
+    <string name="action_select_all">Pilih semua</string>
+    <string name="batch_water_done">%1$d tanaman disiram.</string>
+    <string name="batch_fertilize_done">%1$d tanaman dipupuk.</string>
+    <string name="view_calendar">Tampilan kalender</string>
+    <string name="view_list">Tampilan daftar</string>
+    <string name="selection_mode">Pilih banyak</string>
 </resources>

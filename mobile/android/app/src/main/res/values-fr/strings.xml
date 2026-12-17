@@ -209,4 +209,18 @@
     <string name="sitter_due">Prochaine échéance : %1$s</string>
     <string name="sitter_fertilize">Engrais : tous les %1$d jours</string>
     <string name="sitter_no_plants">Aucune plante active.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Semaine</string>
+    <string name="calendar_month">Mois</string>
+    <string name="calendar_overdue">En retard</string>
+    <string name="calendar_today">Aujourd\'hui</string>
+    <string name="calendar_empty">Aucun entretien à prévoir dans les prochains jours.</string>
+    <string name="selection_count">%1$d sélectionnée(s)</string>
+    <string name="action_select_all">Tout sélectionner</string>
+    <string name="batch_water_done">%1$d plantes arrosées.</string>
+    <string name="batch_fertilize_done">%1$d plantes fertilisées.</string>
+    <string name="view_calendar">Vue calendrier</string>
+    <string name="view_list">Vue liste</string>
+    <string name="selection_mode">Sélection multiple</string>
 </resources>

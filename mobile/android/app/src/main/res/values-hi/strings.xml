@@ -199,4 +199,18 @@
     <string name="sitter_due">अगली देय तारीख: %1$s</string>
     <string name="sitter_fertilize">खाद: हर %1$d दिन</string>
     <string name="sitter_no_plants">कोई सक्रिय पौधा नहीं।</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">सप्ताह</string>
+    <string name="calendar_month">महीना</string>
+    <string name="calendar_overdue">अतिदेय</string>
+    <string name="calendar_today">आज</string>
+    <string name="calendar_empty">आने वाले दिनों में कोई देखभाल देय नहीं है।</string>
+    <string name="selection_count">%1$d चयनित</string>
+    <string name="action_select_all">सभी चुनें</string>
+    <string name="batch_water_done">%1$d पौधों को पानी दिया गया।</string>
+    <string name="batch_fertilize_done">%1$d पौधों में खाद दी गई।</string>
+    <string name="view_calendar">कैलेंडर दृश्य</string>
+    <string name="view_list">सूची दृश्य</string>
+    <string name="selection_mode">बहु-चयन</string>
 </resources>

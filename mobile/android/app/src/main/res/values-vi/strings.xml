@@ -199,4 +199,18 @@
     <string name="sitter_due">Ngày đến hạn tiếp theo: %1$s</string>
     <string name="sitter_fertilize">Bón phân: mỗi %1$d ngày</string>
     <string name="sitter_no_plants">Không có cây nào đang hoạt động.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Tuần</string>
+    <string name="calendar_month">Tháng</string>
+    <string name="calendar_overdue">Quá hạn</string>
+    <string name="calendar_today">Hôm nay</string>
+    <string name="calendar_empty">Không có việc chăm sóc nào đến hạn trong những ngày tới.</string>
+    <string name="selection_count">Đã chọn %1$d</string>
+    <string name="action_select_all">Chọn tất cả</string>
+    <string name="batch_water_done">Đã tưới %1$d cây.</string>
+    <string name="batch_fertilize_done">Đã bón phân cho %1$d cây.</string>
+    <string name="view_calendar">Chế độ xem lịch</string>
+    <string name="view_list">Chế độ xem danh sách</string>
+    <string name="selection_mode">Chọn nhiều</string>
 </resources>

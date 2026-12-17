@@ -19,16 +19,22 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.util.Date
 
+/** Parse an RFC 3339 timestamp (with offset or `Z`) to an instant. */
+fun parseInstantValue(value: String?): Instant? {
+    if (value.isNullOrBlank()) return null
+    return runCatching {
+        OffsetDateTime.parse(value).toInstant()
+    }.recoverCatching {
+        Instant.parse(value)
+    }.getOrNull()
+}
+
 /** Format an ISO date (`YYYY-MM-DD`) or RFC 3339 timestamp for display. */
 fun formatDateValue(context: Context, value: String?): String? {
     if (value.isNullOrBlank()) return null
     val instant = runCatching {
         LocalDate.parse(value).atStartOfDay(ZoneId.systemDefault()).toInstant()
-    }.getOrNull() ?: runCatching {
-        OffsetDateTime.parse(value).toInstant()
-    }.recoverCatching {
-        Instant.parse(value)
-    }.getOrNull() ?: return null
+    }.getOrNull() ?: parseInstantValue(value) ?: return null
     val locale = context.resources.configuration.locales[0]
     return DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date.from(instant))
 }

@@ -212,4 +212,18 @@
     <string name="sitter_due">Nächste Fälligkeit: %1$s</string>
     <string name="sitter_fertilize">Düngen: alle %1$d Tage</string>
     <string name="sitter_no_plants">Keine aktiven Pflanzen.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Woche</string>
+    <string name="calendar_month">Monat</string>
+    <string name="calendar_overdue">Überfällig</string>
+    <string name="calendar_today">Heute</string>
+    <string name="calendar_empty">Keine Pflege in den nächsten Tagen fällig.</string>
+    <string name="selection_count">%1$d ausgewählt</string>
+    <string name="action_select_all">Alle auswählen</string>
+    <string name="batch_water_done">%1$d Pflanzen gegossen.</string>
+    <string name="batch_fertilize_done">%1$d Pflanzen gedüngt.</string>
+    <string name="view_calendar">Kalenderansicht</string>
+    <string name="view_list">Listenansicht</string>
+    <string name="selection_mode">Mehrfachauswahl</string>
 </resources>

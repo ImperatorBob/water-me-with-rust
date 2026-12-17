@@ -392,6 +392,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Fälligkeiten am Rückkehrtag in `plant_schedule`, lässt Pflanzen-
       `updated_at` unangetastet; Pflanzensitter-Liste als lokalisiertes
       A4-PDF (`PdfDocument`/Canvas) über SAF-Picker (`PlantSitter.kt`).
+- [x] Pflegekalender und Sammelaktionen: 📅-Umschaltung zwischen Liste und
+      Agenda (7/30 Tage, Überfällig/Heute/Tage, Filter nach Zimmer und
+      Aufgabe), Einzel-„✓“ und Mehrfachauswahl mit Sammel-Gießen/-Düngen
+      (append-only pro Pflanze, danach `refreshSchedules`, Widget-Update und
+      debounced Auto-Sync); `plant_schedule` liefert dafür zusätzlich
+      `fertilizer_due_at`.
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

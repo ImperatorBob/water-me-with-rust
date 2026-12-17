@@ -199,4 +199,18 @@
     <string name="sitter_due">الموعد التالي: %1$s</string>
     <string name="sitter_fertilize">التسميد: كل %1$d أيام</string>
     <string name="sitter_no_plants">لا توجد نباتات نشطة.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">أسبوع</string>
+    <string name="calendar_month">شهر</string>
+    <string name="calendar_overdue">متأخر</string>
+    <string name="calendar_today">اليوم</string>
+    <string name="calendar_empty">لا توجد رعاية مستحقة في الأيام القادمة.</string>
+    <string name="selection_count">تم اختيار %1$d</string>
+    <string name="action_select_all">تحديد الكل</string>
+    <string name="batch_water_done">تم سقي %1$d نباتات.</string>
+    <string name="batch_fertilize_done">تم تسميد %1$d نباتات.</string>
+    <string name="view_calendar">عرض التقويم</string>
+    <string name="view_list">عرض القائمة</string>
+    <string name="selection_mode">تحديد متعدد</string>
 </resources>

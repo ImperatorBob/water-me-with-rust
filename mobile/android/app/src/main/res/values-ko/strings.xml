@@ -199,4 +199,18 @@
     <string name="sitter_due">다음 마감일: %1$s</string>
     <string name="sitter_fertilize">비료: %1$d일마다</string>
     <string name="sitter_no_plants">활성 식물이 없습니다.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">주</string>
+    <string name="calendar_month">월</string>
+    <string name="calendar_overdue">기한 지남</string>
+    <string name="calendar_today">오늘</string>
+    <string name="calendar_empty">다음 며칠 동안 예정된 관리가 없습니다.</string>
+    <string name="selection_count">%1$d개 선택됨</string>
+    <string name="action_select_all">모두 선택</string>
+    <string name="batch_water_done">%1$d개 식물에 물을 줬습니다.</string>
+    <string name="batch_fertilize_done">%1$d개 식물에 비료를 줬습니다.</string>
+    <string name="view_calendar">캘린더 보기</string>
+    <string name="view_list">목록 보기</string>
+    <string name="selection_mode">다중 선택</string>
 </resources>

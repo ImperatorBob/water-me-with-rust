@@ -209,4 +209,18 @@
     <string name="sitter_due">Susunod na takdang petsa: %1$s</string>
     <string name="sitter_fertilize">Pagpapataba: bawat %1$d araw</string>
     <string name="sitter_no_plants">Walang aktibong halaman.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Linggo</string>
+    <string name="calendar_month">Buwan</string>
+    <string name="calendar_overdue">Lampas na</string>
+    <string name="calendar_today">Ngayon</string>
+    <string name="calendar_empty">Walang nakatakdang pag-aalaga sa mga susunod na araw.</string>
+    <string name="selection_count">Pinili: %1$d</string>
+    <string name="action_select_all">Piliin lahat</string>
+    <string name="batch_water_done">Nadiligan ang %1$d halaman.</string>
+    <string name="batch_fertilize_done">Naabonohan ang %1$d halaman.</string>
+    <string name="view_calendar">View ng kalendaryo</string>
+    <string name="view_list">View ng listahan</string>
+    <string name="selection_mode">Maramihang pagpili</string>
 </resources>

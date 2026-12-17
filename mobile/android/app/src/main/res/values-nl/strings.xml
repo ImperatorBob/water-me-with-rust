@@ -209,4 +209,18 @@
     <string name="sitter_due">Volgende vervaldatum: %1$s</string>
     <string name="sitter_fertilize">Bemesten: elke %1$d dagen</string>
     <string name="sitter_no_plants">Geen actieve planten.</string>
+
+    <!-- Care calendar and multi-select batch actions -->
+    <string name="calendar_week">Week</string>
+    <string name="calendar_month">Maand</string>
+    <string name="calendar_overdue">Achterstallig</string>
+    <string name="calendar_today">Vandaag</string>
+    <string name="calendar_empty">Geen verzorging gepland in de komende dagen.</string>
+    <string name="selection_count">%1$d geselecteerd</string>
+    <string name="action_select_all">Alles selecteren</string>
+    <string name="batch_water_done">%1$d planten water gegeven.</string>
+    <string name="batch_fertilize_done">%1$d planten bemest.</string>
+    <string name="view_calendar">Kalenderweergave</string>
+    <string name="view_list">Lijstweergave</string>
+    <string name="selection_mode">Meervoudige selectie</string>
 </resources>
