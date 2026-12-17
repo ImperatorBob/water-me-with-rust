@@ -224,11 +224,15 @@ Read/Write-Grant (`KEY_SYNC_FOLDER_URI`) und gleicht dort eine Datei
 `water-me-sync.json` ab. Ein Sync liest die Datei → `backup_import` (Merge,
 append-only Event-Deduplizierung, Konflikte werden gemeldet) → `backup_export`
 und schreibt den zusammengeführten Stand zurück. Top-Bar-„Verbinden" öffnet
-den Picker, „Sync" gleicht ab, in den Einstellungen lässt sich der Ordner
-wechseln oder trennen. `SyncWorker` nutzt denselben Ablauf alle 6 h, solange
-ein Ordner verbunden ist. Der OAuth-Pfad in Core/FFI bleibt für CLI/Desktop
-und optionale Authentifizierung erhalten; Android zeigt keine
-Client-ID-Meldung mehr an.
+den Picker, „Sync" gleicht sofort ab (Spinner, Snackbar mit Ergebnis), in den
+Einstellungen lässt sich der Ordner wechseln oder trennen. Zusätzlich pullt
+die App beim Start/Resume und synchronisiert nach lokalen Änderungen
+(Gießen, Düngen, Anlegen/Bearbeiten, Snooze, Trend, Einstellungen)
+gebündelt ~2 s später; Auto-Sync bleibt bei 0 Änderungen still und meldet
+nur importierte Änderungen/Konflikte. `SyncWorker` nutzt denselben Ablauf
+alle 6 h, solange ein Ordner verbunden ist. Der OAuth-Pfad in Core/FFI
+bleibt für CLI/Desktop und optionale Authentifizierung erhalten; Android
+zeigt keine Client-ID-Meldung mehr an.
 
 ## Mehrsprachigkeit
 

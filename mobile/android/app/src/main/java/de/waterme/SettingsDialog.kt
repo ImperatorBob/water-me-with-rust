@@ -97,6 +97,7 @@ fun SettingsDialog(
     notificationMinute: Int,
     onNotificationTimeChange: (Int, Int) -> Unit,
     onDataChanged: () -> Unit,
+    onLocalDataChanged: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -190,7 +191,7 @@ fun SettingsDialog(
                 } else {
                     ""
                 }
-                onDataChanged()
+                onLocalDataChanged()
             } catch (e: Exception) {
                 backupMessage = context.getString(
                     R.string.backup_import_failed, e.message ?: ""

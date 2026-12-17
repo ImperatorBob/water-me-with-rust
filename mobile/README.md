@@ -57,8 +57,11 @@ merkt sich den persistierbaren Read/Write-Grant in `SharedPreferences`
    Konflikte werden gemeldet);
 2. `backup_export` schreiben → zusammengeführter Stand zurück in die Datei.
 
-„Sync" in der Kopfzeile gleicht sofort ab, `SyncWorker` tut dasselbe alle 6 h,
-solange ein Ordner verbunden ist. Kein Server, kein Client-Secret, kein
+„Sync" in der Kopfzeile gleicht sofort ab. Zusätzlich zieht die App beim
+Start/Resume Änderungen und schiebt lokale Änderungen (Gießen, Düngen,
+Anlegen/Bearbeiten, Snooze, Trend, Einstellungen) gebündelt ~2 s später
+automatisch in die Datei; `SyncWorker` tut dasselbe alle 6 h, solange ein
+Ordner verbunden ist. Kein Server, kein Client-Secret, kein
 Google-Cloud-Projekt nötig; die Datei ist in der Cloud sichtbar (nicht
 E2E-verschlüsselt).
 

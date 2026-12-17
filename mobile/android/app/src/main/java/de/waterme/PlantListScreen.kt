@@ -42,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,9 +61,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
+import android.util.Log
+
+private const val AUTO_SYNC_DELAY_MS = 2_000L
 
 private enum class SortMode { Default, Due, IntervalShort, IntervalLong }
 
@@ -75,6 +86,7 @@ fun PlantListScreen(
     onSettings: () -> Unit,
     settingsEpoch: Int = 0,
     climateEpoch: Int = 0,
+    autoSyncEpoch: Int = 0,
 ) {
     val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -111,6 +123,9 @@ fun PlantListScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val folderSync = remember { FolderSync(context) }
+    val syncMutex = remember { Mutex() }
+    var autoSyncPending by remember { mutableStateOf(false) }
+    var autoSyncJob by remember { mutableStateOf<Job?>(null) }
 
     LaunchedEffect(searchOpen) {
         if (searchOpen) runCatching { searchFocus.requestFocus() }
@@ -187,24 +202,27 @@ fun PlantListScreen(
 
     // SAF folder sync: pull water-me-sync.json, merge it locally, write the
     // merged bundle back. No OAuth client ID or account setup required.
-    // Every tap gives immediate feedback (spinner) and a Snackbar with the
-    // outcome, since the small status line above the list is easy to miss.
+    // Manual sync shows a spinner and a Snackbar with the outcome. Auto sync
+    // runs shortly after local changes (debounced), on app start/resume and
+    // after settings changes; it stays quiet when nothing changed and only
+    // reports imported changes/conflicts.
     fun postSyncMessage(text: String) {
         message = text
         scope.launch { snackbarHostState.showSnackbar(text) }
     }
 
-    fun syncFolder() {
-        if (syncing) return
+    suspend fun performSync(manual: Boolean) {
         if (!folderSync.isConfigured()) {
-            postSyncMessage(context.getString(R.string.sync_folder_no_folder))
+            if (manual) postSyncMessage(context.getString(R.string.sync_folder_no_folder))
             return
         }
-        syncing = true
-        scope.launch {
+        syncMutex.withLock {
+            syncing = true
             try {
                 val result = folderSync.sync(repo)
                 conflicts = result.conflicts
+                val changed = result.plantsAdded + result.plantsUpdated +
+                    result.eventsAdded > 0
                 val text = if (result.conflicts.isEmpty()) {
                     context.getString(
                         R.string.sync_folder_synced,
@@ -216,13 +234,62 @@ fun PlantListScreen(
                     context.getString(R.string.sync_conflicts, result.conflicts.size)
                 }
                 reload()
-                syncing = false
-                postSyncMessage(text)
+                if (manual || changed || result.conflicts.isNotEmpty()) {
+                    postSyncMessage(text)
+                } else {
+                    message = text
+                }
             } catch (e: Exception) {
+                if (manual) {
+                    postSyncMessage(context.getString(R.string.sync_error, e.message ?: ""))
+                } else {
+                    Log.w("WaterMe", "auto sync: ${e.message}")
+                }
+            } finally {
                 syncing = false
-                postSyncMessage(context.getString(R.string.sync_error, e.message ?: ""))
             }
         }
+    }
+
+    fun syncFolder() {
+        if (syncing) return
+        if (!folderSync.isConfigured()) {
+            postSyncMessage(context.getString(R.string.sync_folder_no_folder))
+            return
+        }
+        scope.launch { performSync(manual = true) }
+    }
+
+    /** Coalesce rapid user actions into one background sync shortly after. */
+    fun scheduleAutoSync(delayMs: Long = AUTO_SYNC_DELAY_MS) {
+        if (!folderSync.isConfigured()) return
+        autoSyncPending = true
+        if (autoSyncJob?.isActive == true) return
+        autoSyncJob = scope.launch {
+            while (autoSyncPending) {
+                delay(delayMs)
+                autoSyncPending = false
+                performSync(manual = false)
+            }
+        }
+    }
+
+    // Pull remote changes when the app starts or returns to the foreground.
+    LaunchedEffect(Unit) { scheduleAutoSync(delayMs = 500) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                scheduleAutoSync(delayMs = 500)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    // Settings changes (country, zone, backup import) live in the sibling
+    // dialog; MainActivity bumps this epoch so the changed DB is pushed too.
+    LaunchedEffect(autoSyncEpoch) {
+        if (autoSyncEpoch > 0) scheduleAutoSync(delayMs = 500)
     }
 
     val pickSyncFolder = rememberLauncherForActivityResult(
@@ -569,6 +636,7 @@ fun PlantListScreen(
                                                         // (e.g. "Geldbaum" vs "Samt-Geldbaum").
                                                         repo.water(plant.getString("id"))
                                                         reload()
+                                                        scheduleAutoSync()
                                                     } catch (e: Exception) {
                                                         message = context.getString(
                                                             R.string.error_generic, e.message ?: ""
@@ -615,6 +683,7 @@ fun PlantListScreen(
                                                     try {
                                                         repo.fertilize(plant.getString("id"))
                                                         reload()
+                                                        scheduleAutoSync()
                                                     } catch (e: Exception) {
                                                         message = context.getString(
                                                             R.string.error_fertilize, e.message ?: ""
@@ -646,7 +715,10 @@ fun PlantListScreen(
             onDismiss = { showAdd = false },
             onSaved = {
                 showAdd = false
-                scope.launch { reload() }
+                scope.launch {
+                    reload()
+                    scheduleAutoSync()
+                }
             },
         )
     }
@@ -672,7 +744,10 @@ fun PlantListScreen(
             onDismiss = { editPlant = null },
             onSaved = {
                 editPlant = null
-                scope.launch { reload() }
+                scope.launch {
+                    reload()
+                    scheduleAutoSync()
+                }
             },
         )
     }
@@ -689,6 +764,7 @@ fun PlantListScreen(
                         repo.snooze(plant.getString("id"), days)
                         message = context.getString(R.string.snooze_done)
                         reload()
+                        scheduleAutoSync()
                     } catch (e: Exception) {
                         message = context.getString(R.string.error_generic, e.message ?: "")
                     }
@@ -716,6 +792,7 @@ fun PlantListScreen(
                             repo.applyTrend(plantId)
                             message = context.getString(R.string.trend_done)
                             reload()
+                            scheduleAutoSync()
                         } catch (e: Exception) {
                             message = context.getString(R.string.error_generic, e.message ?: "")
                         }
@@ -726,6 +803,7 @@ fun PlantListScreen(
                     scope.launch {
                         try {
                             repo.dismissTrend(plantId)
+                            scheduleAutoSync()
                         } catch (e: Exception) {
                             message = context.getString(R.string.error_generic, e.message ?: "")
                         }

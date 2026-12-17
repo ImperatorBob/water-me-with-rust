@@ -65,9 +65,12 @@ Es ist **keine OAuth-Client-ID** nötig. „Verbinden" in der Kopfzeile bzw.
 Nextcloud, lokal …) wird samt persistierbarem Read/Write-Grant in
 `SharedPreferences` gemerkt. Die App liest dort `water-me-sync.json`, merged
 sie per `backup_import` in die lokale DB und schreibt den zusammengeführten
-Stand per `backup_export` zurück. „Sync" gleicht sofort ab, `SyncWorker`
-erledigt das alle 6 h, solange ein Ordner verbunden ist. „Trennen" entfernt
-Grant und Ordnerwahl (die Datei im Ordner bleibt erhalten).
+Stand per `backup_export` zurück. „Sync" gleicht sofort ab (Spinner +
+Snackbar). Auto-Sync pullt beim Start/Resume und schreibt lokale Änderungen
+(Gießen, Düngen, Anlegen/Bearbeiten, Snooze, Trend, Einstellungen) gebündelt
+~2 s später; `SyncWorker` erledigt dasselbe alle 6 h, solange ein Ordner
+verbunden ist. „Trennen" entfernt Grant und Ordnerwahl (die Datei im Ordner
+bleibt erhalten).
 
 ## OAuth / Client-ID (optional)
 

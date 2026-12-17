@@ -114,15 +114,20 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - Export/Import in den Einstellungen nutzen `backup_export`/`backup_import`
   über den SAF-Picker (`CreateDocument`/`OpenDocument`, keine
   Speicher-Permission). Import **merged** und dedupliziert Events, löscht
-  nichts; danach `onDataChanged` → `settingsEpoch` neu laden.
+  nichts; danach `onLocalDataChanged` → `settingsEpoch` neu laden und
+  `autoSyncEpoch` für den Cloud-Push erhöhen.
 - Cloud-Sync auf Android läuft ohne OAuth-Client-ID über einen per
   `OpenDocumentTree` gewählten SAF-Ordner (`FolderSync.kt`,
   `KEY_SYNC_FOLDER_URI`, persistierbarer Read/Write-Grant): eine Datei
   `water-me-sync.json` wird gelesen → `backup_import` (Merge/Event-Dedup) →
   `backup_export` zurückschreiben. Top-Bar-„Verbinden" öffnet den Picker,
-  „Sync" gleicht ab; in den Einstellungen Ordner wählen/wechseln/trennen.
-  Funktioniert mit jedem DocumentsProvider (Drive, OneDrive, Nextcloud,
-  lokal). OAuth bleibt optional in Core/FFI für CLI/Desktop.
+  „Sync" gleicht sofort ab (Spinner + Snackbar); Auto-Sync läuft beim
+  App-Start/Resume, nach lokalen Änderungen (Gießen, Düngen, Anlegen,
+  Bearbeiten, Snooze, Trend, Einstellungen) gebündelt ~2 s später und still
+  bei 0 Änderungen, plus `SyncWorker` alle 6 h. In den Einstellungen Ordner
+  wählen/wechseln/trennen. Funktioniert mit jedem DocumentsProvider (Drive,
+  OneDrive, Nextcloud, lokal). OAuth bleibt optional in Core/FFI für
+  CLI/Desktop.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig,
   SAF-Ordner falls verbunden, sonst No-op);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`

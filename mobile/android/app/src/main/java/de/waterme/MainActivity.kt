@@ -112,6 +112,9 @@ class MainActivity : ComponentActivity() {
             // Bumped only when country or USDA zone changes: the frost warning
             // must be shown again for existing outdoor plants.
             var climateEpoch by remember { mutableStateOf(0) }
+            // Bumped when settings alter stored plant data so the list pushes it
+            // to the connected sync folder.
+            var autoSyncEpoch by remember { mutableStateOf(0) }
 
             WaterMeTheme(themeMode) {
                 Surface(
@@ -125,6 +128,7 @@ class MainActivity : ComponentActivity() {
                         onSettings = { showSettings = true },
                         settingsEpoch = settingsEpoch,
                         climateEpoch = climateEpoch,
+                        autoSyncEpoch = autoSyncEpoch,
                     )
                 }
 
@@ -151,11 +155,13 @@ class MainActivity : ComponentActivity() {
                             }
                             settingsEpoch++
                             climateEpoch++
+                            autoSyncEpoch++
                         },
                         onUsdaZoneChange = {
                             // Zone change affects warnings, not intervals.
                             settingsEpoch++
                             climateEpoch++
+                            autoSyncEpoch++
                         },
                         notificationHour = notifyHour,
                         notificationMinute = notifyMinute,
@@ -172,6 +178,10 @@ class MainActivity : ComponentActivity() {
                         },
                         onDataChanged = {
                             settingsEpoch++
+                        },
+                        onLocalDataChanged = {
+                            settingsEpoch++
+                            autoSyncEpoch++
                         },
                         onDismiss = {
                             showSettings = false
