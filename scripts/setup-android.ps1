@@ -10,7 +10,7 @@
     Contents after setup:
       .android-tools/jdk/                 Temurin JDK 17
       .android-tools/sdk/                 Android SDK (cmdline-tools, platform-tools,
-                                         platforms/android-35, build-tools/35.0.0, ndk/27.*)
+                                         platforms/android-36, build-tools/36.0.0, ndk/27.*)
       .android-tools/gradle/             Gradle 8.11.1
       .android-tools/cargo/bin/cargo-ndk cargo-ndk
       .android-tools/.android/            SDK prefs / licenses
@@ -46,8 +46,8 @@ $CmdToolsUrl = 'https://dl.google.com/android/repository/commandlinetools-win-11
 $GradleUrl   = 'https://services.gradle.org/distributions/gradle-8.11.1-bin.zip'
 $SdkPackages = @(
     'platform-tools',
-    'platforms;android-35',
-    'build-tools;35.0.0',
+    'platforms;android-36',
+    'build-tools;36.0.0',
     'ndk;27.0.12077973'
 )
 $RustTargets = @('aarch64-linux-android', 'armv7-linux-androideabi', 'x86_64-linux-android')

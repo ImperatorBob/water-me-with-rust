@@ -26,12 +26,12 @@ val releaseSigningReady = listOf(
 
 android {
     namespace = "de.waterme"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.waterme"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
 

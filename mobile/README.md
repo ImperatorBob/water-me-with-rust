@@ -38,8 +38,8 @@ Das Skript schreibt `android/local.properties` (gitignoriert) mit dem
 projektlokalen `sdk.dir` und ruft `gradle assembleDebug` auf. Ergebnis:
 `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-`android/` enthält: `settings.gradle.kts`, `build.gradle.kts` (AGP 8.7.3,
-Kotlin 2.0.20, Compose), `app/build.gradle.kts` (compileSdk 35, minSdk 26),
+`android/` enthält: `settings.gradle.kts`, `build.gradle.kts` (AGP 8.9.3,
+Kotlin 2.0.20, Compose), `app/build.gradle.kts` (compileSdk 36, targetSdk 36, minSdk 26),
 `AndroidManifest.xml`, `MainActivity.kt`, `WaterMeApplication.kt`,
 `WaterMeRepository.kt`, `FolderSync.kt`, `OAuthFlow.kt`, `TokenStore.kt`,
 `SyncWorker.kt`, `ReminderWorker.kt`, `PhotoStore.kt`, `PlantListScreen.kt`.

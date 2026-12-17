@@ -363,7 +363,7 @@ systemweit auf `C:\` installiert. Einmalig einrichten:
 | Komponente | Version | Pfad |
 |---|---|---|
 | Eclipse Temurin JDK | 17.0.21.1 | `.android-tools/jdk/` |
-| Android SDK | Platform 35, Build-Tools 35.0.0, Platform-Tools 37.0.3 | `.android-tools/sdk/` |
+| Android SDK | Platform 36, Build-Tools 36.0.0, Platform-Tools 37.0.3 | `.android-tools/sdk/` |
 | Android NDK | r27 (27.0.12077973) | `.android-tools/sdk/ndk/` |
 | Gradle | 8.11.1 | `.android-tools/gradle/` |
 | cargo-ndk | 4.1.2 | `.android-tools/cargo/bin/` |
