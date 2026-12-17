@@ -144,4 +144,8 @@
     <string name="light_hint">Sa labas, mahalaga rin ang araw: mas mabilis matuyo ang paso sa buong araw kaysa sa lilim.</string>
     <string name="label_heated_in_winter">Pinainit sa taglamig</string>
     <string name="heated_hint">Tuyo ang hangin ng heater – mas mabilis matuyo ang paso sa taglamig. Para sa loob ng bahay at sa mga halamang ipinasok sa taglamig.</string>
+    <string name="action_close">Isara</string>
+    <string name="action_remove_photo">Alisin ang larawan</string>
+    <string name="crop_hint">I-drag ang larawan para ilipat ang crop ng card</string>
+    <string name="detail_no_date">Hindi naitala</string>
 </resources>

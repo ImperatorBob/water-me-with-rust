@@ -147,4 +147,8 @@
     <string name="light_hint">Draußen entscheidet die Sonne mit: volle Sonne trocknet den Topf schneller aus als Schatten.</string>
     <string name="label_heated_in_winter">Im Winter geheizt</string>
     <string name="heated_hint">Heizungsluft ist trocken – der Topf trocknet im Winter schneller aus. Gilt drinnen und für Pflanzen, die im Winter hereinkommen.</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_remove_photo">Foto entfernen</string>
+    <string name="crop_hint">Foto ziehen, um den Kartenausschnitt zu verschieben</string>
+    <string name="detail_no_date">Nicht erfasst</string>
 </resources>

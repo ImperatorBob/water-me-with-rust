@@ -134,4 +134,8 @@
     <string name="light_hint">Надворі сонце теж враховується: на повному сонці горщик висихає швидше, ніж у тіні.</string>
     <string name="label_heated_in_winter">Опалення взимку</string>
     <string name="heated_hint">Повітря від опалення сухе — горщик взимку висихає швидше. Стосується приміщень і рослин, які зимують у домі.</string>
+    <string name="action_close">Закрити</string>
+    <string name="action_remove_photo">Видалити фото</string>
+    <string name="crop_hint">Перетягніть фото, щоб змінити обрізання картки</string>
+    <string name="detail_no_date">Не вказано</string>
 </resources>

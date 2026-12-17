@@ -134,4 +134,8 @@
     <string name="light_hint">На улице солнце тоже учитывается: на полном солнце горшок высыхает быстрее, чем в тени.</string>
     <string name="label_heated_in_winter">Обогрев зимой</string>
     <string name="heated_hint">Воздух зимой сухой из-за отопления — горшок высыхает быстрее. Действует в помещении и для растений, которые зимуют дома.</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_remove_photo">Удалить фото</string>
+    <string name="crop_hint">Перетащите фото, чтобы изменить обрезку карточки</string>
+    <string name="detail_no_date">Не указано</string>
 </resources>

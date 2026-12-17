@@ -1402,6 +1402,29 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 /**
  * @suppress
  */
+public object FfiConverterDouble: FfiConverter<Double, Double> {
+    override fun lift(value: Double): Double {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Double {
+        return buf.getDouble()
+    }
+
+    override fun lower(value: Double): Double {
+        return value
+    }
+
+    override fun allocationSize(value: Double) = 8UL
+
+    override fun write(value: Double, buf: ByteBuffer) {
+        buf.putDouble(value)
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
     override fun lift(value: Byte): Boolean {
         return value.toInt() != 0
@@ -2765,6 +2788,10 @@ data class NewPlant (
     var `light`: kotlin.String?
     , 
     var `heatedInWinter`: kotlin.Boolean?
+    , 
+    var `photoFocusX`: kotlin.Double?
+    , 
+    var `photoFocusY`: kotlin.Double?
     
 ){
     
@@ -2794,6 +2821,8 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
         )
     }
 
@@ -2810,7 +2839,9 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.allocationSize(value.`location`) +
             FfiConverterOptionalBoolean.allocationSize(value.`airConditioned`) +
             FfiConverterOptionalString.allocationSize(value.`light`) +
-            FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`)
+            FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`) +
+            FfiConverterOptionalDouble.allocationSize(value.`photoFocusX`) +
+            FfiConverterOptionalDouble.allocationSize(value.`photoFocusY`)
     )
 
     override fun write(value: NewPlant, buf: ByteBuffer) {
@@ -2827,6 +2858,8 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalBoolean.write(value.`airConditioned`, buf)
             FfiConverterOptionalString.write(value.`light`, buf)
             FfiConverterOptionalBoolean.write(value.`heatedInWinter`, buf)
+            FfiConverterOptionalDouble.write(value.`photoFocusX`, buf)
+            FfiConverterOptionalDouble.write(value.`photoFocusY`, buf)
     }
 }
 
@@ -2858,6 +2891,10 @@ data class PlantChanges (
     var `light`: kotlin.String?
     , 
     var `heatedInWinter`: kotlin.Boolean?
+    , 
+    var `photoFocusX`: kotlin.Double?
+    , 
+    var `photoFocusY`: kotlin.Double?
     
 ){
     
@@ -2885,6 +2922,8 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
         )
     }
 
@@ -2899,7 +2938,9 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalString.allocationSize(value.`location`) +
             FfiConverterOptionalBoolean.allocationSize(value.`airConditioned`) +
             FfiConverterOptionalString.allocationSize(value.`light`) +
-            FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`)
+            FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`) +
+            FfiConverterOptionalDouble.allocationSize(value.`photoFocusX`) +
+            FfiConverterOptionalDouble.allocationSize(value.`photoFocusY`)
     )
 
     override fun write(value: PlantChanges, buf: ByteBuffer) {
@@ -2914,6 +2955,8 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalBoolean.write(value.`airConditioned`, buf)
             FfiConverterOptionalString.write(value.`light`, buf)
             FfiConverterOptionalBoolean.write(value.`heatedInWinter`, buf)
+            FfiConverterOptionalDouble.write(value.`photoFocusX`, buf)
+            FfiConverterOptionalDouble.write(value.`photoFocusY`, buf)
     }
 }
 
@@ -3039,6 +3082,38 @@ public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
         } else {
             buf.put(1)
             FfiConverterUInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalDouble: FfiConverterRustBuffer<kotlin.Double?> {
+    override fun read(buf: ByteBuffer): kotlin.Double? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterDouble.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Double?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterDouble.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Double?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterDouble.write(value, buf)
         }
     }
 }

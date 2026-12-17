@@ -146,4 +146,8 @@
     <string name="light_hint">Outdoors the sun matters too: full sun dries the pot faster than shade.</string>
     <string name="label_heated_in_winter">Heated in winter</string>
     <string name="heated_hint">Heating air is dry – the pot dries out faster in winter. Applies indoors and to plants that come inside for winter.</string>
+    <string name="action_close">Close</string>
+    <string name="action_remove_photo">Remove photo</string>
+    <string name="crop_hint">Drag the photo to shift the card crop</string>
+    <string name="detail_no_date">Not recorded</string>
 </resources>

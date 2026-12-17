@@ -1,6 +1,10 @@
 package de.waterme
 
 import android.app.DatePickerDialog
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +18,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +39,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.util.Calendar
@@ -40,11 +50,13 @@ import java.util.Calendar
 /** Edit or remove an existing plant. Every value stays overridable.
  * `lastDates` is the plant's entry from `plant_schedule()` (last watered /
  * fertilized dates) and may be null when the schedule is unavailable. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditPlantDialog(
     plant: JSONObject,
     repo: WaterMeRepository,
     lastDates: JSONObject? = null,
+    rooms: List<String> = emptyList(),
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
 ) {
@@ -83,8 +95,123 @@ fun EditPlantDialog(
     var careNotes by remember { mutableStateOf(plant.optString("care_notes", "")) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    val photoPath = plant.optString("photo_path", "")
+    val originalPhoto = plant.optString("photo_path", "")
         .takeIf { it.isNotBlank() && File(it).isFile }
+    var photoPath by remember { mutableStateOf(originalPhoto) }
+    var photoChanged by remember { mutableStateOf(false) }
+    var photoRemoved by remember { mutableStateOf(false) }
+    var focusX by remember {
+        mutableStateOf(plant.optDouble("photo_focus_x", 0.5).toFloat().coerceIn(0f, 1f))
+    }
+    var focusY by remember {
+        mutableStateOf(plant.optDouble("photo_focus_y", 0.5).toFloat().coerceIn(0f, 1f))
+    }
+    var pendingPhotoPath by remember { mutableStateOf<String?>(null) }
+    var saved by remember { mutableStateOf(false) }
+
+    // A photo picked in this dialog but never saved must not stay orphaned.
+    DisposableEffect(Unit) {
+        onDispose {
+            val abandoned = photoPath
+            if (!saved && abandoned != null && abandoned != originalPhoto) {
+                runCatching { File(abandoned).delete() }
+            }
+        }
+    }
+
+    val takePicture = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        val captured = pendingPhotoPath
+        pendingPhotoPath = null
+        if (!success || captured == null) {
+            if (captured != null) File(captured).delete()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            try {
+                val savedPhoto = withContext(Dispatchers.IO) {
+                    PhotoStore.saveFromFile(context, File(captured))
+                }
+                File(captured).delete()
+                val previous = photoPath
+                if (previous != null && previous != originalPhoto) {
+                    runCatching { File(previous).delete() }
+                }
+                photoPath = savedPhoto.absolutePath
+                photoChanged = true
+                photoRemoved = false
+                focusX = 0.5f
+                focusY = 0.5f
+                error = ""
+            } catch (e: Exception) {
+                error = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    val pickImage = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val savedPhoto = withContext(Dispatchers.IO) {
+                    PhotoStore.saveFromUri(context, uri)
+                }
+                val previous = photoPath
+                if (previous != null && previous != originalPhoto) {
+                    runCatching { File(previous).delete() }
+                }
+                photoPath = savedPhoto.absolutePath
+                photoChanged = true
+                photoRemoved = false
+                focusX = 0.5f
+                focusY = 0.5f
+                error = ""
+            } catch (e: Exception) {
+                error = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    fun launchCamera() {
+        try {
+            val file = File(context.cacheDir, "photos/plant-${System.currentTimeMillis()}.jpg")
+            file.parentFile?.mkdirs()
+            file.createNewFile()
+            val uri = FileProvider.getUriForFile(
+                context, "${context.packageName}.fileprovider", file
+            )
+            pendingPhotoPath = file.absolutePath
+            error = ""
+            takePicture.launch(uri)
+        } catch (e: Exception) {
+            pendingPhotoPath = null
+            error = context.getString(R.string.error_generic, e.message ?: "")
+        }
+    }
+
+    fun launchGallery() {
+        try {
+            error = ""
+            pickImage.launch("image/*")
+        } catch (e: Exception) {
+            error = context.getString(R.string.error_generic, e.message ?: "")
+        }
+    }
+
+    fun removePhoto() {
+        val previous = photoPath
+        if (previous != null && previous != originalPhoto) {
+            runCatching { File(previous).delete() }
+        }
+        photoPath = null
+        photoChanged = false
+        photoRemoved = originalPhoto != null
+        focusX = 0.5f
+        focusY = 0.5f
+    }
 
     // "Last watered" / "last fertilized" are corrected by adding append-only
     // events. The due date and the current cycle then follow automatically.
@@ -137,6 +264,11 @@ fun EditPlantDialog(
             try {
                 val originalWatered = dateOf("last_watered_at")
                 val originalFed = dateOf("last_fertilized_at")
+                val sendPhotoPath = when {
+                    photoRemoved -> ""
+                    photoChanged -> photoPath
+                    else -> null
+                }
                 repo.updatePlant(
                     needle = needle,
                     name = name.trim(),
@@ -145,12 +277,19 @@ fun EditPlantDialog(
                     amountMl = amount.toUIntOrNull(),
                     // Empty or 0 clears the fertilizing interval.
                     fertilizerDays = fertilizer.toUIntOrNull() ?: 0u,
+                    photoPath = sendPhotoPath,
                     careNotes = careNotes,
                     location = location,
                     airConditioned = airConditioned,
                     light = light,
                     heatedInWinter = heatedInWinter,
+                    photoFocusX = focusX.toDouble(),
+                    photoFocusY = focusY.toDouble(),
                 )
+                saved = true
+                if ((photoChanged || photoRemoved) && originalPhoto != null) {
+                    runCatching { File(originalPhoto).delete() }
+                }
                 if (lastWateredAt != null && lastWateredAt != originalWatered) {
                     repo.recordWateringAt(needle, lastWateredAt!!)
                 }
@@ -189,21 +328,63 @@ fun EditPlantDialog(
                     .heightIn(max = maxTextHeight)
                     .verticalScroll(rememberScrollState())
             ) {
+                Text(
+                    stringResource(R.string.photo_source_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(onClick = ::launchCamera, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.action_camera))
+                    }
+                    Button(onClick = ::launchGallery, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.action_gallery))
+                    }
+                }
                 photoPath?.let { path ->
-                    PlantPhoto(
+                    Text(
+                        context.getString(R.string.photo_saved, File(path).name),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    PlantPhotoCropPreview(
                         path = path,
+                        focusX = focusX,
+                        focusY = focusY,
+                        onFocusChange = { x, y ->
+                            focusX = x
+                            focusY = y
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 10.dp)
-                            .height(150.dp)
+                            .padding(top = 4.dp)
+                            .height(110.dp)
                             .clip(RoundedCornerShape(12.dp)),
                     )
+                    Text(
+                        stringResource(R.string.crop_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                    TextButton(onClick = ::removePhoto) {
+                        Text(
+                            stringResource(R.string.action_remove_photo),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.label_name)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
                     singleLine = true,
                 )
                 OutlinedTextField(
@@ -213,6 +394,28 @@ fun EditPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+                val roomSuggestions = rooms.filter { suggestion ->
+                    suggestion.isNotBlank() &&
+                        !suggestion.equals(room.trim(), ignoreCase = true) &&
+                        (room.isBlank() || suggestion.contains(room.trim(), ignoreCase = true))
+                }
+                if (roomSuggestions.isNotEmpty()) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        roomSuggestions.forEach { suggestion ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { room = suggestion },
+                                label = { Text(suggestion) },
+                            )
+                        }
+                    }
+                }
 
                 // --- Location + room air conditioning ----------------------
                 Text(

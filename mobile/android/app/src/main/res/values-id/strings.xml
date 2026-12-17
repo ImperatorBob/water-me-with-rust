@@ -134,4 +134,8 @@
     <string name="light_hint">Di luar, matahari juga diperhitungkan: sinar penuh mengeringkan pot lebih cepat daripada teduh.</string>
     <string name="label_heated_in_winter">Dipanaskan di musim dingin</string>
     <string name="heated_hint">Udara pemanas kering – pot lebih cepat kering di musim dingin. Berlaku di dalam ruangan dan tanaman yang masuk ruangan saat musim dingin.</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_remove_photo">Hapus foto</string>
+    <string name="crop_hint">Geser foto untuk mengubah potongan kartu</string>
+    <string name="detail_no_date">Belum dicatat</string>
 </resources>

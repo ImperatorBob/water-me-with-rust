@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 100 Pflegeprofile (25 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 100 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
+| `catalog` | 101 Pflegeprofile (26 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 101 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung) | rusqlite (bundled) |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
 | `warnings` | Frost-Hinweise für ganzjährig draußen stehende Pflanzen (`FrostRisk`, `JuvenileRisk`, `ZoneMissing`) | — |
@@ -90,6 +90,14 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
   `warnings.rs` hängen an keiner Gießformel; sie liefern nur Zahlen und einen
   Hinweis. Fehlt die Zone, wird **nicht** geraten (`ZoneMissing` statt einer
   erfundenen Temperatur) — die App fragt sie einmalig ab.
+- **Fotoausschnitt und Detailansicht liegen bei der Pflanze bzw. im UI.**
+  `Plant.photo_focus_x`/`photo_focus_y` (0..1, Default 0,5, `serde(default)`)
+  wandern als optionale Felder in `NewPlant`/`PlantChanges` (Record-Felder,
+  kein zusätzliches FFI-Argument) und werden in Rust auf 0..1 geklemmt; ein
+  DB-Schema-Schritt ist nicht nötig, alte Backups bleiben lesbar. Die
+  Detailansicht (`PlantDetailDialog.kt`) ist rein lesend und öffnet den
+  bestehenden Bearbeiten-Dialog; Zimmer-Vorschläge werden in Kotlin aus den
+  vorhandenen Pflanzen abgeleitet.
 - **Geräteeinstellungen werden nie exportiert** (Geräte-ID, Backup-Pfad,
   Tokens, letzter Sync).
 
@@ -225,11 +233,11 @@ bleiben unverändert; die CLI bleibt deutsch.
 Übersetzungsschichten (siehe `docs/PLANT_CARE_RESEARCH.md`):
 
 - **`catalog/en.rs`** — vollständige artspezifische EN-Texte für alle
-  100 Arten; die 75 abgeleiteten nutzen zusätzlich `en::form_text`.
-- **`catalog/tier2.rs`** — FR/ES/ZH/TL: je 100 lokalisierte Artnamen und
+  101 Arten; die 75 abgeleiteten nutzen zusätzlich `en::form_text`.
+- **`catalog/tier2.rs`** — FR/ES/ZH/TL: je 101 lokalisierte Artnamen und
   vier `*_FORMS`-Blöcke mit je 14 übersetzten Wachstumsform-Texten.
   **`catalog/species_{fr,es,zh,tl}.rs`** ergänzt artspezifische
-  Pflegehinweise und Symptome für die 25 recherchierten + 12 Sonderarten;
+  Pflegehinweise und Symptome für die 26 recherchierten + 12 Sonderarten;
   `catalog/forms.rs` + `growth_form()` geben allen übrigen Keys lokale
   Wachstumsform-Texte. Fehlt ein etablierter Name, wird der botanische Name
   verwendet (statt einen zu erfinden).
@@ -246,7 +254,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 135 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 139 UI-Texte.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys (`season`,
 `water_quality`, `light`, `location`) aus dem FFI-JSON werden erst in
@@ -323,7 +331,7 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       überfällig rot getönt) und als Vorschau in den Dialogen
 - [x] Export/Import des `BackupBundle`-JSON in den Einstellungen über den
       Android-Dateipicker (SAF); Import merged und dedupliziert Events
-- [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen
+- [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen; rc19 auf 101 Arten (Samt-Geldbaum *Crassula swaziensis* recherchiert, „Zebrakraut" als Alias für *Tradescantia zebrina*, „Zebrakraut Discolor" gleiche Pflege ohne eigenen Eintrag)
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
 - [x] Mehrsprachigkeit: 6 volle Sprachen (inkl. artspezifischer Pflegetexte)
@@ -336,9 +344,14 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       `configure_plant_heating`, Schema v4); `species_catalog` und
       `plant_add`/`plant_update` kennen Standort, Licht und Heizung; die
       Frost-Warnung erscheint nach Landes-/Zonenwechsel erneut
-- [x] Winterhärte für alle 100 Arten (`catalog/hardiness.rs`), Länderband +
+- [x] Winterhärte für alle 101 Arten (`catalog/hardiness.rs`), Länderband +
       optionale USDA-Zone für US/CA/AU/CN/RU, Frost-/Jungpflanzen-/
       Zonen-Hinweise (`warnings.rs`, `plant_warnings`), nicht blockierend
+- [x] Detailansicht beim Antippen (schmaler Fotoband, Art, Zimmer,
+      Pflegehinweise, zuletzt gegossen/gedüngt, „Bearbeiten" öffnet den
+      Bearbeiten-Dialog), Zimmer-Vorschläge aus bestehenden Pflanzen, Foto im
+      Bearbeiten-Dialog änderbar (Kamera/Galerie/Entfernen), ziehbarer
+      Fotoausschnitt mit `photo_focus_x/y` in Pflanze/FFI (kein Schema-Schritt)
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

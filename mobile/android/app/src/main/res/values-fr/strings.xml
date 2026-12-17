@@ -144,4 +144,8 @@
     <string name="light_hint">Dehors, le soleil compte aussi : le plein soleil dessèche le pot plus vite que l\'ombre.</string>
     <string name="label_heated_in_winter">Chauffé en hiver</string>
     <string name="heated_hint">L\'air du chauffage est sec : le pot sèche plus vite en hiver. Vaut pour l\'intérieur et pour les plantes rentrées en hiver.</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_remove_photo">Supprimer la photo</string>
+    <string name="crop_hint">Faites glisser la photo pour déplacer le cadrage de la carte</string>
+    <string name="detail_no_date">Non renseigné</string>
 </resources>

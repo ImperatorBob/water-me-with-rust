@@ -134,4 +134,8 @@
     <string name="light_hint">Na zewnątrz słońce też się liczy: w pełnym słońcu doniczka wysycha szybciej niż w cieniu.</string>
     <string name="label_heated_in_winter">Ogrzewane zimą</string>
     <string name="heated_hint">Powietrze od ogrzewania jest suche – doniczka wysycha zimą szybciej. Dotyczy pomieszczeń i roślin wnoszonych na zimę do domu.</string>
+    <string name="action_close">Zamknij</string>
+    <string name="action_remove_photo">Usuń zdjęcie</string>
+    <string name="crop_hint">Przeciągnij zdjęcie, aby przesunąć kadr karty</string>
+    <string name="detail_no_date">Nie zapisano</string>
 </resources>

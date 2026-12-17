@@ -117,7 +117,7 @@ pub(super) const fn form_text(form: GrowthForm) -> (&'static str, &'static str) 
 }
 
 /// English names, aliases and (where researched) species-specific prose for
-/// all 100 catalogue keys. Order matches `CATALOG`.
+/// all 101 catalogue keys. Order matches `CATALOG`.
 pub(super) static EN_CATALOG: &[EnEntry] = &[
     // --- 1-25: individually researched species ---------------------------
     en("monstera", "Monstera", &["Swiss Cheese Plant", "Window Leaf"], None)
@@ -165,6 +165,9 @@ pub(super) static EN_CATALOG: &[EnEntry] = &[
     en("jade-plant", "Jade Plant", &["Crassula ovata", "Money Tree"], None)
         .notes("Let the substrate dry out completely between waterings; in winter only about monthly. Full sun and rather cool in winter. Feed 2-3 times in the growing season with succulent fertiliser. Repotting: every 2-3 years in spring in cactus mix, a heavy pot for stability; do not water for a few days afterwards.")
         .signs("Soft, glassy or translucent leaves = overwatering; shrivelled wrinkled leaves = thirst; leaf drop = cold, draughts or a sudden change of location."),
+    en("crassula-swaziensis", "Velvet Money Tree", &["Crassula swaziensis", "Money Stonecrop", "Swati Crassula", "Swazieplakkie"], None)
+        .notes("Let the substrate dry out completely between waterings; water moderately from spring to autumn and only sparingly in winter. Avoid wetting the leaves - too much water and poor drainage cause root rot and rust-like spots on the leaves. Bright to full sun; tolerates heat and moderate frost. Feed monthly with a balanced liquid fertiliser during the growing season, not in winter. Propagate from softwood stem or leaf cuttings in spring or summer. Repotting: every 2-3 years in spring into free-draining cactus compost, shallow pot; do not water for a few days afterwards.")
+        .signs("Soft, glassy or mushy leaves = overwatering/root rot; rust-like spots = waterlogging; wrinkled thin leaves = thirst; reddish-purple leaves = heat or drought stress (usually harmless); sticky leaves or white fluff = aphids or mealybugs."),
     en("holiday-cactus", "Christmas Cactus", &["Schlumbergera", "Thanksgiving Cactus"], None)
         .notes("Keep evenly moist during bud and flower formation - dryness makes the buds drop; water less after flowering. For flower formation, about 6 weeks of cooler temperatures and short days from autumn (no artificial light in the evening). Feed weakly every 2 weeks in summer. Repotting: only every 3 years in spring, one size up, loose epiphyte mix (not heavy potting soil).")
         .signs("Bud drop = dryness, change of location or draughts; soft glassy segments = waterlogging; reddish segments = too much direct sun or nutrient deficiency; no flowers = not enough dark hours."),
@@ -186,7 +189,7 @@ pub(super) static EN_CATALOG: &[EnEntry] = &[
     en("cast-iron-plant", "Cast Iron Plant", &["Aspidistra"], None)
         .notes("Very tough: tolerates low light, dry heating air and the occasional missed watering. Water when the top 2-3 cm are dry; sparingly in winter. No direct sun. Feed rarely and weakly. Repotting: only every 4-5 years in spring, one size up - it strongly dislikes root disturbance; divide the clump then.")
         .signs("Brown leaf tips = dry air, salts or too much sun; yellow leaves = waterlogging; pale bleached leaves = too bright; curled leaves = prolonged drought."),
-    en("tradescantia", "Tradescantia", &["Wandering Jew", "Inch Plant", "Zebrina"], None)
+    en("tradescantia", "Tradescantia", &["Wandering Jew", "Inch Plant", "Zebrina", "Zebrakraut", "Zebrakraut Discolor"], None)
         .notes("Water moderately but regularly (the top centimetre may dry), never let it dry out completely. Bright indirect light - only in good light do the stripes stay strong. Pinch back shoots regularly or it becomes leggy; cuttings root very easily in water. Feed weakly every 4-6 weeks. Repotting: every 1-3 years in spring, one size up; raise bare older plants anew from cuttings.")
         .signs("Long bare shoots with pale leaves = too little light (leggy); crispy leaf tips = too dry; brown mushy leaves = waterlogging; loss of stripes = too dark."),
     en("syngonium", "Arrowhead Plant", &["Syngonium", "Goosefoot Plant"], None)

@@ -36,6 +36,8 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         airConditioned: Boolean? = null,
         light: String? = null,
         heatedInWinter: Boolean? = null,
+        photoFocusX: Double? = null,
+        photoFocusY: Double? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
@@ -53,6 +55,8 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     airConditioned = airConditioned,
                     light = light,
                     heatedInWinter = heatedInWinter,
+                    photoFocusX = photoFocusX,
+                    photoFocusY = photoFocusY,
                 )
             )
         )

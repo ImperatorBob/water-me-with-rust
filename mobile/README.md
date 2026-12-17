@@ -109,14 +109,14 @@ HI, ID, VI): dort ist nur die UI übersetzt, der Katalog fällt auf **Englisch**
 zurück (bewusst gemischtsprachig, `Language::UiOnly`). `configureLanguage`
 meldet `language`, `catalogue_language`, `supported` und `ui_only` zurück.
 
-Alle 135 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
+Alle 139 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
 sowie `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code `fil`
 braucht die `b+`-Syntax) und 16 weiteren `values-xx/`.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13.
 
 Im Rust-Katalog haben DE/EN/FR/ES/ZH/TL vollständige artspezifische
-Pflegetexte (`catalog/species_{fr,es,zh,tl}.rs` für die 25 recherchierten +
+Pflegetexte (`catalog/species_{fr,es,zh,tl}.rs` für die 26 recherchierten +
 12 Sonderarten, `catalog/tier2.rs` für den Rest; dokumentierte Stufen in
 `docs/PLANT_CARE_RESEARCH.md`). Die enum-Werte (`season`, `water_quality`)
 bleiben sprachneutrale Keys und werden erst in `AddPlantDialog.kt` über
@@ -138,14 +138,14 @@ kopierten (überschreibbaren) Pflegetexte.
 | WebDAV / S3, E2E-Verschlüsselung (Rust-Seite) | ✅ |
 | Arten-Katalog, Autofill (Land + Monat), Foto beim Anlegen, Düngen | ✅ |
 | Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
-| 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
+| 101 Arten (inkl. Samt-Geldbaum, Zebrakraut-Alias), Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
 | Einstellungen (inkl. Benachrichtigungszeit, Export/Import), Pflanzen-Theme (Hell/Dunkel), Foto-Wahl (komprimiert), „Zuletzt gegossen" | ✅ |
 | Pflanzenfotos als Kartenhintergrund + Vorschau in den Dialogen | ✅ |
 | Bearbeiten/Entfernen, Land-Auswahl, Umlaute + Guard-Test | ✅ |
 | Standort pro Pflanze (drinnen / saisonal / ganzjährig draußen), A/C pro Zimmer, USDA-Zone für US/CA/AU/CN/RU | ✅ |
-| Frost-Warnungen aus Winterhärte-Bändern (alle 100 Arten), nicht blockierend | ✅ |
+| Frost-Warnungen aus Winterhärte-Bändern (alle 101 Arten), nicht blockierend | ✅ |
 | „Zuletzt gedüngt", Überfällig-Markierung, Suche, Zimmer-Filter, „Nur fällige Pflanzen", Sortierung in einer ausklappbaren Minimal-Kopfzeile | ✅ |
 | Snooze (⏰) bei fälligen Pflanzen: 1–10 Tage nach hinten, ohne Gieß-Event | ✅ |
 | Adaptives Intervall: drei Gießungen in dieselbe Richtung → Pop-up mit kaufmännisch gerundeter Anpassung | ✅ |
@@ -154,4 +154,5 @@ kopierten (überschreibbaren) Pflegetexte.
 | Düngen-Button erst 3 Tage vor Fälligkeit, Zähler passend | ✅ |
 | Issues-Link „Fehlende Pflanzen oder Bugs melden" in den Einstellungen | ✅ |
 | Zurück/Abbrechen im Anlegen-Dialog fragt bei Eingaben nach (Foto wird mit verworfen) | ✅ |
+| Detailansicht beim Antippen (Fotoband, Pflege, letzte Daten, Bearbeiten), Zimmer-Vorschläge, Foto im Bearbeiten-Dialog änderbar, ziehbarer Fotoausschnitt | ✅ |
 | Katalog-Übersetzungen für UI-only-Sprachen, weitere Arten / Sprachen | ⏳ offen |

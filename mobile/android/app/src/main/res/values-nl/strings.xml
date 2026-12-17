@@ -144,4 +144,8 @@
     <string name="light_hint">Buiten telt de zon mee: volle zon droogt de pot sneller uit dan schaduw.</string>
     <string name="label_heated_in_winter">Verwarmd in de winter</string>
     <string name="heated_hint">Verwarmingslucht is droog – de pot droogt in de winter sneller uit. Geldt binnen en voor planten die in de winter binnenstaan.</string>
+    <string name="action_close">Sluiten</string>
+    <string name="action_remove_photo">Foto verwijderen</string>
+    <string name="crop_hint">Sleep de foto om het kaartuitsnede te verplaatsen</string>
+    <string name="detail_no_date">Niet vastgelegd</string>
 </resources>

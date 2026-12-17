@@ -80,7 +80,8 @@ fun PlantListScreen(
     var message by remember { mutableStateOf("") }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAdd by remember { mutableStateOf(false) }
-    var selectedPlant by remember { mutableStateOf<JSONObject?>(null) }
+    var detailPlant by remember { mutableStateOf<JSONObject?>(null) }
+    var editPlant by remember { mutableStateOf<JSONObject?>(null) }
     var snoozeTarget by remember { mutableStateOf<JSONObject?>(null) }
     var sortMode by remember { mutableStateOf(SortMode.Default) }
     // Tapping the already selected sort option a second time flips the order.
@@ -458,13 +459,20 @@ fun PlantListScreen(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { selectedPlant = plant }
+                            .clickable { detailPlant = plant }
                     ) {
                         if (hasPhoto) {
                             // Original look: the plant photo fills the row and
                             // a dark scrim keeps the text readable. Overdue
                             // rows keep their red warning tint.
-                            PlantPhoto(photo, Modifier.matchParentSize())
+                            PlantPhoto(
+                                photo,
+                                Modifier.matchParentSize(),
+                                focusX = plant.optDouble("photo_focus_x", 0.5)
+                                    .toFloat().coerceIn(0f, 1f),
+                                focusY = plant.optDouble("photo_focus_y", 0.5)
+                                    .toFloat().coerceIn(0f, 1f),
+                            )
                             Box(
                                 Modifier
                                     .matchParentSize()
@@ -590,6 +598,7 @@ fun PlantListScreen(
             repo = repo,
             country = country,
             month = month,
+            rooms = rooms,
             onDismiss = { showAdd = false },
             onSaved = {
                 showAdd = false
@@ -598,14 +607,27 @@ fun PlantListScreen(
         )
     }
 
-    selectedPlant?.let { plant ->
+    detailPlant?.let { plant ->
+        PlantDetailDialog(
+            plant = plant,
+            lastDates = schedule[plant.optString("id")],
+            onDismiss = { detailPlant = null },
+            onEdit = {
+                detailPlant = null
+                editPlant = plant
+            },
+        )
+    }
+
+    editPlant?.let { plant ->
         EditPlantDialog(
             plant = plant,
             repo = repo,
             lastDates = schedule[plant.optString("id")],
-            onDismiss = { selectedPlant = null },
+            rooms = rooms,
+            onDismiss = { editPlant = null },
             onSaved = {
-                selectedPlant = null
+                editPlant = null
                 scope.launch { reload() }
             },
         )
@@ -632,7 +654,7 @@ fun PlantListScreen(
     }
 
     // Only ask while no other dialog is open.
-    if (!showAdd && selectedPlant == null && snoozeTarget == null) {
+    if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null) {
         trendQueue.firstOrNull()?.let { proposal ->
             val plantId = proposal.optString("id")
             TrendDialog(
@@ -674,7 +696,7 @@ fun PlantListScreen(
     // Frost warnings for plants that stay outside all year: the species does
     // not survive the typical winter here (or only as an adult). Shown once
     // per session and never blocking — the plant stays exactly as it is.
-    if (!showAdd && selectedPlant == null && snoozeTarget == null &&
+    if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
         warnings.isNotEmpty() && !warningsAcknowledged
     ) {
         AlertDialog(

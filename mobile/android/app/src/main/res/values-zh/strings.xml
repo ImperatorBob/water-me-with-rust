@@ -144,4 +144,8 @@
     <string name="light_hint">室外阳光也参与计算：全日照比阴凉处干得更快。</string>
     <string name="label_heated_in_winter">冬季有暖气</string>
     <string name="heated_hint">暖气空气干燥——冬季盆土干得更快。适用于室内以及冬季搬进屋的植物。</string>
+    <string name="action_close">关闭</string>
+    <string name="action_remove_photo">移除照片</string>
+    <string name="crop_hint">拖动照片以调整卡片裁切位置</string>
+    <string name="detail_no_date">未记录</string>
 </resources>

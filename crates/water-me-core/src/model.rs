@@ -234,6 +234,10 @@ impl PlantLocation {
     }
 }
 
+fn default_photo_focus() -> f64 {
+    0.5
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plant {
     pub id: PlantId,
@@ -264,6 +268,13 @@ pub struct Plant {
     pub notes: String,
     pub tags: Vec<String>,
     pub photo_path: Option<String>,
+    /// Normalized focal point of the card photo crop (0.0 = top/left,
+    /// 1.0 = bottom/right). The list and detail bands align the image to this
+    /// point, so dragging the crop preview chooses what stays visible.
+    #[serde(default = "default_photo_focus")]
+    pub photo_focus_x: f64,
+    #[serde(default = "default_photo_focus")]
+    pub photo_focus_y: f64,
     pub acquired_on: Option<NaiveDate>,
     pub schedule: WateringSchedule,
     /// `None` = kein Duenge-Rhythmus hinterlegt.
@@ -312,6 +323,8 @@ impl Plant {
             notes: String::new(),
             tags: Vec::new(),
             photo_path: None,
+            photo_focus_x: default_photo_focus(),
+            photo_focus_y: default_photo_focus(),
             acquired_on: None,
             schedule: WateringSchedule::default(),
             fertilizer_interval_days: None,

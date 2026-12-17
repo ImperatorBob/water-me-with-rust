@@ -1,0 +1,138 @@
+package de.waterme
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Read-only view opened by tapping a plant row: narrow cropped photo band,
+ * stored care tips and the last watering/fertilizing dates. The Edit button
+ * hands over to [EditPlantDialog]; everything stays read-only here.
+ */
+@Composable
+fun PlantDetailDialog(
+    plant: JSONObject,
+    lastDates: JSONObject?,
+    onDismiss: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val name = plant.optString("name")
+    val species = plant.optString("species_display").takeIf { it.isNotBlank() }
+    val room = plant.optString("room").takeIf { it.isNotBlank() }
+    val notes = plant.optString("care_notes").takeIf { it.isNotBlank() }
+    val photoRaw = plant.optString("photo_path", "")
+    val hasPhoto = remember(photoRaw) {
+        photoRaw.isNotBlank() && File(photoRaw).isFile
+    }
+    val focusX = plant.optDouble("photo_focus_x", 0.5).toFloat().coerceIn(0f, 1f)
+    val focusY = plant.optDouble("photo_focus_y", 0.5).toFloat().coerceIn(0f, 1f)
+
+    fun dateOf(key: String): String? {
+        val value = lastDates?.opt(key) ?: return null
+        return (value as? String)?.takeIf { it.length >= 10 }?.substring(0, 10)
+    }
+
+    val noDate = stringResource(R.string.detail_no_date)
+    val maxTextHeight = (LocalConfiguration.current.screenHeightDp * 0.58f).dp
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.fillMaxWidth(0.95f),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        title = {
+            Column {
+                Text(name)
+                if (species != null) {
+                    Text(
+                        species,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        text = {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxTextHeight)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                if (hasPhoto) {
+                    PlantPhoto(
+                        path = photoRaw,
+                        focusX = focusX,
+                        focusY = focusY,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(110.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                    )
+                }
+                if (room != null) {
+                    Text(
+                        "${stringResource(R.string.label_room)}: $room",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+                if (notes != null) {
+                    Text(
+                        stringResource(R.string.label_care_notes),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    Text(
+                        notes,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                Text(
+                    stringResource(R.string.label_last_watered),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Text(
+                    dateOf("last_watered_at") ?: noDate,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    stringResource(R.string.label_last_fertilized),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text(
+                    dateOf("last_fertilized_at") ?: noDate,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+        },
+    )
+}

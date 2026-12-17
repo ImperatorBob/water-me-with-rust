@@ -4,7 +4,7 @@
 //! **Translations only — no care values.** The researched care data stays in
 //! `catalog.rs` (German) with its full English rendering in `en.rs`. These
 //! languages provide localized species names plus a translated version of
-//! the 14 growth-form care texts, which cover all 100 species through
+//! the 14 growth-form care texts, which cover all 101 species through
 //! `growth_form()`. Species-specific prose exists only in DE/EN; see
 //! `docs/PLANT_CARE_RESEARCH.md` for the documented quality tiers.
 //!
@@ -78,6 +78,13 @@ pub(super) static NAMES: &[(&str, &str, &str, &str, &str)] = &[
         "Árbol de jade",
         "玉树",
         "Jade plant",
+    ),
+    (
+        "crassula-swaziensis",
+        "Crassula swaziensis",
+        "Crassula swaziensis",
+        "Crassula swaziensis",
+        "Crassula swaziensis",
     ),
     (
         "holiday-cactus",
@@ -533,7 +540,7 @@ mod tests {
 
     #[test]
     fn tables_are_complete() {
-        assert_eq!(NAMES.len(), 100, "every species needs a name row");
+        assert_eq!(NAMES.len(), 101, "every species needs a name row");
         assert_eq!(FR_FORMS.len(), 14);
         assert_eq!(ES_FORMS.len(), 14);
         assert_eq!(ZH_FORMS.len(), 14);

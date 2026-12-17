@@ -134,4 +134,8 @@
     <string name="light_hint">बाहर धूप भी गिनी जाती है: पूरी धूप में गमला छाया की तुलना में जल्दी सूखता है।</string>
     <string name="label_heated_in_winter">सर्दियों में गर्म कमरा</string>
     <string name="heated_hint">हीटर की हवा सूखी होती है – सर्दियों में गमला जल्दी सूखता है। घर के अंदर और सर्दियों में अंदर लाए जाने वाले पौधों पर लागू।</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_remove_photo">फ़ोटो हटाएँ</string>
+    <string name="crop_hint">कार्ड की क्रॉप हिलाने के लिए फ़ोटो खींचें</string>
+    <string name="detail_no_date">दर्ज नहीं</string>
 </resources>

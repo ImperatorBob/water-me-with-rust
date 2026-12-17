@@ -134,4 +134,8 @@
     <string name="light_hint">Venku se počítá i slunce: na plném slunci květináč vyschne rychleji než ve stínu.</string>
     <string name="label_heated_in_winter">V zimě vytápěno</string>
     <string name="heated_hint">Vzduch z topení je suchý – květináč v zimě vysychá rychleji. Platí pro interiér a rostliny, které zimují doma.</string>
+    <string name="action_close">Zavřít</string>
+    <string name="action_remove_photo">Odebrat fotku</string>
+    <string name="crop_hint">Posunutím fotky změníte výřez karty</string>
+    <string name="detail_no_date">Nezaznamenáno</string>
 </resources>

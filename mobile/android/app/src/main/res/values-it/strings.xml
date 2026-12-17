@@ -144,4 +144,8 @@
     <string name="light_hint">All\'aperto conta anche il sole: il pieno sole asciuga il vaso più in fretta dell\'ombra.</string>
     <string name="label_heated_in_winter">Riscaldato in inverno</string>
     <string name="heated_hint">L\'aria del riscaldamento è secca: il vaso si asciuga più in fretta in inverno. Vale per gli interni e per le piante che d\'inverno rientrano.</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_remove_photo">Rimuovi foto</string>
+    <string name="crop_hint">Trascina la foto per spostare il ritaglio della scheda</string>
+    <string name="detail_no_date">Non registrato</string>
 </resources>

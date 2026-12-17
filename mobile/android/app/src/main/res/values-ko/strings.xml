@@ -134,4 +134,8 @@
     <string name="light_hint">실외에서는 햇빛도 계산에 들어갑니다. 직사광선에서 화분이 그늘보다 빨리 마릅니다.</string>
     <string name="label_heated_in_winter">겨울에 난방</string>
     <string name="heated_hint">난방 공기는 건조해서 겨울에 화분이 더 빨리 마릅니다. 실내와 겨울에 실내로 들이는 식물에 적용됩니다.</string>
+    <string name="action_close">닫기</string>
+    <string name="action_remove_photo">사진 삭제</string>
+    <string name="crop_hint">사진을 끌어 카드 잘라내기 위치를 조정</string>
+    <string name="detail_no_date">기록 없음</string>
 </resources>

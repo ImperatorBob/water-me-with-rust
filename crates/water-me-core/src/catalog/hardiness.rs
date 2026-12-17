@@ -80,6 +80,7 @@ pub static HARDINESS: &[(&str, Hardiness)] = &[
     ("zz-plant", Hardiness::HalfHardy),
     ("pilea", Hardiness::HalfHardy),
     ("jade-plant", Hardiness::HalfHardy),
+    ("crassula-swaziensis", Hardiness::HalfHardy),
     ("holiday-cactus", Hardiness::HalfHardy),
     ("orchid", Hardiness::Tender),
     ("boston-fern", Hardiness::HalfHardy),

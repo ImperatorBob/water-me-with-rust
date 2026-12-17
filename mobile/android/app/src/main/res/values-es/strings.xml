@@ -144,4 +144,8 @@
     <string name="light_hint">En exterior el sol también cuenta: el pleno sol seca la maceta más rápido que la sombra.</string>
     <string name="label_heated_in_winter">Calefacción en invierno</string>
     <string name="heated_hint">El aire de la calefacción es seco: la maceta se seca más rápido en invierno. Aplica en interiores y a plantas que pasan el invierno dentro.</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_remove_photo">Quitar foto</string>
+    <string name="crop_hint">Arrastra la foto para mover el encuadre de la tarjeta</string>
+    <string name="detail_no_date">No registrado</string>
 </resources>

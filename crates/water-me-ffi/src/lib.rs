@@ -48,6 +48,8 @@ pub struct NewPlant {
     pub air_conditioned: Option<bool>,
     pub light: Option<String>,
     pub heated_in_winter: Option<bool>,
+    pub photo_focus_x: Option<f64>,
+    pub photo_focus_y: Option<f64>,
 }
 
 /// Changed fields for `plant_update`; `None` means "keep the current value".
@@ -65,6 +67,8 @@ pub struct PlantChanges {
     pub air_conditioned: Option<bool>,
     pub light: Option<String>,
     pub heated_in_winter: Option<bool>,
+    pub photo_focus_x: Option<f64>,
+    pub photo_focus_y: Option<f64>,
 }
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
@@ -245,6 +249,8 @@ impl WaterMeApp {
             air_conditioned,
             light,
             heated_in_winter,
+            photo_focus_x,
+            photo_focus_y,
         } = draft;
         let language = self.lang()?;
         // Validate the optional date up front: a malformed value must not
@@ -269,6 +275,12 @@ impl WaterMeApp {
         let mut plant = Plant::new(&name);
         plant.room = room.unwrap_or_default();
         plant.photo_path = photo_path;
+        if let Some(x) = photo_focus_x {
+            plant.photo_focus_x = x.clamp(0.0, 1.0);
+        }
+        if let Some(y) = photo_focus_y {
+            plant.photo_focus_y = y.clamp(0.0, 1.0);
+        }
         plant.location = location
             .as_deref()
             .and_then(PlantLocation::parse)
@@ -847,6 +859,8 @@ impl WaterMeApp {
             air_conditioned,
             light,
             heated_in_winter,
+            photo_focus_x,
+            photo_focus_y,
         } = changes;
         let store = self.lock()?;
         let mut plant = self.one_plant_for(&store, &needle)?;
@@ -870,6 +884,12 @@ impl WaterMeApp {
         }
         if let Some(path) = photo_path {
             plant.photo_path = if path.is_empty() { None } else { Some(path) };
+        }
+        if let Some(x) = photo_focus_x {
+            plant.photo_focus_x = x.clamp(0.0, 1.0);
+        }
+        if let Some(y) = photo_focus_y {
+            plant.photo_focus_y = y.clamp(0.0, 1.0);
         }
         if let Some(notes) = care_notes {
             plant.care_notes = notes;
@@ -1375,7 +1395,7 @@ mod tests {
                 .unwrap(),
         )
         .unwrap();
-        assert_eq!(catalog.as_array().unwrap().len(), 100);
+        assert_eq!(catalog.as_array().unwrap().len(), 101);
         let winter = catalog[0]["recommended_interval_days"].as_u64().unwrap();
         let catalog_summer: serde_json::Value = serde_json::from_str(
             &app.species_catalog("DE".into(), 7, None, None, None, None)
@@ -1403,6 +1423,8 @@ mod tests {
         assert_eq!(plant["species_key"], "sansevieria");
         assert_eq!(plant["water_quality"], "distilled");
         assert_eq!(plant["photo_path"], "/photos/1.jpg");
+        assert_eq!(plant["photo_focus_x"], 0.5);
+        assert_eq!(plant["photo_focus_y"], 0.5);
         assert!(plant["fertilizer_interval_days"].as_u64().is_some());
         assert!(plant["care_notes"].as_str().unwrap().len() > 40);
         assert_eq!(
@@ -1522,7 +1544,7 @@ mod tests {
         )
         .unwrap();
         let en = entry(&english, "sansevieria");
-        assert_eq!(english.as_array().unwrap().len(), 100);
+        assert_eq!(english.as_array().unwrap().len(), 101);
         assert_eq!(en["display_name"], "Snake Plant");
         assert!(en["care_notes"].as_str().unwrap().contains("Repotting"));
         assert!(!en["care_notes"].as_str().unwrap().contains("Umtopfen"));
@@ -1606,7 +1628,7 @@ mod tests {
                     .unwrap(),
             )
             .unwrap();
-            assert_eq!(catalog.as_array().unwrap().len(), 100);
+            assert_eq!(catalog.as_array().unwrap().len(), 101);
             let snake = entry(&catalog, "sansevieria");
             assert_eq!(snake["display_name"], name, "language {code}");
             assert!(
@@ -1768,6 +1790,23 @@ mod tests {
         assert_eq!(updated["schedule"]["amount_ml"], 500);
         assert!(updated["fertilizer_interval_days"].is_null());
 
+        let focused: serde_json::Value = serde_json::from_str(
+            &app.plant_update(
+                "Monstera groß".into(),
+                PlantChanges {
+                    photo_path: Some("/photos/2.jpg".into()),
+                    photo_focus_x: Some(0.25),
+                    photo_focus_y: Some(1.7),
+                    ..Default::default()
+                },
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(focused["photo_path"], "/photos/2.jpg");
+        assert_eq!(focused["photo_focus_x"], 0.25);
+        assert_eq!(focused["photo_focus_y"], 1.0, "focus is clamped to 0..=1");
+
         // `None` keeps fields untouched.
         let kept: serde_json::Value = serde_json::from_str(
             &app.plant_update(
@@ -1781,6 +1820,24 @@ mod tests {
         .unwrap();
         assert_eq!(kept["name"], "Monstera groß");
         assert_eq!(kept["care_notes"], "Neue Notiz");
+        assert_eq!(kept["photo_focus_x"], 0.25);
+        assert_eq!(kept["photo_focus_y"], 1.0);
+
+        let cleared: serde_json::Value = serde_json::from_str(
+            &app.plant_update(
+                "Monstera groß".into(),
+                PlantChanges {
+                    photo_path: Some(String::new()),
+                    ..Default::default()
+                },
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(
+            cleared["photo_path"].is_null(),
+            "an empty path removes the photo"
+        );
 
         let removed: serde_json::Value =
             serde_json::from_str(&app.plant_remove("Monstera groß".into()).unwrap()).unwrap();

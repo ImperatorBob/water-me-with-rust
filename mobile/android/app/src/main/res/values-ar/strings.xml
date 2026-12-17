@@ -134,4 +134,8 @@
     <string name="light_hint">في الخارج تُحسب الشمس أيضاً: الشمس الكاملة تجفف الأصيص أسرع من الظل.</string>
     <string name="label_heated_in_winter">تدفئة في الشتاء</string>
     <string name="heated_hint">هواء التدفئة جاف — يجف الأصيص أسرع في الشتاء. ينطبق في الداخل وعلى النباتات التي تدخل المنزل في الشتاء.</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_remove_photo">إزالة الصورة</string>
+    <string name="crop_hint">اسحب الصورة لتغيير موضع اقتصاص البطاقة</string>
+    <string name="detail_no_date">غير مسجل</string>
 </resources>

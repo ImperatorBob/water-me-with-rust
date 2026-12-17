@@ -1,6 +1,6 @@
-//! Growth form for the 25 individually researched species. The 75 `grow()`
+//! Growth form for the 26 individually researched species. The 75 `grow()`
 //! entries carry their form in `en.rs`; this table completes the mapping so
-//! every one of the 100 keys can pick shared localized care prose.
+//! every one of the 101 keys can pick shared localized care prose.
 
 use super::GrowthForm;
 
@@ -22,6 +22,7 @@ pub(super) static RESEARCHED_FORMS: &[(&str, GrowthForm)] = &[
     ("zz-plant", GrowthForm::Succulent),
     ("pilea", GrowthForm::Foliage),
     ("jade-plant", GrowthForm::Succulent),
+    ("crassula-swaziensis", GrowthForm::Succulent),
     ("holiday-cactus", GrowthForm::Flowering),
     ("orchid", GrowthForm::Orchid),
     ("boston-fern", GrowthForm::Fern),

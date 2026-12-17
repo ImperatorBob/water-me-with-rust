@@ -76,7 +76,7 @@ pub struct SpeciesCare {
     pub health_signs: &'static str,
 }
 
-/// Growth form of a species. For the extended catalogue (entries 26-100) the
+/// Growth form of a species. For the extended catalogue entries the
 /// care values are **conservative group defaults** derived from horticultural
 /// extension guidance for that growth form, not invented per-species numbers.
 /// Sources and the derivation rules are documented in
@@ -358,8 +358,8 @@ impl SpeciesCare {
     }
 }
 
-/// 100 researched / growth-form-derived care profiles. Entries 1-25 have
-/// per-species sources; 26-100 use `grow()` above. See the research doc.
+/// 101 researched / growth-form-derived care profiles. Entries 1-26 have
+/// per-species sources; the rest use `grow()` above. See the research doc.
 pub static CATALOG: &[SpeciesCare] = &[
     SpeciesCare {
         key: "monstera",
@@ -587,6 +587,26 @@ pub static CATALOG: &[SpeciesCare] = &[
         health_signs: "Weiche, glasige oder durchscheinende Blätter = Überwässerung; geschrumpfte, runzelige Blätter = Durst; Blattabwurf = Kälte, Zugluft oder plötzlicher Standortwechsel.",
     },
     SpeciesCare {
+        key: "crassula-swaziensis",
+        display_name: "Samt-Geldbaum",
+        botanical_name: "Crassula swaziensis",
+        aliases: &[
+            "Money Stonecrop",
+            "Swati Crassula",
+            "Swazieplakkie",
+            "Crassula swaziensis",
+        ],
+        light: LightLevel::Direct,
+        watering_interval_days: 14,
+        amount_ml: 100,
+        summer_multiplier: 0.75,
+        winter_multiplier: 2.0,
+        fertilizer_interval_days: Some(30),
+        water_quality: WaterQuality::Tap,
+        care_notes: "Substrat zwischen den Gaben komplett austrocknen lassen; von Frühjahr bis Herbst mäßig gießen, im Winter nur sparsam. Blätter nicht von oben benetzen - zu viel Wasser und schlechter Abfluss führen zu Wurzelfäule und rostfleckigen Blättern. Hell bis vollsonnig; verträgt Hitze und mäßigen Frost. In der Wachstumszeit monatlich schwach mit ausgewogenem Flüssigdünger düngen, im Winter nicht. Vermehrung über Kopf- oder Blattstecklinge im Frühjahr/Sommer. Umtopfen: alle 2-3 Jahre im Frühjahr in gut drainierende Kakteenerde, flacher Topf; danach einige Tage nicht gießen.",
+        health_signs: "Weiche, glasige oder matschige Blätter = Überwässerung/Wurzelfäule; rostähnliche Flecken = Staunässe; runzelige, dünne Blätter = Durst; rötlich-purpurne Blätter = Hitze- oder Trockenstress (meist harmlos); klebrige Blätter oder weißer Flaum = Blattläuse oder Wollläuse.",
+    },
+    SpeciesCare {
         key: "holiday-cactus",
         display_name: "Weihnachtskaktus",
         botanical_name: "Schlumbergera truncata",
@@ -695,7 +715,14 @@ pub static CATALOG: &[SpeciesCare] = &[
         key: "tradescantia",
         display_name: "Dreimasterblume",
         botanical_name: "Tradescantia zebrina",
-        aliases: &["Tradescantia", "Zebrina", "Wandering Jew", "Inch Plant"],
+        aliases: &[
+            "Tradescantia",
+            "Zebrina",
+            "Zebrakraut",
+            "Zebrakraut Discolor",
+            "Wandering Jew",
+            "Inch Plant",
+        ],
         light: LightLevel::Bright,
         watering_interval_days: 5,
         amount_ml: 150,
@@ -1160,7 +1187,7 @@ pub struct LocalizedCare<'a> {
     pub health_signs: &'a str,
 }
 
-/// Growth form for any of the 100 keys. The 75 `grow()` entries carry it in
+/// Growth form for any of the 101 keys. The 75 `grow()` entries carry it in
 /// `en.rs`; the 25 researched ones are mapped in `forms.rs`.
 fn growth_form(key: &str) -> Option<GrowthForm> {
     en::find(key).and_then(|entry| entry.form).or_else(|| {
@@ -1188,7 +1215,7 @@ fn species_text(key: &str, language: Language) -> Option<(&'static str, &'static
 /// - `De`: researched German source.
 /// - `En` (+ `UiOnly`): full per-species English prose from `en.rs`.
 /// - `Fr`/`Es`/`Zh`/`Tl`: localized names, species-specific prose for the
-///   25 researched + 12 special species (`species_*.rs`) and translated
+///   26 researched + 12 special species (`species_*.rs`) and translated
 ///   growth-form prose for the remaining entries (`tier2.rs`).
 ///
 /// A missing row always falls back to German rather than to empty strings.
@@ -1512,7 +1539,7 @@ mod tests {
 
     #[test]
     fn catalogue_covers_all_species() {
-        assert_eq!(CATALOG.len(), 100);
+        assert_eq!(CATALOG.len(), 101);
         assert!(find("sansevieria").is_some());
         assert!(find("calathea").is_some());
         assert!(find("orchid").is_some());
@@ -1570,7 +1597,7 @@ mod tests {
         assert!(suggest("snake").iter().any(|c| c.key == "sansevieria"));
         assert!(suggest("orchidee").iter().any(|c| c.key == "orchid"));
         assert!(suggest("ufo").iter().any(|c| c.key == "pilea"));
-        assert_eq!(suggest("").len(), 100);
+        assert_eq!(suggest("").len(), 101);
     }
 
     #[test]
@@ -1746,7 +1773,7 @@ mod tests {
 
     #[test]
     fn english_suggestions_accept_both_languages() {
-        assert_eq!(suggest_in("", Language::En).len(), 100);
+        assert_eq!(suggest_in("", Language::En).len(), 101);
         assert!(suggest_in("snake plant", Language::En)
             .iter()
             .any(|care| care.key == "sansevieria"));
@@ -1778,7 +1805,7 @@ mod tests {
     #[test]
     fn all_six_languages_cover_every_species() {
         assert_eq!(tier2::NAMES.len(), CATALOG.len());
-        assert_eq!(forms::RESEARCHED_FORMS.len(), 25);
+        assert_eq!(forms::RESEARCHED_FORMS.len(), 26);
         for language in [
             Language::De,
             Language::En,
@@ -1807,7 +1834,7 @@ mod tests {
                     );
                 }
             }
-            assert_eq!(suggest_in("", language).len(), 100);
+            assert_eq!(suggest_in("", language).len(), 101);
         }
     }
 
@@ -1865,6 +1892,7 @@ mod tests {
             "zz-plant",
             "pilea",
             "jade-plant",
+            "crassula-swaziensis",
             "holiday-cactus",
             "orchid",
             "boston-fern",
@@ -1890,7 +1918,7 @@ mod tests {
             "bergaster",
             "dieffenbachie",
         ];
-        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 37);
+        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 38);
         for language in [Language::Fr, Language::Es, Language::Zh, Language::Tl] {
             for key in RESEARCHED.iter().chain(SPECIAL.iter()) {
                 let (notes, _) = species_text(key, language)
@@ -1923,7 +1951,7 @@ mod tests {
             assert_eq!(ui.key, care.key);
             assert_eq!(ui.botanical_name, care.botanical_name);
         }
-        assert_eq!(suggest_in("", Language::UiOnly("it")).len(), 100);
+        assert_eq!(suggest_in("", Language::UiOnly("it")).len(), 101);
     }
 
     #[test]

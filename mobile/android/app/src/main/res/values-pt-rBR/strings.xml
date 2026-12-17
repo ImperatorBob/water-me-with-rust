@@ -143,4 +143,8 @@
     <string name="light_hint">No exterior o sol também conta: sol pleno seca o vaso mais rápido do que sombra.</string>
     <string name="label_heated_in_winter">Aquecido no inverno</string>
     <string name="heated_hint">O ar do aquecimento é seco – o vaso seca mais rápido no inverno. Vale para interiores e para plantas que passam o inverno dentro.</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_remove_photo">Remover foto</string>
+    <string name="crop_hint">Arraste a foto para mover o recorte do cartão</string>
+    <string name="detail_no_date">Não registrado</string>
 </resources>

@@ -9,7 +9,10 @@ Hinzufügen einer Pflanze. **Alle Werte sind Startwerte und vom Benutzer
 
 Hortikulturelle Beratungsstellen und etablierte Ratgeber (keine Foren):
 
-- **RHS** (Royal Horticultural Society): Pflegeanleitungen Bogenhanf, Grünlilie
+- **RHS** (Royal Horticultural Society): Pflegeanleitungen Bogenhanf, Grünlilie,
+  **Samt-Geldbaum** (*Crassula swaziensis* 'Money Maker'), *Tradescantia
+  zebrina*; **SANBI PlantZAfrica** (*Crassula swaziensis*); **Succulents
+  Network** (*Crassula swaziensis*)
 - **New York Botanical Garden**, Mertz Library / Research Guides: Monstera,
   Bogenhanf, Grünlilie, Aloe — Licht, Wasser, Düngung, „What to Watch for"
 - **Iowa State University Extension**: Sansevieria („der schnellste Weg, sie zu
@@ -76,6 +79,7 @@ im Winter pausieren. Succulenten/Kakteen deutlich seltener.
 | Glücksfeder (`zz-plant`) | 21 T | ×0,8 / ×2,0 | 60 T | Leitung | Rhizome speichern Wasser, 4–6 Wochen im Winter |
 | Ufopflanze (`pilea`) | 7 T | ×0,8 / ×1,6 | 60 T | Leitung | Ableger („Pups"), Topf drehen |
 | Geldbaum (`jade-plant`) | 14 T | ×0,7 / ×2,0 | 90 T | Leitung | Sukkulente, vollsonnig |
+| Samt-Geldbaum (`crassula-swaziensis`) | 14 T | ×0,75 / ×2,0 | 30 T | Leitung | Sukkulente, vollsonnig, Blätter trocken halten; seit rc19 |
 | Weihnachtskaktus (`holiday-cactus`) | 10 T | ×0,8 / ×1,3 | 21 T | Leitung | Knospen nicht austrocknen lassen; Kurztag für Blüte |
 | Orchidee (`orchid`) | 7 T | ×0,85 / ×1,3 | 14 T | gefiltert | Rinde statt Erde, **keine Eiswürfel** |
 | Schwertfarn (`boston-fern`) | 3 T | ×0,8 / ×1,4 | 30 T | gefiltert | nie austrocknen, hohe Luftfeuchte |
@@ -83,18 +87,20 @@ im Winter pausieren. Succulenten/Kakteen deutlich seltener.
 | Wachsblume (`hoya`) | 12 T | ×0,75 / ×1,8 | 30 T | Leitung | blüht leicht beengt, Blütenstand nicht entfernen |
 | Usambaraveilchen (`african-violet`) | 6 T | ×0,9 / ×1,3 | 14 T | gefiltert | **von unten gießen**, Krone trocken halten |
 | Schusterpalme (`cast-iron-plant`) | 14 T | ×0,8 / ×1,8 | 90 T | Leitung | extrem robust, mag keine Wurzelstörung |
-| Dreimasterblume (`tradescantia`) | 5 T | ×0,8 / ×1,5 | 30 T | Leitung | einkneifen gegen Vergeilen |
+| Dreimasterblume (`tradescantia`, auch **Zebrakraut**; „Zebrakraut Discolor" ist eine panaschierte Sorte derselben Art) | 5 T | ×0,8 / ×1,5 | 30 T | Leitung | einkneifen gegen Vergeilen |
 | Purpurtute (`syngonium`) | 7 T | ×0,85 / ×1,6 | 30 T | Leitung | Blattform ändert sich mit dem Alter, giftig |
 | Bergpalme (`parlor-palm`) | 7 T | ×0,8 / ×1,6 | 30 T | gefiltert | Spinnmilben-Vorsorge, nicht übertopfen |
 
 Jede Art hat eigene Aliase für die Vorschläge (z.B. „Ufopflanze", „Chinese Money
 Plant", „Pfannkuchenpflanze" → `pilea`; „Orchidee", „Phalaenopsis" → `orchid`).
 
-## Erweiterung auf 100 Einträge
+## Erweiterung auf 100 Einträge (heute 101)
 
-Von 25 auf **100** Arten (75 neue). Zwei Qualitätsstufen, bewusst transparent:
+Von 25 auf **100** Arten (75 neue); der Samt-Geldbaum (*Crassula swaziensis*)
+ist als **26. einzeln recherchierte Art** der **101.** Katalogeintrag (26
+Stufe A + 75 Wachstumsform). Zwei Qualitätsstufen, bewusst transparent:
 
-- **Stufe A (25 + Pflichtarten)**: eigene recherchierte Werte pro Art (siehe
+- **Stufe A (26 + Pflichtarten)**: eigene recherchierte Werte pro Art (siehe
   Tabellen oben und unten), mit eigenen Pflegehinweisen und Symptomen.
 - **Stufe B (restliche Erweiterung)**: **Wachstumsform-Profile**. Statt für 75
   Arten Einzelwerte zu erfinden, werden konservative Gruppen-Startwerte aus der
@@ -140,7 +146,14 @@ Von 25 auf **100** Arten (75 neue). Zwei Qualitätsstufen, bewusst transparent:
 
 Gruppenquellen für Gieß-/Dünge-/Licht-Grundsätze: **UF/IFAS** Caring for Houseplants, **University of Wisconsin Extension** Houseplant Care, **Iowa State Extension** Houseplant Care, **University of Maryland Extension** Houseplant Care, **Missouri Extension** G6510, **Smithsonian Gardens** Houseplant Care Sheets, **RHS** Growing Guides, **Clemson HGIC** Indoor Plants. Daraus abgeleitete Startwerte sind keine Messwerte — sie werden über `season_multiplier` (Frühling/Herbst als Mittelwert) und `Climate` (Land/Monat/Hitze) verfeinert.
 
-**Verteilung der 100 Einträge:** 25 Stufe A + 10 Sukkulenten + 5 Karnivoren + 8 Zitrus + 12 Kräuter + 12 Gemüse/Zwiebeln + 8 Begonien/Blühpflanzen + 5 Farne + 10 Aroiden/Blattpflanzen + 5 Gehölze = 100. `Store::migrate` verteilt neue Built-in-Arten über `catalog_version` automatisch an Bestandsdatenbanken; `speciesCatalog`/`speciesSuggest` liefern alle 100.
+**Verteilung der 101 Einträge:** 26 Stufe A + 10 Sukkulenten + 5 Karnivoren + 8 Zitrus + 12 Kräuter + 12 Gemüse/Zwiebeln + 8 Begonien/Blühpflanzen + 5 Farne + 10 Aroiden/Blattpflanzen + 5 Gehölze = 101. `Store::migrate` verteilt neue Built-in-Arten über `catalog_version` automatisch an Bestandsdatenbanken; `speciesCatalog`/`speciesSuggest` liefern alle 101.
+
+### Nachtrag rc19: Samt-Geldbaum und Zebrakraut
+
+| Art | Key | Werte | Quellen / Herleitung |
+|---|---|---|---|
+| **Samt-Geldbaum** (*Crassula swaziensis*) | `crassula-swaziensis` | 14 T Basis, Sommer ×0,75, Winter ×2,0, 100 ml, Düngung 30 T, Leitungswasser, volle Sonne, Winterhärte `HalfHardy` (−5 °C) | **RHS** (*C. swaziensis* 'Money Maker'): Kakteenerde, volles Licht, Frühjahr–Herbst mäßig gießen ohne die Blätter zu benetzen, monatlich schwach mit ausgewogenem Flüssigdünger, im Winter sparsam, Vermehrung über Kopf-/Blattstecklinge. **SANBI PlantZAfrica**: langsam wachsend, teppichbildend, gut durchlässige Erde, Staunässe → Wurzelfäule und rostähnliche Blattflecken, verträgt Hitze und mäßigen Frost, Stecklinge/Teilung. **Succulents Network**: zwischen den Gaben durchtrocknen lassen, volle Sonne, USDA 9b–11b (≈ −3,9 °C), nicht überwässern. Härtestufe aus RHS + USDA 9b → `HalfHardy`; die abweichende Garten.org-Angabe „Zone 5a" wird als Ausreißer nicht verwendet. |
+| **Zebrakraut** = Alias für *Tradescantia zebrina* (`tradescantia`) | `tradescantia` | unverändert (5 T, ×0,8 / ×1,5, 30 T) | Bestehender recherchierter Eintrag; nur die Namen/Aliase „Zebrakraut" (DE + EN) ergänzt. **Zebrakraut Discolor** ist eine panaschierte Sorte derselben Art mit derselben Pflege (**RHS**: helles, gefiltertes Licht, mäßig gießen, durchlässiges Substrat, direkte Sonne verbrennt die Blätter) → **kein** eigener Katalogeintrag, sondern Alias/Hinweis. |
 
 ## Umtopfen
 
@@ -285,13 +298,13 @@ bestehenden Pflanzen als `false`.
 ### Winterhärte und Frost-Warnungen
 
 Ob eine Art ganzjährig draußen überlebt, hängt von ihrer Winterhärte ab.
-`catalog/hardiness.rs` ordnet **allen 100 Arten** ein Band zu (untere Grenze
+`catalog/hardiness.rs` ordnet **allen 101 Arten** ein Band zu (untere Grenze
 der überstandenen Tiefsttemperatur):
 
 | Band | untere Grenze | typische Vertreter (echte Tabelleneinträge) |
 |---|---|---|
 | `Tender` | **+2 °C** | Monstera, Gummibaum, Pothos, Calathea, Orchidee, Basilikum, Tomate, Gurke |
-| `HalfHardy` | **−5 °C** | Bogenhanf, Grünlilie, Kakteen, Glücksfeder (ZZ), Citrus, Yucca, Cordyline, Hibiskus |
+| `HalfHardy` | **−5 °C** | Bogenhanf, Grünlilie, Kakteen, Glücksfeder (ZZ), Samt-Geldbaum, Citrus, Yucca, Cordyline, Hibiskus |
 | `FrostHardy` | **−10 °C** | Aloe, Schusterpalme (Aspidistra), Rosmarin |
 | `Hardy` | **−15 °C** | Dill, Thymian, Salbei, Speisezwiebel, Lauch, Karotte, Sternwurz |
 | `VeryHardy` | **−30 °C** | Minze, Petersilie, Schnittlauch, Oregano, Knoblauch, Sempervivum, Primel |
@@ -468,7 +481,24 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   JPEG (Qualität 82, EXIF-Drehung angewendet), statt das Original zu behalten.
   Das Foto dient in der Liste als **Kartenhintergrund** (dunkler Scrim,
   überfällig rot getönt) und als Vorschau in den Dialogen — wie im Original.
-- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 100 Arten,
+- **Detailansicht, Fotoausschnitt und Zimmer-Vorschläge (rc19).**
+  - Antippen einer Pflanzenzeile öffnet eine **schreibgeschützte
+    Detailansicht** (`PlantDetailDialog.kt`) mit schmalem Fotoband, Art,
+    Zimmer, Pflegehinweisen sowie zuletzt gegossen/gedüngt aus
+    `plant_schedule()`; „Bearbeiten" wechselt in den bestehenden
+    Bearbeiten-Dialog. Gießen/Düngen/Snooze bleiben direkt in der Zeile.
+  - Der **Kartenausschnitt** eines Fotos ist pro Pflanze als
+    `Plant.photo_focus_x` / `photo_focus_y` (0..1, Default 0,5) gespeichert
+    (`#[serde(default)]`, daher kein DB-Schema-Schritt und alte Backups bleiben
+    lesbar). Nach Kamera-/Galeriewahl zeigen Hinzufügen **und** Bearbeiten einen
+    ziehbaren Vorschau-Band; der Ausschnitt gilt identisch für Listenkarte und
+    Detailband. Im Bearbeiten-Dialog lässt sich das Foto zudem ersetzen oder
+    entfernen; die alte Datei wird erst nach erfolgreichem Speichern gelöscht,
+    verworfene Neuaufnahmen werden beim Schließen aufgeräumt.
+  - Die Zimmer-Eingabe zeigt **Vorschläge aus bereits verwendeten Zimmern**
+    (Filter-Chips unter dem Feld, passend zum getippten Text); die Liste
+    leitet sie aus den vorhandenen Pflanzen ab, es gibt keine neue Tabelle.
+- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 101 Arten,
   inkl. Aliasen: „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake
   Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … →
   `catalog::suggest()` (DE) bzw. `catalog::suggest_in(query, Language::En)`.
@@ -522,9 +552,9 @@ nichts Neues behauptet oder geraten.
 
 | Stufe | Sprachen | Umfang |
 |---|---|---|
-| **A** | DE | 100 kanonische, recherchierte Profile (25 einzeln + 75 Wachstumsform) |
-| **B** | EN | `catalog/en.rs`: eigene Pflegehinweise/Symptome für die 25 recherchierten + Sonderarten, 14 übersetzte Wachstumsform-Texte (`en::form_text`) für den Rest; 100 englische Namen + Aliase |
-| **C** | FR, ES, ZH (vereinfacht), TL | `catalog/species_{fr,es,zh,tl}.rs`: **artspezifische Pflegehinweise und Symptome** für die 25 recherchierten + 12 Sonderarten (Venusfliegenfalle, Calamondin, Basilikum, Minze, Speisezwiebel, Begonie, Sternwurz …), aus den EN-Texten übersetzt. `catalog/tier2.rs` liefert je 100 Artnamen + 14 übersetzte Wachstumsform-Texte für die übrigen Einträge; `catalog/forms.rs` + `growth_form()` ordnen jedem der 100 Keys eine Form zu |
+| **A** | DE | 101 kanonische, recherchierte Profile (26 einzeln + 75 Wachstumsform) |
+| **B** | EN | `catalog/en.rs`: eigene Pflegehinweise/Symptome für die 26 recherchierten + Sonderarten, 14 übersetzte Wachstumsform-Texte (`en::form_text`) für den Rest; 101 englische Namen + Aliase |
+| **C** | FR, ES, ZH (vereinfacht), TL | `catalog/species_{fr,es,zh,tl}.rs`: **artspezifische Pflegehinweise und Symptome** für die 26 recherchierten + 12 Sonderarten (Venusfliegenfalle, Calamondin, Basilikum, Minze, Speisezwiebel, Begonie, Sternwurz …), aus den EN-Texten übersetzt. `catalog/tier2.rs` liefert je 101 Artnamen + 14 übersetzte Wachstumsform-Texte für die übrigen Einträge; `catalog/forms.rs` + `growth_form()` ordnen jedem der 101 Keys eine Form zu |
 | **D (UI-only)** | IT, NL, PT, PT-BR, SV, RU, PL, UK, CS, TR, JA, KO, AR, HI, ID, VI | Android-UI übersetzt, **Katalog auf Englisch** (`Language::UiOnly` zweigt `localized()` auf die EN-Texte ab). Bewusst gemischtsprachig, dokumentiert |
 
 **Stufe C ist jetzt gleichwertig zu DE/EN**: auch FR/ES/ZH/TL enthalten die
@@ -549,8 +579,8 @@ Kamatis, Gumamela.
   unbekannte Locales → Deutsch.
 
 Tests in `catalog.rs`, `catalog/tier2.rs` und `water-me-ffi` sichern ab, dass
-alle 100 Keys in **allen sechs vollen Sprachen** vollständige Namen und
-Pflegetexte haben, die 37 artspezifischen Einträge in FR/ES/ZH/TL eigene
+alle 101 Keys in **allen sechs vollen Sprachen** vollständige Namen und
+Pflegetexte haben, die 38 artspezifischen Einträge in FR/ES/ZH/TL eigene
 Texte besitzen, keine deutschen Reste durchsickern (`Umtopfen` / deutsche
 ASCII-Umschreibungen), UI-only-Sprachen exakt den EN-Katalog liefern und alle
 Zahlenwerte identisch sind. Der Guard-Test `display_text.rs` verhindert

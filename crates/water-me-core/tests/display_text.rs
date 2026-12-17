@@ -56,7 +56,7 @@ fn german_catalogue_uses_proper_umlauts() {
     }
     assert!(
         entries_with_umlaut >= 80,
-        "nur {entries_with_umlaut}/100 Einträge enthalten Umlaute/ß — \
+        "nur {entries_with_umlaut}/101 Einträge enthalten Umlaute/ß — \
          wurde der Katalog wieder ASCII-transliteriert?"
     );
 }

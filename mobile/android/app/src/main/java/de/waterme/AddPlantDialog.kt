@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -54,11 +57,13 @@ import java.util.Calendar
  * All UI text comes from string resources; enum keys from the Rust catalogue
  * are resolved here so the same JSON shape works in every language.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddPlantDialog(
     repo: WaterMeRepository,
     country: String,
     month: Int,
+    rooms: List<String> = emptyList(),
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
 ) {
@@ -119,6 +124,8 @@ fun AddPlantDialog(
     var careNotes by remember { mutableStateOf("") }
     var climateInfo by remember { mutableStateOf("") }
     var photoPath by remember { mutableStateOf<String?>(null) }
+    var focusX by remember { mutableStateOf(0.5f) }
+    var focusY by remember { mutableStateOf(0.5f) }
     var lastWateredAt by remember { mutableStateOf<String?>(null) }
     var lastFertilizedAt by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf("") }
@@ -146,7 +153,10 @@ fun AddPlantDialog(
                     PhotoStore.saveFromFile(context, File(captured))
                 }
                 File(captured).delete()
+                photoPath?.let { old -> runCatching { File(old).delete() } }
                 photoPath = saved.absolutePath
+                focusX = 0.5f
+                focusY = 0.5f
                 error = ""
             } catch (e: Exception) {
                 error = context.getString(R.string.error_generic, e.message ?: "")
@@ -165,7 +175,10 @@ fun AddPlantDialog(
                 val saved = withContext(Dispatchers.IO) {
                     PhotoStore.saveFromUri(context, uri)
                 }
+                photoPath?.let { old -> runCatching { File(old).delete() } }
                 photoPath = saved.absolutePath
+                focusX = 0.5f
+                focusY = 0.5f
                 error = ""
             } catch (e: Exception) {
                 error = context.getString(R.string.error_generic, e.message ?: "")
@@ -402,6 +415,28 @@ fun AddPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+                val roomSuggestions = rooms.filter { suggestion ->
+                    suggestion.isNotBlank() &&
+                        !suggestion.equals(room.trim(), ignoreCase = true) &&
+                        (room.isBlank() || suggestion.contains(room.trim(), ignoreCase = true))
+                }
+                if (roomSuggestions.isNotEmpty()) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        roomSuggestions.forEach { suggestion ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { room = suggestion },
+                                label = { Text(suggestion) },
+                            )
+                        }
+                    }
+                }
 
                 // --- Where does the plant stand? --------------------------
                 // Indoor rooms stay ~19-26 °C regardless of the country;
@@ -612,13 +647,25 @@ fun AddPlantDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    PlantPhoto(
+                    PlantPhotoCropPreview(
                         path = photoPath,
+                        focusX = focusX,
+                        focusY = focusY,
+                        onFocusChange = { x, y ->
+                            focusX = x
+                            focusY = y
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 6.dp)
-                            .height(140.dp)
+                            .height(110.dp)
                             .clip(RoundedCornerShape(12.dp)),
+                    )
+                    Text(
+                        stringResource(R.string.crop_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
                 if (error.isNotEmpty()) {
@@ -653,6 +700,8 @@ fun AddPlantDialog(
                             airConditioned = airConditioned,
                             light = light,
                             heatedInWinter = heatedInWinter,
+                            photoFocusX = focusX.toDouble(),
+                            photoFocusY = focusY.toDouble(),
                         )
                         // Separate append-only event: a fertilizing record is
                         // not a watering and must not reset the water cycle.

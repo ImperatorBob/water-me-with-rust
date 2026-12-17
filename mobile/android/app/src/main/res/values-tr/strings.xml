@@ -134,4 +134,8 @@
     <string name="light_hint">Dışarıda güneş de hesaba katılır: tam güneşte saksı gölgeye göre daha çabuk kurur.</string>
     <string name="label_heated_in_winter">Kışın ısıtılıyor</string>
     <string name="heated_hint">Isıtma havası kurudur – saksı kışın daha çabuk kurur. İç mekân ve kışı içeride geçiren bitkiler için geçerlidir.</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_remove_photo">Fotoğrafı kaldır</string>
+    <string name="crop_hint">Kart kırpmasını kaydırmak için fotoğrafı sürükleyin</string>
+    <string name="detail_no_date">Kayıtlı değil</string>
 </resources>
