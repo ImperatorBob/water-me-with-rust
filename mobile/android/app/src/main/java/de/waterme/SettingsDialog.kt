@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -201,13 +203,16 @@ fun SettingsDialog(
     val folderSync = remember { FolderSync(context) }
     var folderConnected by remember { mutableStateOf(folderSync.isConfigured()) }
     var folderLabel by remember { mutableStateOf(folderSync.folderName()) }
+    var folderSyncing by remember { mutableStateOf(false) }
     var syncFolderMessage by remember { mutableStateOf("") }
 
     fun syncFolderNow() {
+        if (folderSyncing) return
         if (!folderSync.isConfigured()) {
             syncFolderMessage = context.getString(R.string.sync_folder_no_folder)
             return
         }
+        folderSyncing = true
         scope.launch {
             try {
                 val result = folderSync.sync(repo)
@@ -227,6 +232,8 @@ fun SettingsDialog(
                 onDataChanged()
             } catch (e: Exception) {
                 syncFolderMessage = context.getString(R.string.sync_error, e.message ?: "")
+            } finally {
+                folderSyncing = false
             }
         }
     }
@@ -519,22 +526,36 @@ fun SettingsDialog(
                 Row(Modifier.fillMaxWidth()) {
                     TextButton(
                         onClick = { pickSyncFolder.launch(null) },
+                        enabled = !folderSyncing,
                         modifier = Modifier.weight(1f),
                     ) { Text(stringResource(R.string.sync_folder_connect)) }
                     if (folderConnected) {
                         TextButton(
                             onClick = { syncFolderNow() },
+                            enabled = !folderSyncing,
                             modifier = Modifier.weight(1f),
-                        ) { Text(stringResource(R.string.action_sync)) }
+                        ) {
+                            if (folderSyncing) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Text(stringResource(R.string.action_sync))
+                            }
+                        }
                     }
                 }
                 if (folderConnected) {
-                    TextButton(onClick = {
-                        folderSync.disconnect()
-                        folderConnected = false
-                        folderLabel = null
-                        syncFolderMessage = context.getString(R.string.sync_folder_removed)
-                    }) { Text(stringResource(R.string.sync_folder_disconnect)) }
+                    TextButton(
+                        enabled = !folderSyncing,
+                        onClick = {
+                            folderSync.disconnect()
+                            folderConnected = false
+                            folderLabel = null
+                            syncFolderMessage = context.getString(R.string.sync_folder_removed)
+                        },
+                    ) { Text(stringResource(R.string.sync_folder_disconnect)) }
                 }
                 if (syncFolderMessage.isNotEmpty()) {
                     Text(

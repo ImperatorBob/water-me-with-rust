@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -33,6 +35,8 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -79,6 +83,7 @@ fun PlantListScreen(
     var dueIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var fertilizerDue by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf("") }
+    var syncing by remember { mutableStateOf(false) }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAdd by remember { mutableStateOf(false) }
     var detailPlant by remember { mutableStateOf<JSONObject?>(null) }
@@ -104,6 +109,7 @@ fun PlantListScreen(
     var sortOpen by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val folderSync = remember { FolderSync(context) }
 
     LaunchedEffect(searchOpen) {
@@ -181,16 +187,25 @@ fun PlantListScreen(
 
     // SAF folder sync: pull water-me-sync.json, merge it locally, write the
     // merged bundle back. No OAuth client ID or account setup required.
+    // Every tap gives immediate feedback (spinner) and a Snackbar with the
+    // outcome, since the small status line above the list is easy to miss.
+    fun postSyncMessage(text: String) {
+        message = text
+        scope.launch { snackbarHostState.showSnackbar(text) }
+    }
+
     fun syncFolder() {
+        if (syncing) return
         if (!folderSync.isConfigured()) {
-            message = context.getString(R.string.sync_folder_no_folder)
+            postSyncMessage(context.getString(R.string.sync_folder_no_folder))
             return
         }
+        syncing = true
         scope.launch {
             try {
                 val result = folderSync.sync(repo)
                 conflicts = result.conflicts
-                message = if (result.conflicts.isEmpty()) {
+                val text = if (result.conflicts.isEmpty()) {
                     context.getString(
                         R.string.sync_folder_synced,
                         result.plantsAdded,
@@ -201,8 +216,11 @@ fun PlantListScreen(
                     context.getString(R.string.sync_conflicts, result.conflicts.size)
                 }
                 reload()
+                syncing = false
+                postSyncMessage(text)
             } catch (e: Exception) {
-                message = context.getString(R.string.sync_error, e.message ?: "")
+                syncing = false
+                postSyncMessage(context.getString(R.string.sync_error, e.message ?: ""))
             }
         }
     }
@@ -281,8 +299,15 @@ fun PlantListScreen(
                     TextButton(onClick = { pickSyncFolder.launch(null) }) {
                         Text(stringResource(R.string.action_connect))
                     }
-                    TextButton(onClick = { syncFolder() }) {
-                        Text(stringResource(R.string.action_sync))
+                    TextButton(onClick = { syncFolder() }, enabled = !syncing) {
+                        if (syncing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Text(stringResource(R.string.action_sync))
+                        }
                     }
                     TextButton(onClick = onSettings) { Text("⚙") }
                 }
@@ -291,6 +316,7 @@ fun PlantListScreen(
         floatingActionButton = {
             FloatingActionButton(onClick = { showAdd = true }) { Text("+") }
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             // --- Minimal toolbar -------------------------------------------
