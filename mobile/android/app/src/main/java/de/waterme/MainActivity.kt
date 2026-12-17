@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,19 +32,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var repo: WaterMeRepository
 
     private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
-
-    /** A placeholder client ID would always fail authorization, so guard it. */
-    private val oauthConfigured: Boolean
-        get() = BuildConfig.OAUTH_CLIENT_ID_GOOGLE.isNotBlank() &&
-            BuildConfig.OAUTH_CLIENT_ID_GOOGLE != "REPLACE_WITH_GOOGLE_CLIENT_ID"
-
-    private fun connectCloud() {
-        if (oauthConfigured) {
-            oauthFlow.start("google-drive")
-        } else {
-            Toast.makeText(this, getString(R.string.oauth_not_configured), Toast.LENGTH_LONG).show()
-        }
-    }
 
     private val requestNotifications =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -136,7 +122,6 @@ class MainActivity : ComponentActivity() {
                         repo = repo,
                         country = country,
                         month = currentMonth(),
-                        onConnect = { connectCloud() },
                         onSettings = { showSettings = true },
                         settingsEpoch = settingsEpoch,
                         climateEpoch = climateEpoch,
@@ -149,8 +134,6 @@ class MainActivity : ComponentActivity() {
                         version = repo.version(),
                         themeMode = themeMode,
                         currentLanguage = languageTag,
-                        oauthConfigured = oauthConfigured,
-                        onConnect = { connectCloud() },
                         onThemeModeChange = { mode ->
                             prefs.edit().putString(KEY_THEME, mode.name.lowercase()).apply()
                             themeMode = mode
@@ -255,6 +238,7 @@ class MainActivity : ComponentActivity() {
         const val KEY_DEVICE_COUNTRY = "device_country"
         const val KEY_NOTIFY_HOUR = "notify_hour"
         const val KEY_NOTIFY_MINUTE = "notify_minute"
+        const val KEY_SYNC_FOLDER_URI = "sync_folder_uri"
         const val DEFAULT_NOTIFY_HOUR = 9
         const val DEFAULT_NOTIFY_MINUTE = 0
         const val REDIRECT_URI = "de.waterme:/oauth2redirect"

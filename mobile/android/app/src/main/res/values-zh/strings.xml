@@ -20,6 +20,17 @@
     <string name="action_acknowledge">确认</string>
 
     <!-- 添加植物对话框 -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">云同步</string>
+    <string name="sync_folder_hint">选择 Google Drive、OneDrive、Nextcloud 或设备上的文件夹。应用会在其中同步 water-me-sync.json 文件。</string>
+    <string name="sync_folder_none">尚未连接文件夹</string>
+    <string name="sync_folder_connected">已连接：%1$s</string>
+    <string name="sync_folder_connect">选择文件夹</string>
+    <string name="sync_folder_disconnect">断开连接</string>
+    <string name="sync_folder_removed">同步已断开。</string>
+    <string name="sync_folder_synced">已同步：新增 %1$d，更新 %2$d，事件 %3$d。</string>
+    <string name="sync_folder_no_folder">尚未连接同步文件夹。</string>
+
     <string name="dialog_add_title">添加植物</string>
     <string name="label_name">名称</string>
     <string name="label_species">品种（建议）</string>
@@ -82,7 +93,6 @@
     <string name="settings_country_auto">自动（设备）</string>
     <string name="settings_air_conditioned">空调</string>
     <string name="settings_air_conditioned_hint">凉爽房间：高温不会缩短间隔，仅光照和季节仍然有效。</string>
-    <string name="oauth_not_configured">云端连接需要您自己的 OAuth 客户端 ID（见 README）。</string>
     <string name="label_last_fertilized">上次施肥</string>
     <string name="hint_last_fertilized">以此日期开始施肥周期。</string>
     <string name="filter_all">全部</string>

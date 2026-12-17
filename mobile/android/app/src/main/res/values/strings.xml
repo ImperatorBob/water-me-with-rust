@@ -22,6 +22,17 @@
     <string name="action_acknowledge">Quittieren</string>
 
     <!-- Add plant dialog -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Cloud-Synchronisation</string>
+    <string name="sync_folder_hint">Einen Ordner in Google Drive, OneDrive, Nextcloud oder auf dem Gerät wählen. Die App gleicht dort die Datei water-me-sync.json ab.</string>
+    <string name="sync_folder_none">Noch kein Ordner verbunden</string>
+    <string name="sync_folder_connected">Verbunden: %1$s</string>
+    <string name="sync_folder_connect">Ordner wählen</string>
+    <string name="sync_folder_disconnect">Trennen</string>
+    <string name="sync_folder_removed">Synchronisation getrennt.</string>
+    <string name="sync_folder_synced">Synchronisiert: %1$d neu, %2$d aktualisiert, %3$d Ereignisse.</string>
+    <string name="sync_folder_no_folder">Noch kein Sync-Ordner verbunden.</string>
+
     <string name="dialog_add_title">Pflanze hinzufügen</string>
     <string name="label_name">Name</string>
     <string name="label_species">Art (Vorschläge)</string>
@@ -85,7 +96,6 @@
     <string name="settings_country_auto">Automatisch (Gerät)</string>
     <string name="settings_air_conditioned">Klimatisierung</string>
     <string name="settings_air_conditioned_hint">Kühle Räume: Hitze verkürzt das Intervall nicht, nur Licht und Jahreszeit bleiben wirksam.</string>
-    <string name="oauth_not_configured">Cloud-Verbindung benötigt eine eigene OAuth-Client-ID (siehe README).</string>
     <string name="label_last_fertilized">Zuletzt gedüngt</string>
     <string name="hint_last_fertilized">Startet den Düngezyklus an diesem Datum.</string>
     <string name="filter_all">Alle</string>

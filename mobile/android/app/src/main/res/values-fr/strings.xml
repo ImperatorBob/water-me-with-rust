@@ -20,6 +20,17 @@
     <string name="action_acknowledge">Acquitter</string>
 
     <!-- Add plant dialog -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Synchronisation cloud</string>
+    <string name="sync_folder_hint">Choisissez un dossier dans Google Drive, OneDrive, Nextcloud ou sur l’appareil. L’application synchronise le fichier water-me-sync.json à cet endroit.</string>
+    <string name="sync_folder_none">Aucun dossier connecté</string>
+    <string name="sync_folder_connected">Connecté : %1$s</string>
+    <string name="sync_folder_connect">Choisir un dossier</string>
+    <string name="sync_folder_disconnect">Déconnecter</string>
+    <string name="sync_folder_removed">Synchronisation déconnectée.</string>
+    <string name="sync_folder_synced">Synchronisé : %1$d nouveaux, %2$d mis à jour, %3$d événements.</string>
+    <string name="sync_folder_no_folder">Aucun dossier de synchronisation connecté.</string>
+
     <string name="dialog_add_title">Ajouter une plante</string>
     <string name="label_name">Nom</string>
     <string name="label_species">Espèce (suggestions)</string>
@@ -82,7 +93,6 @@
     <string name="settings_country_auto">Automatique (appareil)</string>
     <string name="settings_air_conditioned">Climatisation</string>
     <string name="settings_air_conditioned_hint">Pièces fraîches : la chaleur ne raccourcit pas cet intervalle ; seuls la lumière et la saison comptent.</string>
-    <string name="oauth_not_configured">La connexion cloud requiert votre propre ID client OAuth (voir le README).</string>
     <string name="label_last_fertilized">Dernière fertilisation</string>
     <string name="hint_last_fertilized">Démarre le cycle de fertilisation à cette date.</string>
     <string name="filter_all">Toutes</string>

@@ -15,6 +15,17 @@
     <string name="conflict_title">競合 — ローカル版を保持しました</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">確認</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">クラウド同期</string>
+    <string name="sync_folder_hint">Google Drive、OneDrive、Nextcloud または端末上のフォルダーを選択してください。アプリはそこに water-me-sync.json を同期します。</string>
+    <string name="sync_folder_none">フォルダーが接続されていません</string>
+    <string name="sync_folder_connected">接続済み: %1$s</string>
+    <string name="sync_folder_connect">フォルダーを選択</string>
+    <string name="sync_folder_disconnect">切断</string>
+    <string name="sync_folder_removed">同期を切断しました。</string>
+    <string name="sync_folder_synced">同期しました: 新規 %1$d、更新 %2$d、イベント %3$d。</string>
+    <string name="sync_folder_no_folder">同期フォルダーがまだ接続されていません。</string>
+
     <string name="dialog_add_title">植物を追加</string>
     <string name="label_name">名前</string>
     <string name="label_species">品種（候補）</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">自動（デバイス）</string>
     <string name="settings_air_conditioned">エアコン</string>
     <string name="settings_air_conditioned_hint">涼しい部屋では、暑さで間隔が短くなることはありません。光と季節のみが影響します。</string>
-    <string name="oauth_not_configured">クラウド接続には独自の OAuth クライアント ID が必要です（README を参照）。</string>
     <string name="label_last_fertilized">最後の施肥</string>
     <string name="hint_last_fertilized">この日付から施肥周期が始まります。</string>
     <string name="filter_all">すべて</string>

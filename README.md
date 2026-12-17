@@ -26,10 +26,11 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Google Drive / Dropbox / OneDrive | ✅ echte REST-Implementierung, OAuth-Token nötig |
 | WebDAV / S3 (SigV4) | ✅ implementiert & offline getestet |
 | E2E-Verschlüsselung (AES-256-GCM) | ✅ implementiert & getestet |
-| Debug-APK (Compose-UI, Token-Store, OAuth, WorkManager, Notifications) | ✅ gebaut |
+| Debug-APK (Compose-UI, SAF-Ordner-Sync, WorkManager, Notifications) | ✅ gebaut |
 | Konflikt-UI, opt-in Release-Signing | ✅ |
 | Arten-Katalog, Autofill, Land + Monat, Dünge-Erinnerung, Foto beim Anlegen | ✅ |
-| Live-Sync mit echter Client-ID / gültigen Tokens | ⏳ benötigt eigene Credentials |
+| Android-Sync über SAF-Ordner (Google Drive, OneDrive, Nextcloud, lokal) | ✅ ohne OAuth-Client-ID |
+| Live-Sync der Rust-Provider mit echten Tokens (CLI/Desktop) | ⏳ benötigt eigene Credentials |
 | 100 Arten, Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |
@@ -38,7 +39,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Export/Import der Pflanzen als JSON-Datei über die Einstellungen (Import führt zusammen) | ✅ |
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
 | Standort pro Pflanze: drinnen / saisonal draußen / ganzjährig draußen, Licht- und Winterheizungs-Faktor, Klimatisierung pro Zimmer, Winterhärte-Hinweise (100 Arten, Länderband + USDA-Zone) | ✅ |
-| OAuth-Platzhalter abgefangen | ✅ |
+| Cloud-Sync braucht keine OAuth-Client-ID mehr (SAF-Ordner, `water-me-sync.json`) | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
 | Minimalistische Kopfzeile: Lupe klappt die Suche (Name/Zimmer/Art) aus, Filter-Chip zeigt nur den aktiven Zimmer-/Fällig-Filter, Sortier-Pfeil mit aufklappbaren Optionen (2. Tipp kehrt die Reihenfolge um) | ✅ |

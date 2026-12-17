@@ -38,14 +38,22 @@ Source-Dir auf, damit die generierte Datei mitkompiliert wird.
 6. `WaterMeApp` hält die SQLite-DB offen — als Singleton/`Hilt`-Scope halten
    und bei Bedarf `close()` aufrufen.
 
-## OAuth
+## OAuth / Ordner-Sync
+
+Auf Android ist der SAF-Ordner-Sync der Standardweg (siehe
+[`../android/README.md`](../android/README.md)): Der Ordner wird per
+`OpenDocumentTree` gewählt und eine Datei `water-me-sync.json` enthält das
+Ergebnis von `backupExport()`; zum Abgleichen die Datei per
+`backupImport(...)` mergen und danach mit `backupExport()` zurückschreiben.
+
+Optional bleibt der OAuth-Pfad verfügbar:
 
 ```kotlin
 // Token kommt aus dem Android-Account-/Credential-Manager, nie in die DB.
 repo.sync(provider = "google-drive", token = accessToken)
 ```
 
-Der PKCE-Flow selbst ist App-Code (noch nicht Teil dieses Templates).
+Der PKCE-Flow selbst ist App-Code (Vorlage in `mobile/android/OAuthFlow.kt`).
 
 ## Generierte API (Auszug)
 

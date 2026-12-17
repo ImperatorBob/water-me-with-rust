@@ -20,6 +20,17 @@
     <string name="action_acknowledge">Kumpirmahin</string>
 
     <!-- Dialog sa pagdaragdag ng halaman -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Cloud sync</string>
+    <string name="sync_folder_hint">Pumili ng folder sa Google Drive, OneDrive, Nextcloud o sa device. Isi-sync ng app ang file na water-me-sync.json doon.</string>
+    <string name="sync_folder_none">Wala pang nakakonektang folder</string>
+    <string name="sync_folder_connected">Nakakonekta: %1$s</string>
+    <string name="sync_folder_connect">Pumili ng folder</string>
+    <string name="sync_folder_disconnect">Idiskonekta</string>
+    <string name="sync_folder_removed">Nadiakonekta ang sync.</string>
+    <string name="sync_folder_synced">Na-sync: %1$d bago, %2$d na-update, %3$d event.</string>
+    <string name="sync_folder_no_folder">Wala pang nakakonektang sync folder.</string>
+
     <string name="dialog_add_title">Magdagdag ng halaman</string>
     <string name="label_name">Pangalan</string>
     <string name="label_species">Uri (mga mungkahi)</string>
@@ -82,7 +93,6 @@
     <string name="settings_country_auto">Awtomatiko (device)</string>
     <string name="settings_air_conditioned">Aircon</string>
     <string name="settings_air_conditioned_hint">Malamig na mga silid: hindi pinapaiikli ng init ang agwat; tanging liwanag at panahon ang nananatili.</string>
-    <string name="oauth_not_configured">Ang koneksyon sa cloud ay nangangailangan ng sariling OAuth client ID (tingnan ang README).</string>
     <string name="label_last_fertilized">Huling pagpapataba</string>
     <string name="hint_last_fertilized">Sisimulan ang siklo ng pagpapataba sa petsang ito.</string>
     <string name="filter_all">Lahat</string>

@@ -15,6 +15,17 @@
     <string name="conflict_title">Çakışmalar — yerel sürüm korundu</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">Onayla</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Bulut eşitleme</string>
+    <string name="sync_folder_hint">Google Drive, OneDrive, Nextcloud veya cihazda bir klasör seçin. Uygulama water-me-sync.json dosyasını orada eşitler.</string>
+    <string name="sync_folder_none">Henüz klasör bağlanmadı</string>
+    <string name="sync_folder_connected">Bağlı: %1$s</string>
+    <string name="sync_folder_connect">Klasör seç</string>
+    <string name="sync_folder_disconnect">Bağlantıyı kes</string>
+    <string name="sync_folder_removed">Eşitleme bağlantısı kesildi.</string>
+    <string name="sync_folder_synced">Eşitlendi: %1$d yeni, %2$d güncellendi, %3$d olay.</string>
+    <string name="sync_folder_no_folder">Henüz eşitleme klasörü bağlanmadı.</string>
+
     <string name="dialog_add_title">Bitki ekle</string>
     <string name="label_name">Ad</string>
     <string name="label_species">Tür (öneriler)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">Otomatik (cihaz)</string>
     <string name="settings_air_conditioned">Klima</string>
     <string name="settings_air_conditioned_hint">Serin odalar: yüksek sıcaklık aralığı kısaltmaz; yalnızca ışık ve mevsim kalır.</string>
-    <string name="oauth_not_configured">Bulut bağlantısı kendi OAuth istemci kimliğinizi gerektirir (bkz. README).</string>
     <string name="label_last_fertilized">Son gübreleme</string>
     <string name="hint_last_fertilized">Gübreleme döngüsünü bu tarihte başlatır.</string>
     <string name="filter_all">Tümü</string>

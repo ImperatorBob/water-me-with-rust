@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**135 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**147 Keys**).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten
@@ -115,7 +115,16 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   über den SAF-Picker (`CreateDocument`/`OpenDocument`, keine
   Speicher-Permission). Import **merged** und dedupliziert Events, löscht
   nichts; danach `onDataChanged` → `settingsEpoch` neu laden.
-- Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig);
+- Cloud-Sync auf Android läuft ohne OAuth-Client-ID über einen per
+  `OpenDocumentTree` gewählten SAF-Ordner (`FolderSync.kt`,
+  `KEY_SYNC_FOLDER_URI`, persistierbarer Read/Write-Grant): eine Datei
+  `water-me-sync.json` wird gelesen → `backup_import` (Merge/Event-Dedup) →
+  `backup_export` zurückschreiben. Top-Bar-„Verbinden" öffnet den Picker,
+  „Sync" gleicht ab; in den Einstellungen Ordner wählen/wechseln/trennen.
+  Funktioniert mit jedem DocumentsProvider (Drive, OneDrive, Nextcloud,
+  lokal). OAuth bleibt optional in Core/FFI für CLI/Desktop.
+- Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig,
+  SAF-Ordner falls verbunden, sonst No-op);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`
   (`notify_hour`/`notify_minute`, Default `09:00`) gewählten Zeit unabhängig
   vom Netz. Bei App-Start `WaterMeApplication.ensureReminderScheduled`
@@ -220,8 +229,8 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Sortier-Option kehrt die Reihenfolge um (`sortReversed`; die beiden
   Intervall-Optionen sind wechselseitig ihre Umkehrung). Filter und Sortierung
   sind nie gleichzeitig ausgeklappt, nur ein Panel zur Zeit.
-- „Verbinden" nur starten, wenn `BuildConfig.OAUTH_CLIENT_ID_GOOGLE` keine
-  Platzhalter-ID ist; sonst Toast mit Hinweis (sonst Autorisierungsfehler).
+- „Verbinden" startet auf Android den SAF-Ordner-Picker (kein OAuth-Client
+  nötig); der alte OAuth-Pfad bleibt nur im Core/FFI für CLI/Desktop.
 - OAuth-Tokens/Client-Secrets niemals in Core, DB, Backups oder Repo; PKCE
   für Public Clients in `water-me-oauth`, Token-Store gehört in die Plattform-App.
 - Mehrsprachigkeit (6 volle + 16 UI-only): Deutsch ist kanonisch

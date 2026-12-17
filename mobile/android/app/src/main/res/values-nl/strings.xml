@@ -20,6 +20,17 @@
     <string name="action_acknowledge">Bevestigen</string>
 
     <!-- Add plant dialog -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Cloudsynchronisatie</string>
+    <string name="sync_folder_hint">Kies een map in Google Drive, OneDrive, Nextcloud of op dit apparaat. De app synchroniseert daar het bestand water-me-sync.json.</string>
+    <string name="sync_folder_none">Nog geen map verbonden</string>
+    <string name="sync_folder_connected">Verbonden: %1$s</string>
+    <string name="sync_folder_connect">Map kiezen</string>
+    <string name="sync_folder_disconnect">Verbreken</string>
+    <string name="sync_folder_removed">Synchronisatie verbroken.</string>
+    <string name="sync_folder_synced">Gesynchroniseerd: %1$d nieuw, %2$d bijgewerkt, %3$d gebeurtenissen.</string>
+    <string name="sync_folder_no_folder">Nog geen synchronisatiemap verbonden.</string>
+
     <string name="dialog_add_title">Plant toevoegen</string>
     <string name="label_name">Naam</string>
     <string name="label_species">Soort (suggesties)</string>
@@ -82,7 +93,6 @@
     <string name="settings_country_auto">Automatisch (apparaat)</string>
     <string name="settings_air_conditioned">Airconditioning</string>
     <string name="settings_air_conditioned_hint">Koele kamers: warmte verkort het interval niet; alleen licht en seizoen blijven over.</string>
-    <string name="oauth_not_configured">Cloudverbinding heeft uw eigen OAuth-client-ID nodig (zie README).</string>
     <string name="label_last_fertilized">Laatst bemest</string>
     <string name="hint_last_fertilized">Start de bemestingscyclus op deze datum.</string>
     <string name="filter_all">Alle</string>

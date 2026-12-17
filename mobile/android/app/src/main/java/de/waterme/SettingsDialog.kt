@@ -87,8 +87,6 @@ fun SettingsDialog(
     version: String,
     themeMode: ThemeMode,
     currentLanguage: String,
-    oauthConfigured: Boolean,
-    onConnect: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onCountryChange: (String) -> Unit,
@@ -197,6 +195,50 @@ fun SettingsDialog(
                 )
             }
         }
+    }
+
+    // --- Cloud folder sync (Storage Access Framework) ----------------------
+    val folderSync = remember { FolderSync(context) }
+    var folderConnected by remember { mutableStateOf(folderSync.isConfigured()) }
+    var folderLabel by remember { mutableStateOf(folderSync.folderName()) }
+    var syncFolderMessage by remember { mutableStateOf("") }
+
+    fun syncFolderNow() {
+        if (!folderSync.isConfigured()) {
+            syncFolderMessage = context.getString(R.string.sync_folder_no_folder)
+            return
+        }
+        scope.launch {
+            try {
+                val result = folderSync.sync(repo)
+                val conflictsSuffix = if (result.conflicts.isNotEmpty()) {
+                    " " + context.getString(
+                        R.string.backup_import_conflicts, result.conflicts.size
+                    )
+                } else {
+                    ""
+                }
+                syncFolderMessage = context.getString(
+                    R.string.sync_folder_synced,
+                    result.plantsAdded,
+                    result.plantsUpdated,
+                    result.eventsAdded,
+                ) + conflictsSuffix
+                onDataChanged()
+            } catch (e: Exception) {
+                syncFolderMessage = context.getString(R.string.sync_error, e.message ?: "")
+            }
+        }
+    }
+
+    val pickSyncFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        folderSync.connect(uri)
+        folderConnected = true
+        folderLabel = folderSync.folderName()
+        syncFolderNow()
     }
 
     /** Open the repo's Issues page in the browser. */
@@ -450,13 +492,53 @@ fun SettingsDialog(
                 TextButton(onClick = ::openNotificationSettings) {
                     Text(stringResource(R.string.settings_notifications))
                 }
-                if (oauthConfigured) {
-                    TextButton(onClick = onConnect) {
-                        Text(stringResource(R.string.action_connect))
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Cloud sync via a user-picked folder (SAF) --------------
+                Text(
+                    stringResource(R.string.settings_sync_folder),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.sync_folder_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    if (folderConnected) {
+                        stringResource(
+                            R.string.sync_folder_connected,
+                            folderLabel ?: "",
+                        )
+                    } else {
+                        stringResource(R.string.sync_folder_none)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    TextButton(
+                        onClick = { pickSyncFolder.launch(null) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.sync_folder_connect)) }
+                    if (folderConnected) {
+                        TextButton(
+                            onClick = { syncFolderNow() },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(R.string.action_sync)) }
                     }
-                } else {
+                }
+                if (folderConnected) {
+                    TextButton(onClick = {
+                        folderSync.disconnect()
+                        folderConnected = false
+                        folderLabel = null
+                        syncFolderMessage = context.getString(R.string.sync_folder_removed)
+                    }) { Text(stringResource(R.string.sync_folder_disconnect)) }
+                }
+                if (syncFolderMessage.isNotEmpty()) {
                     Text(
-                        stringResource(R.string.oauth_not_configured),
+                        syncFolderMessage,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -1,5 +1,7 @@
 package de.waterme
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -66,7 +68,6 @@ fun PlantListScreen(
     repo: WaterMeRepository,
     country: String,
     month: Int,
-    onConnect: () -> Unit,
     onSettings: () -> Unit,
     settingsEpoch: Int = 0,
     climateEpoch: Int = 0,
@@ -103,6 +104,7 @@ fun PlantListScreen(
     var sortOpen by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    val folderSync = remember { FolderSync(context) }
 
     LaunchedEffect(searchOpen) {
         if (searchOpen) runCatching { searchFocus.requestFocus() }
@@ -124,7 +126,6 @@ fun PlantListScreen(
     }
 
     // Captured once so they can be used inside coroutine callbacks.
-    val syncOk = stringResource(R.string.sync_ok)
     val conflictTitle = stringResource(R.string.conflict_title)
     val acknowledge = stringResource(R.string.action_acknowledge)
     val filterAll = stringResource(R.string.filter_all)
@@ -175,6 +176,43 @@ fun PlantListScreen(
             }
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
+        }
+    }
+
+    // SAF folder sync: pull water-me-sync.json, merge it locally, write the
+    // merged bundle back. No OAuth client ID or account setup required.
+    fun syncFolder() {
+        if (!folderSync.isConfigured()) {
+            message = context.getString(R.string.sync_folder_no_folder)
+            return
+        }
+        scope.launch {
+            try {
+                val result = folderSync.sync(repo)
+                conflicts = result.conflicts
+                message = if (result.conflicts.isEmpty()) {
+                    context.getString(
+                        R.string.sync_folder_synced,
+                        result.plantsAdded,
+                        result.plantsUpdated,
+                        result.eventsAdded,
+                    )
+                } else {
+                    context.getString(R.string.sync_conflicts, result.conflicts.size)
+                }
+                reload()
+            } catch (e: Exception) {
+                message = context.getString(R.string.sync_error, e.message ?: "")
+            }
+        }
+    }
+
+    val pickSyncFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            folderSync.connect(uri)
+            syncFolder()
         }
     }
 
@@ -240,34 +278,12 @@ fun PlantListScreen(
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
                 actions = {
-                    TextButton(onClick = onConnect) {
+                    TextButton(onClick = { pickSyncFolder.launch(null) }) {
                         Text(stringResource(R.string.action_connect))
                     }
-                    TextButton(onClick = {
-                        scope.launch {
-                            try {
-                                val report = repo.sync("local", null)
-                                val array = report
-                                    .optJSONObject("merge")
-                                    ?.optJSONArray("conflicts")
-                                conflicts = array?.let { items ->
-                                    (0 until items.length()).map { index ->
-                                        val item = items.getJSONObject(index)
-                                        "${item.optString("entity")} ${item.optString("id")}: " +
-                                            item.optString("detail")
-                                    }
-                                } ?: emptyList()
-                                message = if (conflicts.isEmpty()) {
-                                    syncOk
-                                } else {
-                                    context.getString(R.string.sync_conflicts, conflicts.size)
-                                }
-                                reload()
-                            } catch (e: Exception) {
-                                message = context.getString(R.string.sync_error, e.message ?: "")
-                            }
-                        }
-                    }) { Text(stringResource(R.string.action_sync)) }
+                    TextButton(onClick = { syncFolder() }) {
+                        Text(stringResource(R.string.action_sync))
+                    }
                     TextButton(onClick = onSettings) { Text("⚙") }
                 }
             )

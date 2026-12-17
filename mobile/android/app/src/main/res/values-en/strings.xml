@@ -22,6 +22,17 @@
     <string name="action_acknowledge">Acknowledge</string>
 
     <!-- Add plant dialog -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Cloud sync</string>
+    <string name="sync_folder_hint">Pick a folder in Google Drive, OneDrive, Nextcloud or on this device. The app syncs the file water-me-sync.json there.</string>
+    <string name="sync_folder_none">No folder connected yet</string>
+    <string name="sync_folder_connected">Connected: %1$s</string>
+    <string name="sync_folder_connect">Choose folder</string>
+    <string name="sync_folder_disconnect">Disconnect</string>
+    <string name="sync_folder_removed">Sync disconnected.</string>
+    <string name="sync_folder_synced">Synced: %1$d new, %2$d updated, %3$d events.</string>
+    <string name="sync_folder_no_folder">No sync folder connected yet.</string>
+
     <string name="dialog_add_title">Add plant</string>
     <string name="label_name">Name</string>
     <string name="label_species">Species (suggestions)</string>
@@ -84,7 +95,6 @@
     <string name="settings_country_auto">Automatic (device)</string>
     <string name="settings_air_conditioned">Air conditioning</string>
     <string name="settings_air_conditioned_hint">Cool rooms: heat does not shorten the interval; only light and season remain.</string>
-    <string name="oauth_not_configured">Cloud connection needs your own OAuth client ID (see README).</string>
     <string name="label_last_fertilized">Last fertilized</string>
     <string name="hint_last_fertilized">Starts the fertilizing cycle on this date.</string>
     <string name="filter_all">All</string>

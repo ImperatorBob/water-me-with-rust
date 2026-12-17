@@ -15,6 +15,17 @@
     <string name="conflict_title">Konflik — versi lokal dipertahankan</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">Konfirmasi</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Sinkronisasi awan</string>
+    <string name="sync_folder_hint">Pilih folder di Google Drive, OneDrive, Nextcloud, atau di perangkat. Aplikasi menyinkronkan file water-me-sync.json di sana.</string>
+    <string name="sync_folder_none">Belum ada folder terhubung</string>
+    <string name="sync_folder_connected">Terhubung: %1$s</string>
+    <string name="sync_folder_connect">Pilih folder</string>
+    <string name="sync_folder_disconnect">Putuskan</string>
+    <string name="sync_folder_removed">Sinkronisasi diputuskan.</string>
+    <string name="sync_folder_synced">Tersinkron: %1$d baru, %2$d diperbarui, %3$d peristiwa.</string>
+    <string name="sync_folder_no_folder">Belum ada folder sinkronisasi yang terhubung.</string>
+
     <string name="dialog_add_title">Tambah tanaman</string>
     <string name="label_name">Nama</string>
     <string name="label_species">Spesies (saran)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">Otomatis (perangkat)</string>
     <string name="settings_air_conditioned">Pendingin ruangan</string>
     <string name="settings_air_conditioned_hint">Ruangan sejuk: panas tidak mempersingkat interval; hanya cahaya dan musim yang berpengaruh.</string>
-    <string name="oauth_not_configured">Koneksi awan memerlukan ID klien OAuth Anda sendiri (lihat README).</string>
     <string name="label_last_fertilized">Terakhir dipupuk</string>
     <string name="hint_last_fertilized">Siklus pemupukan dimulai pada tanggal ini.</string>
     <string name="filter_all">Semua</string>

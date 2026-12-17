@@ -15,6 +15,17 @@
     <string name="conflict_title">विरोध — स्थानीय संस्करण रखा गया</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">स्वीकार करें</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">क्लाउड सिंक</string>
+    <string name="sync_folder_hint">Google Drive, OneDrive, Nextcloud या डिवाइस पर एक फ़ोल्डर चुनें। ऐप वहाँ water-me-sync.json फ़ाइल को सिंक करता है।</string>
+    <string name="sync_folder_none">अभी कोई फ़ोल्डर कनेक्ट नहीं है</string>
+    <string name="sync_folder_connected">कनेक्टेड: %1$s</string>
+    <string name="sync_folder_connect">फ़ोल्डर चुनें</string>
+    <string name="sync_folder_disconnect">डिस्कनेक्ट करें</string>
+    <string name="sync_folder_removed">सिंक डिस्कनेक्ट हो गया।</string>
+    <string name="sync_folder_synced">सिंक हुआ: %1$d नए, %2$d अपडेटेड, %3$d इवेंट।</string>
+    <string name="sync_folder_no_folder">अभी कोई सिंक फ़ोल्डर कनेक्ट नहीं है।</string>
+
     <string name="dialog_add_title">पौधा जोड़ें</string>
     <string name="label_name">नाम</string>
     <string name="label_species">प्रजाति (सुझाव)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">स्वतः (डिवाइस)</string>
     <string name="settings_air_conditioned">एयर कंडीशनिंग</string>
     <string name="settings_air_conditioned_hint">ठंडे कमरे: गर्मी से अंतराल कम नहीं होता; केवल प्रकाश और मौसम प्रभावी रहते हैं।</string>
-    <string name="oauth_not_configured">क्लाउड कनेक्शन के लिए आपकी अपनी OAuth क्लाइंट ID चाहिए (README देखें)।</string>
     <string name="label_last_fertilized">आखिरी खाद</string>
     <string name="hint_last_fertilized">इस तारीख से खाद देने का चक्र शुरू होता है।</string>
     <string name="filter_all">सभी</string>

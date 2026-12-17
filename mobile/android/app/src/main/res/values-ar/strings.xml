@@ -15,6 +15,17 @@
     <string name="conflict_title">تعارضات — تم الاحتفاظ بالنسخة المحلية</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">إقرار</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">المزامنة السحابية</string>
+    <string name="sync_folder_hint">اختر مجلدًا في Google Drive أو OneDrive أو Nextcloud أو على الجهاز. ستزامن التطبيق الملف water-me-sync.json هناك.</string>
+    <string name="sync_folder_none">لا يوجد مجلد متصل بعد</string>
+    <string name="sync_folder_connected">متصل: %1$s</string>
+    <string name="sync_folder_connect">اختيار مجلد</string>
+    <string name="sync_folder_disconnect">قطع الاتصال</string>
+    <string name="sync_folder_removed">تم قطع المزامنة.</string>
+    <string name="sync_folder_synced">تمت المزامنة: %1$d جديد، %2$d محدّث، %3$d حدث.</string>
+    <string name="sync_folder_no_folder">لم يتم توصيل مجلد مزامنة بعد.</string>
+
     <string name="dialog_add_title">إضافة نبات</string>
     <string name="label_name">الاسم</string>
     <string name="label_species">النوع (اقتراحات)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">تلقائي (الجهاز)</string>
     <string name="settings_air_conditioned">تكييف الهواء</string>
     <string name="settings_air_conditioned_hint">الغرف الباردة: الحرارة لا تقصّر الفاصل؛ يبقى تأثير الضوء والموسم فقط.</string>
-    <string name="oauth_not_configured">يتطلب الاتصال بالسحابة معرّف عميل OAuth الخاص بك (راجع README).</string>
     <string name="label_last_fertilized">آخر تسميد</string>
     <string name="hint_last_fertilized">تبدأ دورة التسميد من هذا التاريخ.</string>
     <string name="filter_all">الكل</string>

@@ -9,34 +9,16 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
 
     override suspend fun doWork(): Result {
         return try {
-            val tokenStore = TokenStore(applicationContext)
+            val folderSync = FolderSync(applicationContext)
+            if (!folderSync.isConfigured()) {
+                // Nothing connected yet: stay idle instead of retrying forever.
+                return Result.success()
+            }
             val repo = WaterMeRepository(
                 applicationContext.filesDir.resolve("water-me.db").absolutePath
             )
             try {
-                val storedToken = tokenStore.accessToken("google-drive")
-                val provider = if (storedToken != null) "google-drive" else "local"
-                val token = if (provider == "google-drive") {
-                    val refresh = tokenStore.refreshToken("google-drive")
-                    if (refresh != null) {
-                        val flow = OAuthFlow(
-                            applicationContext,
-                            mapOf(
-                                "google-drive" to BuildConfig.OAUTH_CLIENT_ID_GOOGLE
-                            ),
-                            MainActivity.REDIRECT_URI,
-                        )
-                        val renewed = flow.refresh("google-drive", refresh)
-                        tokenStore.save("google-drive", renewed, refresh)
-                        renewed
-                    } else {
-                        storedToken
-                    }
-                } else {
-                    null
-                }
-
-                repo.sync(provider, token)
+                folderSync.sync(repo)
                 Result.success()
             } finally {
                 repo.close()

@@ -15,6 +15,17 @@
     <string name="conflict_title">Konflikty — zachowano wersję lokalną</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">Potwierdź</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Synchronizacja w chmurze</string>
+    <string name="sync_folder_hint">Wybierz folder w Google Drive, OneDrive, Nextcloud lub na urządzeniu. Aplikacja synchronizuje tam plik water-me-sync.json.</string>
+    <string name="sync_folder_none">Brak połączonego folderu</string>
+    <string name="sync_folder_connected">Połączono: %1$s</string>
+    <string name="sync_folder_connect">Wybierz folder</string>
+    <string name="sync_folder_disconnect">Rozłącz</string>
+    <string name="sync_folder_removed">Synchronizacja rozłączona.</string>
+    <string name="sync_folder_synced">Zsynchronizowano: %1$d nowych, %2$d zaktualizowanych, %3$d zdarzeń.</string>
+    <string name="sync_folder_no_folder">Brak połączonego folderu synchronizacji.</string>
+
     <string name="dialog_add_title">Dodaj roślinę</string>
     <string name="label_name">Nazwa</string>
     <string name="label_species">Gatunek (podpowiedzi)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">Automatycznie (urządzenie)</string>
     <string name="settings_air_conditioned">Klimatyzacja</string>
     <string name="settings_air_conditioned_hint">Chłodne pomieszczenia: upał nie skraca interwału; pozostają tylko światło i pora roku.</string>
-    <string name="oauth_not_configured">Połączenie z chmurą wymaga własnego identyfikatora klienta OAuth (patrz README).</string>
     <string name="label_last_fertilized">Ostatnie nawożenie</string>
     <string name="hint_last_fertilized">Rozpoczyna cykl nawożenia od tej daty.</string>
     <string name="filter_all">Wszystkie</string>

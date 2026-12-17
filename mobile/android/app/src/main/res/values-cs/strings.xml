@@ -15,6 +15,17 @@
     <string name="conflict_title">Konflikty — zachována lokální verze</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">Potvrdit</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Cloudová synchronizace</string>
+    <string name="sync_folder_hint">Vyberte složku v Google Drive, OneDrive, Nextcloud nebo v zařízení. Aplikace tam synchronizuje soubor water-me-sync.json.</string>
+    <string name="sync_folder_none">Zatím není připojena žádná složka</string>
+    <string name="sync_folder_connected">Připojeno: %1$s</string>
+    <string name="sync_folder_connect">Vybrat složku</string>
+    <string name="sync_folder_disconnect">Odpojit</string>
+    <string name="sync_folder_removed">Synchronizace odpojena.</string>
+    <string name="sync_folder_synced">Synchronizováno: %1$d nových, %2$d aktualizovaných, %3$d událostí.</string>
+    <string name="sync_folder_no_folder">Zatím není připojena žádná složka synchronizace.</string>
+
     <string name="dialog_add_title">Přidat rostlinu</string>
     <string name="label_name">Název</string>
     <string name="label_species">Druh (návrhy)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">Automaticky (zařízení)</string>
     <string name="settings_air_conditioned">Klimatizace</string>
     <string name="settings_air_conditioned_hint">Chladné místnosti: horko nezkracuje interval; zůstává jen světlo a roční období.</string>
-    <string name="oauth_not_configured">Cloudové připojení vyžaduje vlastní ID klienta OAuth (viz README).</string>
     <string name="label_last_fertilized">Poslední hnojení</string>
     <string name="hint_last_fertilized">Spouští cyklus hnojení od tohoto data.</string>
     <string name="filter_all">Vše</string>

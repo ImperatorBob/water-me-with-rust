@@ -20,6 +20,17 @@
     <string name="action_acknowledge">Confirmar</string>
 
     <!-- Add plant dialog -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Sincronização na nuvem</string>
+    <string name="sync_folder_hint">Escolha uma pasta no Google Drive, OneDrive, Nextcloud ou no dispositivo. O app sincroniza ali o arquivo water-me-sync.json.</string>
+    <string name="sync_folder_none">Nenhuma pasta conectada</string>
+    <string name="sync_folder_connected">Conectada: %1$s</string>
+    <string name="sync_folder_connect">Escolher pasta</string>
+    <string name="sync_folder_disconnect">Desconectar</string>
+    <string name="sync_folder_removed">Sincronização desconectada.</string>
+    <string name="sync_folder_synced">Sincronizado: %1$d novos, %2$d atualizados, %3$d eventos.</string>
+    <string name="sync_folder_no_folder">Nenhuma pasta de sincronização conectada ainda.</string>
+
     <string name="dialog_add_title">Adicionar planta</string>
     <string name="label_name">Nome</string>
     <string name="label_species">Espécie (sugestões)</string>
@@ -81,7 +92,6 @@
     <string name="settings_country_auto">Automático (dispositivo)</string>
     <string name="settings_air_conditioned">Ar-condicionado</string>
     <string name="settings_air_conditioned_hint">Cômodos frescos: o calor não encurta o intervalo; apenas a luz e a estação do ano permanecem.</string>
-    <string name="oauth_not_configured">A conexão com a nuvem precisa do seu próprio ID de cliente OAuth (veja o README).</string>
     <string name="label_last_fertilized">Última adubação</string>
     <string name="hint_last_fertilized">Inicia o ciclo de adubação nesta data.</string>
     <string name="filter_all">Todas</string>

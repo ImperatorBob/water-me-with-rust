@@ -41,17 +41,32 @@ projektlokalen `sdk.dir` und ruft `gradle assembleDebug` auf. Ergebnis:
 `android/` enthält: `settings.gradle.kts`, `build.gradle.kts` (AGP 8.7.3,
 Kotlin 2.0.20, Compose), `app/build.gradle.kts` (compileSdk 35, minSdk 26),
 `AndroidManifest.xml`, `MainActivity.kt`, `WaterMeApplication.kt`,
-`WaterMeRepository.kt`, `OAuthFlow.kt`, `TokenStore.kt`, `SyncWorker.kt`,
-`ReminderWorker.kt`, `PhotoStore.kt`, `PlantListScreen.kt`.
+`WaterMeRepository.kt`, `FolderSync.kt`, `OAuthFlow.kt`, `TokenStore.kt`,
+`SyncWorker.kt`, `ReminderWorker.kt`, `PhotoStore.kt`, `PlantListScreen.kt`.
 
-Vor dem ersten echten Cloud-Sync muss
-`android/app/src/main/res/values/strings.xml` die eigene OAuth-Client-ID
-enthalten (`oauth_client_id_google`).
+## 4. Cloud-Sync über SAF-Ordner (Standard)
 
-## 4. OAuth 2.0 PKCE
+Die App synchronisiert **ohne OAuth-Client-ID**: „Verbinden" (oder in den
+Einstellungen „Ordner wählen") öffnet den Android-Ordner-Picker
+(`ACTION_OPEN_DOCUMENT_TREE`). Der Nutzer wählt einen Ordner in Google Drive,
+OneDrive, Nextcloud, lokal oder einem anderen DocumentsProvider; die App
+merkt sich den persistierbaren Read/Write-Grant in `SharedPreferences`
+(`KEY_SYNC_FOLDER_URI`). Im Ordner liegt eine Datei `water-me-sync.json`:
+
+1. vorhandene Datei lesen → `backup_import` (Merge, Event-Deduplizierung,
+   Konflikte werden gemeldet);
+2. `backup_export` schreiben → zusammengeführter Stand zurück in die Datei.
+
+„Sync" in der Kopfzeile gleicht sofort ab, `SyncWorker` tut dasselbe alle 6 h,
+solange ein Ordner verbunden ist. Kein Server, kein Client-Secret, kein
+Google-Cloud-Projekt nötig; die Datei ist in der Cloud sichtbar (nicht
+E2E-verschlüsselt).
+
+## 5. OAuth 2.0 PKCE (optional, Rust/CLI)
 
 Krypto und Token-Exchange liegen in Rust (`crates/water-me-oauth`), über FFI
-exportiert. Die App übernimmt nur den Browser-Teil und den Token-Speicher:
+exportiert. Der Android-Standardweg braucht das nicht; der Flow bleibt für
+optionale Provider/Desktop-Nutzung verfügbar:
 
 ```kotlin
 val challenge = JSONObject(oauthBegin("google-drive", clientId, redirectUri))
@@ -73,28 +88,29 @@ repo.sync("google-drive", token.getString("access_token"))
 **Public Clients ohne Client Secret** (PKCE, S256). Scopes/Endpunkte:
 `crates/water-me-oauth/src/lib.rs`. Tokens werden von der Bibliothek **nicht**
 gespeichert; `TokenStore.kt` nutzt `EncryptedSharedPreferences` + Android
-Keystore. Für lokale Backups `provider = "local"`, `token = null`.
+Keystore. Für lokale Backups `provider = "local"`, `token = null`; auf Android
+ist der SAF-Ordner-Sync der Standardweg.
 
 Der Deep-Link `de.waterme:/oauth2redirect` ist in `AndroidManifest.xml`
 registriert und wird von `MainActivity` verarbeitet.
 
-## 5. Hintergrund-Sync & Notifications
+## 6. Hintergrund-Sync & Notifications
 
 `WaterMeApplication.kt` registriert zwei periodische `WorkManager`-Jobs:
-- **Sync** (6 h, nur bei Netzwerk): `SyncWorker` ruft `repo.sync(...)` auf
-  `Dispatchers.IO` und erneuert bei Bedarf den Token per `oauthRefresh`.
+- **Sync** (6 h, nur bei Netzwerk): `SyncWorker` gleicht über `FolderSync`
+  den verbundenen SAF-Ordner ab (No-op, solange keiner verbunden ist).
 - **Erinnerung** (täglich zur in den Einstellungen gewählten Uhrzeit,
   Standard 09:00, ohne Netzpflicht): `ReminderWorker` prüft `repo.due()` und
   löst eine Notification aus, wenn Treffer vorliegen. Beim Ändern der Uhrzeit
   wird der Job neu geplant; `POST_NOTIFICATIONS` wird ab API 33 zur Laufzeit
   angefragt.
 
-## 6. Threading
+## 7. Threading
 
 Alle FFI-Aufrufe (SQLite, HTTP-Sync, Token-Exchange) blockieren → immer
 `Dispatchers.IO` / `WorkManager`, nie den Main-Thread.
 
-## 7. Mehrsprachigkeit (23 Locale-Tags)
+## 8. Mehrsprachigkeit (23 Locale-Tags)
 
 `MainActivity` ruft beim Start synchron
 `repo.configureLanguage(deviceLanguage(this))` auf (reiner Setter, keine DB-I/O).
@@ -109,7 +125,7 @@ HI, ID, VI): dort ist nur die UI übersetzt, der Katalog fällt auf **Englisch**
 zurück (bewusst gemischtsprachig, `Language::UiOnly`). `configureLanguage`
 meldet `language`, `catalogue_language`, `supported` und `ui_only` zurück.
 
-Alle 139 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
+Alle 147 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
 sowie `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code `fil`
 braucht die `b+`-Syntax) und 16 weiteren `values-xx/`.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
@@ -130,14 +146,15 @@ kopierten (überschreibbaren) Pflegetexte.
 | Toolchain, `.so` für 3 ABIs | ✅ verifiziert |
 | Gradle-Projekt, `assembleDebug` | ✅ |
 | Bindings eingebunden, Compose-UI | ✅ |
-| Token-Store, OAuth-Deep-Link | ✅ |
+| SAF-Ordner-Sync (`FolderSync.kt`, Hintergrund-Sync) | ✅ ohne OAuth-Client-ID |
+| Token-Store, OAuth-Deep-Link (optional) | ✅ |
 | WorkManager + Notifications, einstellbare Benachrichtigungszeit | ✅ |
 | Debug-APK (3 ABIs + JNA) | ✅ |
 | Manueller APK-Workflow (android.yml) | ✅ auf GitHub grün, APK-Artefakt |
 | Konflikt-UI, opt-in Release-Signing | ✅ |
 | WebDAV / S3, E2E-Verschlüsselung (Rust-Seite) | ✅ |
 | Arten-Katalog, Autofill (Land + Monat), Foto beim Anlegen, Düngen | ✅ |
-| Live-Sync mit gültiger Client-ID/Token | ⏳ benötigt eigene Credentials |
+| Live-Sync der Rust-Provider mit gültigen Tokens (CLI/Desktop) | ⏳ benötigt eigene Credentials |
 | 101 Arten (inkl. Samt-Geldbaum, Zebrakraut-Alias), Umtopf-Hinweise in den Pflegehinweisen | ✅ |
 | 4-Jahreszeiten-Profile + Neuberechnung bei Landes-/Monatswechsel | ✅ |
 | Mehrsprachig: 6 × UI + Katalog, 16 × UI-only, artspezifische Pflegetexte | ✅ |

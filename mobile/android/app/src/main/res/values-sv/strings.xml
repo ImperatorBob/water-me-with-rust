@@ -20,6 +20,17 @@
     <string name="action_acknowledge">Bekräfta</string>
 
     <!-- Add plant dialog -->
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Molnsynkronisering</string>
+    <string name="sync_folder_hint">Välj en mapp i Google Drive, OneDrive, Nextcloud eller på enheten. Appen synkroniserar filen water-me-sync.json där.</string>
+    <string name="sync_folder_none">Ingen mapp ansluten ännu</string>
+    <string name="sync_folder_connected">Ansluten: %1$s</string>
+    <string name="sync_folder_connect">Välj mapp</string>
+    <string name="sync_folder_disconnect">Koppla från</string>
+    <string name="sync_folder_removed">Synkroniseringen är frånkopplad.</string>
+    <string name="sync_folder_synced">Synkroniserat: %1$d nya, %2$d uppdaterade, %3$d händelser.</string>
+    <string name="sync_folder_no_folder">Ingen synkmapp ansluten ännu.</string>
+
     <string name="dialog_add_title">Lägg till växt</string>
     <string name="label_name">Namn</string>
     <string name="label_species">Art (förslag)</string>
@@ -81,7 +92,6 @@
     <string name="settings_country_auto">Automatiskt (enhet)</string>
     <string name="settings_air_conditioned">Luftkonditionering</string>
     <string name="settings_air_conditioned_hint">Svala rum: värme förkortar inte intervallet; bara ljus och årstid kvarstår.</string>
-    <string name="oauth_not_configured">Anslutningen till molnet kräver ett eget OAuth-klient-ID (se README).</string>
     <string name="label_last_fertilized">Senast gödslad</string>
     <string name="hint_last_fertilized">Startar gödslingscykeln detta datum.</string>
     <string name="filter_all">Alla</string>

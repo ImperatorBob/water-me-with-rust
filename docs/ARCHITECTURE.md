@@ -155,8 +155,9 @@ Referenzimplementierungen: `GoogleDriveProvider` (Multipart-Upload),
 `cloud::google_drive` (`API_BASE`, `UPLOAD_BASE`, `OAUTH_SCOPES`,
 `LIST_FILES`, `UPLOAD_FILE`, `DOWNLOAD_FILE`, `DELETE_FILE`).
 
-Der nächste Plattform-Schritt ist die **App-seitige Verdrahtung** des
-fertigen OAuth-PKCE-Flows (Browser, Deep-Link, Token-Store) — siehe unten.
+Der OAuth-PKCE-Flow (Browser, Deep-Link, Token-Store) bleibt für optionale
+Authentifizierung verfügbar; die Android-App synchronisiert standardmäßig
+ohne OAuth über einen SAF-Ordner (siehe unten).
 
 ## OAuth 2.0 PKCE
 
@@ -214,6 +215,21 @@ Die Bindings werden im **Library-Mode** aus der kompilierten `cdylib`
 erzeugt (`scripts/generate-bindings.*`), sind eingecheckt und werden von den
 Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 
+## Android-Sync über SAF-Ordner
+
+Die App braucht **keine OAuth-Client-ID**: `FolderSync.kt` wählt per
+`OpenDocumentTree` einen Ordner in Google Drive, OneDrive, Nextcloud, lokal
+oder einem beliebigen DocumentsProvider, merkt sich den persistierbaren
+Read/Write-Grant (`KEY_SYNC_FOLDER_URI`) und gleicht dort eine Datei
+`water-me-sync.json` ab. Ein Sync liest die Datei → `backup_import` (Merge,
+append-only Event-Deduplizierung, Konflikte werden gemeldet) → `backup_export`
+und schreibt den zusammengeführten Stand zurück. Top-Bar-„Verbinden" öffnet
+den Picker, „Sync" gleicht ab, in den Einstellungen lässt sich der Ordner
+wechseln oder trennen. `SyncWorker` nutzt denselben Ablauf alle 6 h, solange
+ein Ordner verbunden ist. Der OAuth-Pfad in Core/FFI bleibt für CLI/Desktop
+und optionale Authentifizierung erhalten; Android zeigt keine
+Client-ID-Meldung mehr an.
+
 ## Mehrsprachigkeit
 
 **23 Locale-Tags in zwei Stufen**: 6 volle Sprachen (`de` Default/kanonisch,
@@ -254,7 +270,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 139 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 147 UI-Texte.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys (`season`,
 `water_quality`, `light`, `location`) aus dem FFI-JSON werden erst in
@@ -268,8 +284,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 
 ## Offene Punkte (Roadmap)
 
+- [x] Cloud-Sync ohne OAuth-Client-ID: SAF-Ordner-Picker (`FolderSync.kt`,
+      `water-me-sync.json`, Merge + Rückschreiben, Hintergrund-Sync alle 6 h)
 - [x] App-seitige OAuth-Verdrahtung (Browser, Deep-Link, verschlüsselter
-      Token-Store) — `TokenStore.kt` + `MainActivity`-Deep-Link
+      Token-Store) — `TokenStore.kt` + `MainActivity`-Deep-Link (optional)
 - [x] Android-App mit UI, Notifications und Hintergrund-Sync
       (Debug-APK via `gradle assembleDebug` verifiziert, ~29 MB)
 - [x] WebDAV (PROPFIND/MKCOL/PUT/GET/DELETE) und S3-kompatible Provider

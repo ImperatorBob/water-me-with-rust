@@ -15,6 +15,17 @@
     <string name="conflict_title">Конфлікти — збережено локальну версію</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">Підтвердити</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Хмарна синхронізація</string>
+    <string name="sync_folder_hint">Виберіть папку в Google Drive, OneDrive, Nextcloud або на пристрої. Застосунок синхронізує там файл water-me-sync.json.</string>
+    <string name="sync_folder_none">Папку ще не підключено</string>
+    <string name="sync_folder_connected">Підключено: %1$s</string>
+    <string name="sync_folder_connect">Вибрати папку</string>
+    <string name="sync_folder_disconnect">Відключити</string>
+    <string name="sync_folder_removed">Синхронізацію відключено.</string>
+    <string name="sync_folder_synced">Синхронізовано: %1$d нових, %2$d оновлено, %3$d подій.</string>
+    <string name="sync_folder_no_folder">Папку синхронізації ще не підключено.</string>
+
     <string name="dialog_add_title">Додати рослину</string>
     <string name="label_name">Назва</string>
     <string name="label_species">Вид (підказки)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">Автоматично (пристрій)</string>
     <string name="settings_air_conditioned">Кондиціонування</string>
     <string name="settings_air_conditioned_hint">Прохолодні кімнати: спека не скорочує інтервал; залишаються лише світло й пора року.</string>
-    <string name="oauth_not_configured">Для підключення до хмари потрібен власний ідентифікатор клієнта OAuth (див. README).</string>
     <string name="label_last_fertilized">Останнє підживлення</string>
     <string name="hint_last_fertilized">Починає цикл підживлення з цієї дати.</string>
     <string name="filter_all">Усі</string>

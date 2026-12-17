@@ -15,6 +15,17 @@
     <string name="conflict_title">Xung đột — đã giữ phiên bản cục bộ</string>
     <string name="conflict_item">• %1$s</string>
     <string name="action_acknowledge">Xác nhận</string>
+    <!-- Cloud folder sync (SAF) -->
+    <string name="settings_sync_folder">Đồng bộ đám mây</string>
+    <string name="sync_folder_hint">Chọn thư mục trong Google Drive, OneDrive, Nextcloud hoặc trên thiết bị. Ứng dụng sẽ đồng bộ tệp water-me-sync.json tại đó.</string>
+    <string name="sync_folder_none">Chưa kết nối thư mục nào</string>
+    <string name="sync_folder_connected">Đã kết nối: %1$s</string>
+    <string name="sync_folder_connect">Chọn thư mục</string>
+    <string name="sync_folder_disconnect">Ngắt kết nối</string>
+    <string name="sync_folder_removed">Đã ngắt đồng bộ.</string>
+    <string name="sync_folder_synced">Đã đồng bộ: %1$d mới, %2$d cập nhật, %3$d sự kiện.</string>
+    <string name="sync_folder_no_folder">Chưa có thư mục đồng bộ nào được kết nối.</string>
+
     <string name="dialog_add_title">Thêm cây</string>
     <string name="label_name">Tên</string>
     <string name="label_species">Loài (gợi ý)</string>
@@ -72,7 +83,6 @@
     <string name="settings_country_auto">Tự động (thiết bị)</string>
     <string name="settings_air_conditioned">Điều hòa</string>
     <string name="settings_air_conditioned_hint">Phòng mát: nóng không rút ngắn khoảng cách; chỉ ánh sáng và mùa còn tác động.</string>
-    <string name="oauth_not_configured">Kết nối đám mây cần ID khách hàng OAuth của riêng bạn (xem README).</string>
     <string name="label_last_fertilized">Lần bón phân cuối</string>
     <string name="hint_last_fertilized">Chu kỳ bón phân bắt đầu từ ngày này.</string>
     <string name="filter_all">Tất cả</string>
