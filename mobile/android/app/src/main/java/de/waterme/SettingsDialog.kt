@@ -162,7 +162,7 @@ fun SettingsDialog(
     fun suggestedSitterName(): String =
         "water-me-sitter-" +
             SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) +
-            ".txt"
+            ".pdf"
 
     fun applyPause(until: String?) {
         if (pauseSaving) return
@@ -209,15 +209,15 @@ fun SettingsDialog(
     }
 
     val exportSitter = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/plain")
+        ActivityResultContracts.CreateDocument("application/pdf")
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             try {
-                val text = buildPlantSitterGuide(context, repo)
+                val pdf = buildPlantSitterPdf(context, repo)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { out ->
-                        out.write(text.toByteArray(Charsets.UTF_8))
+                        out.write(pdf)
                     } ?: error("No output stream")
                 }
                 sitterMessage = context.getString(R.string.sitter_export_ok)

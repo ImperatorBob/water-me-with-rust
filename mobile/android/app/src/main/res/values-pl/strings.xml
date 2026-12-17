@@ -189,7 +189,7 @@
     <string name="pause_ended">Zakończono przerwę w pielęgnacji.</string>
     <string name="list_pause_banner">Tryb wakacyjny do %1$s – przypomnienia wstrzymane</string>
     <string name="settings_sitter">Opiekun roślin</string>
-    <string name="settings_sitter_hint">Tworzy listę wszystkich roślin z lokalizacją, ilością wody, interwałem i następnym terminem do udostępnienia lub wydruku.</string>
+    <string name="settings_sitter_hint">Tworzy listę PDF wszystkich roślin z lokalizacją, ilością wody, interwałem i następnym terminem do udostępnienia lub wydruku.</string>
     <string name="action_sitter_export">Eksportuj listę</string>
     <string name="sitter_export_ok">Zapisano listę dla opiekuna.</string>
     <string name="sitter_title">Lista opiekuna roślin Water Me</string>

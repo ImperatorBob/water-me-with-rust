@@ -199,7 +199,7 @@
     <string name="pause_ended">Pausa cure terminata.</string>
     <string name="list_pause_banner">Modalità vacanza fino al %1$s – promemoria sospesi</string>
     <string name="settings_sitter">Plant sitter</string>
-    <string name="settings_sitter_hint">Crea un elenco di tutte le piante con posizione, quantità d\'acqua, intervallo e prossima scadenza da condividere o stampare.</string>
+    <string name="settings_sitter_hint">Crea un elenco PDF di tutte le piante con posizione, quantità d\'acqua, intervallo e prossima scadenza da condividere o stampare.</string>
     <string name="action_sitter_export">Esporta elenco</string>
     <string name="sitter_export_ok">Elenco per il plant sitter salvato.</string>
     <string name="sitter_title">Elenco plant sitter Water Me</string>

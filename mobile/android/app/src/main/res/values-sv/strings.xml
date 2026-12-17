@@ -198,7 +198,7 @@
     <string name="pause_ended">Skötselpaus avslutad.</string>
     <string name="list_pause_banner">Semesterläge till %1$s – påminnelser pausade</string>
     <string name="settings_sitter">Växtvakt</string>
-    <string name="settings_sitter_hint">Skapar en lista över alla växter med plats, vattenmängd, intervall och nästa förfallodatum att dela eller skriva ut.</string>
+    <string name="settings_sitter_hint">Skapar en PDF-lista över alla växter med plats, vattenmängd, intervall och nästa förfallodatum att dela eller skriva ut.</string>
     <string name="action_sitter_export">Exportera lista</string>
     <string name="sitter_export_ok">Vaktlistan sparades.</string>
     <string name="sitter_title">Water Me växtvaktlista</string>

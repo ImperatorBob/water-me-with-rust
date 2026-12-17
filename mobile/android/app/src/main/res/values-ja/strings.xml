@@ -189,7 +189,7 @@
     <string name="pause_ended">お手入れ休止を終了しました。</string>
     <string name="list_pause_banner">%1$s まで休暇モード – リマインダー休止中</string>
     <string name="settings_sitter">植物の世話係</string>
-    <string name="settings_sitter_hint">すべての植物の場所、水の量、間隔、次回の期限をまとめたリストを作成し、共有または印刷できます。</string>
+    <string name="settings_sitter_hint">すべての植物の場所、水の量、間隔、次回の期限をまとめた PDF リストを作成し、共有または印刷できます。</string>
     <string name="action_sitter_export">リストを書き出す</string>
     <string name="sitter_export_ok">世話係リストを書き出しました。</string>
     <string name="sitter_title">Water Me 植物世話係リスト</string>

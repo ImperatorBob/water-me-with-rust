@@ -199,7 +199,7 @@
     <string name="pause_ended">Natapos ang pahinga sa pag-aalaga.</string>
     <string name="list_pause_banner">Vacation mode hanggang %1$s – naka-pause ang mga paalala</string>
     <string name="settings_sitter">Tagapag-alaga ng halaman</string>
-    <string name="settings_sitter_hint">Gumagawa ng listahan ng lahat ng halaman kasama ang lokasyon, dami ng tubig, agwat at susunod na takdang petsa para ibahagi o i-print.</string>
+    <string name="settings_sitter_hint">Gumagawa ng PDF na listahan ng lahat ng halaman kasama ang lokasyon, dami ng tubig, agwat at susunod na takdang petsa para ibahagi o i-print.</string>
     <string name="action_sitter_export">I-export ang listahan</string>
     <string name="sitter_export_ok">Naisulat ang listahan ng tagapag-alaga.</string>
     <string name="sitter_title">Listahan ng tagapag-alaga ng Water Me</string>

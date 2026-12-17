@@ -390,8 +390,8 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 - [x] Urlaubsmodus/Pflegepause (`Settings.care_pause_until`, `configure_care_pause`):
       pausiert Fälligkeit/Erinnerungen bis zum Rückkehrdatum, bündelt
       Fälligkeiten am Rückkehrtag in `plant_schedule`, lässt Pflanzen-
-      `updated_at` unangetastet; Pflanzensitter-Liste als lokalisierter
-      UTF-8-Text über SAF-Picker (`PlantSitter.kt`).
+      `updated_at` unangetastet; Pflanzensitter-Liste als lokalisiertes
+      A4-PDF (`PdfDocument`/Canvas) über SAF-Picker (`PlantSitter.kt`).
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

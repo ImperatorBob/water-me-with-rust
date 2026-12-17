@@ -189,7 +189,7 @@
     <string name="pause_ended">Pauza péče ukončena.</string>
     <string name="list_pause_banner">Prázdninový režim do %1$s – připomínky pozastaveny</string>
     <string name="settings_sitter">Hlídač rostlin</string>
-    <string name="settings_sitter_hint">Vytvoří seznam všech rostlin s umístěním, množstvím vody, intervalem a dalším termínem ke sdílení nebo tisku.</string>
+    <string name="settings_sitter_hint">Vytvoří PDF seznam všech rostlin s umístěním, množstvím vody, intervalem a dalším termínem ke sdílení nebo tisku.</string>
     <string name="action_sitter_export">Exportovat seznam</string>
     <string name="sitter_export_ok">Seznam pro hlídače uložen.</string>
     <string name="sitter_title">Seznam hlídače rostlin Water Me</string>

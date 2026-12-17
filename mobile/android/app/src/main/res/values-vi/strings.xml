@@ -189,7 +189,7 @@
     <string name="pause_ended">Đã kết thúc tạm dừng chăm sóc.</string>
     <string name="list_pause_banner">Chế độ nghỉ đến %1$s – nhắc nhở đã tạm dừng</string>
     <string name="settings_sitter">Người trông cây</string>
-    <string name="settings_sitter_hint">Tạo danh sách tất cả cây với vị trí, lượng nước, khoảng cách và ngày đến hạn tiếp theo để chia sẻ hoặc in.</string>
+    <string name="settings_sitter_hint">Tạo danh sách PDF tất cả cây với vị trí, lượng nước, khoảng cách và ngày đến hạn tiếp theo để chia sẻ hoặc in.</string>
     <string name="action_sitter_export">Xuất danh sách</string>
     <string name="sitter_export_ok">Đã ghi danh sách trông cây.</string>
     <string name="sitter_title">Danh sách trông cây Water Me</string>

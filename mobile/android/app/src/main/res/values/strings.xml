@@ -202,7 +202,7 @@
     <string name="pause_ended">Pflegepause beendet.</string>
     <string name="list_pause_banner">Urlaubsmodus bis %1$s – Erinnerungen pausiert</string>
     <string name="settings_sitter">Pflanzensitter</string>
-    <string name="settings_sitter_hint">Erstellt eine Liste aller Pflanzen mit Standort, Gießmenge, Intervall und nächster Fälligkeit zum Teilen oder Drucken.</string>
+    <string name="settings_sitter_hint">Erstellt eine PDF-Liste aller Pflanzen mit Standort, Gießmenge, Intervall und nächster Fälligkeit zum Teilen oder Drucken.</string>
     <string name="action_sitter_export">Liste exportieren</string>
     <string name="sitter_export_ok">Sitter-Liste geschrieben.</string>
     <string name="sitter_title">Water Me Pflanzensitter-Liste</string>

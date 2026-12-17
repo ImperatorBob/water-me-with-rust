@@ -189,7 +189,7 @@
     <string name="pause_ended">تم إنهاء إيقاف الرعاية.</string>
     <string name="list_pause_banner">وضع العطلة حتى %1$s – التذكيرات متوقفة</string>
     <string name="settings_sitter">مُعتنٍ بالنباتات</string>
-    <string name="settings_sitter_hint">ينشئ قائمة بجميع النباتات تتضمن الموقع وكمية الماء والفاصل والموعد التالي للمشاركة أو الطباعة.</string>
+    <string name="settings_sitter_hint">ينشئ قائمة PDF بجميع النباتات تتضمن الموقع وكمية الماء والفاصل والموعد التالي للمشاركة أو الطباعة.</string>
     <string name="action_sitter_export">تصدير القائمة</string>
     <string name="sitter_export_ok">تم حفظ قائمة الاعتناء.</string>
     <string name="sitter_title">قائمة الاعتناء بالنباتات Water Me</string>

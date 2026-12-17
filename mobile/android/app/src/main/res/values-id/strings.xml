@@ -189,7 +189,7 @@
     <string name="pause_ended">Jeda perawatan diakhiri.</string>
     <string name="list_pause_banner">Mode liburan hingga %1$s – pengingat dijeda</string>
     <string name="settings_sitter">Penjaga tanaman</string>
-    <string name="settings_sitter_hint">Membuat daftar semua tanaman dengan lokasi, jumlah air, interval, dan tanggal jatuh tempo berikutnya untuk dibagikan atau dicetak.</string>
+    <string name="settings_sitter_hint">Membuat daftar PDF semua tanaman dengan lokasi, jumlah air, interval, dan tanggal jatuh tempo berikutnya untuk dibagikan atau dicetak.</string>
     <string name="action_sitter_export">Ekspor daftar</string>
     <string name="sitter_export_ok">Daftar penjaga ditulis.</string>
     <string name="sitter_title">Daftar penjaga tanaman Water Me</string>

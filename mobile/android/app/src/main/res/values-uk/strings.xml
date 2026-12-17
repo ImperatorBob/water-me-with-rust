@@ -189,7 +189,7 @@
     <string name="pause_ended">Паузу догляду завершено.</string>
     <string name="list_pause_banner">Режим відпустки до %1$s – нагадування призупинено</string>
     <string name="settings_sitter">Доглядальник за рослинами</string>
-    <string name="settings_sitter_hint">Створює список усіх рослин із розташуванням, об\'ємом води, інтервалом і наступною датою, щоб поділитися або роздрукувати.</string>
+    <string name="settings_sitter_hint">Створює PDF-список усіх рослин із розташуванням, об\'ємом води, інтервалом і наступною датою, щоб поділитися або роздрукувати.</string>
     <string name="action_sitter_export">Експортувати список</string>
     <string name="sitter_export_ok">Список для доглядальника збережено.</string>
     <string name="sitter_title">Список для догляду Water Me</string>

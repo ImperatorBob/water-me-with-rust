@@ -189,7 +189,7 @@
     <string name="pause_ended">Bakım molası sona erdi.</string>
     <string name="list_pause_banner">%1$s tarihine kadar tatil modu – hatırlatmalar duraklatıldı</string>
     <string name="settings_sitter">Bitki bakıcısı</string>
-    <string name="settings_sitter_hint">Tüm bitkilerin konum, su miktarı, aralık ve sonraki vade tarihini içeren bir liste oluşturur; paylaşmak veya yazdırmak için.</string>
+    <string name="settings_sitter_hint">Tüm bitkilerin konum, su miktarı, aralık ve sonraki vade tarihini içeren bir PDF listesi oluşturur; paylaşmak veya yazdırmak için.</string>
     <string name="action_sitter_export">Listeyi dışa aktar</string>
     <string name="sitter_export_ok">Bakıcı listesi yazıldı.</string>
     <string name="sitter_title">Water Me bitki bakıcısı listesi</string>

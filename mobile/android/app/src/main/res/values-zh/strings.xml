@@ -199,7 +199,7 @@
     <string name="pause_ended">护理暂停已结束。</string>
     <string name="list_pause_banner">度假模式至 %1$s – 提醒已暂停</string>
     <string name="settings_sitter">植物看护</string>
-    <string name="settings_sitter_hint">生成所有植物的列表，包含位置、浇水量、间隔和下次到期日，方便分享或打印。</string>
+    <string name="settings_sitter_hint">生成所有植物的 PDF 列表，包含位置、浇水量、间隔和下次到期日，方便分享或打印。</string>
     <string name="action_sitter_export">导出列表</string>
     <string name="sitter_export_ok">看护列表已写入。</string>
     <string name="sitter_title">Water Me 植物看护列表</string>

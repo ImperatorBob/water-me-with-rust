@@ -199,7 +199,7 @@
     <string name="pause_ended">Pause d\'entretien terminée.</string>
     <string name="list_pause_banner">Mode vacances jusqu\'au %1$s – rappels en pause</string>
     <string name="settings_sitter">Garde de plantes</string>
-    <string name="settings_sitter_hint">Crée une liste de toutes les plantes avec emplacement, quantité d\'eau, intervalle et prochaine échéance à partager ou imprimer.</string>
+    <string name="settings_sitter_hint">Crée une liste PDF de toutes les plantes avec emplacement, quantité d\'eau, intervalle et prochaine échéance à partager ou imprimer.</string>
     <string name="action_sitter_export">Exporter la liste</string>
     <string name="sitter_export_ok">Liste de garde enregistrée.</string>
     <string name="sitter_title">Liste de garde Water Me</string>

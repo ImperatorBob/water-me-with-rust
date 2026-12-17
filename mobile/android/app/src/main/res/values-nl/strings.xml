@@ -199,7 +199,7 @@
     <string name="pause_ended">Verzorgingspauze beëindigd.</string>
     <string name="list_pause_banner">Vakantiemodus tot %1$s – herinneringen gepauzeerd</string>
     <string name="settings_sitter">Plantenoppas</string>
-    <string name="settings_sitter_hint">Maakt een lijst van alle planten met locatie, waterhoeveelheid, interval en volgende vervaldatum om te delen of printen.</string>
+    <string name="settings_sitter_hint">Maakt een PDF-lijst van alle planten met locatie, waterhoeveelheid, interval en volgende vervaldatum om te delen of printen.</string>
     <string name="action_sitter_export">Lijst exporteren</string>
     <string name="sitter_export_ok">Oppaslijst opgeslagen.</string>
     <string name="sitter_title">Water Me plantenoppaslijst</string>

@@ -189,7 +189,7 @@
     <string name="pause_ended">Пауза ухода завершена.</string>
     <string name="list_pause_banner">Режим отпуска до %1$s — напоминания приостановлены</string>
     <string name="settings_sitter">Присмотр за растениями</string>
-    <string name="settings_sitter_hint">Создаёт список всех растений с местоположением, объёмом воды, интервалом и следующей датой, чтобы поделиться или распечатать.</string>
+    <string name="settings_sitter_hint">Создаёт PDF-список всех растений с местоположением, объёмом воды, интервалом и следующей датой, чтобы поделиться или распечатать.</string>
     <string name="action_sitter_export">Экспортировать список</string>
     <string name="sitter_export_ok">Список для присмотра сохранён.</string>
     <string name="sitter_title">Список для присмотра Water Me</string>

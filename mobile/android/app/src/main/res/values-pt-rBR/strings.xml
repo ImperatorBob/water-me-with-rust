@@ -198,7 +198,7 @@
     <string name="pause_ended">Pausa de cuidados encerrada.</string>
     <string name="list_pause_banner">Modo férias até %1$s – lembretes pausados</string>
     <string name="settings_sitter">Cuidador de plantas</string>
-    <string name="settings_sitter_hint">Cria uma lista de todas as plantas com localização, quantidade de água, intervalo e próxima data para compartilhar ou imprimir.</string>
+    <string name="settings_sitter_hint">Cria uma lista PDF de todas as plantas com localização, quantidade de água, intervalo e próxima data para compartilhar ou imprimir.</string>
     <string name="action_sitter_export">Exportar lista</string>
     <string name="sitter_export_ok">Lista do cuidador salva.</string>
     <string name="sitter_title">Lista de cuidador Water Me</string>

@@ -201,7 +201,7 @@
     <string name="pause_ended">Care pause ended.</string>
     <string name="list_pause_banner">Vacation mode until %1$s – reminders paused</string>
     <string name="settings_sitter">Plant sitter</string>
-    <string name="settings_sitter_hint">Creates a list of all plants with location, water amount, interval and next due date to share or print.</string>
+    <string name="settings_sitter_hint">Creates a PDF list of all plants with location, water amount, interval and next due date to share or print.</string>
     <string name="action_sitter_export">Export list</string>
     <string name="sitter_export_ok">Sitter list written.</string>
     <string name="sitter_title">Water Me plant sitter list</string>

@@ -127,10 +127,12 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   alle fälligen Pflanzen gebündelt. Pflanzen werden dabei nicht verändert
   (kein `updated_at`-Churn). `stats` liefert `care_pause_until` (aktiv oder
   null); Liste zeigt ein Banner mit „Pflegepause beenden“. Die
-  Pflanzensitter-Liste (`PlantSitter.kt`, `buildPlantSitterGuide`) wird in
-  Kotlin aus `plants()`/`plant_schedule()`/`stats()` formatiert (alle Labels
-  über `R.string.*`, Datum über `formatDateValue`) und per SAF
-  `CreateDocument("text/plain")` als UTF-8-TXT exportiert.
+  Pflanzensitter-Liste (`PlantSitter.kt`, `buildPlantSitterPdf`) wird in
+  Kotlin aus `plants()`/`plant_schedule()`/`stats()` als gestaltetes A4-PDF
+  gerendert (`android.graphics.pdf.PdfDocument`, Canvas, Pflanzenkarten,
+  Pagination, Kopf-/Fußzeile; alle Labels über `R.string.*`, Datum über
+  `formatDateValue`) und per SAF `CreateDocument("application/pdf")`
+  exportiert (keine zusätzliche Bibliothek nötig).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten

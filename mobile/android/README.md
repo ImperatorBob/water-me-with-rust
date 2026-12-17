@@ -23,7 +23,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
 | `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
-| `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste (alle aktiven Pflanzen mit Zimmer, Standort, Gießintervall/-menge, nächster Fälligkeit, Düngung, Pflegehinweisen) aus Rust-Daten und formatiert Datumswerte |
+| `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste als A4-PDF (`PdfDocument`/Canvas, Kartenlayout, Pagination, Kopf-/Fußzeile) aus Rust-Daten und formatiert Datumswerte |
 | `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
 | `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge |
@@ -90,8 +90,9 @@ während der Pause alle Fälligkeiten auf den Rückkehrtag (Widget: „fällig a
 Rückkehrdatum“); am Rückkehrtag erscheinen alle in der Abwesenheit fällig
 gewordenen Pflanzen gebündelt. Pflanzen selbst werden nicht angefasst
 (`updated_at` bleibt unverändert). Die Pflanzensitter-Liste wird als
-UTF-8-Textdatei über den SAF-Picker (`CreateDocument("text/plain")`)
-exportiert.
+gestaltetes A4-PDF (`android.graphics.pdf.PdfDocument`, Pflanzenkarten mit
+grünem Header, Seitenumbruch und Seitenzahlen) über den SAF-Picker
+(`CreateDocument("application/pdf")`) exportiert.
 
 ## Startbildschirm-Widget
 
