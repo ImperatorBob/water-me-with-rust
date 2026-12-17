@@ -36,6 +36,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `res/drawable/onboarding_{1..4}.xml` | Eigene Vektor-Illustrationen für das Onboarding |
 | `res/layout/widget_water_me.xml`, `res/drawable/widget_background.xml`, `ic_widget_leaf.xml`, `res/xml/water_me_widget_info.xml` | Layout/Design und Provider-Info des Startbildschirm-Widgets |
 | `res/values/colors.xml`, `values-night/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund, Statusleiste und Widget-Farben (hell/dunkel) passend zum Theme |
+| `res/mipmap-anydpi-v26/ic_launcher*.xml`, `res/drawable/ic_launcher_{background,foreground,monochrome}.xml` | Adaptives App-Icon (Wassertropfen mit Blatt, eigenes Design, inkl. monochromer Variante für Themed Icons) |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
 | `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, `water-me-sync.json` lesen → `backup_import` → `backup_export` schreiben |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange (optional) |
