@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">Після трьох поливів Water Me порівнює ваш реальний ритм із планом і пропонує коригування. Полили раніше? Просто перенесіть термін на кілька днів.</string>
     <string name="onboarding_page4_title">Синхронно разом</string>
     <string name="onboarding_page4_body">Підключіть спільну папку в Google Drive, OneDrive, Nextcloud або на пристрої. Зміни потрапляють до файлу синхронізації незабаром після вашої дії та з’являються в іншої людини наступного разу, коли вона відкриє застосунок.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Віджет головного екрана</string>
+    <string name="settings_widget_hint">Показує рослини, які потребують поливу, або наступну рослину на головному екрані.</string>
+    <string name="action_add_widget">Додати віджет</string>
+    <string name="widget_pin_opened">Підтвердьте віджет на головному екрані.</string>
+    <string name="widget_pin_unsupported">Цей лаунчер не підтримує пряме закріплення. Додайте віджет через меню головного екрана.</string>
+    <string name="widget_description">Рослини для поливу та наступна дата</string>
+    <string name="widget_title_due">Потрібно полити: %1$d</string>
+    <string name="widget_title_next">Наступна рослина</string>
+    <string name="widget_next_due">полити %1$s</string>
+    <string name="widget_title_empty">Рослин ще немає</string>
+    <string name="widget_empty_hint">Торкніться, щоб додати першу рослину.</string>
+    <string name="widget_more">ще %1$d</string>
 </resources>

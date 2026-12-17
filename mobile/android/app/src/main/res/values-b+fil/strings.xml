@@ -172,4 +172,18 @@
     <string name="onboarding_page3_body">Pagkatapos ng tatlong pagdidilig, inihahambing ng Water Me ang totoong ritmo mo sa plano at nagmumungkahi ng pagbabago. Naunahan ka? Ilipat lang ang petsa nang ilang araw.</string>
     <string name="onboarding_page4_title">Sabay sa parehong listahan</string>
     <string name="onboarding_page4_body">Ikonekta ang isang shared na folder sa Google Drive, OneDrive, Nextcloud o sa device. Ilang sandali matapos kang kumilos, nasusulat ang pagbabago sa sync file at makikita ito ng iba sa susunod na pagbukas ng app.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget sa home screen</string>
+    <string name="settings_widget_hint">Ipinapakita ang mga halamang kailangan nang diligan o ang susunod na halaman sa home screen.</string>
+    <string name="action_add_widget">Magdagdag ng widget</string>
+    <string name="widget_pin_opened">Kumpirmahin ang widget sa iyong home screen.</string>
+    <string name="widget_pin_unsupported">Hindi sinusuportahan ng launcher na ito ang direktang pag-pin. Idagdag ang widget mula sa menu ng home screen.</string>
+    <string name="widget_description">Mga halamang kailangan ng tubig at susunod na petsa</string>
+    <string name="widget_title_due">Kailangan ng tubig: %1$d</string>
+    <string name="widget_title_next">Susunod na halaman</string>
+    <string name="widget_next_due">diligan sa %1$s</string>
+    <string name="widget_title_empty">Wala pang halaman</string>
+    <string name="widget_empty_hint">I-tap para magdagdag ng unang halaman.</string>
+    <string name="widget_more">+%1$d pa</string>
 </resources>

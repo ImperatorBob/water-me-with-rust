@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">तीन बार पानी देने के बाद Water Me आपकी असली लय की योजना से तुलना करता है और बदलाव सुझाता है। जल्दी पानी दे दिया? बस तारीख को कुछ दिन आगे बढ़ा दें।</string>
     <string name="onboarding_page4_title">मिलकर एक ही स्थिति में</string>
     <string name="onboarding_page4_body">Google Drive, OneDrive, Nextcloud या डिवाइस पर साझा फ़ोल्डर जोड़ें। आपकी क्रिया के कुछ ही देर बाद बदलाव सिंक फ़ाइल में आ जाते हैं और दूसरे व्यक्ति के अगली बार ऐप खोलने पर दिखते हैं।</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">होम स्क्रीन विजेट</string>
+    <string name="settings_widget_hint">होम स्क्रीन पर पानी चाहने वाले पौधे या अगला पौधा दिखाता है।</string>
+    <string name="action_add_widget">विजेट जोड़ें</string>
+    <string name="widget_pin_opened">होम स्क्रीन पर विजेट की पुष्टि करें।</string>
+    <string name="widget_pin_unsupported">यह लॉन्चर सीधे पिन करने का समर्थन नहीं करता। होम स्क्रीन मेनू से विजेट जोड़ें।</string>
+    <string name="widget_description">पानी चाहने वाले पौधे और अगली तारीख</string>
+    <string name="widget_title_due">पानी चाहने वाले पौधे: %1$d</string>
+    <string name="widget_title_next">अगला पौधा</string>
+    <string name="widget_next_due">पानी देने की तारीख: %1$s</string>
+    <string name="widget_title_empty">अभी कोई पौधा नहीं</string>
+    <string name="widget_empty_hint">पहला पौधा जोड़ने के लिए टैप करें।</string>
+    <string name="widget_more">+%1$d और</string>
 </resources>

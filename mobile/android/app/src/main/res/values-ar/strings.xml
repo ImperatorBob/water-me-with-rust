@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">بعد ثلاث عمليات ريّ يقارن Water Me إيقاعك الفعلي مع الخطة ويقترح تعديلًا. سقيت مبكرًا؟ ما عليك سوى تأجيل الموعد بضعة أيام.</string>
     <string name="onboarding_page4_title">متزامنون معًا</string>
     <string name="onboarding_page4_body">اربط مجلدًا مشتركًا في Google Drive أو OneDrive أو Nextcloud أو على الجهاز. تُحفظ التغييرات في ملف المزامنة بعد إجرائك بفترة قصيرة وتصل إلى الشخص الآخر عند فتح التطبيق في المرة التالية.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">أداة الشاشة الرئيسية</string>
+    <string name="settings_widget_hint">تعرض النباتات التي تحتاج إلى الماء أو النبات التالي على الشاشة الرئيسية.</string>
+    <string name="action_add_widget">إضافة الأداة</string>
+    <string name="widget_pin_opened">أكّد الأداة على الشاشة الرئيسية.</string>
+    <string name="widget_pin_unsupported">لا يدعم هذا المشغّل التثبيت المباشر. أضف الأداة من قائمة الشاشة الرئيسية.</string>
+    <string name="widget_description">النباتات التي تحتاج إلى الماء والموعد التالي</string>
+    <string name="widget_title_due">نباتات تحتاج إلى الماء: %1$d</string>
+    <string name="widget_title_next">النبات التالي</string>
+    <string name="widget_next_due">موعد الري: %1$s</string>
+    <string name="widget_title_empty">لا توجد نباتات بعد</string>
+    <string name="widget_empty_hint">اضغط لإضافة أول نبات.</string>
+    <string name="widget_more">+%1$d أخرى</string>
 </resources>

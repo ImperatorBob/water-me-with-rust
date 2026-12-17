@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">Setelah tiga kali penyiraman, Water Me membandingkan ritme nyatamu dengan jadwal dan menyarankan penyesuaian. Menyiram lebih awal? Geser saja tanggalnya beberapa hari.</string>
     <string name="onboarding_page4_title">Selaras bersama</string>
     <string name="onboarding_page4_body">Hubungkan folder bersama di Google Drive, OneDrive, Nextcloud, atau di perangkat. Perubahan masuk ke berkas sinkronisasi tidak lama setelah tindakanmu dan tiba di perangkat orang lain saat aplikasi dibuka berikutnya.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget layar utama</string>
+    <string name="settings_widget_hint">Menampilkan tanaman yang perlu disiram atau tanaman berikutnya di layar utama.</string>
+    <string name="action_add_widget">Tambah widget</string>
+    <string name="widget_pin_opened">Konfirmasi widget di layar utama.</string>
+    <string name="widget_pin_unsupported">Launcher ini tidak mendukung penyematan langsung. Tambahkan widget dari menu layar utama.</string>
+    <string name="widget_description">Tanaman yang perlu disiram dan tanggal berikutnya</string>
+    <string name="widget_title_due">Perlu disiram: %1$d</string>
+    <string name="widget_title_next">Tanaman berikutnya</string>
+    <string name="widget_next_due">disiram pada %1$s</string>
+    <string name="widget_title_empty">Belum ada tanaman</string>
+    <string name="widget_empty_hint">Ketuk untuk menambahkan tanaman pertama.</string>
+    <string name="widget_more">+%1$d lagi</string>
 </resources>

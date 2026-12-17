@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">세 번 물을 준 뒤 Water Me는 실제 물 주기 간격과 계획을 비교해 조정을 제안합니다. 일찍 줬다면 예정일을 며칠 뒤로 미루면 됩니다.</string>
     <string name="onboarding_page4_title">함께 같은 상태로</string>
     <string name="onboarding_page4_body">Google Drive, OneDrive, Nextcloud 또는 기기의 공유 폴더를 연결하세요. 변경 사항은 동작 후 잠시 뒤 동기화 파일에 저장되고, 상대방이 다음에 앱을 열 때 반영됩니다.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">홈 화면 위젯</string>
+    <string name="settings_widget_hint">물이 필요한 식물 또는 다음 식물을 홈 화면에 표시합니다.</string>
+    <string name="action_add_widget">위젯 추가</string>
+    <string name="widget_pin_opened">홈 화면에서 위젯을 확인해 주세요.</string>
+    <string name="widget_pin_unsupported">이 런처는 직접 고정을 지원하지 않습니다. 홈 화면 메뉴에서 위젯을 추가하세요.</string>
+    <string name="widget_description">물이 필요한 식물과 다음 날짜</string>
+    <string name="widget_title_due">물이 필요한 식물: %1$d</string>
+    <string name="widget_title_next">다음 식물</string>
+    <string name="widget_next_due">물 주기: %1$s</string>
+    <string name="widget_title_empty">아직 식물이 없습니다</string>
+    <string name="widget_empty_hint">탭하여 첫 식물을 추가하세요.</string>
+    <string name="widget_more">외 %1$d개</string>
 </resources>

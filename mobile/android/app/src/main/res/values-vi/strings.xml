@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">Sau ba lần tưới, Water Me so sánh nhịp thực tế của bạn với kế hoạch và đề xuất điều chỉnh. Tưới sớm hơn? Chỉ cần dời ngày đến hạn thêm vài ngày.</string>
     <string name="onboarding_page4_title">Đồng bộ cùng nhau</string>
     <string name="onboarding_page4_body">Kết nối một thư mục dùng chung trên Google Drive, OneDrive, Nextcloud hoặc trên thiết bị. Thay đổi được ghi vào tệp đồng bộ ngay sau thao tác của bạn và đến người kia khi họ mở ứng dụng lần tới.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Tiện ích màn hình chính</string>
+    <string name="settings_widget_hint">Hiển thị những cây cần tưới hoặc cây tiếp theo trên màn hình chính.</string>
+    <string name="action_add_widget">Thêm tiện ích</string>
+    <string name="widget_pin_opened">Xác nhận tiện ích trên màn hình chính.</string>
+    <string name="widget_pin_unsupported">Trình khởi chạy này không hỗ trợ ghim trực tiếp. Hãy thêm tiện ích từ menu màn hình chính.</string>
+    <string name="widget_description">Cây cần tưới và ngày tưới tiếp theo</string>
+    <string name="widget_title_due">Cây cần tưới: %1$d</string>
+    <string name="widget_title_next">Cây tiếp theo</string>
+    <string name="widget_next_due">tưới vào %1$s</string>
+    <string name="widget_title_empty">Chưa có cây nào</string>
+    <string name="widget_empty_hint">Chạm để thêm cây đầu tiên.</string>
+    <string name="widget_more">+%1$d cây khác</string>
 </resources>

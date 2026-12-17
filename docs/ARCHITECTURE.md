@@ -379,6 +379,11 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Bearbeiten-Dialog), Zimmer-Vorschläge aus bestehenden Pflanzen, Foto im
       Bearbeiten-Dialog änderbar (Kamera/Galerie/Entfernen), ziehbarer
       Fotoausschnitt mit `photo_focus_x/y` in Pflanze/FFI (kein Schema-Schritt)
+- [x] Startbildschirm-Widget (`WaterMeWidget.kt`, klassisches `RemoteViews`):
+      zeigt über `due()`/`plant_schedule()` die fälligen Pflanzen (max. 3 Namen
+      + „+N weitere") oder die nächste fällige Pflanze samt Datum; Anheften
+      aus den Einstellungen (`requestPinAppWidget`), Aktualisierung nach
+      lokalen Änderungen, Sync, App-Start/Resume, Erinnerung und per Launcher
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

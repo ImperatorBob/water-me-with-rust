@@ -11,7 +11,9 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         return try {
             val folderSync = FolderSync(applicationContext)
             if (!folderSync.isConfigured()) {
-                // Nothing connected yet: stay idle instead of retrying forever.
+                // Nothing connected yet: stay idle instead of retrying forever,
+                // but still refresh the home-screen widget.
+                WaterMeWidget.requestUpdate(applicationContext)
                 return Result.success()
             }
             val repo = WaterMeRepository(
@@ -19,6 +21,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             )
             try {
                 folderSync.sync(repo)
+                WaterMeWidget.requestUpdate(applicationContext)
                 Result.success()
             } finally {
                 repo.close()

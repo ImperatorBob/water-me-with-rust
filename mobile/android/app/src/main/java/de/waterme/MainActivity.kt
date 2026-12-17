@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 repo.configureClimate(initialCountry)
+                WaterMeWidget.requestUpdate(applicationContext)
             } catch (e: Exception) {
                 Log.w(TAG, "climate setup: ${e.message}")
             }
@@ -156,6 +157,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onLanguageChange = { tag ->
                             prefs.edit().putString(KEY_LANGUAGE, tag).apply()
+                            WaterMeWidget.requestUpdate(applicationContext)
                             recreate()
                         },
                         onShowOnboarding = {
@@ -231,6 +233,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 repo.refreshSchedules()
+                WaterMeWidget.requestUpdate(applicationContext)
             } catch (e: Exception) {
                 Log.w(TAG, "schedule refresh: ${e.message}")
             }

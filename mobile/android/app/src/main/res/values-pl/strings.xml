@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">Po trzech podlewaniach Water Me porównuje Twój rzeczywisty rytm z planem i proponuje korektę. Podlano wcześniej? Po prostu przesuń termin o kilka dni.</string>
     <string name="onboarding_page4_title">Zsynchronizowani razem</string>
     <string name="onboarding_page4_body">Połącz współdzielony folder w Google Drive, OneDrive, Nextcloud lub na urządzeniu. Zmiany trafiają do pliku synchronizacji wkrótce po Twojej akcji i pojawiają się u drugiej osoby przy następnym otwarciu aplikacji.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget ekranu głównego</string>
+    <string name="settings_widget_hint">Pokazuje rośliny wymagające podlania lub następną roślinę na ekranie głównym.</string>
+    <string name="action_add_widget">Dodaj widget</string>
+    <string name="widget_pin_opened">Potwierdź widget na ekranie głównym.</string>
+    <string name="widget_pin_unsupported">Ta nakładka nie obsługuje bezpośredniego przypinania. Dodaj widget z menu ekranu głównego.</string>
+    <string name="widget_description">Rośliny do podlania i następny termin</string>
+    <string name="widget_title_due">Do podlania: %1$d</string>
+    <string name="widget_title_next">Następna roślina</string>
+    <string name="widget_next_due">podlać %1$s</string>
+    <string name="widget_title_empty">Nie ma jeszcze roślin</string>
+    <string name="widget_empty_hint">Dotknij, aby dodać pierwszą roślinę.</string>
+    <string name="widget_more">+%1$d więcej</string>
 </resources>

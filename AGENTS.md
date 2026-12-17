@@ -101,13 +101,23 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**159 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**171 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
   den Einstellungen ist es über „Einführung erneut ansehen“ wieder
   aufrufbar. Die `POST_NOTIFICATIONS`-Abfrage kommt erst nach dem Onboarding
   (nicht davor).
+  Home-Screen-Widget (`WaterMeWidget.kt`, klassisches `RemoteViews`, kein
+  Compose): zeigt die aktuell fälligen Pflanzen (max. 3 Namen + „+N weitere")
+  oder wenn keine fällig ist die nächste fällige Pflanze samt Datum; Daten
+  ausschließlich aus Rust (`due()`/`plant_schedule()`), kein Nachbau der
+  Klimaformel in Kotlin. Anheften über „Widget hinzufügen" in den
+  Einstellungen (`requestPinAppWidget`, mit Fallback-Hinweis). Aktualisierung
+  nach `reload()`/lokalen Aktionen, nach Sync (`SyncWorker`/Auto-Sync), bei
+  App-Start/Resume, durch `ReminderWorker` und per Launcher
+  (`updatePeriodMillis` 30 min). Texte in allen 23 Sprachen, Farben über
+  `values/` + `values-night/` (`wm_widget_*`).
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten

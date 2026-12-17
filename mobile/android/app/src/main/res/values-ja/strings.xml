@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">3回の水やりを記録すると、Water Me が実際のペースと予定を比べて調整を提案します。早めに水をあげた場合は、予定日を数日ずらすだけです。</string>
     <string name="onboarding_page4_title">みんなで同じ状態に</string>
     <string name="onboarding_page4_body">Google Drive、OneDrive、Nextcloud、または端末内の共有フォルダーを接続します。操作から少し経つと同期ファイルに反映され、相手が次にアプリを開いたときに届きます。</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">ホーム画面ウィジェット</string>
+    <string name="settings_widget_hint">水やりが必要な植物、または次に水やりする植物をホーム画面に表示します。</string>
+    <string name="action_add_widget">ウィジェットを追加</string>
+    <string name="widget_pin_opened">ホーム画面でウィジェットを確定してください。</string>
+    <string name="widget_pin_unsupported">このランチャーは直接のピン留めに対応していません。ホーム画面のメニューからウィジェットを追加してください。</string>
+    <string name="widget_description">水やりが必要な植物と次回の日付</string>
+    <string name="widget_title_due">水やりが必要: %1$d</string>
+    <string name="widget_title_next">次の植物</string>
+    <string name="widget_next_due">水やり日: %1$s</string>
+    <string name="widget_title_empty">植物がまだありません</string>
+    <string name="widget_empty_hint">タップして最初の植物を追加します。</string>
+    <string name="widget_more">ほか %1$d 件</string>
 </resources>

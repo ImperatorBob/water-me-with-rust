@@ -195,6 +195,8 @@ fun PlantListScreen(
             } else {
                 (0 until frost.length()).map { frost.getJSONObject(it) }
             }
+            // Keep the home-screen widget in sync with the freshly loaded data.
+            WaterMeWidget.requestUpdate(context)
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
         }

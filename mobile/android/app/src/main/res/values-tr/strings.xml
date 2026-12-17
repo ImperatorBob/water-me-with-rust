@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">Üç sulamadan sonra Water Me gerçek ritmini planla karşılaştırır ve bir ayarlama önerir. Erken mi suladın? Tarihi birkaç gün ertelemen yeterli.</string>
     <string name="onboarding_page4_title">Birlikte aynı durumda</string>
     <string name="onboarding_page4_body">Google Drive, OneDrive, Nextcloud veya cihazında paylaşılan bir klasör bağla. Değişiklikler işleminden kısa süre sonra eşitleme dosyasına yazılır ve diğer kişi uygulamayı bir sonraki açışında görür.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Ana ekran widget\'ı</string>
+    <string name="settings_widget_hint">Sulanması gereken bitkileri veya sıradaki bitkiyi ana ekranda gösterir.</string>
+    <string name="action_add_widget">Widget ekle</string>
+    <string name="widget_pin_opened">Widget\'ı ana ekranda onayla.</string>
+    <string name="widget_pin_unsupported">Bu başlatıcı doğrudan sabitlemeyi desteklemiyor. Widget\'ı ana ekran menüsünden ekle.</string>
+    <string name="widget_description">Sulanacak bitkiler ve sonraki tarih</string>
+    <string name="widget_title_due">Sulanacak bitkiler: %1$d</string>
+    <string name="widget_title_next">Sıradaki bitki</string>
+    <string name="widget_next_due">sulama: %1$s</string>
+    <string name="widget_title_empty">Henüz bitki yok</string>
+    <string name="widget_empty_hint">İlk bitkini eklemek için dokun.</string>
+    <string name="widget_more">+%1$d daha</string>
 </resources>

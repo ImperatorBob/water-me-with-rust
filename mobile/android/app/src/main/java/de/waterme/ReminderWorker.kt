@@ -21,6 +21,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             try {
                 val due = repo.due().length()
                 if (due > 0) notifyDue(due)
+                WaterMeWidget.requestUpdate(applicationContext)
                 Result.success()
             } finally {
                 repo.close()

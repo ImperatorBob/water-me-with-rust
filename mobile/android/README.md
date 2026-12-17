@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 35`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 159 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 171 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -22,7 +22,8 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link, First-Run-Onboarding |
 | `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
 | `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
@@ -33,7 +34,8 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
 | `res/drawable/onboarding_{1..4}.xml` | Eigene Vektor-Illustrationen für das Onboarding |
-| `res/values/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund und Statusleiste passend zum Theme |
+| `res/layout/widget_water_me.xml`, `res/drawable/widget_background.xml`, `ic_widget_leaf.xml`, `res/xml/water_me_widget_info.xml` | Layout/Design und Provider-Info des Startbildschirm-Widgets |
+| `res/values/colors.xml`, `values-night/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund, Statusleiste und Widget-Farben (hell/dunkel) passend zum Theme |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
 | `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, `water-me-sync.json` lesen → `backup_import` → `backup_export` schreiben |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange (optional) |
@@ -73,6 +75,20 @@ Snackbar). Auto-Sync pullt beim Start/Resume und schreibt lokale Änderungen
 ~2 s später; `SyncWorker` erledigt dasselbe alle 6 h, solange ein Ordner
 verbunden ist. „Trennen" entfernt Grant und Ordnerwahl (die Datei im Ordner
 bleibt erhalten).
+
+## Startbildschirm-Widget
+
+In den Einstellungen lässt sich das Widget über „Widget hinzufügen" direkt
+anheften (Launcher-Unterstützung vorausgesetzt, sonst erscheint ein Hinweis
+auf das Startbildschirm-Menü). Es nutzt ausschließlich die Rust-Daten
+(`due()`/`plant_schedule()`) und zeigt die aktuell fälligen Pflanzen (bis zu
+drei Namen plus „+N weitere"), andernfalls die Pflanze mit der nächsten
+Fälligkeit inklusive Datum; ohne Pflanzen einen Hinweis. Ein Tipp öffnet die
+App. Aktualisiert wird das Widget nach lokalen Änderungen (über `reload()`),
+nach Sync (`SyncWorker`/Auto-Sync), beim App-Start/Resume, durch
+`ReminderWorker` sowie periodisch durch den Launcher (`updatePeriodMillis`,
+min. 30 min). Die Texte folgen der In-App-Sprache, die Farben dem Hell/Dunkel-
+Theme.
 
 ## OAuth / Client-ID (optional)
 

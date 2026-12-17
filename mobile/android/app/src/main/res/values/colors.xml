@@ -3,4 +3,8 @@
     <color name="wm_primary_dark">#FF1B5E20</color>
     <color name="wm_background_light">#FFF5FAF2</color>
     <color name="wm_background_dark">#FF111A11</color>
+    <color name="wm_widget_background">#FFF5FAF2</color>
+    <color name="wm_widget_text">#FF1A1C19</color>
+    <color name="wm_widget_muted">#FF424940</color>
+    <color name="wm_widget_outline">#FFC2CDBE</color>
 </resources>

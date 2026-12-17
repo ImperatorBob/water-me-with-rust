@@ -162,4 +162,18 @@
     <string name="onboarding_page3_body">Po třech zaléváních Water Me porovná tvůj skutečný rytmus s plánem a navrhne úpravu. Zalil jsi dřív? Stačí posunout termín o několik dní.</string>
     <string name="onboarding_page4_title">Synchronizovaní společně</string>
     <string name="onboarding_page4_body">Připoj sdílenou složku v Google Drive, OneDrive, Nextcloud nebo v zařízení. Změny se do synchronizačního souboru uloží krátce po tvé akci a druhá osoba je uvidí při příštím otevření aplikace.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget domovské obrazovky</string>
+    <string name="settings_widget_hint">Zobrazuje rostliny, které potřebují zalít, nebo další rostlinu na domovské obrazovce.</string>
+    <string name="action_add_widget">Přidat widget</string>
+    <string name="widget_pin_opened">Potvrď widget na domovské obrazovce.</string>
+    <string name="widget_pin_unsupported">Tento launcher nepodporuje přímé připnutí. Přidej widget z nabídky domovské obrazovky.</string>
+    <string name="widget_description">Rostliny k zalití a další termín</string>
+    <string name="widget_title_due">K zalití: %1$d</string>
+    <string name="widget_title_next">Další rostlina</string>
+    <string name="widget_next_due">zalít %1$s</string>
+    <string name="widget_title_empty">Zatím žádné rostliny</string>
+    <string name="widget_empty_hint">Klepnutím přidáš první rostlinu.</string>
+    <string name="widget_more">+%1$d dalších</string>
 </resources>

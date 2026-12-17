@@ -172,4 +172,18 @@
     <string name="onboarding_page3_body">记录三次浇水后，Water Me 会把你的实际浇水节奏和计划作比较，并建议调整间隔。浇早了？把到期日往后挪几天就好。</string>
     <string name="onboarding_page4_title">多设备同步，共同照料</string>
     <string name="onboarding_page4_body">在 Google Drive、OneDrive、Nextcloud 或设备上连接一个共享文件夹。你的操作稍后就会写入同步文件，对方下次打开应用时即可看到。</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">主屏幕小组件</string>
+    <string name="settings_widget_hint">在主屏幕显示需要浇水的植物，或下一株需要浇水的植物。</string>
+    <string name="action_add_widget">添加小组件</string>
+    <string name="widget_pin_opened">请在主屏幕上确认添加小组件。</string>
+    <string name="widget_pin_unsupported">当前启动器不支持直接固定小组件。请从主屏幕菜单添加。</string>
+    <string name="widget_description">待浇水植物和下次浇水时间</string>
+    <string name="widget_title_due">待浇水植物：%1$d</string>
+    <string name="widget_title_next">下一株植物</string>
+    <string name="widget_next_due">浇水日期：%1$s</string>
+    <string name="widget_title_empty">还没有植物</string>
+    <string name="widget_empty_hint">点按以添加第一株植物。</string>
+    <string name="widget_more">另有 %1$d 株</string>
 </resources>

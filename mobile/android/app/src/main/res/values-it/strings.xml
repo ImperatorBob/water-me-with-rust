@@ -172,4 +172,18 @@
     <string name="onboarding_page3_body">Dopo tre annaffiature Water Me confronta il tuo ritmo reale con il piano e propone un aggiustamento. Hai annaffiato prima? Sposta la scadenza di qualche giorno.</string>
     <string name="onboarding_page4_title">Sincronizzati insieme</string>
     <string name="onboarding_page4_body">Collega una cartella condivisa su Google Drive, OneDrive, Nextcloud o sul dispositivo. Le modifiche finiscono nel file di sincronizzazione poco dopo la tua azione e arrivano all\'altra persona alla prossima apertura.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget della schermata Home</string>
+    <string name="settings_widget_hint">Mostra le piante da annaffiare o la prossima pianta da annaffiare nella schermata Home.</string>
+    <string name="action_add_widget">Aggiungi widget</string>
+    <string name="widget_pin_opened">Conferma il widget nella schermata Home.</string>
+    <string name="widget_pin_unsupported">Questo launcher non supporta l\'aggiunta diretta. Aggiungi il widget dal menu della schermata Home.</string>
+    <string name="widget_description">Piante da annaffiare e prossima scadenza</string>
+    <string name="widget_title_due">Piante da annaffiare: %1$d</string>
+    <string name="widget_title_next">Prossima pianta</string>
+    <string name="widget_next_due">da annaffiare il %1$s</string>
+    <string name="widget_title_empty">Nessuna pianta</string>
+    <string name="widget_empty_hint">Tocca per aggiungere la prima pianta.</string>
+    <string name="widget_more">+%1$d altre</string>
 </resources>

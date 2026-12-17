@@ -171,4 +171,18 @@
     <string name="onboarding_page3_body">Ao fim de três regas, a aplicação compara o seu ritmo real com o plano e sugere um ajuste. Regou mais cedo? Basta adiar a data alguns dias.</string>
     <string name="onboarding_page4_title">Sincronizados em conjunto</string>
     <string name="onboarding_page4_body">Ligue uma pasta partilhada no Google Drive, OneDrive, Nextcloud ou no dispositivo. As alterações chegam ao ficheiro de sincronização pouco depois da sua ação e aparecem na outra pessoa quando esta abrir a aplicação.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget do ecrã inicial</string>
+    <string name="settings_widget_hint">Mostra as plantas que precisam de água ou a próxima planta no ecrã inicial.</string>
+    <string name="action_add_widget">Adicionar widget</string>
+    <string name="widget_pin_opened">Confirme o widget no ecrã inicial.</string>
+    <string name="widget_pin_unsupported">Este launcher não permite fixar diretamente. Adicione o widget a partir do menu do ecrã inicial.</string>
+    <string name="widget_description">Plantas a regar e próxima data</string>
+    <string name="widget_title_due">Plantas a regar: %1$d</string>
+    <string name="widget_title_next">Próxima planta</string>
+    <string name="widget_next_due">regar a %1$s</string>
+    <string name="widget_title_empty">Ainda não há plantas</string>
+    <string name="widget_empty_hint">Toque para adicionar a primeira planta.</string>
+    <string name="widget_more">+%1$d outras</string>
 </resources>

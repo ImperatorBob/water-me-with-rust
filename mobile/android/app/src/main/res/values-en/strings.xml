@@ -174,4 +174,18 @@
     <string name="onboarding_page3_body">After three waterings Water Me compares your actual rhythm with the schedule and suggests an adjustment. Watered early? Simply move the due date a few days back.</string>
     <string name="onboarding_page4_title">In sync together</string>
     <string name="onboarding_page4_body">Connect a shared folder in Google Drive, OneDrive, Nextcloud or on your device. Changes reach the sync file shortly after you act and arrive on the other person\'s device the next time they open the app.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Home screen widget</string>
+    <string name="settings_widget_hint">Shows the plants that are due or the next plant due on your home screen.</string>
+    <string name="action_add_widget">Add widget</string>
+    <string name="widget_pin_opened">Confirm the widget on your home screen.</string>
+    <string name="widget_pin_unsupported">This launcher does not support direct pinning. Add the widget from the home screen menu.</string>
+    <string name="widget_description">Due plants and the next due date</string>
+    <string name="widget_title_due">Plants due: %1$d</string>
+    <string name="widget_title_next">Next plant</string>
+    <string name="widget_next_due">due on %1$s</string>
+    <string name="widget_title_empty">No plants yet</string>
+    <string name="widget_empty_hint">Tap to add your first plant.</string>
+    <string name="widget_more">+%1$d more</string>
 </resources>

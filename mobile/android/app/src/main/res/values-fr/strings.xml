@@ -172,4 +172,18 @@
     <string name="onboarding_page3_body">Après trois arrosages, Water Me compare votre rythme réel au planning et propose un ajustement. Arrosé plus tôt ? Reportez simplement l\'échéance de quelques jours.</string>
     <string name="onboarding_page4_title">Synchronisés ensemble</string>
     <string name="onboarding_page4_body">Choisissez un dossier partagé dans Google Drive, OneDrive, Nextcloud ou sur l\'appareil. Les modifications arrivent dans le fichier de synchronisation peu après votre action et parviennent à l\'autre personne à la prochaine ouverture.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget d\'écran d\'accueil</string>
+    <string name="settings_widget_hint">Affiche les plantes à arroser ou la prochaine plante à arroser sur votre écran d\'accueil.</string>
+    <string name="action_add_widget">Ajouter le widget</string>
+    <string name="widget_pin_opened">Confirmez le widget sur votre écran d\'accueil.</string>
+    <string name="widget_pin_unsupported">Ce lanceur ne permet pas d\'épingler directement. Ajoutez le widget depuis le menu de l\'écran d\'accueil.</string>
+    <string name="widget_description">Plantes à arroser et prochaine échéance</string>
+    <string name="widget_title_due">Plantes à arroser : %1$d</string>
+    <string name="widget_title_next">Prochaine plante</string>
+    <string name="widget_next_due">à arroser le %1$s</string>
+    <string name="widget_title_empty">Aucune plante pour le moment</string>
+    <string name="widget_empty_hint">Touchez pour ajouter votre première plante.</string>
+    <string name="widget_more">+%1$d autres</string>
 </resources>

@@ -172,4 +172,18 @@
     <string name="onboarding_page3_body">Na drie keer water geven vergelijkt Water Me jouw echte ritme met het schema en stelt een aanpassing voor. Te vroeg water gegeven? Verschuif de datum gewoon een paar dagen.</string>
     <string name="onboarding_page4_title">Samen op dezelfde lijn</string>
     <string name="onboarding_page4_body">Verbind een gedeelde map in Google Drive, OneDrive, Nextcloud of op het apparaat. Wijzigingen staan kort na je actie in het synchronisatiebestand en komen bij de ander binnen zodra die de app opent.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Startschermwidget</string>
+    <string name="settings_widget_hint">Toont de planten die water nodig hebben of de volgende plant op je startscherm.</string>
+    <string name="action_add_widget">Widget toevoegen</string>
+    <string name="widget_pin_opened">Bevestig de widget op je startscherm.</string>
+    <string name="widget_pin_unsupported">Deze launcher ondersteunt direct vastmaken niet. Voeg de widget toe via het startschermmenu.</string>
+    <string name="widget_description">Planten met water nodig en de volgende datum</string>
+    <string name="widget_title_due">Planten met water nodig: %1$d</string>
+    <string name="widget_title_next">Volgende plant</string>
+    <string name="widget_next_due">water nodig op %1$s</string>
+    <string name="widget_title_empty">Nog geen planten</string>
+    <string name="widget_empty_hint">Tik om je eerste plant toe te voegen.</string>
+    <string name="widget_more">+%1$d meer</string>
 </resources>

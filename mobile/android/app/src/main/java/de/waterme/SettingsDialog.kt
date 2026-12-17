@@ -111,6 +111,7 @@ fun SettingsDialog(
     var showCountries by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
+    var widgetMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         try {
@@ -248,6 +249,17 @@ fun SettingsDialog(
         folderConnected = true
         folderLabel = folderSync.folderName()
         syncFolderNow()
+    }
+
+    /** Pin the home-screen widget (or explain how to add it manually). */
+    fun addWidget() {
+        val pinned = WaterMeWidget.requestPin(context)
+        widgetMessage = if (pinned) {
+            WaterMeWidget.requestUpdate(context)
+            context.getString(R.string.widget_pin_opened)
+        } else {
+            context.getString(R.string.widget_pin_unsupported)
+        }
     }
 
     /** Open the repo's Issues page in the browser. */
@@ -500,6 +512,29 @@ fun SettingsDialog(
                 }
                 TextButton(onClick = ::openNotificationSettings) {
                     Text(stringResource(R.string.settings_notifications))
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Home-screen widget ------------------------------------
+                Text(
+                    stringResource(R.string.settings_widget),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_widget_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = ::addWidget) {
+                    Text(stringResource(R.string.action_add_widget))
+                }
+                if (widgetMessage.isNotEmpty()) {
+                    Text(
+                        widgetMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))

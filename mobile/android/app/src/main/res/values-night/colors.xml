@@ -1,0 +1,6 @@
+<resources>
+    <color name="wm_widget_background">#FF1B251B</color>
+    <color name="wm_widget_text">#FFE3E9DF</color>
+    <color name="wm_widget_muted">#FFC6D2C2</color>
+    <color name="wm_widget_outline">#FF424940</color>
+</resources>

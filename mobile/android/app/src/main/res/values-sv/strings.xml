@@ -171,4 +171,18 @@
     <string name="onboarding_page3_body">Efter tre vattningar jämför Water Me din faktiska rytm med planen och föreslår en justering. Vattnade du tidigt? Flytta bara fram datumet några dagar.</string>
     <string name="onboarding_page4_title">Samma överblick tillsammans</string>
     <string name="onboarding_page4_body">Anslut en delad mapp i Google Drive, OneDrive, Nextcloud eller på enheten. Ändringar hamnar i synkfilen kort efter din åtgärd och når den andra personen nästa gång appen öppnas.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Startskärmswidget</string>
+    <string name="settings_widget_hint">Visar växterna som behöver vatten eller nästa växt på startskärmen.</string>
+    <string name="action_add_widget">Lägg till widget</string>
+    <string name="widget_pin_opened">Bekräfta widgeten på startskärmen.</string>
+    <string name="widget_pin_unsupported">Den här launchern stöder inte direkt fästning. Lägg till widgeten via startskärmens meny.</string>
+    <string name="widget_description">Växter som behöver vatten och nästa datum</string>
+    <string name="widget_title_due">Växter som behöver vatten: %1$d</string>
+    <string name="widget_title_next">Nästa växt</string>
+    <string name="widget_next_due">vatten den %1$s</string>
+    <string name="widget_title_empty">Inga växter än</string>
+    <string name="widget_empty_hint">Tryck för att lägga till din första växt.</string>
+    <string name="widget_more">+%1$d till</string>
 </resources>

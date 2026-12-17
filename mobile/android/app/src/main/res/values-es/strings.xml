@@ -172,4 +172,18 @@
     <string name="onboarding_page3_body">Tras tres riegos, Water Me compara tu ritmo real con el plan y propone un ajuste. ¿Has regado antes? Solo tienes que posponer la fecha unos días.</string>
     <string name="onboarding_page4_title">Siempre en sintonía</string>
     <string name="onboarding_page4_body">Conecta una carpeta compartida en Google Drive, OneDrive, Nextcloud o en el dispositivo. Los cambios llegan al archivo de sincronización poco después de tu acción y aparecen en la otra persona al volver a abrir la aplicación.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Widget de inicio</string>
+    <string name="settings_widget_hint">Muestra las plantas que toca regar o la próxima planta en la pantalla de inicio.</string>
+    <string name="action_add_widget">Añadir widget</string>
+    <string name="widget_pin_opened">Confirma el widget en la pantalla de inicio.</string>
+    <string name="widget_pin_unsupported">Este lanzador no permite fijarlo directamente. Añade el widget desde el menú de la pantalla de inicio.</string>
+    <string name="widget_description">Plantas pendientes y próxima fecha de riego</string>
+    <string name="widget_title_due">Plantas por regar: %1$d</string>
+    <string name="widget_title_next">Próxima planta</string>
+    <string name="widget_next_due">riego el %1$s</string>
+    <string name="widget_title_empty">Aún no hay plantas</string>
+    <string name="widget_empty_hint">Toca para añadir tu primera planta.</string>
+    <string name="widget_more">+%1$d más</string>
 </resources>

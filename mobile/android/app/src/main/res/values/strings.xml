@@ -175,4 +175,18 @@
     <string name="onboarding_page3_body">Nach drei Gießungen vergleicht Water Me deinen tatsächlichen Rhythmus mit dem Plan und schlägt eine Anpassung vor. Zu früh dran? Verschiebe die Fälligkeit einfach um ein paar Tage.</string>
     <string name="onboarding_page4_title">Gemeinsam auf demselben Stand</string>
     <string name="onboarding_page4_body">Verbinde einen geteilten Ordner in Google Drive, OneDrive, Nextcloud oder auf dem Gerät. Änderungen landen kurz nach deiner Aktion in der Sync-Datei und kommen beim nächsten Öffnen bei der anderen Person an.</string>
+
+    <!-- Home-screen widget -->
+    <string name="settings_widget">Startbildschirm-Widget</string>
+    <string name="settings_widget_hint">Zeigt die fälligen Pflanzen oder die nächste fällige Pflanze auf dem Startbildschirm.</string>
+    <string name="action_add_widget">Widget hinzufügen</string>
+    <string name="widget_pin_opened">Bestätige das Widget auf dem Startbildschirm.</string>
+    <string name="widget_pin_unsupported">Direktes Anheften wird von diesem Launcher nicht unterstützt. Füge das Widget über das Startbildschirm-Menü hinzu.</string>
+    <string name="widget_description">Fällige Pflanzen und die nächste Fälligkeit</string>
+    <string name="widget_title_due">Fällige Pflanzen: %1$d</string>
+    <string name="widget_title_next">Nächste Pflanze</string>
+    <string name="widget_next_due">fällig am %1$s</string>
+    <string name="widget_title_empty">Noch keine Pflanzen</string>
+    <string name="widget_empty_hint">Tippen, um die erste Pflanze anzulegen.</string>
+    <string name="widget_more">+%1$d weitere</string>
 </resources>
