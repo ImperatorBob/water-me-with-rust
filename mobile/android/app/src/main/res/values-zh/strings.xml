@@ -186,4 +186,27 @@
     <string name="widget_title_empty">还没有植物</string>
     <string name="widget_empty_hint">点按以添加第一株植物。</string>
     <string name="widget_more">另有 %1$d 株</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">度假模式 / 护理暂停</string>
+    <string name="settings_pause_hint">暂停提醒和到期高亮，直到你的返回日期。当天会重新汇集显示所有需要照顾的植物。</string>
+    <string name="settings_pause_active">已暂停至 %1$s</string>
+    <string name="settings_pause_inactive">当前没有护理暂停。</string>
+    <string name="action_pause_plan">安排护理暂停</string>
+    <string name="action_pause_change">更改返回日期</string>
+    <string name="action_pause_end">结束护理暂停</string>
+    <string name="pause_saved">护理暂停已保存。</string>
+    <string name="pause_ended">护理暂停已结束。</string>
+    <string name="list_pause_banner">度假模式至 %1$s – 提醒已暂停</string>
+    <string name="settings_sitter">植物看护</string>
+    <string name="settings_sitter_hint">生成所有植物的列表，包含位置、浇水量、间隔和下次到期日，方便分享或打印。</string>
+    <string name="action_sitter_export">导出列表</string>
+    <string name="sitter_export_ok">看护列表已写入。</string>
+    <string name="sitter_title">Water Me 植物看护列表</string>
+    <string name="sitter_generated">日期：%1$s</string>
+    <string name="sitter_pause_note">护理暂停至 %1$s。到期的植物会在当天统一显示。</string>
+    <string name="sitter_interval">浇水间隔：每 %1$d 天 · 约 %2$d ml</string>
+    <string name="sitter_due">下次到期：%1$s</string>
+    <string name="sitter_fertilize">施肥：每 %1$d 天</string>
+    <string name="sitter_no_plants">没有活跃的植物。</string>
 </resources>

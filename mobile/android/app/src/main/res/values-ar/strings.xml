@@ -176,4 +176,27 @@
     <string name="widget_title_empty">لا توجد نباتات بعد</string>
     <string name="widget_empty_hint">اضغط لإضافة أول نبات.</string>
     <string name="widget_more">+%1$d أخرى</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">وضع العطلة / إيقاف الرعاية مؤقتًا</string>
+    <string name="settings_pause_hint">يوقف التذكيرات وتمييز المواعيد حتى تاريخ العودة. في ذلك اليوم تُعرض جميع النباتات التي تحتاج إلى الماء مرة أخرى معًا.</string>
+    <string name="settings_pause_active">متوقف مؤقتًا حتى %1$s</string>
+    <string name="settings_pause_inactive">لا يوجد إيقاف مؤقت للرعاية.</string>
+    <string name="action_pause_plan">جدولة إيقاف الرعاية</string>
+    <string name="action_pause_change">تغيير تاريخ العودة</string>
+    <string name="action_pause_end">إنهاء إيقاف الرعاية</string>
+    <string name="pause_saved">تم حفظ إيقاف الرعاية.</string>
+    <string name="pause_ended">تم إنهاء إيقاف الرعاية.</string>
+    <string name="list_pause_banner">وضع العطلة حتى %1$s – التذكيرات متوقفة</string>
+    <string name="settings_sitter">مُعتنٍ بالنباتات</string>
+    <string name="settings_sitter_hint">ينشئ قائمة بجميع النباتات تتضمن الموقع وكمية الماء والفاصل والموعد التالي للمشاركة أو الطباعة.</string>
+    <string name="action_sitter_export">تصدير القائمة</string>
+    <string name="sitter_export_ok">تم حفظ قائمة الاعتناء.</string>
+    <string name="sitter_title">قائمة الاعتناء بالنباتات Water Me</string>
+    <string name="sitter_generated">التاريخ: %1$s</string>
+    <string name="sitter_pause_note">إيقاف الرعاية نشط حتى %1$s. ستُعرض النباتات التي تحتاج إلى الماء معًا في ذلك اليوم.</string>
+    <string name="sitter_interval">فاصل الري: كل %1$d أيام · حوالي %2$d مل</string>
+    <string name="sitter_due">الموعد التالي: %1$s</string>
+    <string name="sitter_fertilize">التسميد: كل %1$d أيام</string>
+    <string name="sitter_no_plants">لا توجد نباتات نشطة.</string>
 </resources>

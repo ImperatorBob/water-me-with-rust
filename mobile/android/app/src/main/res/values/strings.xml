@@ -189,4 +189,27 @@
     <string name="widget_title_empty">Noch keine Pflanzen</string>
     <string name="widget_empty_hint">Tippen, um die erste Pflanze anzulegen.</string>
     <string name="widget_more">+%1$d weitere</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Urlaubsmodus / Pflegepause</string>
+    <string name="settings_pause_hint">Pausiert Erinnerungen und Fälligkeitsmarkierung bis zu deinem Rückkehrdatum. An diesem Tag werden alle fälligen Pflanzen wieder gebündelt angezeigt.</string>
+    <string name="settings_pause_active">Pausiert bis %1$s</string>
+    <string name="settings_pause_inactive">Keine Pflegepause aktiv.</string>
+    <string name="action_pause_plan">Pflegepause planen</string>
+    <string name="action_pause_change">Rückkehrdatum ändern</string>
+    <string name="action_pause_end">Pflegepause beenden</string>
+    <string name="pause_saved">Pflegepause gespeichert.</string>
+    <string name="pause_ended">Pflegepause beendet.</string>
+    <string name="list_pause_banner">Urlaubsmodus bis %1$s – Erinnerungen pausiert</string>
+    <string name="settings_sitter">Pflanzensitter</string>
+    <string name="settings_sitter_hint">Erstellt eine Liste aller Pflanzen mit Standort, Gießmenge, Intervall und nächster Fälligkeit zum Teilen oder Drucken.</string>
+    <string name="action_sitter_export">Liste exportieren</string>
+    <string name="sitter_export_ok">Sitter-Liste geschrieben.</string>
+    <string name="sitter_title">Water Me Pflanzensitter-Liste</string>
+    <string name="sitter_generated">Stand: %1$s</string>
+    <string name="sitter_pause_note">Pflegepause bis %1$s aktiv. Fällige Pflanzen werden an diesem Tag gebündelt angezeigt.</string>
+    <string name="sitter_interval">Gießintervall: alle %1$d Tage · ca. %2$d ml</string>
+    <string name="sitter_due">Nächste Fälligkeit: %1$s</string>
+    <string name="sitter_fertilize">Düngen: alle %1$d Tage</string>
+    <string name="sitter_no_plants">Keine aktiven Pflanzen.</string>
 </resources>

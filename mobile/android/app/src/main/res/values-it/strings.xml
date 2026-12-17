@@ -186,4 +186,27 @@
     <string name="widget_title_empty">Nessuna pianta</string>
     <string name="widget_empty_hint">Tocca per aggiungere la prima pianta.</string>
     <string name="widget_more">+%1$d altre</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Modalità vacanza / pausa cure</string>
+    <string name="settings_pause_hint">Sospende promemoria ed evidenziazione delle scadenze fino alla data di ritorno. Quel giorno tutte le piante da curare vengono mostrate di nuovo insieme.</string>
+    <string name="settings_pause_active">In pausa fino al %1$s</string>
+    <string name="settings_pause_inactive">Nessuna pausa cure attiva.</string>
+    <string name="action_pause_plan">Pianifica pausa cure</string>
+    <string name="action_pause_change">Modifica data di ritorno</string>
+    <string name="action_pause_end">Termina pausa cure</string>
+    <string name="pause_saved">Pausa cure salvata.</string>
+    <string name="pause_ended">Pausa cure terminata.</string>
+    <string name="list_pause_banner">Modalità vacanza fino al %1$s – promemoria sospesi</string>
+    <string name="settings_sitter">Plant sitter</string>
+    <string name="settings_sitter_hint">Crea un elenco di tutte le piante con posizione, quantità d\'acqua, intervallo e prossima scadenza da condividere o stampare.</string>
+    <string name="action_sitter_export">Esporta elenco</string>
+    <string name="sitter_export_ok">Elenco per il plant sitter salvato.</string>
+    <string name="sitter_title">Elenco plant sitter Water Me</string>
+    <string name="sitter_generated">Data: %1$s</string>
+    <string name="sitter_pause_note">Pausa cure attiva fino al %1$s. Le piante da curare saranno raggruppate quel giorno.</string>
+    <string name="sitter_interval">Intervallo di annaffiatura: ogni %1$d giorni · circa %2$d ml</string>
+    <string name="sitter_due">Prossima scadenza: %1$s</string>
+    <string name="sitter_fertilize">Concimazione: ogni %1$d giorni</string>
+    <string name="sitter_no_plants">Nessuna pianta attiva.</string>
 </resources>

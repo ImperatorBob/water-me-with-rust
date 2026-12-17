@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Henüz bitki yok</string>
     <string name="widget_empty_hint">İlk bitkini eklemek için dokun.</string>
     <string name="widget_more">+%1$d daha</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Tatil modu / bakım molası</string>
+    <string name="settings_pause_hint">Hatırlatmaları ve vade vurgulamayı dönüş tarihine kadar duraklatır. O gün sulanması gereken tüm bitkiler yeniden toplu olarak gösterilir.</string>
+    <string name="settings_pause_active">%1$s tarihine kadar duraklatıldı</string>
+    <string name="settings_pause_inactive">Etkin bakım molası yok.</string>
+    <string name="action_pause_plan">Bakım molası planla</string>
+    <string name="action_pause_change">Dönüş tarihini değiştir</string>
+    <string name="action_pause_end">Bakım molasını bitir</string>
+    <string name="pause_saved">Bakım molası kaydedildi.</string>
+    <string name="pause_ended">Bakım molası sona erdi.</string>
+    <string name="list_pause_banner">%1$s tarihine kadar tatil modu – hatırlatmalar duraklatıldı</string>
+    <string name="settings_sitter">Bitki bakıcısı</string>
+    <string name="settings_sitter_hint">Tüm bitkilerin konum, su miktarı, aralık ve sonraki vade tarihini içeren bir liste oluşturur; paylaşmak veya yazdırmak için.</string>
+    <string name="action_sitter_export">Listeyi dışa aktar</string>
+    <string name="sitter_export_ok">Bakıcı listesi yazıldı.</string>
+    <string name="sitter_title">Water Me bitki bakıcısı listesi</string>
+    <string name="sitter_generated">Tarih: %1$s</string>
+    <string name="sitter_pause_note">%1$s tarihine kadar bakım molası etkin. Sulama zamanı gelen bitkiler o gün toplu olarak gösterilir.</string>
+    <string name="sitter_interval">Sulama aralığı: her %1$d günde bir · yaklaşık %2$d ml</string>
+    <string name="sitter_due">Sonraki vade tarihi: %1$s</string>
+    <string name="sitter_fertilize">Gübreleme: her %1$d günde bir</string>
+    <string name="sitter_no_plants">Etkin bitki yok.</string>
 </resources>

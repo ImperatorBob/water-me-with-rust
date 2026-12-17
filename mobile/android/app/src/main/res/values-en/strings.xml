@@ -188,4 +188,27 @@
     <string name="widget_title_empty">No plants yet</string>
     <string name="widget_empty_hint">Tap to add your first plant.</string>
     <string name="widget_more">+%1$d more</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Vacation mode / care pause</string>
+    <string name="settings_pause_hint">Pauses reminders and due highlighting until your return date. On that day all due plants are shown again in one bundle.</string>
+    <string name="settings_pause_active">Paused until %1$s</string>
+    <string name="settings_pause_inactive">No care pause active.</string>
+    <string name="action_pause_plan">Schedule care pause</string>
+    <string name="action_pause_change">Change return date</string>
+    <string name="action_pause_end">End care pause</string>
+    <string name="pause_saved">Care pause saved.</string>
+    <string name="pause_ended">Care pause ended.</string>
+    <string name="list_pause_banner">Vacation mode until %1$s – reminders paused</string>
+    <string name="settings_sitter">Plant sitter</string>
+    <string name="settings_sitter_hint">Creates a list of all plants with location, water amount, interval and next due date to share or print.</string>
+    <string name="action_sitter_export">Export list</string>
+    <string name="sitter_export_ok">Sitter list written.</string>
+    <string name="sitter_title">Water Me plant sitter list</string>
+    <string name="sitter_generated">As of: %1$s</string>
+    <string name="sitter_pause_note">Care pause active until %1$s. Due plants will be bundled on that day.</string>
+    <string name="sitter_interval">Watering interval: every %1$d days · approx. %2$d ml</string>
+    <string name="sitter_due">Next due date: %1$s</string>
+    <string name="sitter_fertilize">Fertilizing: every %1$d days</string>
+    <string name="sitter_no_plants">No active plants.</string>
 </resources>

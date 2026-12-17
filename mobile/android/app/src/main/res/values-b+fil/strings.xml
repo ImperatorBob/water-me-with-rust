@@ -186,4 +186,27 @@
     <string name="widget_title_empty">Wala pang halaman</string>
     <string name="widget_empty_hint">I-tap para magdagdag ng unang halaman.</string>
     <string name="widget_more">+%1$d pa</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Vacation mode / pahinga sa pag-aalaga</string>
+    <string name="settings_pause_hint">Pansamantalang ititigil ang mga paalala at pag-highlight ng takdang panahon hanggang sa petsa ng pagbabalik. Sa araw na iyon, muling ipapakita nang sama-sama ang lahat ng halamang kailangan ng tubig.</string>
+    <string name="settings_pause_active">Naka-pause hanggang %1$s</string>
+    <string name="settings_pause_inactive">Walang aktibong pahinga sa pag-aalaga.</string>
+    <string name="action_pause_plan">Mag-iskedyul ng pahinga</string>
+    <string name="action_pause_change">Palitan ang petsa ng pagbabalik</string>
+    <string name="action_pause_end">Tapusin ang pahinga</string>
+    <string name="pause_saved">Na-save ang pahinga sa pag-aalaga.</string>
+    <string name="pause_ended">Natapos ang pahinga sa pag-aalaga.</string>
+    <string name="list_pause_banner">Vacation mode hanggang %1$s – naka-pause ang mga paalala</string>
+    <string name="settings_sitter">Tagapag-alaga ng halaman</string>
+    <string name="settings_sitter_hint">Gumagawa ng listahan ng lahat ng halaman kasama ang lokasyon, dami ng tubig, agwat at susunod na takdang petsa para ibahagi o i-print.</string>
+    <string name="action_sitter_export">I-export ang listahan</string>
+    <string name="sitter_export_ok">Naisulat ang listahan ng tagapag-alaga.</string>
+    <string name="sitter_title">Listahan ng tagapag-alaga ng Water Me</string>
+    <string name="sitter_generated">Petsa: %1$s</string>
+    <string name="sitter_pause_note">Aktibo ang pahinga sa pag-aalaga hanggang %1$s. Magkakasamang ipapakita ang mga halamang kailangan ng tubig sa araw na iyon.</string>
+    <string name="sitter_interval">Agwat ng pagdidilig: bawat %1$d araw · mga %2$d ml</string>
+    <string name="sitter_due">Susunod na takdang petsa: %1$s</string>
+    <string name="sitter_fertilize">Pagpapataba: bawat %1$d araw</string>
+    <string name="sitter_no_plants">Walang aktibong halaman.</string>
 </resources>

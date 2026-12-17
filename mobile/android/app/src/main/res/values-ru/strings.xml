@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Растений пока нет</string>
     <string name="widget_empty_hint">Нажмите, чтобы добавить первое растение.</string>
     <string name="widget_more">ещё %1$d</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Режим отпуска / пауза ухода</string>
+    <string name="settings_pause_hint">Приостанавливает напоминания и подсветку сроков до даты возвращения. В этот день снова показываются все растения, которым нужен полив, собранные вместе.</string>
+    <string name="settings_pause_active">Пауза до %1$s</string>
+    <string name="settings_pause_inactive">Активной паузы ухода нет.</string>
+    <string name="action_pause_plan">Запланировать паузу</string>
+    <string name="action_pause_change">Изменить дату возвращения</string>
+    <string name="action_pause_end">Завершить паузу</string>
+    <string name="pause_saved">Пауза ухода сохранена.</string>
+    <string name="pause_ended">Пауза ухода завершена.</string>
+    <string name="list_pause_banner">Режим отпуска до %1$s — напоминания приостановлены</string>
+    <string name="settings_sitter">Присмотр за растениями</string>
+    <string name="settings_sitter_hint">Создаёт список всех растений с местоположением, объёмом воды, интервалом и следующей датой, чтобы поделиться или распечатать.</string>
+    <string name="action_sitter_export">Экспортировать список</string>
+    <string name="sitter_export_ok">Список для присмотра сохранён.</string>
+    <string name="sitter_title">Список для присмотра Water Me</string>
+    <string name="sitter_generated">Дата: %1$s</string>
+    <string name="sitter_pause_note">Активна пауза ухода до %1$s. Растения для полива будут показаны вместе в этот день.</string>
+    <string name="sitter_interval">Интервал полива: каждые %1$d дн. · ок. %2$d мл</string>
+    <string name="sitter_due">Следующая дата: %1$s</string>
+    <string name="sitter_fertilize">Удобрение: каждые %1$d дн.</string>
+    <string name="sitter_no_plants">Нет активных растений.</string>
 </resources>

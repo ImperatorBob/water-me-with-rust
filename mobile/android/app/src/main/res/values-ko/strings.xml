@@ -176,4 +176,27 @@
     <string name="widget_title_empty">아직 식물이 없습니다</string>
     <string name="widget_empty_hint">탭하여 첫 식물을 추가하세요.</string>
     <string name="widget_more">외 %1$d개</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">휴가 모드 / 관리 일시중지</string>
+    <string name="settings_pause_hint">복귀 날짜까지 알림과 마감 강조 표시를 일시중지합니다. 그 날에는 물이 필요한 식물이 다시 한데 모여 표시됩니다.</string>
+    <string name="settings_pause_active">%1$s까지 일시중지됨</string>
+    <string name="settings_pause_inactive">활성화된 관리 일시중지가 없습니다.</string>
+    <string name="action_pause_plan">관리 일시중지 예약</string>
+    <string name="action_pause_change">복귀 날짜 변경</string>
+    <string name="action_pause_end">관리 일시중지 종료</string>
+    <string name="pause_saved">관리 일시중지가 저장되었습니다.</string>
+    <string name="pause_ended">관리 일시중지가 종료되었습니다.</string>
+    <string name="list_pause_banner">%1$s까지 휴가 모드 – 알림 일시중지됨</string>
+    <string name="settings_sitter">식물 돌보미</string>
+    <string name="settings_sitter_hint">모든 식물의 위치, 물의 양, 간격, 다음 마감일을 담은 목록을 만들어 공유하거나 인쇄할 수 있습니다.</string>
+    <string name="action_sitter_export">목록 내보내기</string>
+    <string name="sitter_export_ok">돌보미 목록이 저장되었습니다.</string>
+    <string name="sitter_title">Water Me 식물 돌보미 목록</string>
+    <string name="sitter_generated">날짜: %1$s</string>
+    <string name="sitter_pause_note">%1$s까지 관리 일시중지가 활성화되어 있습니다. 물이 필요한 식물은 그 날 함께 표시됩니다.</string>
+    <string name="sitter_interval">물 주기 간격: %1$d일마다 · 약 %2$d ml</string>
+    <string name="sitter_due">다음 마감일: %1$s</string>
+    <string name="sitter_fertilize">비료: %1$d일마다</string>
+    <string name="sitter_no_plants">활성 식물이 없습니다.</string>
 </resources>

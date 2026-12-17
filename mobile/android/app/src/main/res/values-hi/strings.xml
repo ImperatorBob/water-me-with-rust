@@ -176,4 +176,27 @@
     <string name="widget_title_empty">अभी कोई पौधा नहीं</string>
     <string name="widget_empty_hint">पहला पौधा जोड़ने के लिए टैप करें।</string>
     <string name="widget_more">+%1$d और</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">अवकाश मोड / देखभाल विराम</string>
+    <string name="settings_pause_hint">आपकी वापसी की तारीख तक रिमाइंडर और देय तारीख की हाइलाइटिंग रोक देता है। उस दिन सभी देय पौधे फिर से एक साथ दिखाए जाते हैं।</string>
+    <string name="settings_pause_active">%1$s तक रुका हुआ</string>
+    <string name="settings_pause_inactive">कोई सक्रिय देखभाल विराम नहीं।</string>
+    <string name="action_pause_plan">देखभाल विराम तय करें</string>
+    <string name="action_pause_change">वापसी की तारीख बदलें</string>
+    <string name="action_pause_end">देखभाल विराम समाप्त करें</string>
+    <string name="pause_saved">देखभाल विराम सहेजा गया।</string>
+    <string name="pause_ended">देखभाल विराम समाप्त हुआ।</string>
+    <string name="list_pause_banner">%1$s तक अवकाश मोड – रिमाइंडर रुके हुए</string>
+    <string name="settings_sitter">पौधों की देखभाल करने वाला</string>
+    <string name="settings_sitter_hint">सभी पौधों की सूची बनाता है जिसमें स्थान, पानी की मात्रा, अंतराल और अगली देय तारीख होती है, ताकि साझा या प्रिंट किया जा सके।</string>
+    <string name="action_sitter_export">सूची निर्यात करें</string>
+    <string name="sitter_export_ok">देखभाल सूची सहेजी गई।</string>
+    <string name="sitter_title">Water Me पौधों की देखभाल सूची</string>
+    <string name="sitter_generated">तारीख: %1$s</string>
+    <string name="sitter_pause_note">%1$s तक देखभाल विराम सक्रिय है। देय पौधे उस दिन एक साथ दिखाए जाएंगे।</string>
+    <string name="sitter_interval">पानी देने का अंतराल: हर %1$d दिन · लगभग %2$d ml</string>
+    <string name="sitter_due">अगली देय तारीख: %1$s</string>
+    <string name="sitter_fertilize">खाद: हर %1$d दिन</string>
+    <string name="sitter_no_plants">कोई सक्रिय पौधा नहीं।</string>
 </resources>

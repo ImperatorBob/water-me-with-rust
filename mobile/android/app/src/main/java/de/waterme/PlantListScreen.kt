@@ -94,6 +94,7 @@ fun PlantListScreen(
     var due by remember { mutableStateOf(0) }
     var dueIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var fertilizerDue by remember { mutableStateOf(0) }
+    var pauseUntil by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var syncing by remember { mutableStateOf(false) }
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -169,7 +170,13 @@ fun PlantListScreen(
                 ids.add(dueArray.getJSONObject(i).getJSONObject("plant").getString("id"))
             }
             dueIds = ids
-            fertilizerDue = repo.stats().optInt("fertilizer_due", 0)
+            val stats = repo.stats()
+            fertilizerDue = stats.optInt("fertilizer_due", 0)
+            pauseUntil = if (stats.has("care_pause_until") && !stats.isNull("care_pause_until")) {
+                stats.optString("care_pause_until").takeIf { it.isNotBlank() } ?: ""
+            } else {
+                ""
+            }
             val sched = repo.plantSchedule()
             val map = HashMap<String, JSONObject>()
             for (i in 0 until sched.length()) {
@@ -512,6 +519,43 @@ fun PlantListScreen(
                 }
             }
 
+            if (pauseUntil.isNotEmpty()) {
+                Card(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            context.getString(
+                                R.string.list_pause_banner,
+                                formatDateValue(context, pauseUntil) ?: pauseUntil,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = {
+                            scope.launch {
+                                try {
+                                    repo.configureCarePause(null)
+                                    reload()
+                                } catch (e: Exception) {
+                                    message = context.getString(
+                                        R.string.error_generic, e.message ?: ""
+                                    )
+                                }
+                            }
+                        }) { Text(stringResource(R.string.action_pause_end)) }
+                    }
+                }
+            }
             if (message.isNotEmpty()) {
                 Text(
                     message,

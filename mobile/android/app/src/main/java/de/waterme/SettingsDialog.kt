@@ -1,5 +1,6 @@
 package de.waterme
 
+import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -42,6 +43,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
@@ -112,6 +115,10 @@ fun SettingsDialog(
     var message by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
     var widgetMessage by remember { mutableStateOf("") }
+    var pauseUntil by remember { mutableStateOf<String?>(null) }
+    var pauseSaving by remember { mutableStateOf(false) }
+    var pauseMessage by remember { mutableStateOf("") }
+    var sitterMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         try {
@@ -120,6 +127,11 @@ fun SettingsDialog(
             needsZone = stats.optBoolean("needs_zone", false)
             if (stats.has("usda_zone") && !stats.isNull("usda_zone")) {
                 usdaZone = stats.optInt("usda_zone")
+            }
+            pauseUntil = if (stats.has("care_pause_until") && !stats.isNull("care_pause_until")) {
+                stats.optString("care_pause_until").takeIf { it.isNotBlank() }
+            } else {
+                null
             }
         } catch (_: Exception) {
             // Settings are best-effort; fields stay editable.
@@ -146,6 +158,74 @@ fun SettingsDialog(
         "water-me-backup-" +
             SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) +
             ".json"
+
+    fun suggestedSitterName(): String =
+        "water-me-sitter-" +
+            SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) +
+            ".txt"
+
+    fun applyPause(until: String?) {
+        if (pauseSaving) return
+        pauseSaving = true
+        scope.launch {
+            try {
+                val result = repo.configureCarePause(until)
+                pauseUntil = if (result.has("care_pause_until") &&
+                    !result.isNull("care_pause_until")
+                ) {
+                    result.optString("care_pause_until").takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+                pauseMessage = context.getString(
+                    if (until.isNullOrBlank()) R.string.pause_ended else R.string.pause_saved
+                )
+                WaterMeWidget.requestUpdate(context)
+                onDataChanged()
+            } catch (e: Exception) {
+                pauseMessage = context.getString(R.string.error_generic, e.message ?: "")
+            } finally {
+                pauseSaving = false
+            }
+        }
+    }
+
+    fun showPausePicker() {
+        val today = LocalDate.now()
+        val initial = pauseUntil?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: today.plusDays(7)
+        val picker = DatePickerDialog(
+            context,
+            { _, year, month, day ->
+                applyPause(LocalDate.of(year, month + 1, day).toString())
+            },
+            initial.year,
+            initial.monthValue - 1,
+            initial.dayOfMonth,
+        )
+        picker.datePicker.minDate = today.plusDays(1)
+            .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        picker.show()
+    }
+
+    val exportSitter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val text = buildPlantSitterGuide(context, repo)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(text.toByteArray(Charsets.UTF_8))
+                    } ?: error("No output stream")
+                }
+                sitterMessage = context.getString(R.string.sitter_export_ok)
+            } catch (e: Exception) {
+                sitterMessage = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
 
     // Export writes the portable BackupBundle JSON through the system file
     // picker; import merges it back (nothing is deleted, events are deduped).
@@ -512,6 +592,79 @@ fun SettingsDialog(
                 }
                 TextButton(onClick = ::openNotificationSettings) {
                     Text(stringResource(R.string.settings_notifications))
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Vacation / care pause ---------------------------------
+                Text(
+                    stringResource(R.string.settings_pause),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_pause_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    pauseUntil?.let {
+                        stringResource(
+                            R.string.settings_pause_active,
+                            formatDateValue(context, it) ?: it,
+                        )
+                    } ?: stringResource(R.string.settings_pause_inactive),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    TextButton(
+                        onClick = ::showPausePicker,
+                        enabled = !pauseSaving,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (pauseUntil != null) R.string.action_pause_change
+                                else R.string.action_pause_plan
+                            )
+                        )
+                    }
+                    if (pauseUntil != null) {
+                        TextButton(
+                            onClick = { applyPause(null) },
+                            enabled = !pauseSaving,
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(R.string.action_pause_end)) }
+                    }
+                }
+                if (pauseMessage.isNotEmpty()) {
+                    Text(
+                        pauseMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Plant sitter guide ------------------------------------
+                Text(
+                    stringResource(R.string.settings_sitter),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_sitter_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { exportSitter.launch(suggestedSitterName()) }) {
+                    Text(stringResource(R.string.action_sitter_export))
+                }
+                if (sitterMessage.isNotEmpty()) {
+                    Text(
+                        sitterMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))

@@ -751,6 +751,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_care_pause(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_language(
@@ -863,6 +865,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_cloud_providers(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_cloud_restore(`ptr`: Long,`provider`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_care_pause(`ptr`: Long,`until`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_climate(`ptr`: Long,`country`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1082,6 +1086,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore() and 0xFFFF) != 61195) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_care_pause() and 0xFFFF) != 24332) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 37987) {
@@ -1623,6 +1630,16 @@ public interface WaterMeAppInterface {
     fun `cloudRestore`(`provider`: kotlin.String, `token`: kotlin.String?): kotlin.String
     
     /**
+     * Start or end the vacation / care pause. `until` is the return date
+     * (`YYYY-MM-DD`, must be in the future): while today is before it no
+     * plants are due, reminders stay quiet and `plant_schedule` clamps due
+     * dates to the return day so everything that fell due is bundled there.
+     * `None` (or an empty string) ends the pause immediately. Plants are not
+     * touched, so `updated_at` and sync stay unaffected.
+     */
+    fun `configureCarePause`(`until`: kotlin.String?): kotlin.String
+    
+    /**
      * Store the device country (ISO 3166-1 alpha-2) and immediately
      * recalculate every plant's effective interval (country change).
      */
@@ -2038,6 +2055,29 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         
         FfiConverterString.lower(`provider`),
         FfiConverterOptionalString.lower(`token`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Start or end the vacation / care pause. `until` is the return date
+     * (`YYYY-MM-DD`, must be in the future): while today is before it no
+     * plants are due, reminders stay quiet and `plant_schedule` clamps due
+     * dates to the return day so everything that fell due is bundled there.
+     * `None` (or an empty string) ends the pause immediately. Plants are not
+     * touched, so `updated_at` and sync stay unaffected.
+     */
+    @Throws(WaterMeException::class)override fun `configureCarePause`(`until`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_care_pause(
+        it,
+        
+        FfiConverterOptionalString.lower(`until`),_status)
 }
     }
     )

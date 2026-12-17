@@ -186,4 +186,27 @@
     <string name="widget_title_empty">Nog geen planten</string>
     <string name="widget_empty_hint">Tik om je eerste plant toe te voegen.</string>
     <string name="widget_more">+%1$d meer</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Vakantiemodus / verzorgingspauze</string>
+    <string name="settings_pause_hint">Pauzeert herinneringen en markering van vervaldata tot je terugkeerdatum. Op die dag worden alle planten die water nodig hebben weer gebundeld getoond.</string>
+    <string name="settings_pause_active">Gepauzeerd tot %1$s</string>
+    <string name="settings_pause_inactive">Geen actieve verzorgingspauze.</string>
+    <string name="action_pause_plan">Verzorgingspauze plannen</string>
+    <string name="action_pause_change">Terugkeerdatum wijzigen</string>
+    <string name="action_pause_end">Verzorgingspauze beëindigen</string>
+    <string name="pause_saved">Verzorgingspauze opgeslagen.</string>
+    <string name="pause_ended">Verzorgingspauze beëindigd.</string>
+    <string name="list_pause_banner">Vakantiemodus tot %1$s – herinneringen gepauzeerd</string>
+    <string name="settings_sitter">Plantenoppas</string>
+    <string name="settings_sitter_hint">Maakt een lijst van alle planten met locatie, waterhoeveelheid, interval en volgende vervaldatum om te delen of printen.</string>
+    <string name="action_sitter_export">Lijst exporteren</string>
+    <string name="sitter_export_ok">Oppaslijst opgeslagen.</string>
+    <string name="sitter_title">Water Me plantenoppaslijst</string>
+    <string name="sitter_generated">Stand: %1$s</string>
+    <string name="sitter_pause_note">Verzorgingspauze actief tot %1$s. Planten die water nodig hebben worden op die dag gebundeld getoond.</string>
+    <string name="sitter_interval">Waterinterval: elke %1$d dagen · ca. %2$d ml</string>
+    <string name="sitter_due">Volgende vervaldatum: %1$s</string>
+    <string name="sitter_fertilize">Bemesten: elke %1$d dagen</string>
+    <string name="sitter_no_plants">Geen actieve planten.</string>
 </resources>

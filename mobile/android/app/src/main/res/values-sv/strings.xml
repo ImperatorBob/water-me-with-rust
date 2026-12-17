@@ -185,4 +185,27 @@
     <string name="widget_title_empty">Inga växter än</string>
     <string name="widget_empty_hint">Tryck för att lägga till din första växt.</string>
     <string name="widget_more">+%1$d till</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Semesterläge / skötselpaus</string>
+    <string name="settings_pause_hint">Pausar påminnelser och markering av förfallodatum till ditt återkomstdatum. Den dagen visas alla växter som behöver vatten igen, samlade.</string>
+    <string name="settings_pause_active">Pausad till %1$s</string>
+    <string name="settings_pause_inactive">Ingen aktiv skötselpaus.</string>
+    <string name="action_pause_plan">Planera skötselpaus</string>
+    <string name="action_pause_change">Ändra återkomstdatum</string>
+    <string name="action_pause_end">Avsluta skötselpaus</string>
+    <string name="pause_saved">Skötselpaus sparad.</string>
+    <string name="pause_ended">Skötselpaus avslutad.</string>
+    <string name="list_pause_banner">Semesterläge till %1$s – påminnelser pausade</string>
+    <string name="settings_sitter">Växtvakt</string>
+    <string name="settings_sitter_hint">Skapar en lista över alla växter med plats, vattenmängd, intervall och nästa förfallodatum att dela eller skriva ut.</string>
+    <string name="action_sitter_export">Exportera lista</string>
+    <string name="sitter_export_ok">Vaktlistan sparades.</string>
+    <string name="sitter_title">Water Me växtvaktlista</string>
+    <string name="sitter_generated">Datum: %1$s</string>
+    <string name="sitter_pause_note">Skötselpaus aktiv till %1$s. Växter som behöver vatten visas samlade den dagen.</string>
+    <string name="sitter_interval">Vattningsintervall: var %1$d dag · ca %2$d ml</string>
+    <string name="sitter_due">Nästa förfallodatum: %1$s</string>
+    <string name="sitter_fertilize">Gödsling: var %1$d dag</string>
+    <string name="sitter_no_plants">Inga aktiva växter.</string>
 </resources>

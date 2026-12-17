@@ -232,6 +232,14 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
             JSONObject(app.configureUsdaZone(zone?.toUByte()))
         }
 
+    /**
+     * Vacation / care pause: `until` is the return date (YYYY-MM-DD) or null
+     * to end the pause. While active nothing is due and reminders stay quiet;
+     * on the return date overdue plants appear bundled.
+     */
+    suspend fun configureCarePause(until: String?): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureCarePause(until)) }
+
     /** Frost warnings for plants that stay outside all year. */
     suspend fun plantWarnings(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantWarnings()) }

@@ -185,4 +185,27 @@
     <string name="widget_title_empty">Ainda não há plantas</string>
     <string name="widget_empty_hint">Toque para adicionar sua primeira planta.</string>
     <string name="widget_more">+%1$d outras</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Modo férias / pausa de cuidados</string>
+    <string name="settings_pause_hint">Pausa os lembretes e o destaque de vencimentos até a data de retorno. Nesse dia, todas as plantas que precisam de água são exibidas novamente em conjunto.</string>
+    <string name="settings_pause_active">Em pausa até %1$s</string>
+    <string name="settings_pause_inactive">Nenhuma pausa de cuidados ativa.</string>
+    <string name="action_pause_plan">Agendar pausa de cuidados</string>
+    <string name="action_pause_change">Alterar data de retorno</string>
+    <string name="action_pause_end">Encerrar pausa de cuidados</string>
+    <string name="pause_saved">Pausa de cuidados salva.</string>
+    <string name="pause_ended">Pausa de cuidados encerrada.</string>
+    <string name="list_pause_banner">Modo férias até %1$s – lembretes pausados</string>
+    <string name="settings_sitter">Cuidador de plantas</string>
+    <string name="settings_sitter_hint">Cria uma lista de todas as plantas com localização, quantidade de água, intervalo e próxima data para compartilhar ou imprimir.</string>
+    <string name="action_sitter_export">Exportar lista</string>
+    <string name="sitter_export_ok">Lista do cuidador salva.</string>
+    <string name="sitter_title">Lista de cuidador Water Me</string>
+    <string name="sitter_generated">Data: %1$s</string>
+    <string name="sitter_pause_note">Pausa de cuidados ativa até %1$s. As plantas que precisam de água serão agrupadas nesse dia.</string>
+    <string name="sitter_interval">Intervalo de rega: a cada %1$d dias · aprox. %2$d ml</string>
+    <string name="sitter_due">Próxima data: %1$s</string>
+    <string name="sitter_fertilize">Adubação: a cada %1$d dias</string>
+    <string name="sitter_no_plants">Nenhuma planta ativa.</string>
 </resources>

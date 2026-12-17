@@ -429,6 +429,12 @@ pub struct Settings {
     /// dass ein Landeswert nichts taugt (US, CA, AU, CN, RU).
     #[serde(default)]
     pub usda_zone: Option<u8>,
+    /// Vacation / care pause: reminders and due highlighting stay quiet while
+    /// today is before this date. On that date (the return day) all plants
+    /// whose watering/fertilizing fell due during the pause are shown bundled.
+    /// Device-local, therefore not part of the portable backup bundle.
+    #[serde(default)]
+    pub care_pause_until: Option<NaiveDate>,
     /// Legacy: die Klimatisierung war früher eine Haushalts-Einstellung und
     /// ist jetzt eine Eigenschaft der Pflanze (`Plant::air_conditioned`). Das
     /// Feld bleibt nur für Backup-Kompatibilität und wird nicht mehr benutzt.
@@ -446,6 +452,7 @@ impl Default for Settings {
             last_sync_at: None,
             country: None,
             usda_zone: None,
+            care_pause_until: None,
             air_conditioned: false,
         }
     }

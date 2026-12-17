@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 171 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 192 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -22,7 +22,8 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link, First-Run-Onboarding |
 | `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste (alle aktiven Pflanzen mit Zimmer, Standort, Gießintervall/-menge, nächster Fälligkeit, Düngung, Pflegehinweisen) aus Rust-Daten und formatiert Datumswerte |
 | `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
 | `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge |
@@ -76,6 +77,21 @@ Snackbar). Auto-Sync pullt beim Start/Resume und schreibt lokale Änderungen
 ~2 s später; `SyncWorker` erledigt dasselbe alle 6 h, solange ein Ordner
 verbunden ist. „Trennen" entfernt Grant und Ordnerwahl (die Datei im Ordner
 bleibt erhalten).
+
+## Urlaubsmodus / Pflegepause und Pflanzensitter
+
+In den Einstellungen lässt sich eine Pflegepause bis zu einem Rückkehrdatum
+planen (`configureCarePause`, gespeichert als `Settings.care_pause_until`,
+geräte-lokal und nicht im Backup). Solange der Tag vor dem Rückkehrdatum
+liegt, liefern `due()`/`fertilizer_due()` nichts, Erinnerungen bleiben still
+und die Liste zeigt keine rote Fälligkeitsmarkierung; ein Banner in der Liste
+zeigt die aktive Pause und kann sie direkt beenden. `plant_schedule()` klemmt
+während der Pause alle Fälligkeiten auf den Rückkehrtag (Widget: „fällig am
+Rückkehrdatum“); am Rückkehrtag erscheinen alle in der Abwesenheit fällig
+gewordenen Pflanzen gebündelt. Pflanzen selbst werden nicht angefasst
+(`updated_at` bleibt unverändert). Die Pflanzensitter-Liste wird als
+UTF-8-Textdatei über den SAF-Picker (`CreateDocument("text/plain")`)
+exportiert.
 
 ## Startbildschirm-Widget
 

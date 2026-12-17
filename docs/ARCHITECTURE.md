@@ -121,6 +121,9 @@ weiter durch `BackupBundle::validate` gehen. v4 füllt `Plant.light` einmalig
 aus der Art (vorher nie gesetzt), ergänzt `Plant.heated_in_winter` (Default
 `false`) und berechnet das gespeicherte Saisonprofil neu; ganzjährig draußen
 stehende Pflanzen verlieren A/C und Heizung. `updated_at` bleibt unberührt.
+`Settings.care_pause_until` (Urlaubsmodus) ist ein optionales JSON-Feld mit
+`serde(default)` und braucht daher keinen Schema-Schritt; es bleibt wie alle
+Geräteeinstellungen aus dem Backup heraus.
 
 Bei Schemaänderungen: `store::SCHEMA_VERSION` erhöhen und in
 `Store::migrate` einen geordneten Migrationsschritt ergänzen.
@@ -384,6 +387,11 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       + „+N weitere") oder die nächste fällige Pflanze samt Datum; Anheften
       aus den Einstellungen (`requestPinAppWidget`), Aktualisierung nach
       lokalen Änderungen, Sync, App-Start/Resume, Erinnerung und per Launcher
+- [x] Urlaubsmodus/Pflegepause (`Settings.care_pause_until`, `configure_care_pause`):
+      pausiert Fälligkeit/Erinnerungen bis zum Rückkehrdatum, bündelt
+      Fälligkeiten am Rückkehrtag in `plant_schedule`, lässt Pflanzen-
+      `updated_at` unangetastet; Pflanzensitter-Liste als lokalisierter
+      UTF-8-Text über SAF-Picker (`PlantSitter.kt`).
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

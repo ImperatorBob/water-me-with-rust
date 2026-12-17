@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Nie ma jeszcze roślin</string>
     <string name="widget_empty_hint">Dotknij, aby dodać pierwszą roślinę.</string>
     <string name="widget_more">+%1$d więcej</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Tryb wakacyjny / przerwa w pielęgnacji</string>
+    <string name="settings_pause_hint">Wstrzymuje przypomnienia i podświetlanie terminów do daty powrotu. Tego dnia ponownie wyświetlane są wszystkie rośliny wymagające podlania, zebrane razem.</string>
+    <string name="settings_pause_active">Wstrzymano do %1$s</string>
+    <string name="settings_pause_inactive">Brak aktywnej przerwy w pielęgnacji.</string>
+    <string name="action_pause_plan">Zaplanuj przerwę</string>
+    <string name="action_pause_change">Zmień datę powrotu</string>
+    <string name="action_pause_end">Zakończ przerwę</string>
+    <string name="pause_saved">Zapisano przerwę w pielęgnacji.</string>
+    <string name="pause_ended">Zakończono przerwę w pielęgnacji.</string>
+    <string name="list_pause_banner">Tryb wakacyjny do %1$s – przypomnienia wstrzymane</string>
+    <string name="settings_sitter">Opiekun roślin</string>
+    <string name="settings_sitter_hint">Tworzy listę wszystkich roślin z lokalizacją, ilością wody, interwałem i następnym terminem do udostępnienia lub wydruku.</string>
+    <string name="action_sitter_export">Eksportuj listę</string>
+    <string name="sitter_export_ok">Zapisano listę dla opiekuna.</string>
+    <string name="sitter_title">Lista opiekuna roślin Water Me</string>
+    <string name="sitter_generated">Data: %1$s</string>
+    <string name="sitter_pause_note">Aktywna przerwa w pielęgnacji do %1$s. Rośliny wymagające podlania zostaną pokazane razem tego dnia.</string>
+    <string name="sitter_interval">Interwał podlewania: co %1$d dni · ok. %2$d ml</string>
+    <string name="sitter_due">Następny termin: %1$s</string>
+    <string name="sitter_fertilize">Nawożenie: co %1$d dni</string>
+    <string name="sitter_no_plants">Brak aktywnych roślin.</string>
 </resources>

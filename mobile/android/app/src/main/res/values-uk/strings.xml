@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Рослин ще немає</string>
     <string name="widget_empty_hint">Торкніться, щоб додати першу рослину.</string>
     <string name="widget_more">ще %1$d</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Режим відпустки / пауза догляду</string>
+    <string name="settings_pause_hint">Призупиняє нагадування та підсвічування термінів до дати повернення. Цього дня знову показуються всі рослини, які потребують поливу, зібрані разом.</string>
+    <string name="settings_pause_active">Призупинено до %1$s</string>
+    <string name="settings_pause_inactive">Активної паузи догляду немає.</string>
+    <string name="action_pause_plan">Запланувати паузу</string>
+    <string name="action_pause_change">Змінити дату повернення</string>
+    <string name="action_pause_end">Завершити паузу</string>
+    <string name="pause_saved">Паузу догляду збережено.</string>
+    <string name="pause_ended">Паузу догляду завершено.</string>
+    <string name="list_pause_banner">Режим відпустки до %1$s – нагадування призупинено</string>
+    <string name="settings_sitter">Доглядальник за рослинами</string>
+    <string name="settings_sitter_hint">Створює список усіх рослин із розташуванням, об\'ємом води, інтервалом і наступною датою, щоб поділитися або роздрукувати.</string>
+    <string name="action_sitter_export">Експортувати список</string>
+    <string name="sitter_export_ok">Список для доглядальника збережено.</string>
+    <string name="sitter_title">Список для догляду Water Me</string>
+    <string name="sitter_generated">Дата: %1$s</string>
+    <string name="sitter_pause_note">Активна пауза догляду до %1$s. Рослини для поливу буде показано разом цього дня.</string>
+    <string name="sitter_interval">Інтервал поливу: кожні %1$d дн. · прибл. %2$d мл</string>
+    <string name="sitter_due">Наступна дата: %1$s</string>
+    <string name="sitter_fertilize">Добриво: кожні %1$d дн.</string>
+    <string name="sitter_no_plants">Немає активних рослин.</string>
 </resources>

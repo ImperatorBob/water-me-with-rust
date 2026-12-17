@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Chưa có cây nào</string>
     <string name="widget_empty_hint">Chạm để thêm cây đầu tiên.</string>
     <string name="widget_more">+%1$d cây khác</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Chế độ nghỉ / tạm dừng chăm sóc</string>
+    <string name="settings_pause_hint">Tạm dừng nhắc nhở và đánh dấu đến hạn cho đến ngày trở về. Vào ngày đó, tất cả cây cần tưới sẽ được hiển thị lại cùng nhau.</string>
+    <string name="settings_pause_active">Tạm dừng đến %1$s</string>
+    <string name="settings_pause_inactive">Không có tạm dừng chăm sóc nào.</string>
+    <string name="action_pause_plan">Lên lịch tạm dừng</string>
+    <string name="action_pause_change">Đổi ngày trở về</string>
+    <string name="action_pause_end">Kết thúc tạm dừng</string>
+    <string name="pause_saved">Đã lưu tạm dừng chăm sóc.</string>
+    <string name="pause_ended">Đã kết thúc tạm dừng chăm sóc.</string>
+    <string name="list_pause_banner">Chế độ nghỉ đến %1$s – nhắc nhở đã tạm dừng</string>
+    <string name="settings_sitter">Người trông cây</string>
+    <string name="settings_sitter_hint">Tạo danh sách tất cả cây với vị trí, lượng nước, khoảng cách và ngày đến hạn tiếp theo để chia sẻ hoặc in.</string>
+    <string name="action_sitter_export">Xuất danh sách</string>
+    <string name="sitter_export_ok">Đã ghi danh sách trông cây.</string>
+    <string name="sitter_title">Danh sách trông cây Water Me</string>
+    <string name="sitter_generated">Ngày: %1$s</string>
+    <string name="sitter_pause_note">Đang tạm dừng chăm sóc đến %1$s. Các cây cần tưới sẽ được hiển thị gộp vào ngày đó.</string>
+    <string name="sitter_interval">Khoảng cách tưới: mỗi %1$d ngày · khoảng %2$d ml</string>
+    <string name="sitter_due">Ngày đến hạn tiếp theo: %1$s</string>
+    <string name="sitter_fertilize">Bón phân: mỗi %1$d ngày</string>
+    <string name="sitter_no_plants">Không có cây nào đang hoạt động.</string>
 </resources>

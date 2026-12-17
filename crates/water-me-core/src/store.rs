@@ -2,7 +2,7 @@ use crate::error::{Error, Result};
 use crate::model::{
     builtin_species, DuePlant, EventId, Plant, PlantId, Settings, SpeciesProfile, WateringEvent,
 };
-use chrono::{DateTime, Datelike, Duration, Utc};
+use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 
@@ -434,7 +434,12 @@ impl Store {
     pub const FERTILIZER_LEAD_DAYS: i64 = 3;
 
     /// Plants whose fertilizing interval has elapsed (never fertilized = due).
+    /// During an active care pause nothing is reported as due; on the return
+    /// day everything that fell due in the meantime shows up bundled.
     pub fn fertilizer_due(&self, now: DateTime<Utc>) -> Result<Vec<Plant>> {
+        if self.active_care_pause(now)?.is_some() {
+            return Ok(Vec::new());
+        }
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             if let Some(days) = plant.fertilizer_interval_days {
@@ -455,6 +460,9 @@ impl Store {
     /// configured country + current month, so a country change takes effect
     /// immediately.
     pub fn due(&self, now: DateTime<Utc>) -> Result<Vec<DuePlant>> {
+        if self.active_care_pause(now)?.is_some() {
+            return Ok(Vec::new());
+        }
         let mut out = Vec::new();
         for plant in self.plants(false)? {
             let last = self.last_watered(plant.id)?;
@@ -612,6 +620,26 @@ impl Store {
             params![data],
         )?;
         Ok(())
+    }
+
+    /// Set or clear the vacation / care pause. `until` is the return date:
+    /// while today is before it, `due`/`fertilizer_due` report nothing and
+    /// reminders stay quiet. Plants themselves are not modified, so their
+    /// `updated_at` stays untouched and no sync churn is caused.
+    pub fn set_care_pause_until(&self, until: Option<NaiveDate>) -> Result<Settings> {
+        let mut settings = self.settings()?;
+        settings.care_pause_until = until;
+        self.set_settings(&settings)?;
+        Ok(settings)
+    }
+
+    /// Return the return date while a care pause is active, otherwise `None`.
+    /// A stored date in the past is treated as expired without rewriting it.
+    pub fn active_care_pause(&self, now: DateTime<Utc>) -> Result<Option<NaiveDate>> {
+        Ok(self
+            .settings()?
+            .care_pause_until
+            .filter(|until| now.date_naive() < *until))
     }
 
     /// Climate context for the current device settings. Indoor, without air
@@ -1184,5 +1212,42 @@ mod tests {
         store.upsert_plant(&p).unwrap();
         assert_eq!(store.find_plant(&p.id.to_string()).unwrap().len(), 1);
         assert_eq!(store.find_plant("efeut").unwrap().len(), 1);
+    }
+
+    #[test]
+    fn care_pause_hides_due_until_return_day_and_keeps_plants_untouched() {
+        use chrono::TimeZone;
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Monstera", 7);
+        p.fertilizer_interval_days = Some(14);
+        p.schedule.amount_ml = 300;
+        store.upsert_plant(&p).unwrap();
+        // Never watered/fertilized -> due immediately.
+        let now = Utc.with_ymd_and_hms(2026, 7, 1, 10, 0, 0).unwrap();
+        assert_eq!(store.due(now).unwrap().len(), 1);
+        assert_eq!(store.fertilizer_due(now).unwrap().len(), 1);
+        let updated_before = store.plant(p.id).unwrap().unwrap().updated_at;
+
+        let return_day = NaiveDate::from_ymd_opt(2026, 7, 10).unwrap();
+        store.set_care_pause_until(Some(return_day)).unwrap();
+        assert_eq!(store.active_care_pause(now).unwrap(), Some(return_day));
+        assert!(store.due(now).unwrap().is_empty());
+        assert!(store.fertilizer_due(now).unwrap().is_empty());
+        assert_eq!(
+            store.plant(p.id).unwrap().unwrap().updated_at,
+            updated_before,
+            "pausing care must not touch plants"
+        );
+
+        // On the return day the pause is over and the plant is due again.
+        let return_morning = return_day.and_hms_opt(8, 0, 0).unwrap().and_utc();
+        assert_eq!(store.active_care_pause(return_morning).unwrap(), None);
+        assert_eq!(store.due(return_morning).unwrap().len(), 1);
+        assert_eq!(store.fertilizer_due(return_morning).unwrap().len(), 1);
+
+        // Clearing ends the pause immediately.
+        store.set_care_pause_until(Some(return_day)).unwrap();
+        store.set_care_pause_until(None).unwrap();
+        assert_eq!(store.due(now).unwrap().len(), 1);
     }
 }

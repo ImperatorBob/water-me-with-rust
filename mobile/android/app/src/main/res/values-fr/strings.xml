@@ -186,4 +186,27 @@
     <string name="widget_title_empty">Aucune plante pour le moment</string>
     <string name="widget_empty_hint">Touchez pour ajouter votre première plante.</string>
     <string name="widget_more">+%1$d autres</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Mode vacances / pause d\'entretien</string>
+    <string name="settings_pause_hint">Met en pause les rappels et la mise en évidence des échéances jusqu\'à votre date de retour. Ce jour-là, toutes les plantes à arroser sont de nouveau regroupées.</string>
+    <string name="settings_pause_active">En pause jusqu\'au %1$s</string>
+    <string name="settings_pause_inactive">Aucune pause d\'entretien active.</string>
+    <string name="action_pause_plan">Planifier une pause</string>
+    <string name="action_pause_change">Modifier la date de retour</string>
+    <string name="action_pause_end">Terminer la pause</string>
+    <string name="pause_saved">Pause d\'entretien enregistrée.</string>
+    <string name="pause_ended">Pause d\'entretien terminée.</string>
+    <string name="list_pause_banner">Mode vacances jusqu\'au %1$s – rappels en pause</string>
+    <string name="settings_sitter">Garde de plantes</string>
+    <string name="settings_sitter_hint">Crée une liste de toutes les plantes avec emplacement, quantité d\'eau, intervalle et prochaine échéance à partager ou imprimer.</string>
+    <string name="action_sitter_export">Exporter la liste</string>
+    <string name="sitter_export_ok">Liste de garde enregistrée.</string>
+    <string name="sitter_title">Liste de garde Water Me</string>
+    <string name="sitter_generated">État au : %1$s</string>
+    <string name="sitter_pause_note">Pause d\'entretien active jusqu\'au %1$s. Les plantes à arroser seront regroupées ce jour-là.</string>
+    <string name="sitter_interval">Intervalle d\'arrosage : tous les %1$d jours · env. %2$d ml</string>
+    <string name="sitter_due">Prochaine échéance : %1$s</string>
+    <string name="sitter_fertilize">Engrais : tous les %1$d jours</string>
+    <string name="sitter_no_plants">Aucune plante active.</string>
 </resources>

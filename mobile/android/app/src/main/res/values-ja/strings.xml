@@ -176,4 +176,27 @@
     <string name="widget_title_empty">植物がまだありません</string>
     <string name="widget_empty_hint">タップして最初の植物を追加します。</string>
     <string name="widget_more">ほか %1$d 件</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">休暇モード / お手入れ休止</string>
+    <string name="settings_pause_hint">戻る日までリマインダーと期限の強調表示を休止します。その日になると、水やりが必要な植物が再びまとめて表示されます。</string>
+    <string name="settings_pause_active">%1$s まで休止中</string>
+    <string name="settings_pause_inactive">お手入れ休止は設定されていません。</string>
+    <string name="action_pause_plan">お手入れ休止を設定</string>
+    <string name="action_pause_change">戻る日を変更</string>
+    <string name="action_pause_end">お手入れ休止を終了</string>
+    <string name="pause_saved">お手入れ休止を保存しました。</string>
+    <string name="pause_ended">お手入れ休止を終了しました。</string>
+    <string name="list_pause_banner">%1$s まで休暇モード – リマインダー休止中</string>
+    <string name="settings_sitter">植物の世話係</string>
+    <string name="settings_sitter_hint">すべての植物の場所、水の量、間隔、次回の期限をまとめたリストを作成し、共有または印刷できます。</string>
+    <string name="action_sitter_export">リストを書き出す</string>
+    <string name="sitter_export_ok">世話係リストを書き出しました。</string>
+    <string name="sitter_title">Water Me 植物世話係リスト</string>
+    <string name="sitter_generated">日付: %1$s</string>
+    <string name="sitter_pause_note">%1$s までお手入れ休止中です。水やりが必要な植物はその日にまとめて表示されます。</string>
+    <string name="sitter_interval">水やりの間隔: %1$d 日ごと · 約 %2$d ml</string>
+    <string name="sitter_due">次回の期限: %1$s</string>
+    <string name="sitter_fertilize">肥料: %1$d 日ごと</string>
+    <string name="sitter_no_plants">対象の植物はありません。</string>
 </resources>

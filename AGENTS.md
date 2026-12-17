@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**171 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**192 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -118,6 +118,19 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   App-Start/Resume, durch `ReminderWorker` und per Launcher
   (`updatePeriodMillis` 30 min). Texte in allen 23 Sprachen, Farben über
   `values/` + `values-night/` (`wm_widget_*`).
+- Urlaubsmodus/Pflegepause: `Settings.care_pause_until` (Datum, geräte-lokal,
+  nicht im Backup; `#[serde(default)]`), gesetzt über
+  `configure_care_pause(until)` (`JJJJ-MM-TT` in der Zukunft oder `None`).
+  Aktiv solange `today < until`: `Store::due`/`fertilizer_due` liefern nichts,
+  `plant_schedule` klemmt `due_at` auf den Rückkehrtag und setzt
+  `days_overdue`/`fertilizer_due_soon` auf 0/false; am Rückkehrtag erscheinen
+  alle fälligen Pflanzen gebündelt. Pflanzen werden dabei nicht verändert
+  (kein `updated_at`-Churn). `stats` liefert `care_pause_until` (aktiv oder
+  null); Liste zeigt ein Banner mit „Pflegepause beenden“. Die
+  Pflanzensitter-Liste (`PlantSitter.kt`, `buildPlantSitterGuide`) wird in
+  Kotlin aus `plants()`/`plant_schedule()`/`stats()` formatiert (alle Labels
+  über `R.string.*`, Datum über `formatDateValue`) und per SAF
+  `CreateDocument("text/plain")` als UTF-8-TXT exportiert.
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten

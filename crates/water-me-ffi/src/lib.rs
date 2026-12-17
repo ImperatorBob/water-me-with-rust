@@ -602,6 +602,39 @@ impl WaterMeApp {
         }))
     }
 
+    /// Start or end the vacation / care pause. `until` is the return date
+    /// (`YYYY-MM-DD`, must be in the future): while today is before it no
+    /// plants are due, reminders stay quiet and `plant_schedule` clamps due
+    /// dates to the return day so everything that fell due is bundled there.
+    /// `None` (or an empty string) ends the pause immediately. Plants are not
+    /// touched, so `updated_at` and sync stay unaffected.
+    pub fn configure_care_pause(&self, until: Option<String>) -> FfiResult<String> {
+        let store = self.lock()?;
+        let now = chrono::Utc::now();
+        let parsed = match until.as_deref().map(str::trim) {
+            None | Some("") => None,
+            Some(value) => {
+                let date = chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d").map_err(|e| {
+                    WaterMeError::Generic {
+                        detail: format!("invalid care pause date '{value}': {e}"),
+                    }
+                })?;
+                if date <= now.date_naive() {
+                    return Err(WaterMeError::Generic {
+                        detail: "care pause date must be in the future".to_string(),
+                    });
+                }
+                Some(date)
+            }
+        };
+        store.set_care_pause_until(parsed).map_err(err)?;
+        let active = store.active_care_pause(now).map_err(err)?;
+        to_json(&serde_json::json!({
+            "care_pause_until": active.map(|d| d.to_string()),
+            "active": active.is_some(),
+        }))
+    }
+
     /// Frost warnings for every year-round outdoor plant: which species do
     /// not survive the typical winter of the configured country (or USDA
     /// zone), and which ones are only at risk while still young. Indoor and
@@ -721,7 +754,9 @@ impl WaterMeApp {
     pub fn plant_schedule(&self) -> FfiResult<String> {
         let store = self.lock()?;
         let now = chrono::Utc::now();
-        let country = store.settings().map_err(err)?.country.unwrap_or_default();
+        let settings = store.settings().map_err(err)?;
+        let country = settings.country.unwrap_or_default();
+        let pause_until = store.active_care_pause(now).map_err(err)?;
         let list: Vec<_> = store
             .plants(false)
             .map_err(err)?
@@ -738,22 +773,37 @@ impl WaterMeApp {
                     plant.air_conditioned,
                 );
                 let days = climate.effective_days(&plant.schedule, now.month());
-                let due_at = plant.due_at(last, days, now);
+                let raw_due_at = plant.due_at(last, days, now);
+                // During a care pause every due date is clamped to the return
+                // day, so the widget/UI show "due on <return date>" and all
+                // plants that became due during the absence bundle there.
+                let due_at = match pause_until {
+                    Some(until) => raw_due_at.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
+                    None => raw_due_at,
+                };
                 // Fertilizing is rare: only offer the action shortly before
                 // (or after) its due date. Never fertilized -> due now.
-                let fertilizer_due_soon = match plant.fertilizer_interval_days {
-                    Some(feed_days) => {
-                        let next = last_fed
-                            .map(|t| t + chrono::Duration::days(i64::from(feed_days)))
-                            .unwrap_or(now);
-                        next <= now + chrono::Duration::days(Store::FERTILIZER_LEAD_DAYS)
+                let fertilizer_due_soon = if pause_until.is_some() {
+                    false
+                } else {
+                    match plant.fertilizer_interval_days {
+                        Some(feed_days) => {
+                            let next = last_fed
+                                .map(|t| t + chrono::Duration::days(i64::from(feed_days)))
+                                .unwrap_or(now);
+                            next <= now + chrono::Duration::days(Store::FERTILIZER_LEAD_DAYS)
+                        }
+                        None => false,
                     }
-                    None => false,
                 };
                 serde_json::json!({
                     "id": plant.id.to_string(),
                     "due_at": due_at.to_rfc3339(),
-                    "days_overdue": (now - due_at).num_days().max(0),
+                    "days_overdue": if pause_until.is_some() {
+                        0
+                    } else {
+                        (now - due_at).num_days().max(0)
+                    },
                     "last_watered_at": last.map(|t| t.to_rfc3339()),
                     "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
                     "snoozed_until": plant.snoozed_until.map(|d| d.to_string()),
@@ -1151,12 +1201,14 @@ impl WaterMeApp {
         // through `Store::climate_for(&plant, now)` instead.
         let climate = store.climate_at(now).map_err(err)?;
         let plants = store.plants(false).map_err(err)?;
+        let care_pause = store.active_care_pause(now).map_err(err)?;
         to_json(&serde_json::json!({
             "plants": plants.len(),
             "events": store.all_events().map_err(err)?.len(),
             "species": store.species().map_err(err)?.len(),
-            "due": store.due(chrono::Utc::now()).map_err(err)?.len(),
-            "fertilizer_due": store.fertilizer_due(chrono::Utc::now()).map_err(err)?.len(),
+            "due": store.due(now).map_err(err)?.len(),
+            "fertilizer_due": store.fertilizer_due(now).map_err(err)?.len(),
+            "care_pause_until": care_pause.map(|d| d.to_string()),
             "country": settings.country,
             "usda_zone": settings.usda_zone,
             "needs_zone": settings
@@ -2567,5 +2619,68 @@ mod tests {
             .unwrap_err()
             .to_string()
             .contains("invalid watering date"));
+    }
+
+    #[test]
+    fn care_pause_pauses_due_and_bundles_on_return_day() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: None,
+                room: Some("Wohnzimmer".into()),
+                interval_days: Some(7),
+                amount_ml: Some(300),
+                care_notes: None,
+                fertilizer_interval_days: Some(14),
+                photo_path: None,
+                photo_focus_x: None,
+                photo_focus_y: None,
+                last_watered_at: Some("2026-01-01".into()),
+                last_fertilized_at: Some("2026-01-01".into()),
+                location: None,
+                light: None,
+                air_conditioned: None,
+                heated_in_winter: None,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(!created["id"].as_str().unwrap().is_empty());
+
+        // Bad / past dates are rejected.
+        assert!(app.configure_care_pause(Some("nope".into())).is_err());
+        assert!(app.configure_care_pause(Some("2020-01-01".into())).is_err());
+
+        let until = (chrono::Utc::now().date_naive() + chrono::Duration::days(5)).to_string();
+        let result: serde_json::Value =
+            serde_json::from_str(&app.configure_care_pause(Some(until.clone())).unwrap()).unwrap();
+        assert_eq!(result["care_pause_until"], until);
+        assert_eq!(result["active"], true);
+
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["due"], 0);
+        assert_eq!(stats["fertilizer_due"], 0);
+        assert_eq!(stats["care_pause_until"], until);
+
+        let due: serde_json::Value = serde_json::from_str(&app.due().unwrap()).unwrap();
+        assert!(due.as_array().unwrap().is_empty());
+
+        // plant_schedule clamps due dates to the return day and hides the
+        // fertilize button while paused.
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let entry = &schedule.as_array().unwrap()[0];
+        assert!(entry["due_at"].as_str().unwrap().starts_with(&until));
+        assert_eq!(entry["days_overdue"], 0);
+        assert_eq!(entry["fertilizer_due_soon"], false);
+
+        // Ending the pause clears it and brings the overdue plant back.
+        let ended: serde_json::Value =
+            serde_json::from_str(&app.configure_care_pause(None).unwrap()).unwrap();
+        assert!(ended["care_pause_until"].is_null());
+        assert_eq!(ended["active"], false);
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["due"], 1);
     }
 }

@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Zatím žádné rostliny</string>
     <string name="widget_empty_hint">Klepnutím přidáš první rostlinu.</string>
     <string name="widget_more">+%1$d dalších</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Prázdninový režim / pauza péče</string>
+    <string name="settings_pause_hint">Pozastaví připomínky a zvýraznění termínů do data návratu. V tento den se znovu zobrazí všechny rostliny, které potřebují zálivku, pohromadě.</string>
+    <string name="settings_pause_active">Pozastaveno do %1$s</string>
+    <string name="settings_pause_inactive">Žádná aktivní pauza péče.</string>
+    <string name="action_pause_plan">Naplánovat pauzu péče</string>
+    <string name="action_pause_change">Změnit datum návratu</string>
+    <string name="action_pause_end">Ukončit pauzu péče</string>
+    <string name="pause_saved">Pauza péče uložena.</string>
+    <string name="pause_ended">Pauza péče ukončena.</string>
+    <string name="list_pause_banner">Prázdninový režim do %1$s – připomínky pozastaveny</string>
+    <string name="settings_sitter">Hlídač rostlin</string>
+    <string name="settings_sitter_hint">Vytvoří seznam všech rostlin s umístěním, množstvím vody, intervalem a dalším termínem ke sdílení nebo tisku.</string>
+    <string name="action_sitter_export">Exportovat seznam</string>
+    <string name="sitter_export_ok">Seznam pro hlídače uložen.</string>
+    <string name="sitter_title">Seznam hlídače rostlin Water Me</string>
+    <string name="sitter_generated">Datum: %1$s</string>
+    <string name="sitter_pause_note">Pauza péče aktivní do %1$s. Rostliny k zálivce budou v tento den zobrazeny společně.</string>
+    <string name="sitter_interval">Interval zálivky: každých %1$d dní · cca %2$d ml</string>
+    <string name="sitter_due">Další termín: %1$s</string>
+    <string name="sitter_fertilize">Hnojení: každých %1$d dní</string>
+    <string name="sitter_no_plants">Žádné aktivní rostliny.</string>
 </resources>

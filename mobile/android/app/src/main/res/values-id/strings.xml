@@ -176,4 +176,27 @@
     <string name="widget_title_empty">Belum ada tanaman</string>
     <string name="widget_empty_hint">Ketuk untuk menambahkan tanaman pertama.</string>
     <string name="widget_more">+%1$d lagi</string>
+
+    <!-- Vacation / care pause and plant sitter -->
+    <string name="settings_pause">Mode liburan / jeda perawatan</string>
+    <string name="settings_pause_hint">Menjeda pengingat dan sorotan jatuh tempo hingga tanggal kembali. Pada hari itu semua tanaman yang perlu disiram ditampilkan lagi bersama-sama.</string>
+    <string name="settings_pause_active">Dijeda hingga %1$s</string>
+    <string name="settings_pause_inactive">Tidak ada jeda perawatan yang aktif.</string>
+    <string name="action_pause_plan">Jadwalkan jeda perawatan</string>
+    <string name="action_pause_change">Ubah tanggal kembali</string>
+    <string name="action_pause_end">Akhiri jeda perawatan</string>
+    <string name="pause_saved">Jeda perawatan disimpan.</string>
+    <string name="pause_ended">Jeda perawatan diakhiri.</string>
+    <string name="list_pause_banner">Mode liburan hingga %1$s – pengingat dijeda</string>
+    <string name="settings_sitter">Penjaga tanaman</string>
+    <string name="settings_sitter_hint">Membuat daftar semua tanaman dengan lokasi, jumlah air, interval, dan tanggal jatuh tempo berikutnya untuk dibagikan atau dicetak.</string>
+    <string name="action_sitter_export">Ekspor daftar</string>
+    <string name="sitter_export_ok">Daftar penjaga ditulis.</string>
+    <string name="sitter_title">Daftar penjaga tanaman Water Me</string>
+    <string name="sitter_generated">Tanggal: %1$s</string>
+    <string name="sitter_pause_note">Jeda perawatan aktif hingga %1$s. Tanaman yang perlu disiram akan ditampilkan bersama pada hari itu.</string>
+    <string name="sitter_interval">Interval penyiraman: setiap %1$d hari · sekitar %2$d ml</string>
+    <string name="sitter_due">Tanggal jatuh tempo berikutnya: %1$s</string>
+    <string name="sitter_fertilize">Pemupukan: setiap %1$d hari</string>
+    <string name="sitter_no_plants">Tidak ada tanaman aktif.</string>
 </resources>
