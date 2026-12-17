@@ -78,10 +78,11 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - Nach Änderungen an `crates/water-me-ffi/src/lib.rs` (exportierte Methoden)
   **immer** `./scripts/generate-bindings.ps1` laufen lassen und die Dateien
   unter `bindings/` mitcommitten. Nur Primitive/Strings über die FFI-Grenze.
-  `plant_add` nimmt `last_watered_at: Option<String>` (`JJJJ-MM-TT`) und legt
-  damit ein append-only `WateringEvent` an — ohne Datum ist die Pflanze sofort
-  fällig. Android- und JVM-Wrapper sowie Bindings bei Signaturänderungen
-  mitziehen.
+  `plant_add` nimmt `last_watered_at` und `last_fertilized_at`
+  (`JJJJ-MM-TT`) und legt damit append-only `WateringEvent`s an. Fehlt ein
+  Datum, startet der jeweilige Zyklus mit „jetzt" (nicht mehr sofort fällig);
+  ohne Dünge-Intervall wird kein Dünge-Event angelegt. Android- und
+  JVM-Wrapper sowie Bindings bei Signaturänderungen mitziehen.
 - **FFI-Argumentlimit (AArch64/JNA):** jede `String`/`Option<…>`-Argument wird
   als 24-Byte-`RustBuffer` by value übergeben; AArch64 hat 8 Argumentregister
   (x0 Handle, x7 Status) → **höchstens 6 `RustBuffer`-Argumente pro exportierter
@@ -170,7 +171,9 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `fertilizer_due_soon` pro Pflanze für rote Markierung/Sortierung/
   Vorbefüllung — Klimaformel **nicht** in Kotlin nachbauen.
   `plant_record_watering_at` korrigiert das letzte Gießdatum (append-only,
-  `refresh_schedules` danach). Düngen-Button **nur** bei
+  `refresh_schedules` danach). `Store::last_watered`/`last_fertilized` ordnen
+  nach Einfügezeit (`created_at`, `rowid`), damit eine rückdatierte Korrektur
+  auch gegen das beim Anlegen gesetzte „heute“-Event gewinnt. Düngen-Button **nur** bei
   `fertilizer_due_soon = true` anzeigen (Fenster
   `Store::FERTILIZER_LEAD_DAYS` = 3 Tage vor Fälligkeit oder überfällig); der
   `Düngen`-Zähler der Kopfzeile zählt genau diese Pflanzen. Frühes Düngen

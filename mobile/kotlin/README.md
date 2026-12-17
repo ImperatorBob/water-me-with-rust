@@ -59,7 +59,7 @@ Der PKCE-Flow selbst ist App-Code (noch nicht Teil dieses Templates).
 | `plantSchedule()` | `plant_schedule` — `due_at`, `days_overdue`, `last_watered_at`, `last_fertilized_at`, `fertilizer_due_soon` |
 | `plantRecordWateringAt(needle, date)` | `plant_record_watering_at` — letztes Gießdatum korrigieren (`JJJJ-MM-TT`) |
 | `plantList(includeArchived)` | `plant_list` |
-| `plantAdd(name, species, room, intervalDays, amountMl, fertilizerDays, photoPath, careNotes, lastWateredAt)` | `plant_add(NewPlant)` (`lastWateredAt` = `JJJJ-MM-TT`, setzt initiales Gieß-Event; Record statt vieler FFI-Argumente) |
+| `plantAdd(name, species, room, intervalDays, amountMl, fertilizerDays, photoPath, careNotes, lastWateredAt, lastFertilizedAt)` | `plant_add(NewPlant)` (`lastWateredAt`/`lastFertilizedAt` = `JJJJ-MM-TT`, setzen initiale Gieß-/Dünge-Events; ohne Datum startet der Zyklus heute; Record statt vieler FFI-Argumente) |
 | `water(name, amountMl, notes)` | `water` |
 | `due()` / `history(needle, limit)` | `due` / `history` |
 | `backupExport()` / `backupImport(json)` | `backup_export` / `backup_import` |

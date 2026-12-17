@@ -42,6 +42,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     photoPath = null,
                     careNotes = null,
                     lastWateredAt = null,
+                    lastFertilizedAt = null,
                     location = null,
                     airConditioned = null,
                     light = null,
@@ -112,6 +113,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         photoPath: String?,
         careNotes: String?,
         lastWateredAt: String? = null,
+        lastFertilizedAt: String? = null,
         location: String? = null,
         airConditioned: Boolean? = null,
         light: String? = null,
@@ -131,6 +133,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     photoPath = photoPath,
                     careNotes = careNotes,
                     lastWateredAt = lastWateredAt,
+                    lastFertilizedAt = lastFertilizedAt,
                     location = location,
                     airConditioned = airConditioned,
                     light = light,
@@ -233,7 +236,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun plantWarnings(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantWarnings()) }
 
-    /** Seed an initial "last fertilized" date for a just-created plant. */
+    /** Record a fertilizing date as an append-only event (add or edit). */
     suspend fun seedFertilization(needle: String, date: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantSeedFertilization(needle, date)) }
 

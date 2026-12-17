@@ -686,7 +686,7 @@ fun AddPlantDialog(
                 }
                 scope.launch {
                     try {
-                        val created = repo.addPlant(
+                        repo.addPlant(
                             name = name.trim(),
                             speciesKey = selectedKey,
                             room = room.ifBlank { null },
@@ -696,6 +696,7 @@ fun AddPlantDialog(
                             photoPath = photoPath,
                             careNotes = careNotes.ifBlank { null },
                             lastWateredAt = lastWateredAt,
+                            lastFertilizedAt = lastFertilizedAt,
                             location = location,
                             airConditioned = airConditioned,
                             light = light,
@@ -703,14 +704,8 @@ fun AddPlantDialog(
                             photoFocusX = focusX.toDouble(),
                             photoFocusY = focusY.toDouble(),
                         )
-                        // Separate append-only event: a fertilizing record is
-                        // not a watering and must not reset the water cycle.
-                        if (lastFertilizedAt != null) {
-                            repo.seedFertilization(
-                                created.getString("id"),
-                                lastFertilizedAt!!,
-                            )
-                        }
+                        // Missing dates default to "now" in Rust, so a new
+                        // plant starts its cycles instead of being overdue.
                         onSaved()
                     } catch (e: Exception) {
                         error = context.getString(R.string.error_save, e.message ?: "")

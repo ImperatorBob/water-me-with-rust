@@ -1117,7 +1117,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_history() and 0xFFFF) != 15105) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 38628) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_add() and 0xFFFF) != 36131) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_apply_trend() and 0xFFFF) != 39712) {
@@ -1692,9 +1692,10 @@ public interface WaterMeAppInterface {
      * intervals and care notes are auto-filled from the researched catalogue
      * and adjusted for country + month. Every value can be overridden.
      * `photo_path` is captured by the app *during* this add flow.
-     * `last_watered_at` (`YYYY-MM-DD`) seeds an append-only initial watering
-     * event so a newly added plant starts in the correct cycle instead of
-     * being immediately due.
+     * `last_watered_at` / `last_fertilized_at` (`YYYY-MM-DD`) seed append-only
+     * initial events. Missing dates default to "now", so a freshly added
+     * plant starts as if just watered and fertilized instead of being
+     * overdue immediately.
      */
     fun `plantAdd`(`draft`: NewPlant): kotlin.String
     
@@ -2262,9 +2263,10 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
      * intervals and care notes are auto-filled from the researched catalogue
      * and adjusted for country + month. Every value can be overridden.
      * `photo_path` is captured by the app *during* this add flow.
-     * `last_watered_at` (`YYYY-MM-DD`) seeds an append-only initial watering
-     * event so a newly added plant starts in the correct cycle instead of
-     * being immediately due.
+     * `last_watered_at` / `last_fertilized_at` (`YYYY-MM-DD`) seed append-only
+     * initial events. Missing dates default to "now", so a freshly added
+     * plant starts as if just watered and fertilized instead of being
+     * overdue immediately.
      */
     @Throws(WaterMeException::class)override fun `plantAdd`(`draft`: NewPlant): kotlin.String {
             return FfiConverterString.lift(
@@ -2781,6 +2783,8 @@ data class NewPlant (
     , 
     var `lastWateredAt`: kotlin.String?
     , 
+    var `lastFertilizedAt`: kotlin.String?
+    , 
     var `location`: kotlin.String?
     , 
     var `airConditioned`: kotlin.Boolean?
@@ -2818,6 +2822,7 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
@@ -2836,6 +2841,7 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.allocationSize(value.`photoPath`) +
             FfiConverterOptionalString.allocationSize(value.`careNotes`) +
             FfiConverterOptionalString.allocationSize(value.`lastWateredAt`) +
+            FfiConverterOptionalString.allocationSize(value.`lastFertilizedAt`) +
             FfiConverterOptionalString.allocationSize(value.`location`) +
             FfiConverterOptionalBoolean.allocationSize(value.`airConditioned`) +
             FfiConverterOptionalString.allocationSize(value.`light`) +
@@ -2854,6 +2860,7 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.write(value.`photoPath`, buf)
             FfiConverterOptionalString.write(value.`careNotes`, buf)
             FfiConverterOptionalString.write(value.`lastWateredAt`, buf)
+            FfiConverterOptionalString.write(value.`lastFertilizedAt`, buf)
             FfiConverterOptionalString.write(value.`location`, buf)
             FfiConverterOptionalBoolean.write(value.`airConditioned`, buf)
             FfiConverterOptionalString.write(value.`light`, buf)

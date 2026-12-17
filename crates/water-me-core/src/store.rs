@@ -388,13 +388,19 @@ impl Store {
     /// Last real watering. Fertilizing-only events (`fertilized = true`) are
     /// excluded: they do not wet the soil and must not reset the watering
     /// cycle, so an initial "last fertilized" date stays independent.
+    /// Ordered by insertion time (`created_at`) so an append-only correction
+    /// of the last watering date also wins over an earlier seeded event.
     pub fn last_watered(&self, plant_id: PlantId) -> Result<Option<DateTime<Utc>>> {
         let value: Option<String> = self
             .conn
             .query_row(
                 "SELECT occurred_at FROM events WHERE plant_id = ?1
                     AND COALESCE(json_extract(data, '$.fertilized'), 0) = 0
-                  ORDER BY occurred_at DESC LIMIT 1",
+                  ORDER BY COALESCE(julianday(json_extract(data, '$.created_at')),
+                                    julianday(occurred_at)) DESC,
+                           rowid DESC,
+                           occurred_at DESC
+                  LIMIT 1",
                 params![plant_id.to_string()],
                 |r| r.get(0),
             )
@@ -402,14 +408,19 @@ impl Store {
         value.map(|v| parse_dt(&v)).transpose()
     }
 
-    /// Last event that included fertilizing.
+    /// Last event that included fertilizing. Ordered by insertion time for the
+    /// same reason as [`Store::last_watered`].
     pub fn last_fertilized(&self, plant_id: PlantId) -> Result<Option<DateTime<Utc>>> {
         let value: Option<String> = self
             .conn
             .query_row(
                 "SELECT occurred_at FROM events WHERE plant_id = ?1
                    AND json_extract(data, '$.fertilized') = 1
-                 ORDER BY occurred_at DESC LIMIT 1",
+                 ORDER BY COALESCE(julianday(json_extract(data, '$.created_at')),
+                                   julianday(occurred_at)) DESC,
+                          rowid DESC,
+                          occurred_at DESC
+                 LIMIT 1",
                 params![plant_id.to_string()],
                 |r| r.get(0),
             )

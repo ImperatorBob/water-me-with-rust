@@ -51,6 +51,7 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     photoPath = null,
                     careNotes = null,
                     lastWateredAt = null,
+                    lastFertilizedAt = null,
                     location = location,
                     airConditioned = airConditioned,
                     light = light,
