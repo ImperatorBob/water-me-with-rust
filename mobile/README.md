@@ -128,9 +128,12 @@ HI, ID, VI): dort ist nur die UI übersetzt, der Katalog fällt auf **Englisch**
 zurück (bewusst gemischtsprachig, `Language::UiOnly`). `configureLanguage`
 meldet `language`, `catalogue_language`, `supported` und `ui_only` zurück.
 
-Alle 147 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
+Alle 159 UI-Texte liegen in `res/values/strings.xml` (DE, zugleich Fallback)
 sowie `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code `fil`
-braucht die `b+`-Syntax) und 16 weiteren `values-xx/`.
+braucht die `b+`-Syntax) und 16 weiteren `values-xx/`. Beim ersten Start
+zeigt die App ein Onboarding mit vier eigenen, als Vektor gezeichneten
+Illustrationen; in den Einstellungen lässt es sich über „Einführung erneut
+ansehen“ wieder öffnen.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13.
 

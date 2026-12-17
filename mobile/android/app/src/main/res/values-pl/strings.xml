@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Usuń zdjęcie</string>
     <string name="crop_hint">Przeciągnij zdjęcie, aby przesunąć kadr karty</string>
     <string name="detail_no_date">Nie zapisano</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Pokaż wprowadzenie ponownie</string>
+    <string name="onboarding_skip">Pomiń</string>
+    <string name="onboarding_next">Dalej</string>
+    <string name="onboarding_start">Zaczynamy</string>
+    <string name="onboarding_page1_title">Podlewanie we właściwym rytmie</string>
+    <string name="onboarding_page1_body">Water Me uwzględnia położenie, światło i porę roku każdej rośliny, aby obliczyć, kiedy znów trzeba będzie podlać. Od razu widać, które rośliny potrzebują dziś uwagi.</string>
+    <string name="onboarding_page2_title">Przypomnienie w odpowiednim czasie</string>
+    <string name="onboarding_page2_body">Raz dziennie aplikacja sprawdza, które rośliny potrzebują wody, i powiadamia o wybranej godzinie. Godzinę ustawisz w ustawieniach.</string>
+    <string name="onboarding_page3_title">Z każdym razem dokładniej</string>
+    <string name="onboarding_page3_body">Po trzech podlewaniach Water Me porównuje Twój rzeczywisty rytm z planem i proponuje korektę. Podlano wcześniej? Po prostu przesuń termin o kilka dni.</string>
+    <string name="onboarding_page4_title">Zsynchronizowani razem</string>
+    <string name="onboarding_page4_body">Połącz współdzielony folder w Google Drive, OneDrive, Nextcloud lub na urządzeniu. Zmiany trafiają do pliku synchronizacji wkrótce po Twojej akcji i pojawiają się u drugiej osoby przy następnym otwarciu aplikacji.</string>
 </resources>

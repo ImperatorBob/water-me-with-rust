@@ -87,18 +87,16 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        val onboardingDoneAtStart = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+        if (onboardingDoneAtStart) maybeRequestNotificationPermission()
 
         intent?.data?.let(::handleRedirect)
 
         setContent {
             var themeMode by remember { mutableStateOf(readThemeMode()) }
             var showSettings by remember { mutableStateOf(false) }
+            var onboardingDone by remember { mutableStateOf(onboardingDoneAtStart) }
+            var showOnboarding by remember { mutableStateOf(!onboardingDoneAtStart) }
             var country by remember { mutableStateOf(initialCountry) }
             var notifyHour by remember {
                 mutableStateOf(prefs.getInt(KEY_NOTIFY_HOUR, DEFAULT_NOTIFY_HOUR))
@@ -117,22 +115,36 @@ class MainActivity : ComponentActivity() {
             var autoSyncEpoch by remember { mutableStateOf(0) }
 
             WaterMeTheme(themeMode) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    PlantListScreen(
-                        repo = repo,
-                        country = country,
-                        month = currentMonth(),
-                        onSettings = { showSettings = true },
-                        settingsEpoch = settingsEpoch,
-                        climateEpoch = climateEpoch,
-                        autoSyncEpoch = autoSyncEpoch,
+                if (showOnboarding) {
+                    OnboardingScreen(
+                        onDone = {
+                            val firstLaunch = !onboardingDone
+                            prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+                            onboardingDone = true
+                            showOnboarding = false
+                            // Ask for notification permission after the intro
+                            // instead of popping over the first page.
+                            if (firstLaunch) maybeRequestNotificationPermission()
+                        },
                     )
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        PlantListScreen(
+                            repo = repo,
+                            country = country,
+                            month = currentMonth(),
+                            onSettings = { showSettings = true },
+                            settingsEpoch = settingsEpoch,
+                            climateEpoch = climateEpoch,
+                            autoSyncEpoch = autoSyncEpoch,
+                        )
+                    }
                 }
 
-                if (showSettings) {
+                if (showSettings && !showOnboarding) {
                     SettingsDialog(
                         repo = repo,
                         version = repo.version(),
@@ -145,6 +157,10 @@ class MainActivity : ComponentActivity() {
                         onLanguageChange = { tag ->
                             prefs.edit().putString(KEY_LANGUAGE, tag).apply()
                             recreate()
+                        },
+                        onShowOnboarding = {
+                            showSettings = false
+                            showOnboarding = true
                         },
                         onCountryChange = { code ->
                             prefs.edit().putString(KEY_COUNTRY, code).apply()
@@ -190,6 +206,15 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    private fun maybeRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -249,6 +274,7 @@ class MainActivity : ComponentActivity() {
         const val KEY_NOTIFY_HOUR = "notify_hour"
         const val KEY_NOTIFY_MINUTE = "notify_minute"
         const val KEY_SYNC_FOLDER_URI = "sync_folder_uri"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val DEFAULT_NOTIFY_HOUR = 9
         const val DEFAULT_NOTIFY_MINUTE = 0
         const val REDIRECT_URI = "de.waterme:/oauth2redirect"

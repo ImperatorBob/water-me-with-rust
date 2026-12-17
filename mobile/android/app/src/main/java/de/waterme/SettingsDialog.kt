@@ -91,6 +91,7 @@ fun SettingsDialog(
     currentLanguage: String,
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
+    onShowOnboarding: () -> Unit,
     onCountryChange: (String) -> Unit,
     onUsdaZoneChange: () -> Unit,
     notificationHour: Int,
@@ -616,9 +617,13 @@ fun SettingsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                TextButton(
+                    onClick = onShowOnboarding,
+                    modifier = Modifier.padding(top = 6.dp),
+                ) { Text(stringResource(R.string.settings_onboarding)) }
                 Button(
                     onClick = ::openIssues,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 4.dp),
                 ) { Text(stringResource(R.string.report_issue)) }
                 if (message.isNotEmpty()) {
                     Text(

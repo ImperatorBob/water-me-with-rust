@@ -148,4 +148,18 @@
     <string name="action_remove_photo">写真を削除</string>
     <string name="crop_hint">写真をドラッグしてカードの切り抜き位置を調整</string>
     <string name="detail_no_date">未記録</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">紹介をもう一度見る</string>
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_next">次へ</string>
+    <string name="onboarding_start">はじめる</string>
+    <string name="onboarding_page1_title">植物に合った水やりのペース</string>
+    <string name="onboarding_page1_body">Water Me は植物ごとの置き場所、日当たり、季節から次に水やりが必要な時期を計算します。今日水やりが必要な植物がひと目でわかります。</string>
+    <string name="onboarding_page2_title">時間になったらお知らせ</string>
+    <string name="onboarding_page2_body">アプリは1日1回、水やりが必要な植物を確認し、設定した時刻に通知します。時刻は設定で変更できます。</string>
+    <string name="onboarding_page3_title">使うほどにぴったりに</string>
+    <string name="onboarding_page3_body">3回の水やりを記録すると、Water Me が実際のペースと予定を比べて調整を提案します。早めに水をあげた場合は、予定日を数日ずらすだけです。</string>
+    <string name="onboarding_page4_title">みんなで同じ状態に</string>
+    <string name="onboarding_page4_body">Google Drive、OneDrive、Nextcloud、または端末内の共有フォルダーを接続します。操作から少し経つと同期ファイルに反映され、相手が次にアプリを開いたときに届きます。</string>
 </resources>

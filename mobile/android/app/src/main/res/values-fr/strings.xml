@@ -158,4 +158,18 @@
     <string name="action_remove_photo">Supprimer la photo</string>
     <string name="crop_hint">Faites glisser la photo pour déplacer le cadrage de la carte</string>
     <string name="detail_no_date">Non renseigné</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Revoir l\'introduction</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_start">Commencer</string>
+    <string name="onboarding_page1_title">Arroser au bon rythme</string>
+    <string name="onboarding_page1_body">Water Me tient compte pour chaque plante de son emplacement, de la lumière et de la saison pour calculer quand l\'arrosage sera de nouveau nécessaire. D\'un coup d\'œil, vous voyez quelles plantes sont concernées aujourd\'hui.</string>
+    <string name="onboarding_page2_title">Un rappel au bon moment</string>
+    <string name="onboarding_page2_body">Une fois par jour, l\'application vérifie quelles plantes ont besoin d\'eau et vous prévient à l\'heure choisie. Vous réglez cette heure dans les paramètres.</string>
+    <string name="onboarding_page3_title">S\'affine avec vous</string>
+    <string name="onboarding_page3_body">Après trois arrosages, Water Me compare votre rythme réel au planning et propose un ajustement. Arrosé plus tôt ? Reportez simplement l\'échéance de quelques jours.</string>
+    <string name="onboarding_page4_title">Synchronisés ensemble</string>
+    <string name="onboarding_page4_body">Choisissez un dossier partagé dans Google Drive, OneDrive, Nextcloud ou sur l\'appareil. Les modifications arrivent dans le fichier de synchronisation peu après votre action et parviennent à l\'autre personne à la prochaine ouverture.</string>
 </resources>

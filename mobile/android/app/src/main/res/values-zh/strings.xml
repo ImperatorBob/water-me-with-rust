@@ -158,4 +158,18 @@
     <string name="action_remove_photo">移除照片</string>
     <string name="crop_hint">拖动照片以调整卡片裁切位置</string>
     <string name="detail_no_date">未记录</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">再次查看功能介绍</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_start">开始使用</string>
+    <string name="onboarding_page1_title">把握合适的浇水节奏</string>
+    <string name="onboarding_page1_body">Water Me 会根据每株植物的位置、光照和季节计算下次何时需要浇水。今天哪些植物该浇水，一眼就能看到。</string>
+    <string name="onboarding_page2_title">到时间就提醒你</string>
+    <string name="onboarding_page2_body">应用每天检查一次哪些植物需要浇水，并在你设定的时间提醒你。提醒时间可以在设置中调整。</string>
+    <string name="onboarding_page3_title">越用越懂你的植物</string>
+    <string name="onboarding_page3_body">记录三次浇水后，Water Me 会把你的实际浇水节奏和计划作比较，并建议调整间隔。浇早了？把到期日往后挪几天就好。</string>
+    <string name="onboarding_page4_title">多设备同步，共同照料</string>
+    <string name="onboarding_page4_body">在 Google Drive、OneDrive、Nextcloud 或设备上连接一个共享文件夹。你的操作稍后就会写入同步文件，对方下次打开应用时即可看到。</string>
 </resources>

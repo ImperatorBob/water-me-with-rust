@@ -1,0 +1,58 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <!-- Own illustration: four-season wheel around a central potted plant. -->
+    <path android:fillColor="#F5EEDF" android:pathData="M0,0 H320 V320 H0 Z" />
+    <path android:fillColor="#D9C9AD" android:pathData="M38,160 A122,122 0 1 0 282,160 A122,122 0 1 0 38,160 Z" />
+    <path android:fillColor="#FBF7EE" android:pathData="M46,160 A114,114 0 1 0 274,160 A114,114 0 1 0 46,160 Z" />
+    <path android:fillColor="#E3F0DD" android:pathData="M106,160 A54,54 0 1 0 214,160 A54,54 0 1 0 106,160 Z" />
+
+    <!-- Spring blossom (top left) -->
+    <path android:fillColor="#E8A6B4" android:pathData="M106,66 A12,12 0 1 1 105.9,66 Z" />
+    <path android:fillColor="#E8A6B4" android:pathData="M124,80 A12,12 0 1 1 123.9,80 Z" />
+    <path android:fillColor="#E8A6B4" android:pathData="M118,102 A12,12 0 1 1 117.9,102 Z" />
+    <path android:fillColor="#E8A6B4" android:pathData="M94,102 A12,12 0 1 1 93.9,102 Z" />
+    <path android:fillColor="#E8A6B4" android:pathData="M88,80 A12,12 0 1 1 87.9,80 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M106,86 A8,8 0 1 1 105.9,86 Z" />
+
+    <!-- Summer sun (top right) -->
+    <path android:fillColor="#F2C94C" android:pathData="M214,64 A18,18 0 1 1 213.9,64 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M214,50 H218 V62 H214 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M214,102 H218 V114 H214 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M182,82 H194 V86 H182 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M234,82 H246 V86 H234 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M190,58 L193,55 L202,64 L199,67 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M226,100 L229,97 L238,106 L235,109 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M238,58 L235,55 L226,64 L229,67 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M202,100 L199,97 L190,106 L193,109 Z" />
+
+    <!-- Autumn leaf (bottom right) -->
+    <path android:fillColor="#D98A4C"
+        android:pathData="M198,206 C214,194 238,204 238,224 C220,234 200,224 198,206 Z" />
+    <path android:fillColor="#B96C34" android:pathData="M204,228 L226,204 L230,207 L208,232 Z" />
+
+    <!-- Winter snowflake (bottom left) -->
+    <path android:fillColor="#6FA8C4" android:pathData="M84,218 H106 V222 H84 Z" />
+    <path android:fillColor="#6FA8C4" android:pathData="M93,209 H97 V231 H93 Z" />
+    <path android:fillColor="#6FA8C4" android:pathData="M86,211 L89,208 L103,222 L100,225 Z" />
+    <path android:fillColor="#6FA8C4" android:pathData="M100,208 L103,211 L89,225 L86,222 Z" />
+
+    <!-- Central potted plant -->
+    <path android:fillColor="#3F6B4F" android:pathData="M160,190 V148" />
+    <path android:fillColor="#4F8A5B"
+        android:pathData="M160,180 C144,174 134,162 138,146 C152,152 162,166 160,180 Z" />
+    <path android:fillColor="#6FA56F"
+        android:pathData="M162,176 C176,168 186,156 182,140 C168,148 160,162 162,176 Z" />
+    <path android:fillColor="#3F7350"
+        android:pathData="M160,168 C152,154 154,138 162,128 C172,140 172,154 160,168 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M138,184 H182 V194 H138 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M143,194 H177 L170,224 H150 Z" />
+    <path android:fillColor="#D8936C" android:pathData="M150,196 H157 L155,222 H150 Z" />
+
+    <!-- Accent dots -->
+    <path android:fillColor="#C5B79D" android:pathData="M32,52 A4,4 0 1 1 31.9,52 Z" />
+    <path android:fillColor="#C5B79D" android:pathData="M288,270 A5,5 0 1 1 287.9,270 Z" />
+    <path android:fillColor="#A9C7A2" android:pathData="M286,42 A7,7 0 1 1 285.9,42 Z" />
+</vector>

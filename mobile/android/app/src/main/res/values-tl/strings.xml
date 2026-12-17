@@ -158,4 +158,18 @@
     <string name="action_remove_photo">Alisin ang larawan</string>
     <string name="crop_hint">I-drag ang larawan para ilipat ang crop ng card</string>
     <string name="detail_no_date">Hindi naitala</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Panooring muli ang panimula</string>
+    <string name="onboarding_skip">Laktawan</string>
+    <string name="onboarding_next">Susunod</string>
+    <string name="onboarding_start">Magsimula</string>
+    <string name="onboarding_page1_title">Tamang dalas ng pagdidilig</string>
+    <string name="onboarding_page1_body">Isinasaalang-alang ng Water Me ang lokasyon, liwanag at panahon ng bawat halaman para malaman kung kailan muling dapat diligan. Sa isang tingin, makikita mo kung aling halaman ang kailangan ngayong araw.</string>
+    <string name="onboarding_page2_title">Paalala kapag panahon na</string>
+    <string name="onboarding_page2_body">Isang beses sa isang araw tinitingnan ng app kung aling halaman ang kailangan ng tubig at nagpapaalala sa oras na pinili mo. Mababago ang oras sa mga setting.</string>
+    <string name="onboarding_page3_title">Mas tumutugma sa iyo</string>
+    <string name="onboarding_page3_body">Pagkatapos ng tatlong pagdidilig, inihahambing ng Water Me ang totoong ritmo mo sa plano at nagmumungkahi ng pagbabago. Naunahan ka? Ilipat lang ang petsa nang ilang araw.</string>
+    <string name="onboarding_page4_title">Sabay sa parehong listahan</string>
+    <string name="onboarding_page4_body">Ikonekta ang isang shared na folder sa Google Drive, OneDrive, Nextcloud o sa device. Ilang sandali matapos kang kumilos, nasusulat ang pagbabago sa sync file at makikita ito ng iba sa susunod na pagbukas ng app.</string>
 </resources>

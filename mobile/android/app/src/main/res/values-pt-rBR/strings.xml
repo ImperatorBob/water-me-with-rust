@@ -157,4 +157,18 @@
     <string name="action_remove_photo">Remover foto</string>
     <string name="crop_hint">Arraste a foto para mover o recorte do cartão</string>
     <string name="detail_no_date">Não registrado</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Ver introdução novamente</string>
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_next">Próximo</string>
+    <string name="onboarding_start">Começar</string>
+    <string name="onboarding_page1_title">Rega no ritmo certo</string>
+    <string name="onboarding_page1_body">O aplicativo considera a localização, a luz e a estação de cada planta para calcular quando será preciso regar novamente. De relance, você vê quais plantas precisam de atenção hoje.</string>
+    <string name="onboarding_page2_title">Um lembrete na hora certa</string>
+    <string name="onboarding_page2_body">Uma vez por dia, o aplicativo verifica quais plantas precisam de água e avisa no horário escolhido. Você define esse horário nas configurações.</string>
+    <string name="onboarding_page3_title">Fica cada vez mais preciso</string>
+    <string name="onboarding_page3_body">Depois de três regas, o aplicativo compara seu ritmo real com o plano e sugere um ajuste. Regou mais cedo? Basta adiar a data por alguns dias.</string>
+    <string name="onboarding_page4_title">Sincronizados juntos</string>
+    <string name="onboarding_page4_body">Conecte uma pasta compartilhada no Google Drive, OneDrive, Nextcloud ou no aparelho. As alterações chegam ao arquivo de sincronização logo após sua ação e aparecem para a outra pessoa na próxima vez que ela abrir o aplicativo.</string>
 </resources>

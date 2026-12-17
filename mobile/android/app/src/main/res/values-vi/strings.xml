@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Xóa ảnh</string>
     <string name="crop_hint">Kéo ảnh để dịch chuyển vùng cắt của thẻ</string>
     <string name="detail_no_date">Chưa ghi nhận</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Xem lại giới thiệu</string>
+    <string name="onboarding_skip">Bỏ qua</string>
+    <string name="onboarding_next">Tiếp theo</string>
+    <string name="onboarding_start">Bắt đầu</string>
+    <string name="onboarding_page1_title">Tưới đúng nhịp</string>
+    <string name="onboarding_page1_body">Water Me tính đến vị trí, ánh sáng và mùa của từng cây để biết khi nào cần tưới nước tiếp. Bạn thấy ngay hôm nay những cây nào cần được chăm sóc.</string>
+    <string name="onboarding_page2_title">Nhắc đúng lúc</string>
+    <string name="onboarding_page2_body">Mỗi ngày một lần, ứng dụng kiểm tra cây nào cần nước và nhắc bạn vào giờ đã chọn. Bạn có thể đổi giờ trong phần cài đặt.</string>
+    <string name="onboarding_page3_title">Ngày càng chính xác</string>
+    <string name="onboarding_page3_body">Sau ba lần tưới, Water Me so sánh nhịp thực tế của bạn với kế hoạch và đề xuất điều chỉnh. Tưới sớm hơn? Chỉ cần dời ngày đến hạn thêm vài ngày.</string>
+    <string name="onboarding_page4_title">Đồng bộ cùng nhau</string>
+    <string name="onboarding_page4_body">Kết nối một thư mục dùng chung trên Google Drive, OneDrive, Nextcloud hoặc trên thiết bị. Thay đổi được ghi vào tệp đồng bộ ngay sau thao tác của bạn và đến người kia khi họ mở ứng dụng lần tới.</string>
 </resources>

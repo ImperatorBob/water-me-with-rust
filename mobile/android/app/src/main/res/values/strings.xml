@@ -161,4 +161,18 @@
     <string name="action_remove_photo">Foto entfernen</string>
     <string name="crop_hint">Foto ziehen, um den Kartenausschnitt zu verschieben</string>
     <string name="detail_no_date">Nicht erfasst</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Einführung erneut ansehen</string>
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_start">Loslegen</string>
+    <string name="onboarding_page1_title">Gießen im richtigen Takt</string>
+    <string name="onboarding_page1_body">Water Me rechnet für jede Pflanze mit Standort, Licht und Jahreszeit aus, wann wieder Wasser fällig ist. Du siehst auf einen Blick, wer heute dran ist.</string>
+    <string name="onboarding_page2_title">Erinnerung, wenn es Zeit ist</string>
+    <string name="onboarding_page2_body">Einmal täglich prüft die App, welche Pflanzen gegossen werden müssen, und meldet sich zur eingestellten Uhrzeit. Die Uhrzeit legst du in den Einstellungen fest.</string>
+    <string name="onboarding_page3_title">Wird mit dir immer genauer</string>
+    <string name="onboarding_page3_body">Nach drei Gießungen vergleicht Water Me deinen tatsächlichen Rhythmus mit dem Plan und schlägt eine Anpassung vor. Zu früh dran? Verschiebe die Fälligkeit einfach um ein paar Tage.</string>
+    <string name="onboarding_page4_title">Gemeinsam auf demselben Stand</string>
+    <string name="onboarding_page4_body">Verbinde einen geteilten Ordner in Google Drive, OneDrive, Nextcloud oder auf dem Gerät. Änderungen landen kurz nach deiner Aktion in der Sync-Datei und kommen beim nächsten Öffnen bei der anderen Person an.</string>
 </resources>

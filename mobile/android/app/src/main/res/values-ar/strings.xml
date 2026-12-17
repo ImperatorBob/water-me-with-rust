@@ -148,4 +148,18 @@
     <string name="action_remove_photo">إزالة الصورة</string>
     <string name="crop_hint">اسحب الصورة لتغيير موضع اقتصاص البطاقة</string>
     <string name="detail_no_date">غير مسجل</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">عرض المقدمة مرة أخرى</string>
+    <string name="onboarding_skip">تخطي</string>
+    <string name="onboarding_next">التالي</string>
+    <string name="onboarding_start">لنبدأ</string>
+    <string name="onboarding_page1_title">ريّ بإيقاع مناسب</string>
+    <string name="onboarding_page1_body">يراعي Water Me موقع كل نبات وضوءه وفصل السنة لحساب موعد الحاجة إلى الماء مجددًا. سترى بنظرة واحدة أي النباتات تحتاج إلى رعاية اليوم.</string>
+    <string name="onboarding_page2_title">تذكير في الوقت المناسب</string>
+    <string name="onboarding_page2_body">مرة واحدة يوميًا يتحقق التطبيق من النباتات التي تحتاج إلى الماء وينبهك في الوقت الذي تختاره. يمكنك ضبط الوقت من الإعدادات.</string>
+    <string name="onboarding_page3_title">يصبح أدق معك</string>
+    <string name="onboarding_page3_body">بعد ثلاث عمليات ريّ يقارن Water Me إيقاعك الفعلي مع الخطة ويقترح تعديلًا. سقيت مبكرًا؟ ما عليك سوى تأجيل الموعد بضعة أيام.</string>
+    <string name="onboarding_page4_title">متزامنون معًا</string>
+    <string name="onboarding_page4_body">اربط مجلدًا مشتركًا في Google Drive أو OneDrive أو Nextcloud أو على الجهاز. تُحفظ التغييرات في ملف المزامنة بعد إجرائك بفترة قصيرة وتصل إلى الشخص الآخر عند فتح التطبيق في المرة التالية.</string>
 </resources>

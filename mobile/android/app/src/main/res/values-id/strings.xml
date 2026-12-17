@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Hapus foto</string>
     <string name="crop_hint">Geser foto untuk mengubah potongan kartu</string>
     <string name="detail_no_date">Belum dicatat</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Lihat pengantar lagi</string>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Berikutnya</string>
+    <string name="onboarding_start">Mulai</string>
+    <string name="onboarding_page1_title">Menyiram dengan ritme yang tepat</string>
+    <string name="onboarding_page1_body">Water Me memperhitungkan lokasi, cahaya, dan musim setiap tanaman untuk menghitung kapan air dibutuhkan lagi. Sekilas terlihat tanaman mana yang perlu diperhatikan hari ini.</string>
+    <string name="onboarding_page2_title">Pengingat saat waktunya tiba</string>
+    <string name="onboarding_page2_body">Sekali sehari aplikasi memeriksa tanaman yang perlu disiram dan mengingatkan pada jam yang dipilih. Jam tersebut dapat diatur di pengaturan.</string>
+    <string name="onboarding_page3_title">Semakin akurat bersamamu</string>
+    <string name="onboarding_page3_body">Setelah tiga kali penyiraman, Water Me membandingkan ritme nyatamu dengan jadwal dan menyarankan penyesuaian. Menyiram lebih awal? Geser saja tanggalnya beberapa hari.</string>
+    <string name="onboarding_page4_title">Selaras bersama</string>
+    <string name="onboarding_page4_body">Hubungkan folder bersama di Google Drive, OneDrive, Nextcloud, atau di perangkat. Perubahan masuk ke berkas sinkronisasi tidak lama setelah tindakanmu dan tiba di perangkat orang lain saat aplikasi dibuka berikutnya.</string>
 </resources>

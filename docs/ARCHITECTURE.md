@@ -274,7 +274,12 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 147 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 159 UI-Texte.
+Beim ersten Start erscheint ein vierseitiges Onboarding
+(`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
+`KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
+Einstellungen lässt es sich erneut öffnen. Die Benachrichtigungs-Berechtigung
+wird erst nach dem Onboarding abgefragt.
 `res/xml/locales_config.xml` + `android:localeConfig` aktivieren die
 App-Sprachen-Auswahl ab Android 13. Sprachneutrale Enum-Keys (`season`,
 `water_quality`, `light`, `location`) aus dem FFI-JSON werden erst in

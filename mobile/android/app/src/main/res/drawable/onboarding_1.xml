@@ -1,0 +1,66 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <!-- Own illustration: sunny windowsill with potted plants and a watering can. -->
+    <path android:fillColor="#F5EEDF" android:pathData="M0,0 H320 V320 H0 Z" />
+    <path android:fillColor="#EADFCB" android:pathData="M0,262 H320 V320 H0 Z" />
+    <path android:fillColor="#C9A97A"
+        android:pathData="M180,20 H280 A12,12 0 0 1 292,32 V196 H168 V32 A12,12 0 0 1 180,20 Z" />
+    <path android:fillColor="#DDECEF" android:pathData="M178,30 H282 V186 H178 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M252,50 A20,20 0 1 1 251.9,50 Z" />
+    <path android:fillColor="#EAF4E9" android:pathData="M178,104 H282 V186 H178 Z" />
+    <path android:fillColor="#C9A97A" android:pathData="M226,30 H234 V186 H226 Z" />
+    <path android:fillColor="#C9A97A" android:pathData="M178,104 H282 V112 H178 Z" />
+    <path android:fillColor="#B98F5B" android:pathData="M148,192 H308 V206 H148 Z" />
+    <path android:fillColor="#A77D4B" android:pathData="M156,206 H300 V214 H156 Z" />
+    <path android:fillColor="#E3D4BC" android:pathData="M0,258 H320 V264 H0 Z" />
+
+    <!-- Trailing plant on the left -->
+    <path android:fillColor="#E5D8C3"
+        android:pathData="M18,284 C18,278 78,278 78,284 C78,290 18,290 18,284 Z" />
+    <path android:fillColor="#D9A66C" android:pathData="M24,244 H76 V256 H24 Z" />
+    <path android:fillColor="#C98B54" android:pathData="M31,256 H69 L65,284 H35 Z" />
+    <path android:fillColor="#5E8F62"
+        android:pathData="M50,244 C34,234 26,218 30,204 C44,210 52,224 50,244 Z" />
+    <path android:fillColor="#79A874"
+        android:pathData="M52,244 C64,228 72,214 70,198 C56,208 50,224 52,244 Z" />
+    <path android:fillColor="#4F7F56"
+        android:pathData="M50,240 C46,222 48,202 52,192 C58,206 58,226 50,240 Z" />
+
+    <!-- Main houseplant in a terracotta pot -->
+    <path android:fillColor="#E5D8C3"
+        android:pathData="M72,288 C72,282 152,282 152,288 C152,294 72,294 72,288 Z" />
+    <path android:fillColor="#3F6B4F" android:pathData="M112,216 V146" />
+    <path android:fillColor="#3F6B4F"
+        android:pathData="M111,166 C102,156 98,146 98,136 C108,140 114,150 111,166 Z" />
+    <path android:fillColor="#4F8A5B"
+        android:pathData="M112,162 C96,152 82,132 90,108 C110,114 122,136 112,162 Z" />
+    <path android:fillColor="#3F7350"
+        android:pathData="M114,154 C132,146 148,126 142,102 C122,110 110,130 114,154 Z" />
+    <path android:fillColor="#6FA56F"
+        android:pathData="M112,146 C102,122 108,96 122,82 C136,98 134,126 112,146 Z" />
+    <path android:fillColor="#396546"
+        android:pathData="M102,214 H122 V168 C114,160 106,170 102,180 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M82,214 H146 V228 H82 Z" />
+    <path android:fillColor="#D8936C" android:pathData="M84,216 H94 V226 H84 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M90,228 H138 L130,284 H98 Z" />
+    <path android:fillColor="#D8936C" android:pathData="M99,230 H108 L105,282 H99 Z" />
+    <path android:fillColor="#7A4C31" android:pathData="M92,228 H136 V234 H92 Z" />
+
+    <!-- Watering can on the floor -->
+    <path android:fillColor="#E5D8C3"
+        android:pathData="M198,288 C198,282 288,282 288,288 C288,294 198,294 198,288 Z" />
+    <path android:fillColor="#7C9A8B"
+        android:pathData="M226,230 H268 A10,10 0 0 1 278,240 V272 H216 V240 A10,10 0 0 1 226,230 Z" />
+    <path android:fillColor="#5E7A6C" android:pathData="M216,252 L188,238 L188,247 L216,266 Z" />
+    <path android:fillColor="#5E7A6C" android:pathData="M188,237 H200 V248 H188 Z" />
+    <path android:fillColor="#7C9A8B"
+        android:pathData="M278,240 C300,240 300,264 278,264 V258 C290,258 290,246 278,246 Z" />
+    <path android:fillColor="#9CB7A9" android:pathData="M222,236 H264 V242 H222 Z" />
+
+    <!-- Sunlight accent -->
+    <path android:fillColor="#F2C94C" android:pathData="M300,42 A6,6 0 1 1 299.9,42 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M310,66 A4,4 0 1 1 309.9,66 Z" />
+</vector>

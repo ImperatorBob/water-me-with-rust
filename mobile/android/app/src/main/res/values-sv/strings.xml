@@ -157,4 +157,18 @@
     <string name="action_remove_photo">Ta bort foto</string>
     <string name="crop_hint">Dra i fotot för att flytta kortets beskärning</string>
     <string name="detail_no_date">Inte registrerad</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Visa introduktionen igen</string>
+    <string name="onboarding_skip">Hoppa över</string>
+    <string name="onboarding_next">Nästa</string>
+    <string name="onboarding_start">Kom igång</string>
+    <string name="onboarding_page1_title">Vattna i rätt takt</string>
+    <string name="onboarding_page1_body">Water Me tar hänsyn till varje växts plats, ljus och årstid för att räkna ut när det är dags för vatten igen. En blick visar vilka växter som behöver omsorg idag.</string>
+    <string name="onboarding_page2_title">Påminnelse när det är dags</string>
+    <string name="onboarding_page2_body">En gång om dagen kontrollerar appen vilka växter som behöver vatten och påminner dig vid den valda tiden. Tiden ställer du in i inställningarna.</string>
+    <string name="onboarding_page3_title">Blir allt mer träffsäker</string>
+    <string name="onboarding_page3_body">Efter tre vattningar jämför Water Me din faktiska rytm med planen och föreslår en justering. Vattnade du tidigt? Flytta bara fram datumet några dagar.</string>
+    <string name="onboarding_page4_title">Samma överblick tillsammans</string>
+    <string name="onboarding_page4_body">Anslut en delad mapp i Google Drive, OneDrive, Nextcloud eller på enheten. Ändringar hamnar i synkfilen kort efter din åtgärd och når den andra personen nästa gång appen öppnas.</string>
 </resources>

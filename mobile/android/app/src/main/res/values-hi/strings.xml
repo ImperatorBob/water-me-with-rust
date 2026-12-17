@@ -148,4 +148,18 @@
     <string name="action_remove_photo">फ़ोटो हटाएँ</string>
     <string name="crop_hint">कार्ड की क्रॉप हिलाने के लिए फ़ोटो खींचें</string>
     <string name="detail_no_date">दर्ज नहीं</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">परिचय फिर से देखें</string>
+    <string name="onboarding_skip">छोड़ें</string>
+    <string name="onboarding_next">आगे</string>
+    <string name="onboarding_start">शुरू करें</string>
+    <string name="onboarding_page1_title">सही लय में पानी</string>
+    <string name="onboarding_page1_body">Water Me हर पौधे की जगह, रोशनी और मौसम को ध्यान में रखकर बताता है कि अगली बार पानी कब चाहिए। आज किन पौधों को देखभाल चाहिए, यह एक नज़र में दिख जाता है।</string>
+    <string name="onboarding_page2_title">समय आने पर याद दिलाता है</string>
+    <string name="onboarding_page2_body">ऐप दिन में एक बार जाँचता है कि किन पौधों को पानी चाहिए और चुने हुए समय पर सूचना देता है। समय आप सेटिंग में बदल सकते हैं।</string>
+    <string name="onboarding_page3_title">आपके साथ और सटीक</string>
+    <string name="onboarding_page3_body">तीन बार पानी देने के बाद Water Me आपकी असली लय की योजना से तुलना करता है और बदलाव सुझाता है। जल्दी पानी दे दिया? बस तारीख को कुछ दिन आगे बढ़ा दें।</string>
+    <string name="onboarding_page4_title">मिलकर एक ही स्थिति में</string>
+    <string name="onboarding_page4_body">Google Drive, OneDrive, Nextcloud या डिवाइस पर साझा फ़ोल्डर जोड़ें। आपकी क्रिया के कुछ ही देर बाद बदलाव सिंक फ़ाइल में आ जाते हैं और दूसरे व्यक्ति के अगली बार ऐप खोलने पर दिखते हैं।</string>
 </resources>

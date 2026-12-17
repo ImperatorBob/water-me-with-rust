@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Видалити фото</string>
     <string name="crop_hint">Перетягніть фото, щоб змінити обрізання картки</string>
     <string name="detail_no_date">Не вказано</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Переглянути вступ ще раз</string>
+    <string name="onboarding_skip">Пропустити</string>
+    <string name="onboarding_next">Далі</string>
+    <string name="onboarding_start">Почати</string>
+    <string name="onboarding_page1_title">Поливайте в правильному ритмі</string>
+    <string name="onboarding_page1_body">Water Me враховує місце, освітлення та пору року для кожної рослини, щоб розрахувати, коли знову потрібна вода. Одразу видно, які рослини потребують уваги сьогодні.</string>
+    <string name="onboarding_page2_title">Нагадування в потрібний час</string>
+    <string name="onboarding_page2_body">Раз на день застосунок перевіряє, яким рослинам потрібна вода, і нагадує у вибраний час. Час можна змінити в налаштуваннях.</string>
+    <string name="onboarding_page3_title">Стає точнішим разом із вами</string>
+    <string name="onboarding_page3_body">Після трьох поливів Water Me порівнює ваш реальний ритм із планом і пропонує коригування. Полили раніше? Просто перенесіть термін на кілька днів.</string>
+    <string name="onboarding_page4_title">Синхронно разом</string>
+    <string name="onboarding_page4_body">Підключіть спільну папку в Google Drive, OneDrive, Nextcloud або на пристрої. Зміни потрапляють до файлу синхронізації незабаром після вашої дії та з’являються в іншої людини наступного разу, коли вона відкриє застосунок.</string>
 </resources>

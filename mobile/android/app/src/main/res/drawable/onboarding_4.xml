@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <!-- Own illustration: two phones sharing a plant collection through a cloud. -->
+    <path android:fillColor="#F5EEDF" android:pathData="M0,0 H320 V320 H0 Z" />
+    <path android:fillColor="#EADFCB" android:pathData="M0,276 H320 V320 H0 Z" />
+
+    <!-- Cloud in the middle -->
+    <path android:fillColor="#8BB696"
+        android:pathData="M104,118 C86,118 76,104 82,90 C87,78 102,73 114,79 C121,56 148,46 168,60 C184,48 211,58 213,80 C230,82 240,98 232,112 C228,116 222,118 216,118 Z" />
+    <path android:fillColor="#B7D5BC" android:pathData="M128,96 C124,86 132,76 144,76 C152,64 172,66 176,80 C190,78 198,90 192,98 Z" />
+
+    <!-- Dotted connection -->
+    <path android:fillColor="#C5B79D" android:pathData="M58,140 A5,5 0 1 1 57.9,140 Z" />
+    <path android:fillColor="#C5B79D" android:pathData="M72,124 A5,5 0 1 1 71.9,124 Z" />
+    <path android:fillColor="#C5B79D" android:pathData="M88,112 A4,4 0 1 1 87.9,112 Z" />
+    <path android:fillColor="#C5B79D" android:pathData="M262,140 A5,5 0 1 1 261.9,140 Z" />
+    <path android:fillColor="#C5B79D" android:pathData="M248,124 A5,5 0 1 1 247.9,124 Z" />
+    <path android:fillColor="#C5B79D" android:pathData="M232,112 A4,4 0 1 1 231.9,112 Z" />
+
+    <!-- Left phone -->
+    <path android:fillColor="#2F4A3E"
+        android:pathData="M42,132 H94 A14,14 0 0 1 108,146 V250 A14,14 0 0 1 94,264 H42 A14,14 0 0 1 28,250 V146 A14,14 0 0 1 42,132 Z" />
+    <path android:fillColor="#EAF3E6"
+        android:pathData="M44,140 H92 A8,8 0 0 1 100,148 V248 A8,8 0 0 1 92,256 H44 A8,8 0 0 1 36,248 V148 A8,8 0 0 1 44,140 Z" />
+    <path android:fillColor="#3F6B4F" android:pathData="M68,228 V194" />
+    <path android:fillColor="#4F8A5B"
+        android:pathData="M68,216 C54,210 48,200 50,188 C62,194 68,204 68,216 Z" />
+    <path android:fillColor="#6FA56F"
+        android:pathData="M68,210 C82,204 88,194 86,182 C74,188 68,198 68,210 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M52,228 H84 V236 H52 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M56,236 H80 L75,254 H61 Z" />
+
+    <!-- Right phone -->
+    <path android:fillColor="#2F4A3E"
+        android:pathData="M226,132 H278 A14,14 0 0 1 292,146 V250 A14,14 0 0 1 278,264 H226 A14,14 0 0 1 212,250 V146 A14,14 0 0 1 226,132 Z" />
+    <path android:fillColor="#EAF3E6"
+        android:pathData="M228,140 H276 A8,8 0 0 1 284,148 V248 A8,8 0 0 1 276,256 H228 A8,8 0 0 1 220,248 V148 A8,8 0 0 1 228,140 Z" />
+    <path android:fillColor="#3F6B4F" android:pathData="M252,228 V198" />
+    <path android:fillColor="#6FA56F"
+        android:pathData="M252,218 C240,212 234,202 236,192 C246,198 252,206 252,218 Z" />
+    <path android:fillColor="#4F8A5B"
+        android:pathData="M252,212 C264,206 270,196 268,184 C258,192 252,200 252,212 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M236,228 H268 V236 H236 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M240,236 H264 L259,254 H245 Z" />
+
+    <!-- Sync arrows below the cloud -->
+    <path android:fillColor="#4F8A5B" android:pathData="M134,168 H178 V162 L194,172 L178,182 V176 H134 Z" />
+    <path android:fillColor="#4F8A5B" android:pathData="M186,196 H142 V190 L126,200 L142,210 V204 H186 Z" />
+</vector>

@@ -158,4 +158,18 @@
     <string name="action_remove_photo">Foto verwijderen</string>
     <string name="crop_hint">Sleep de foto om het kaartuitsnede te verplaatsen</string>
     <string name="detail_no_date">Niet vastgelegd</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Introductie opnieuw bekijken</string>
+    <string name="onboarding_skip">Overslaan</string>
+    <string name="onboarding_next">Verder</string>
+    <string name="onboarding_start">Aan de slag</string>
+    <string name="onboarding_page1_title">Water geven in het juiste ritme</string>
+    <string name="onboarding_page1_body">Water Me houdt voor elke plant rekening met plek, licht en seizoen om te berekenen wanneer er weer water nodig is. In één oogopslag zie je welke planten vandaag aan de beurt zijn.</string>
+    <string name="onboarding_page2_title">Een herinnering op het juiste moment</string>
+    <string name="onboarding_page2_body">Eén keer per dag controleert de app welke planten water nodig hebben en meldt zich op de gekozen tijd. Die tijd stel je in bij de instellingen.</string>
+    <string name="onboarding_page3_title">Wordt steeds nauwkeuriger</string>
+    <string name="onboarding_page3_body">Na drie keer water geven vergelijkt Water Me jouw echte ritme met het schema en stelt een aanpassing voor. Te vroeg water gegeven? Verschuif de datum gewoon een paar dagen.</string>
+    <string name="onboarding_page4_title">Samen op dezelfde lijn</string>
+    <string name="onboarding_page4_body">Verbind een gedeelde map in Google Drive, OneDrive, Nextcloud of op het apparaat. Wijzigingen staan kort na je actie in het synchronisatiebestand en komen bij de ander binnen zodra die de app opent.</string>
 </resources>

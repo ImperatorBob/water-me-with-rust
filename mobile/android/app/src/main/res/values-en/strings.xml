@@ -160,4 +160,18 @@
     <string name="action_remove_photo">Remove photo</string>
     <string name="crop_hint">Drag the photo to shift the card crop</string>
     <string name="detail_no_date">Not recorded</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">View introduction again</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_page1_title">Watering at the right pace</string>
+    <string name="onboarding_page1_body">Water Me takes each plant\'s location, light and the season into account to work out when water is due again. You can see at a glance which plants are due today.</string>
+    <string name="onboarding_page2_title">A reminder when it\'s time</string>
+    <string name="onboarding_page2_body">Once a day the app checks which plants need water and notifies you at the time you chose. You can set that time in the settings.</string>
+    <string name="onboarding_page3_title">Gets more precise with you</string>
+    <string name="onboarding_page3_body">After three waterings Water Me compares your actual rhythm with the schedule and suggests an adjustment. Watered early? Simply move the due date a few days back.</string>
+    <string name="onboarding_page4_title">In sync together</string>
+    <string name="onboarding_page4_body">Connect a shared folder in Google Drive, OneDrive, Nextcloud or on your device. Changes reach the sync file shortly after you act and arrive on the other person\'s device the next time they open the app.</string>
 </resources>

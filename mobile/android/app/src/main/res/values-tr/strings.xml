@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Fotoğrafı kaldır</string>
     <string name="crop_hint">Kart kırpmasını kaydırmak için fotoğrafı sürükleyin</string>
     <string name="detail_no_date">Kayıtlı değil</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Tanıtımı yeniden gör</string>
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_next">İleri</string>
+    <string name="onboarding_start">Başla</string>
+    <string name="onboarding_page1_title">Doğru ritimde sulama</string>
+    <string name="onboarding_page1_body">Water Me her bitkinin konumunu, ışığını ve mevsimini dikkate alarak yeniden ne zaman sulama gerektiğini hesaplar. Bugün hangi bitkilerin ilgiye ihtiyacı olduğunu bir bakışta görürsün.</string>
+    <string name="onboarding_page2_title">Zamanı gelince hatırlatma</string>
+    <string name="onboarding_page2_body">Uygulama günde bir kez hangi bitkilerin suya ihtiyacı olduğunu kontrol eder ve seçtiğin saatte hatırlatır. Saati ayarlardan değiştirebilirsin.</string>
+    <string name="onboarding_page3_title">Seninle birlikte daha da isabetli</string>
+    <string name="onboarding_page3_body">Üç sulamadan sonra Water Me gerçek ritmini planla karşılaştırır ve bir ayarlama önerir. Erken mi suladın? Tarihi birkaç gün ertelemen yeterli.</string>
+    <string name="onboarding_page4_title">Birlikte aynı durumda</string>
+    <string name="onboarding_page4_body">Google Drive, OneDrive, Nextcloud veya cihazında paylaşılan bir klasör bağla. Değişiklikler işleminden kısa süre sonra eşitleme dosyasına yazılır ve diğer kişi uygulamayı bir sonraki açışında görür.</string>
 </resources>

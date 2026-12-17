@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Odebrat fotku</string>
     <string name="crop_hint">Posunutím fotky změníte výřez karty</string>
     <string name="detail_no_date">Nezaznamenáno</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Zobrazit úvod znovu</string>
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_next">Další</string>
+    <string name="onboarding_start">Začít</string>
+    <string name="onboarding_page1_title">Zalévání ve správném rytmu</string>
+    <string name="onboarding_page1_body">Water Me zohlední u každé rostliny umístění, světlo a roční období a spočítá, kdy bude znovu potřeba voda. Na první pohled vidíš, které rostliny dnes potřebují péči.</string>
+    <string name="onboarding_page2_title">Připomínka ve správný čas</string>
+    <string name="onboarding_page2_body">Aplikace jednou denně zkontroluje, které rostliny potřebují vodu, a upozorní tě ve zvolený čas. Ten nastavíš v nastavení.</string>
+    <string name="onboarding_page3_title">Čím dál přesnější</string>
+    <string name="onboarding_page3_body">Po třech zaléváních Water Me porovná tvůj skutečný rytmus s plánem a navrhne úpravu. Zalil jsi dřív? Stačí posunout termín o několik dní.</string>
+    <string name="onboarding_page4_title">Synchronizovaní společně</string>
+    <string name="onboarding_page4_body">Připoj sdílenou složku v Google Drive, OneDrive, Nextcloud nebo v zařízení. Změny se do synchronizačního souboru uloží krátce po tvé akci a druhá osoba je uvidí při příštím otevření aplikace.</string>
 </resources>

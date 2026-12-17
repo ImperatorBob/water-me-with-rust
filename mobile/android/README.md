@@ -13,15 +13,16 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 35`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 147 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 159 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
 | `app/src/main/res/xml/locales_config.xml` | 23 Locale-Tags für die App-Sprachen-Auswahl ab Android 13 (`android:localeConfig`) |
 | `AppLocale.kt` | ISO-Land (Klima), ISO-Sprache (FFI), Monat aus der Geräte-Locale |
-| `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link |
+| `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link, First-Run-Onboarding |
+| `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, SAF-Sync-Ordner, Export/Import, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, SAF-Sync-Ordner, Export/Import, Einführung, Version |
 | `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
@@ -31,6 +32,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
+| `res/drawable/onboarding_{1..4}.xml` | Eigene Vektor-Illustrationen für das Onboarding |
 | `res/values/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund und Statusleiste passend zum Theme |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
 | `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, `water-me-sync.json` lesen → `backup_import` → `backup_export` schreiben |

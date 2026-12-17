@@ -1,0 +1,55 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <!-- Own illustration: phone with reminder bell and water drops next to a plant. -->
+    <path android:fillColor="#F5EEDF" android:pathData="M0,0 H320 V320 H0 Z" />
+    <path android:fillColor="#D9C5A4" android:pathData="M0,258 H320 V272 H0 Z" />
+    <path android:fillColor="#EADDC8" android:pathData="M0,272 H320 V320 H0 Z" />
+
+    <!-- Phone -->
+    <path android:fillColor="#2F4A3E"
+        android:pathData="M104,42 H176 A20,20 0 0 1 196,62 V232 A20,20 0 0 1 176,252 H104 A20,20 0 0 1 84,232 V62 A20,20 0 0 1 104,42 Z" />
+    <path android:fillColor="#EAF3E6"
+        android:pathData="M110,54 H170 A10,10 0 0 1 180,64 V228 A10,10 0 0 1 170,238 H110 A10,10 0 0 1 100,228 V64 A10,10 0 0 1 110,54 Z" />
+    <path android:fillColor="#2F4A3E" android:pathData="M134,47 H146 V51 H134 Z" />
+
+    <!-- Due card on the screen -->
+    <path android:fillColor="#FFFFFF" android:pathData="M112,78 H168 V172 H112 Z" />
+    <path android:fillColor="#5FA8D3"
+        android:pathData="M126,92 C119,103 118,112 126,112 C134,112 133,103 126,92 Z" />
+    <path android:fillColor="#B7CDB0" android:pathData="M140,96 H160 V102 H140 Z" />
+    <path android:fillColor="#B7CDB0" android:pathData="M140,108 H154 V114 H140 Z" />
+    <path android:fillColor="#6FA56F" android:pathData="M122,128 H158 V140 H122 Z" />
+    <path android:fillColor="#B7CDB0" android:pathData="M122,150 H150 V155 H122 Z" />
+    <path android:fillColor="#D5E4CF" android:pathData="M122,196 H158 V202 H122 Z" />
+    <path android:fillColor="#D5E4CF" android:pathData="M122,208 H146 V214 H122 Z" />
+
+    <!-- Reminder bell badge -->
+    <path android:fillColor="#2E7D32" android:pathData="M232,54 A42,42 0 1 1 231.9,54 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M232,70 C220,70 214,80 214,94 V106 L206,114 H258 L250,106 V94 C250,80 244,70 232,70 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M232,116 A6,6 0 1 1 231.9,116 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M232,63 A4,4 0 1 1 231.9,63 Z" />
+
+    <!-- Water drops -->
+    <path android:fillColor="#5FA8D3"
+        android:pathData="M236,154 C225,172 223,184 236,184 C249,184 247,172 236,154 Z" />
+    <path android:fillColor="#8BC4E3"
+        android:pathData="M207,180 C199,194 198,202 207,202 C216,202 215,194 207,180 Z" />
+
+    <!-- Small plant on the right -->
+    <path android:fillColor="#E5D8C3"
+        android:pathData="M228,284 C228,278 308,278 308,284 C308,290 228,290 228,284 Z" />
+    <path android:fillColor="#3F6B4F" android:pathData="M268,226 V170" />
+    <path android:fillColor="#4F8A5B"
+        android:pathData="M268,212 C250,204 238,188 244,168 C262,176 272,194 268,212 Z" />
+    <path android:fillColor="#6FA56F"
+        android:pathData="M270,206 C286,196 296,180 292,160 C276,170 266,186 270,206 Z" />
+    <path android:fillColor="#3F7350"
+        android:pathData="M268,194 C258,176 260,158 270,146 C282,160 282,178 268,194 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M244,226 H292 V238 H244 Z" />
+    <path android:fillColor="#C97B52" android:pathData="M250,238 H286 L280,284 H256 Z" />
+    <path android:fillColor="#D8936C" android:pathData="M258,240 H266 L263,282 H258 Z" />
+</vector>

@@ -158,4 +158,18 @@
     <string name="action_remove_photo">Rimuovi foto</string>
     <string name="crop_hint">Trascina la foto per spostare il ritaglio della scheda</string>
     <string name="detail_no_date">Non registrato</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Rivedi l\'introduzione</string>
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_next">Avanti</string>
+    <string name="onboarding_start">Inizia</string>
+    <string name="onboarding_page1_title">Annaffiare con il ritmo giusto</string>
+    <string name="onboarding_page1_body">Water Me considera posizione, luce e stagione di ogni pianta per calcolare quando servirà di nuovo acqua. A colpo d\'occhio vedi quali piante ne hanno bisogno oggi.</string>
+    <string name="onboarding_page2_title">Un promemoria al momento giusto</string>
+    <string name="onboarding_page2_body">Una volta al giorno l\'app controlla quali piante hanno bisogno d\'acqua e ti avvisa all\'ora scelta. Puoi impostare l\'ora nelle impostazioni.</string>
+    <string name="onboarding_page3_title">Sempre più preciso</string>
+    <string name="onboarding_page3_body">Dopo tre annaffiature Water Me confronta il tuo ritmo reale con il piano e propone un aggiustamento. Hai annaffiato prima? Sposta la scadenza di qualche giorno.</string>
+    <string name="onboarding_page4_title">Sincronizzati insieme</string>
+    <string name="onboarding_page4_body">Collega una cartella condivisa su Google Drive, OneDrive, Nextcloud o sul dispositivo. Le modifiche finiscono nel file di sincronizzazione poco dopo la tua azione e arrivano all\'altra persona alla prossima apertura.</string>
 </resources>

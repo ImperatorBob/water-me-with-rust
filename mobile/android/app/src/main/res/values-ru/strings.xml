@@ -148,4 +148,18 @@
     <string name="action_remove_photo">Удалить фото</string>
     <string name="crop_hint">Перетащите фото, чтобы изменить обрезку карточки</string>
     <string name="detail_no_date">Не указано</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding">Посмотреть введение снова</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_start">Начать</string>
+    <string name="onboarding_page1_title">Поливайте в правильном ритме</string>
+    <string name="onboarding_page1_body">Water Me учитывает место, освещение и сезон для каждого растения, чтобы рассчитать, когда снова нужно полить. Сразу видно, каким растениям требуется внимание сегодня.</string>
+    <string name="onboarding_page2_title">Напоминание в нужное время</string>
+    <string name="onboarding_page2_body">Раз в день приложение проверяет, каким растениям нужна вода, и напоминает в выбранное время. Время можно изменить в настройках.</string>
+    <string name="onboarding_page3_title">Становится точнее вместе с вами</string>
+    <string name="onboarding_page3_body">После трёх поливов Water Me сравнивает ваш реальный ритм с планом и предлагает корректировку. Полили раньше? Просто перенесите срок на несколько дней.</string>
+    <string name="onboarding_page4_title">Синхронно вместе</string>
+    <string name="onboarding_page4_body">Подключите общую папку в Google Drive, OneDrive, Nextcloud или на устройстве. Изменения попадают в файл синхронизации вскоре после действия и появляются у другого человека при следующем открытии приложения.</string>
 </resources>
