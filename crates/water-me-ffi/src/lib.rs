@@ -2108,6 +2108,65 @@ mod tests {
     }
 
     #[test]
+    fn watering_and_fertilizing_by_id_disambiguate_substring_names() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let jade: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Geldbaum".into(),
+                species: Some("jade-plant".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let velvet: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Samt-Geldbaum".into(),
+                species: Some("crassula-swaziensis".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+
+        // A bare name that is contained in both names is genuinely ambiguous.
+        let err = app
+            .water("Geldbaum".into(), None, None)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            err.contains("mehrdeutig") || err.contains("ambiguous"),
+            "{err}"
+        );
+
+        // Actions sent with the plant id hit exactly the intended plant.
+        app.water(jade["id"].as_str().unwrap().into(), None, None)
+            .unwrap();
+        app.fertilize(velvet["id"].as_str().unwrap().into(), None)
+            .unwrap();
+        app.water(velvet["id"].as_str().unwrap().into(), None, None)
+            .unwrap();
+
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let entries = schedule.as_array().unwrap();
+        let jade_entry = entries
+            .iter()
+            .find(|e| e["id"] == jade["id"])
+            .expect("jade in schedule");
+        let velvet_entry = entries
+            .iter()
+            .find(|e| e["id"] == velvet["id"])
+            .expect("velvet in schedule");
+        // Both plants have a recent watering, but only the velvet plant was
+        // fertilized.
+        assert!(jade_entry["last_watered_at"].as_str().is_some());
+        assert!(velvet_entry["last_watered_at"].as_str().is_some());
+        assert!(velvet_entry["last_fertilized_at"].as_str().is_some());
+        assert!(jade_entry["last_fertilized_at"].is_null());
+    }
+
+    #[test]
     fn plant_schedule_exposes_due_dates_for_all_plants() {
         let app = WaterMeApp::in_memory().unwrap();
         app.plant_add(NewPlant {

@@ -56,9 +56,9 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun due(): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.due()) }
 
-    suspend fun water(name: String, amountMl: UInt? = null, notes: String? = null): JSONObject =
+    suspend fun water(needle: String, amountMl: UInt? = null, notes: String? = null): JSONObject =
         withContext(Dispatchers.IO) {
-            JSONObject(app.water(name, amountMl, notes))
+            JSONObject(app.water(needle, amountMl, notes))
         }
 
     suspend fun speciesCatalog(): JSONArray =
@@ -260,8 +260,8 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun dismissTrend(needle: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.plantDismissTrend(needle)) }
 
-    suspend fun fertilize(name: String): JSONObject =
-        withContext(Dispatchers.IO) { JSONObject(app.fertilize(name, null)) }
+    suspend fun fertilize(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.fertilize(needle, null)) }
 
     /**
      * Postpone the next watering by 1-10 days without watering ("the soil is

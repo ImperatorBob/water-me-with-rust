@@ -65,8 +65,8 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun due(): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.due()) }
 
-    suspend fun water(name: String, amountMl: UInt? = null, notes: String? = null): JSONObject =
-        withContext(Dispatchers.IO) { JSONObject(app.water(name, amountMl, notes)) }
+    suspend fun water(needle: String, amountMl: UInt? = null, notes: String? = null): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.water(needle, amountMl, notes)) }
 
     suspend fun speciesCatalog(): JSONArray =
         withContext(Dispatchers.IO) { JSONArray(app.speciesList()) }

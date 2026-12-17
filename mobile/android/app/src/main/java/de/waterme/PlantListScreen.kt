@@ -523,7 +523,9 @@ fun PlantListScreen(
                                             onClick = {
                                                 scope.launch {
                                                     try {
-                                                        repo.water(plant.getString("name"))
+                                                        // Use the id: names can be ambiguous
+                                                        // (e.g. "Geldbaum" vs "Samt-Geldbaum").
+                                                        repo.water(plant.getString("id"))
                                                         reload()
                                                     } catch (e: Exception) {
                                                         message = context.getString(
@@ -569,7 +571,7 @@ fun PlantListScreen(
                                             onClick = {
                                                 scope.launch {
                                                     try {
-                                                        repo.fertilize(plant.getString("name"))
+                                                        repo.fertilize(plant.getString("id"))
                                                         reload()
                                                     } catch (e: Exception) {
                                                         message = context.getString(
