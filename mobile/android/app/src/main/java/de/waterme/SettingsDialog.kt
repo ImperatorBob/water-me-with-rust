@@ -122,6 +122,11 @@ fun SettingsDialog(
     var sitterMessage by remember { mutableStateOf("") }
     var specialCareEnabled by remember { mutableStateOf(true) }
     var diaryEnabled by remember { mutableStateOf(false) }
+    var extraFieldsEnabled by remember { mutableStateOf(false) }
+    var showStats by remember { mutableStateOf(false) }
+    var labelMessage by remember { mutableStateOf("") }
+    var csvMessage by remember { mutableStateOf("") }
+    var pendingLabelMode by remember { mutableStateOf(LabelExportMode.Text) }
     var showLightMeter by remember { mutableStateOf(false) }
     var lightMeterPlants by remember { mutableStateOf<List<PlantLightNeed>>(emptyList()) }
 
@@ -131,6 +136,7 @@ fun SettingsDialog(
             country = stats.optString("country", "")
             specialCareEnabled = stats.optBoolean("special_care_enabled", true)
             diaryEnabled = stats.optBoolean("diary_enabled", false)
+            extraFieldsEnabled = stats.optBoolean("extra_fields_enabled", false)
             needsZone = stats.optBoolean("needs_zone", false)
             if (stats.has("usda_zone") && !stats.isNull("usda_zone")) {
                 usdaZone = stats.optInt("usda_zone")
@@ -171,6 +177,11 @@ fun SettingsDialog(
             SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) +
             ".pdf"
 
+    fun suggestedCsvName(): String =
+        "water-me-plants-" +
+            SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) +
+            ".csv"
+
     fun applySpecialCare(enabled: Boolean) {
         specialCareEnabled = enabled
         scope.launch {
@@ -194,6 +205,19 @@ fun SettingsDialog(
                 onDataChanged()
             } catch (e: Exception) {
                 diaryEnabled = !enabled
+                message = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    fun applyExtraFields(enabled: Boolean) {
+        extraFieldsEnabled = enabled
+        scope.launch {
+            try {
+                repo.configureExtraFields(enabled)
+                onDataChanged()
+            } catch (e: Exception) {
+                extraFieldsEnabled = !enabled
                 message = context.getString(R.string.error_generic, e.message ?: "")
             }
         }
@@ -278,6 +302,47 @@ fun SettingsDialog(
                 sitterMessage = context.getString(R.string.sitter_export_ok)
             } catch (e: Exception) {
                 sitterMessage = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    // Printable plant labels (text or QR) independent of the extra-fields
+    // switch; QR labels deep-link into the plant detail view.
+    val exportLabels = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val mode = pendingLabelMode
+                val pdf = buildPlantLabelsPdf(context, repo, mode)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(pdf)
+                    } ?: error("No output stream")
+                }
+                labelMessage = context.getString(R.string.labels_export_ok)
+            } catch (e: Exception) {
+                labelMessage = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    val exportCsv = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val csv = repo.exportPlantsCsv()
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(csv.toByteArray(Charsets.UTF_8))
+                    } ?: error("No output stream")
+                }
+                csvMessage = context.getString(R.string.csv_export_ok)
+            } catch (e: Exception) {
+                csvMessage = context.getString(R.string.error_generic, e.message ?: "")
             }
         }
     }
@@ -725,6 +790,35 @@ fun SettingsDialog(
 
                 Spacer(Modifier.height(12.dp))
 
+                // --- Optional collection fields + statistics (#20) ---------
+                Text(
+                    stringResource(R.string.settings_extra_fields_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_extra_fields_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.settings_extra_fields_toggle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = extraFieldsEnabled,
+                        onCheckedChange = ::applyExtraFields,
+                    )
+                }
+                if (extraFieldsEnabled) {
+                    TextButton(onClick = { showStats = true }) {
+                        Text(stringResource(R.string.action_show_stats))
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
                 // --- Vacation / care pause ---------------------------------
                 Text(
                     stringResource(R.string.settings_pause),
@@ -791,6 +885,42 @@ fun SettingsDialog(
                 if (sitterMessage.isNotEmpty()) {
                     Text(
                         sitterMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Printable plant labels (#20): always available --------
+                Text(
+                    stringResource(R.string.settings_labels_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_labels_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    TextButton(
+                        onClick = {
+                            pendingLabelMode = LabelExportMode.Text
+                            exportLabels.launch(suggestedLabelsName(LabelExportMode.Text))
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_export_labels)) }
+                    TextButton(
+                        onClick = {
+                            pendingLabelMode = LabelExportMode.Qr
+                            exportLabels.launch(suggestedLabelsName(LabelExportMode.Qr))
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.action_export_qr_labels)) }
+                }
+                if (labelMessage.isNotEmpty()) {
+                    Text(
+                        labelMessage,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -943,6 +1073,27 @@ fun SettingsDialog(
                     )
                 }
 
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.settings_csv_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_csv_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { exportCsv.launch(suggestedCsvName()) }) {
+                    Text(stringResource(R.string.action_export_csv))
+                }
+                if (csvMessage.isNotEmpty()) {
+                    Text(
+                        csvMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 Spacer(Modifier.height(12.dp))
 
                 // --- About -------------------------------------------------
@@ -982,6 +1133,13 @@ fun SettingsDialog(
         LightMeterDialog(
             plants = lightMeterPlants,
             onDismiss = { showLightMeter = false },
+        )
+    }
+
+    if (showStats) {
+        CollectionStatsDialog(
+            repo = repo,
+            onDismiss = { showStats = false },
         )
     }
 }

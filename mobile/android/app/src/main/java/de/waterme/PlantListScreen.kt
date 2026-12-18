@@ -115,6 +115,8 @@ fun PlantListScreen(
     settingsEpoch: Int = 0,
     climateEpoch: Int = 0,
     autoSyncEpoch: Int = 0,
+    openPlantId: String? = null,
+    onOpenPlantHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var plants by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -124,6 +126,8 @@ fun PlantListScreen(
     var specialCareCount by remember { mutableStateOf(0) }
     var specialCareDue by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var diaryEnabled by remember { mutableStateOf(false) }
+    var extraFieldsEnabled by remember { mutableStateOf(false) }
+    var loadedOnce by remember { mutableStateOf(false) }
     var diaryPlant by remember { mutableStateOf<JSONObject?>(null) }
     var lightMeterPlant by remember { mutableStateOf<JSONObject?>(null) }
     var specialCarePlantId by remember { mutableStateOf<String?>(null) }
@@ -221,6 +225,7 @@ fun PlantListScreen(
             dueIds = ids
             val stats = repo.stats()
             diaryEnabled = stats.optBoolean("diary_enabled", false)
+            extraFieldsEnabled = stats.optBoolean("extra_fields_enabled", false)
             pauseUntil = if (stats.has("care_pause_until") && !stats.isNull("care_pause_until")) {
                 stats.optString("care_pause_until").takeIf { it.isNotBlank() } ?: ""
             } else {
@@ -255,6 +260,7 @@ fun PlantListScreen(
             }
             // Keep the home-screen widget in sync with the freshly loaded data.
             WaterMeWidget.requestUpdate(context)
+            loadedOnce = true
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
         }
@@ -463,6 +469,20 @@ fun PlantListScreen(
 
     fun isOverdue(plant: JSONObject): Boolean =
         (schedule[plant.optString("id")]?.optInt("days_overdue", 0) ?: 0) > 0
+
+    // Deep link from a scanned QR label: open the plant detail dialog once
+    // the list is loaded, or report when the plant no longer exists.
+    LaunchedEffect(openPlantId, loadedOnce, plants) {
+        val id = openPlantId ?: return@LaunchedEffect
+        if (!loadedOnce) return@LaunchedEffect
+        val match = plants.firstOrNull { it.optString("id") == id }
+        if (match != null) {
+            detailPlant = match
+        } else {
+            message = context.getString(R.string.deep_link_plant_missing)
+        }
+        onOpenPlantHandled()
+    }
 
     val rooms = plants
         .map { it.optString("room", "") }
@@ -1288,6 +1308,7 @@ fun PlantListScreen(
             country = country,
             month = month,
             rooms = rooms,
+            extraFieldsEnabled = extraFieldsEnabled,
             onDismiss = { showAdd = false },
             onSaved = {
                 showAdd = false
@@ -1304,6 +1325,7 @@ fun PlantListScreen(
             plant = plant,
             lastDates = schedule[plant.optString("id")],
             diaryEnabled = diaryEnabled,
+            extraFieldsEnabled = extraFieldsEnabled,
             onDismiss = { detailPlant = null },
             onEdit = {
                 detailPlant = null
@@ -1367,6 +1389,7 @@ fun PlantListScreen(
             repo = repo,
             lastDates = schedule[plant.optString("id")],
             rooms = rooms,
+            extraFieldsEnabled = extraFieldsEnabled,
             onDismiss = { editPlant = null },
             onSaved = {
                 editPlant = null

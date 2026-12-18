@@ -17,6 +17,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
 use water_me_core::catalog::{self, hardiness, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
+use water_me_core::collection;
 use water_me_core::diary;
 use water_me_core::model::{
     LightLevel, Plant, PlantLocation, PotMaterial, Season, SpecialCareKind, SpeciesProfile,
@@ -61,6 +62,14 @@ pub struct NewPlant {
     pub pot_material: Option<String>,
     pub drainage: Option<bool>,
     pub substrate: Option<String>,
+    // Optional collection fields (#20), hidden unless extra fields are enabled.
+    pub location_detail: Option<String>,
+    pub barcode: Option<String>,
+    pub price: Option<f64>,
+    pub acquired_on: Option<String>,
+    /// Comma/semicolon-separated tag list.
+    pub tags: Option<String>,
+    pub notes: Option<String>,
 }
 
 /// Changed fields for `plant_update`; `None` means "keep the current value".
@@ -85,6 +94,14 @@ pub struct PlantChanges {
     pub pot_material: Option<String>,
     pub drainage: Option<bool>,
     pub substrate: Option<String>,
+    // Optional collection fields (#20): `Some("")` clears text/list fields,
+    // `Some(0.0)` clears the price; `None` keeps the stored value.
+    pub location_detail: Option<String>,
+    pub barcode: Option<String>,
+    pub price: Option<f64>,
+    pub acquired_on: Option<String>,
+    pub tags: Option<String>,
+    pub notes: Option<String>,
 }
 
 /// Draft for the live watering recommendation in the add/edit dialogs.
@@ -237,6 +254,44 @@ impl WaterMeApp {
         }
     }
 
+    /// Parse a comma/semicolon-separated tag string, trimming entries and
+    /// dropping case-insensitive duplicates while keeping the first spelling.
+    fn parse_tags(value: &str) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for part in value.split([',', ';']) {
+            let tag = part.trim();
+            if tag.is_empty() {
+                continue;
+            }
+            let lower = tag.to_lowercase();
+            if out.iter().any(|existing| existing.to_lowercase() == lower) {
+                continue;
+            }
+            out.push(tag.to_string());
+        }
+        out
+    }
+
+    fn normalize_price(value: f64) -> Option<f64> {
+        if value.is_finite() && value > 0.0 {
+            Some((value * 100.0).round() / 100.0)
+        } else {
+            None
+        }
+    }
+
+    fn parse_optional_date(value: &str, field: &str) -> FfiResult<Option<chrono::NaiveDate>> {
+        let trimmed = value.trim();
+        if trimmed.is_empty() {
+            return Ok(None);
+        }
+        chrono::NaiveDate::parse_from_str(trimmed, "%Y-%m-%d")
+            .map(Some)
+            .map_err(|e| WaterMeError::Generic {
+                detail: format!("invalid {field} '{value}': {e}"),
+            })
+    }
+
     fn plant_json(plant: &Plant, language: Language) -> FfiResult<serde_json::Value> {
         let mut value = serde_json::to_value(plant).map_err(err)?;
         let care = plant.species_key.as_deref().and_then(catalog::find);
@@ -341,6 +396,12 @@ impl WaterMeApp {
             pot_material,
             drainage,
             substrate,
+            location_detail,
+            barcode,
+            price,
+            acquired_on,
+            tags,
+            notes,
         } = draft;
         let language = self.lang()?;
         // Validate the optional dates up front: a malformed value must not
@@ -385,6 +446,23 @@ impl WaterMeApp {
         plant.pot_material = pot_material.as_deref().and_then(PotMaterial::parse);
         plant.drainage = drainage;
         plant.substrate = substrate.as_deref().and_then(Substrate::parse);
+        plant.location_detail = location_detail
+            .map(|value| value.trim().to_string())
+            .unwrap_or_default();
+        plant.barcode = barcode
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty());
+        plant.price = price.and_then(Self::normalize_price);
+        plant.acquired_on = match acquired_on {
+            Some(value) => Self::parse_optional_date(&value, "acquired_on")?,
+            None => None,
+        };
+        plant.tags = tags
+            .map(|value| Self::parse_tags(&value))
+            .unwrap_or_default();
+        if let Some(value) = notes {
+            plant.notes = value;
+        }
         plant.location = location
             .as_deref()
             .and_then(PlantLocation::parse)
@@ -1115,6 +1193,12 @@ impl WaterMeApp {
             pot_material,
             drainage,
             substrate,
+            location_detail,
+            barcode,
+            price,
+            acquired_on,
+            tags,
+            notes,
         } = changes;
         let store = self.lock()?;
         let mut plant = self.one_plant_for(&store, &needle)?;
@@ -1178,6 +1262,29 @@ impl WaterMeApp {
         }
         if let Some(notes) = care_notes {
             plant.care_notes = notes;
+        }
+        if let Some(value) = location_detail {
+            plant.location_detail = value.trim().to_string();
+        }
+        if let Some(value) = barcode {
+            let trimmed = value.trim();
+            plant.barcode = if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed.to_string())
+            };
+        }
+        if let Some(value) = price {
+            plant.price = Self::normalize_price(value);
+        }
+        if let Some(value) = acquired_on {
+            plant.acquired_on = Self::parse_optional_date(&value, "acquired_on")?;
+        }
+        if let Some(value) = tags {
+            plant.tags = Self::parse_tags(&value);
+        }
+        if let Some(value) = notes {
+            plant.notes = value;
         }
         if let Some(value) = location {
             if let Some(parsed) = PlantLocation::parse(&value) {
@@ -1340,6 +1447,36 @@ impl WaterMeApp {
         to_json(&serde_json::json!({
             "diary_enabled": settings.diary_enabled,
         }))
+    }
+
+    // --- Optional collection fields, stats and CSV export (#20) ------------
+
+    /// Device-local switch for the optional collection fields (exact
+    /// location, barcode, price, purchase date, tags, notes) and the
+    /// statistics button. Off by default; stored data is never deleted when
+    /// the switch is turned off.
+    pub fn configure_extra_fields(&self, enabled: bool) -> FfiResult<String> {
+        let store = self.lock()?;
+        let settings = store.set_extra_fields_enabled(enabled).map_err(err)?;
+        to_json(&serde_json::json!({
+            "extra_fields_enabled": settings.extra_fields_enabled,
+        }))
+    }
+
+    /// Collection statistics for the overview dialog: counts, rooms, due and
+    /// overdue plants, next waterings, prices, barcodes, tags, species and
+    /// purchase dates. Read-only and purely local.
+    pub fn collection_stats(&self) -> FfiResult<String> {
+        let store = self.lock()?;
+        let value = collection::stats(&store, chrono::Utc::now()).map_err(err)?;
+        to_json(&value)
+    }
+
+    /// CSV export of all active plants (UTF-8 BOM, semicolon separator, CRLF)
+    /// for spreadsheet programs. Written through the platform SAF picker.
+    pub fn export_plants_csv(&self) -> FfiResult<String> {
+        let store = self.lock()?;
+        collection::plants_csv(&store, chrono::Utc::now()).map_err(err)
     }
 
     /// Complete diary view of one plant: localized timeline entries written
@@ -1788,6 +1925,7 @@ impl WaterMeApp {
             "special_care_enabled": settings.special_care_enabled,
             "special_care_due": store.special_care_due(now).map_err(err)?.len(),
             "diary_enabled": settings.diary_enabled,
+            "extra_fields_enabled": settings.extra_fields_enabled,
             "care_pause_until": care_pause.map(|d| d.to_string()),
             "country": settings.country,
             "usda_zone": settings.usda_zone,
@@ -3261,6 +3399,12 @@ mod tests {
                 pot_material: None,
                 drainage: None,
                 substrate: None,
+                location_detail: None,
+                barcode: None,
+                price: None,
+                acquired_on: None,
+                tags: None,
+                notes: None,
             })
             .unwrap(),
         )
@@ -3808,5 +3952,110 @@ mod tests {
             .unwrap();
         assert_eq!(entry["watering_advice"]["uses_pot_size"], false);
         assert_eq!(entry["watering_advice"]["risk"], "high");
+    }
+
+    #[test]
+    fn extra_fields_toggle_stats_and_csv_round_trip() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["extra_fields_enabled"], false);
+        let configured: serde_json::Value =
+            serde_json::from_str(&app.configure_extra_fields(true).unwrap()).unwrap();
+        assert_eq!(configured["extra_fields_enabled"], true);
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["extra_fields_enabled"], true);
+
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: Some("monstera".into()),
+                room: Some("Wohnzimmer".into()),
+                location_detail: Some("Regal am Ostfenster".into()),
+                barcode: Some("WM-12345678".into()),
+                price: Some(12.5),
+                acquired_on: Some("2024-05-01".into()),
+                tags: Some("Blattpflanze, Geschenk; blattpflanze".into()),
+                notes: Some("Nicht zu nass".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+        assert_eq!(created["location_detail"], "Regal am Ostfenster");
+        assert_eq!(created["barcode"], "WM-12345678");
+        assert_eq!(created["price"], 12.5);
+        assert_eq!(created["acquired_on"], "2024-05-01");
+        assert_eq!(
+            created["tags"],
+            serde_json::json!(["Blattpflanze", "Geschenk"])
+        );
+        assert_eq!(created["notes"], "Nicht zu nass");
+
+        // Backup/sync carries the extended fields without a schema bump.
+        let bundle = app.backup_export().unwrap();
+        let imported = WaterMeApp::in_memory().unwrap();
+        imported.backup_import(bundle).unwrap();
+        let restored: serde_json::Value =
+            serde_json::from_str(&imported.plant_show(id.clone()).unwrap()).unwrap();
+        assert_eq!(restored["location_detail"], "Regal am Ostfenster");
+        assert_eq!(restored["barcode"], "WM-12345678");
+        assert_eq!(restored["price"], 12.5);
+        assert_eq!(
+            restored["tags"],
+            serde_json::json!(["Blattpflanze", "Geschenk"])
+        );
+
+        let collection: serde_json::Value =
+            serde_json::from_str(&app.collection_stats().unwrap()).unwrap();
+        assert_eq!(collection["plants"], 1);
+        assert_eq!(collection["priced_count"], 1);
+        assert_eq!(collection["total_price"], 12.5);
+        assert_eq!(collection["barcodes"], 1);
+        assert_eq!(collection["with_location_detail"], 1);
+        assert_eq!(collection["rooms"][0]["name"], "Wohnzimmer");
+        assert_eq!(collection["next_watering"].as_array().unwrap().len(), 1);
+
+        let csv = app.export_plants_csv().unwrap();
+        assert!(csv.starts_with('\u{feff}'));
+        assert!(csv.contains("Monstera"));
+        assert!(csv.contains("Regal am Ostfenster"));
+        assert!(csv.contains("WM-12345678"));
+        assert!(csv.contains("12,50"));
+        assert!(csv.contains("Blattpflanze, Geschenk"));
+
+        // Update persists and clearing uses empty strings / 0.0; clearing the
+        // tags removes all entries and invalid dates are rejected.
+        let updated: serde_json::Value = serde_json::from_str(
+            &app.plant_update(
+                id.clone(),
+                PlantChanges {
+                    location_detail: Some(String::new()),
+                    barcode: Some(String::new()),
+                    price: Some(0.0),
+                    acquired_on: Some(String::new()),
+                    tags: Some(String::new()),
+                    notes: Some(String::new()),
+                    ..Default::default()
+                },
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(updated["location_detail"], "");
+        assert!(updated["barcode"].is_null());
+        assert!(updated["price"].is_null());
+        assert!(updated["acquired_on"].is_null());
+        assert!(updated["tags"].as_array().unwrap().is_empty());
+        assert_eq!(updated["notes"], "");
+        assert!(app
+            .plant_update(
+                id,
+                PlantChanges {
+                    acquired_on: Some("not-a-date".into()),
+                    ..Default::default()
+                },
+            )
+            .is_err());
     }
 }

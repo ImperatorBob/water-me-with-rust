@@ -751,11 +751,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_collection_stats(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_care_pause(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_diary(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_extra_fields(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_language(
     ): Int
@@ -774,6 +778,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_demo(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_due(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_export_plants_csv(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_fertilize(
     ): Int
@@ -898,11 +904,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_cloud_restore(`ptr`: Long,`provider`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_collection_stats(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_care_pause(`ptr`: Long,`until`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_climate(`ptr`: Long,`country`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_diary(`ptr`: Long,`enabled`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_extra_fields(`ptr`: Long,`enabled`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_language(`ptr`: Long,`language`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -921,6 +931,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_demo(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_due(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_export_plants_csv(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_fertilize(`ptr`: Long,`needle`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1152,6 +1164,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_cloud_restore() and 0xFFFF) != 61195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_collection_stats() and 0xFFFF) != 44002) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_care_pause() and 0xFFFF) != 24332) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1159,6 +1174,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_diary() and 0xFFFF) != 13320) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_extra_fields() and 0xFFFF) != 25546) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_language() and 0xFFFF) != 37117) {
@@ -1186,6 +1204,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_due() and 0xFFFF) != 27986) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_export_plants_csv() and 0xFFFF) != 25839) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_fertilize() and 0xFFFF) != 31264) {
@@ -1742,6 +1763,13 @@ public interface WaterMeAppInterface {
     fun `cloudRestore`(`provider`: kotlin.String, `token`: kotlin.String?): kotlin.String
     
     /**
+     * Collection statistics for the overview dialog: counts, rooms, due and
+     * overdue plants, next waterings, prices, barcodes, tags, species and
+     * purchase dates. Read-only and purely local.
+     */
+    fun `collectionStats`(): kotlin.String
+    
+    /**
      * Start or end the vacation / care pause. `until` is the return date
      * (`YYYY-MM-DD`, must be in the future): while today is before it no
      * plants are due, reminders stay quiet and `plant_schedule` clamps due
@@ -1762,6 +1790,14 @@ public interface WaterMeAppInterface {
      * increase storage and sync bandwidth).
      */
     fun `configureDiary`(`enabled`: kotlin.Boolean): kotlin.String
+    
+    /**
+     * Device-local switch for the optional collection fields (exact
+     * location, barcode, price, purchase date, tags, notes) and the
+     * statistics button. Off by default; stored data is never deleted when
+     * the switch is turned off.
+     */
+    fun `configureExtraFields`(`enabled`: kotlin.Boolean): kotlin.String
     
     /**
      * Set the UI language (BCP-47-ish: "de", "en-US", "fr", "es",
@@ -1820,6 +1856,12 @@ public interface WaterMeAppInterface {
     fun `demo`(): kotlin.String
     
     fun `due`(): kotlin.String
+    
+    /**
+     * CSV export of all active plants (UTF-8 BOM, semicolon separator, CRLF)
+     * for spreadsheet programs. Written through the platform SAF picker.
+     */
+    fun `exportPlantsCsv`(): kotlin.String
     
     /**
      * Record a fertilizing event (advances the fertilizer reminder) and clear
@@ -2277,6 +2319,25 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
+     * Collection statistics for the overview dialog: counts, rooms, due and
+     * overdue plants, next waterings, prices, barcodes, tags, species and
+     * purchase dates. Read-only and purely local.
+     */
+    @Throws(WaterMeException::class)override fun `collectionStats`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_collection_stats(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Start or end the vacation / care pause. `until` is the return date
      * (`YYYY-MM-DD`, must be in the future): while today is before it no
      * plants are due, reminders stay quiet and `plant_schedule` clamps due
@@ -2327,6 +2388,27 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
     UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_diary(
+        it,
+        
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Device-local switch for the optional collection fields (exact
+     * location, barcode, price, purchase date, tags, notes) and the
+     * statistics button. Off by default; stored data is never deleted when
+     * the switch is turned off.
+     */
+    @Throws(WaterMeException::class)override fun `configureExtraFields`(`enabled`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_extra_fields(
         it,
         
         FfiConverterBoolean.lower(`enabled`),_status)
@@ -2506,6 +2588,24 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
     UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_due(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * CSV export of all active plants (UTF-8 BOM, semicolon separator, CRLF)
+     * for spreadsheet programs. Written through the platform SAF picker.
+     */
+    @Throws(WaterMeException::class)override fun `exportPlantsCsv`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_export_plants_csv(
         it,
         _status)
 }
@@ -3384,6 +3484,21 @@ data class NewPlant (
     var `drainage`: kotlin.Boolean?
     , 
     var `substrate`: kotlin.String?
+    , 
+    var `locationDetail`: kotlin.String?
+    , 
+    var `barcode`: kotlin.String?
+    , 
+    var `price`: kotlin.Double?
+    , 
+    var `acquiredOn`: kotlin.String?
+    , 
+    /**
+     * Comma/semicolon-separated tag list.
+     */
+    var `tags`: kotlin.String?
+    , 
+    var `notes`: kotlin.String?
     
 ){
     
@@ -3421,6 +3536,12 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -3445,7 +3566,13 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalUInt.allocationSize(value.`potHeightCm`) +
             FfiConverterOptionalString.allocationSize(value.`potMaterial`) +
             FfiConverterOptionalBoolean.allocationSize(value.`drainage`) +
-            FfiConverterOptionalString.allocationSize(value.`substrate`)
+            FfiConverterOptionalString.allocationSize(value.`substrate`) +
+            FfiConverterOptionalString.allocationSize(value.`locationDetail`) +
+            FfiConverterOptionalString.allocationSize(value.`barcode`) +
+            FfiConverterOptionalDouble.allocationSize(value.`price`) +
+            FfiConverterOptionalString.allocationSize(value.`acquiredOn`) +
+            FfiConverterOptionalString.allocationSize(value.`tags`) +
+            FfiConverterOptionalString.allocationSize(value.`notes`)
     )
 
     override fun write(value: NewPlant, buf: ByteBuffer) {
@@ -3470,6 +3597,12 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.write(value.`potMaterial`, buf)
             FfiConverterOptionalBoolean.write(value.`drainage`, buf)
             FfiConverterOptionalString.write(value.`substrate`, buf)
+            FfiConverterOptionalString.write(value.`locationDetail`, buf)
+            FfiConverterOptionalString.write(value.`barcode`, buf)
+            FfiConverterOptionalDouble.write(value.`price`, buf)
+            FfiConverterOptionalString.write(value.`acquiredOn`, buf)
+            FfiConverterOptionalString.write(value.`tags`, buf)
+            FfiConverterOptionalString.write(value.`notes`, buf)
     }
 }
 
@@ -3515,6 +3648,18 @@ data class PlantChanges (
     var `drainage`: kotlin.Boolean?
     , 
     var `substrate`: kotlin.String?
+    , 
+    var `locationDetail`: kotlin.String?
+    , 
+    var `barcode`: kotlin.String?
+    , 
+    var `price`: kotlin.Double?
+    , 
+    var `acquiredOn`: kotlin.String?
+    , 
+    var `tags`: kotlin.String?
+    , 
+    var `notes`: kotlin.String?
     
 ){
     
@@ -3549,6 +3694,12 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -3570,7 +3721,13 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalUInt.allocationSize(value.`potHeightCm`) +
             FfiConverterOptionalString.allocationSize(value.`potMaterial`) +
             FfiConverterOptionalBoolean.allocationSize(value.`drainage`) +
-            FfiConverterOptionalString.allocationSize(value.`substrate`)
+            FfiConverterOptionalString.allocationSize(value.`substrate`) +
+            FfiConverterOptionalString.allocationSize(value.`locationDetail`) +
+            FfiConverterOptionalString.allocationSize(value.`barcode`) +
+            FfiConverterOptionalDouble.allocationSize(value.`price`) +
+            FfiConverterOptionalString.allocationSize(value.`acquiredOn`) +
+            FfiConverterOptionalString.allocationSize(value.`tags`) +
+            FfiConverterOptionalString.allocationSize(value.`notes`)
     )
 
     override fun write(value: PlantChanges, buf: ByteBuffer) {
@@ -3592,6 +3749,12 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalString.write(value.`potMaterial`, buf)
             FfiConverterOptionalBoolean.write(value.`drainage`, buf)
             FfiConverterOptionalString.write(value.`substrate`, buf)
+            FfiConverterOptionalString.write(value.`locationDetail`, buf)
+            FfiConverterOptionalString.write(value.`barcode`, buf)
+            FfiConverterOptionalDouble.write(value.`price`, buf)
+            FfiConverterOptionalString.write(value.`acquiredOn`, buf)
+            FfiConverterOptionalString.write(value.`tags`, buf)
+            FfiConverterOptionalString.write(value.`notes`, buf)
     }
 }
 

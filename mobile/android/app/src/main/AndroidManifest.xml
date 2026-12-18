@@ -38,6 +38,17 @@
                     android:scheme="de.waterme"
                     android:host="oauth2redirect" />
             </intent-filter>
+
+            <!-- QR plant label (#20): de.waterme://plant/<plant-id> opens the
+                 plant detail view directly in the app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="de.waterme"
+                    android:host="plant" />
+            </intent-filter>
         </activity>
 
         <!-- Home-screen widget: due plants, or the next due plant. -->

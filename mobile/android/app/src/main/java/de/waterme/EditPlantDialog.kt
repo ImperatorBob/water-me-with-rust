@@ -58,6 +58,7 @@ fun EditPlantDialog(
     repo: WaterMeRepository,
     lastDates: JSONObject? = null,
     rooms: List<String> = emptyList(),
+    extraFieldsEnabled: Boolean = false,
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
     onDataChanged: () -> Unit = {},
@@ -129,6 +130,41 @@ fun EditPlantDialog(
         )
     }
     var careNotes by remember { mutableStateOf(plant.optString("care_notes", "")) }
+    // Optional collection fields (#20); hidden rows keep their stored values
+    // because only changed values are sent when the switch is on.
+    var locationDetail by remember {
+        mutableStateOf(plant.optString("location_detail", ""))
+    }
+    var barcode by remember {
+        mutableStateOf(
+            if (plant.has("barcode") && !plant.isNull("barcode")) {
+                plant.optString("barcode", "")
+            } else {
+                ""
+            }
+        )
+    }
+    var price by remember {
+        mutableStateOf(
+            if (plant.has("price") && !plant.isNull("price")) {
+                plant.optDouble("price", 0.0).takeIf { it > 0.0 }
+                    ?.let(::formatPriceInput) ?: ""
+            } else {
+                ""
+            }
+        )
+    }
+    var acquiredOn by remember {
+        mutableStateOf(
+            if (plant.has("acquired_on") && !plant.isNull("acquired_on")) {
+                plant.optString("acquired_on", "").takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
+        )
+    }
+    var tags by remember { mutableStateOf(plantTagsText(plant)) }
+    var notes by remember { mutableStateOf(plant.optString("notes", "")) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val originalPhoto = plant.optString("photo_path", "")
@@ -333,6 +369,15 @@ fun EditPlantDialog(
     }
 
     fun save() {
+        val parsedPrice = if (extraFieldsEnabled && price.isNotBlank()) {
+            parsePriceInput(price)
+        } else {
+            null
+        }
+        if (extraFieldsEnabled && price.isNotBlank() && parsedPrice == null) {
+            error = context.getString(R.string.price_invalid)
+            return
+        }
         scope.launch {
             try {
                 val originalWatered = dateOf("last_watered_at")
@@ -363,6 +408,12 @@ fun EditPlantDialog(
                     potMaterial = potMaterial ?: "",
                     drainage = drainage,
                     substrate = substrate ?: "",
+                    locationDetail = if (extraFieldsEnabled) locationDetail else null,
+                    barcode = if (extraFieldsEnabled) barcode else null,
+                    price = if (extraFieldsEnabled) (parsedPrice ?: 0.0) else null,
+                    acquiredOn = if (extraFieldsEnabled) (acquiredOn ?: "") else null,
+                    tags = if (extraFieldsEnabled) tags else null,
+                    notes = if (extraFieldsEnabled) notes else null,
                 )
                 saved = true
                 if ((photoChanged || photoRemoved) && originalPhoto != null &&
@@ -665,6 +716,22 @@ fun EditPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                 )
+                if (extraFieldsEnabled) {
+                    PlantExtraFields(
+                        locationDetail = locationDetail,
+                        onLocationDetailChange = { locationDetail = it },
+                        barcode = barcode,
+                        onBarcodeChange = { barcode = it },
+                        price = price,
+                        onPriceChange = { price = it },
+                        acquiredOn = acquiredOn,
+                        onAcquiredOnChange = { acquiredOn = it },
+                        tags = tags,
+                        onTagsChange = { tags = it },
+                        notes = notes,
+                        onNotesChange = { notes = it },
+                    )
+                }
 
                 // --- Last watering / fertilizing: new append-only events ----
                 Text(

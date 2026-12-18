@@ -64,6 +64,7 @@ fun AddPlantDialog(
     country: String,
     month: Int,
     rooms: List<String> = emptyList(),
+    extraFieldsEnabled: Boolean = false,
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
 ) {
@@ -137,6 +138,13 @@ fun AddPlantDialog(
     var focusY by remember { mutableStateOf(0.5f) }
     var lastWateredAt by remember { mutableStateOf<String?>(null) }
     var lastFertilizedAt by remember { mutableStateOf<String?>(null) }
+    // Optional collection fields (#20), only editable while enabled.
+    var locationDetail by remember { mutableStateOf("") }
+    var barcode by remember { mutableStateOf("") }
+    var price by remember { mutableStateOf("") }
+    var acquiredOn by remember { mutableStateOf<String?>(null) }
+    var tags by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var confirmDiscard by remember { mutableStateOf(false) }
 
@@ -382,6 +390,12 @@ fun AddPlantDialog(
             potMaterial != null ||
             drainage != null ||
             substrate != null ||
+            locationDetail.isNotBlank() ||
+            barcode.isNotBlank() ||
+            price.isNotBlank() ||
+            acquiredOn != null ||
+            tags.isNotBlank() ||
+            notes.isNotBlank() ||
             photoPath != null ||
             lastWateredAt != null ||
             lastFertilizedAt != null
@@ -682,6 +696,22 @@ fun AddPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                 )
+                if (extraFieldsEnabled) {
+                    PlantExtraFields(
+                        locationDetail = locationDetail,
+                        onLocationDetailChange = { locationDetail = it },
+                        barcode = barcode,
+                        onBarcodeChange = { barcode = it },
+                        price = price,
+                        onPriceChange = { price = it },
+                        acquiredOn = acquiredOn,
+                        onAcquiredOnChange = { acquiredOn = it },
+                        tags = tags,
+                        onTagsChange = { tags = it },
+                        notes = notes,
+                        onNotesChange = { notes = it },
+                    )
+                }
 
                 // --- Last watering: seeds the initial append-only event -----
                 Text(
@@ -773,6 +803,15 @@ fun AddPlantDialog(
                     error = nameRequired
                     return@Button
                 }
+                val parsedPrice = if (extraFieldsEnabled && price.isNotBlank()) {
+                    parsePriceInput(price)
+                } else {
+                    null
+                }
+                if (extraFieldsEnabled && price.isNotBlank() && parsedPrice == null) {
+                    error = context.getString(R.string.price_invalid)
+                    return@Button
+                }
                 scope.launch {
                     try {
                         repo.addPlant(
@@ -797,6 +836,12 @@ fun AddPlantDialog(
                             potMaterial = potMaterial,
                             drainage = drainage,
                             substrate = substrate,
+                            locationDetail = if (extraFieldsEnabled) locationDetail else null,
+                            barcode = if (extraFieldsEnabled) barcode else null,
+                            price = parsedPrice,
+                            acquiredOn = if (extraFieldsEnabled) acquiredOn else null,
+                            tags = if (extraFieldsEnabled) tags else null,
+                            notes = if (extraFieldsEnabled) notes else null,
                         )
                         // Missing dates default to "now" in Rust, so a new
                         // plant starts its cycles instead of being overdue.

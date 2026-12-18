@@ -505,6 +505,16 @@ pub struct Plant {
     pub species_key: Option<String>,
     pub species_display: String,
     pub room: String,
+    /// Free-form exact location ("Regal am Ostfenster"). Optional collection
+    /// field (#20), hidden in the UI unless `Settings::extra_fields_enabled`.
+    #[serde(default)]
+    pub location_detail: String,
+    /// Optional barcode / inventory code, entered or generated in the app.
+    #[serde(default)]
+    pub barcode: Option<String>,
+    /// Optional purchase price (#20). Stored in the plant JSON and synced.
+    #[serde(default)]
+    pub price: Option<f64>,
     /// Wo die Pflanze steht: drinnen, nur im Sommer draußen oder ganzjährig
     /// draußen. Bestimmt, welches Klimaprofil (Innenraum vs. Landeswetter)
     /// für die Intervallberechnung gilt.
@@ -597,6 +607,9 @@ impl Plant {
             species_key: None,
             species_display: String::new(),
             room: String::new(),
+            location_detail: String::new(),
+            barcode: None,
+            price: None,
             location: PlantLocation::default(),
             air_conditioned: false,
             heated_in_winter: false,
@@ -800,6 +813,12 @@ pub struct Settings {
     /// bandwidth. Device-local (not part of portable backups).
     #[serde(default)]
     pub diary_enabled: bool,
+    /// `true` = show the optional collection fields added in #20 (exact
+    /// location, barcode, price, purchase date, tags, general notes) in the
+    /// add/edit/detail views and show the collection statistics button.
+    /// Off by default; device-local like the other view switches.
+    #[serde(default)]
+    pub extra_fields_enabled: bool,
     /// Legacy: die Klimatisierung war früher eine Haushalts-Einstellung und
     /// ist jetzt eine Eigenschaft der Pflanze (`Plant::air_conditioned`). Das
     /// Feld bleibt nur für Backup-Kompatibilität und wird nicht mehr benutzt.
@@ -820,6 +839,7 @@ impl Default for Settings {
             care_pause_until: None,
             special_care_enabled: true,
             diary_enabled: false,
+            extra_fields_enabled: false,
             air_conditioned: false,
         }
     }

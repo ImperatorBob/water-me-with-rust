@@ -31,6 +31,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var oauthFlow: OAuthFlow
     private lateinit var repo: WaterMeRepository
 
+    /** Plant id from a scanned QR label; consumed by PlantListScreen. */
+    private var pendingPlantId by mutableStateOf<String?>(null)
+
     private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
     private val requestNotifications =
@@ -141,6 +144,8 @@ class MainActivity : ComponentActivity() {
                             settingsEpoch = settingsEpoch,
                             climateEpoch = climateEpoch,
                             autoSyncEpoch = autoSyncEpoch,
+                            openPlantId = pendingPlantId,
+                            onOpenPlantHandled = { pendingPlantId = null },
                         )
                     }
                 }
@@ -242,11 +247,25 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         intent.data?.let(::handleRedirect)
     }
 
-    /** Deep link: de.waterme:/oauth2redirect?code=...&state=... */
+    /**
+     * Deep links: `de.waterme://plant/<id>` from a scanned QR label opens the
+     * plant detail view; `de.waterme:/oauth2redirect?code=...&state=...`
+     * remains the optional OAuth redirect.
+     */
     private fun handleRedirect(uri: Uri) {
+        val plantId = when {
+            uri.host == "plant" -> uri.lastPathSegment
+            uri.pathSegments.firstOrNull() == "plant" -> uri.pathSegments.getOrNull(1)
+            else -> null
+        }
+        if (!plantId.isNullOrBlank()) {
+            pendingPlantId = plantId
+            return
+        }
         lifecycleScope.launch {
             try {
                 val token = oauthFlow.handleRedirect(uri)

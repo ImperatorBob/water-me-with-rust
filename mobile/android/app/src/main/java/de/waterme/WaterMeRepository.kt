@@ -55,6 +55,12 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     potMaterial = null,
                     drainage = null,
                     substrate = null,
+                    locationDetail = null,
+                    barcode = null,
+                    price = null,
+                    acquiredOn = null,
+                    tags = null,
+                    notes = null,
                 )
             )
         )
@@ -73,6 +79,20 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
 
     suspend fun stats(): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.stats()) }
+
+    // --- Optional collection fields, stats and CSV export (#20) ------------
+
+    /** Device-local switch for exact location, barcode, price, tags, notes. */
+    suspend fun configureExtraFields(enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureExtraFields(enabled)) }
+
+    /** Collection statistics; read-only and purely local. */
+    suspend fun collectionStats(): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.collectionStats()) }
+
+    /** Spreadsheet-friendly CSV of all active plants (UTF-8 BOM, ';', CRLF). */
+    suspend fun exportPlantsCsv(): String =
+        withContext(Dispatchers.IO) { app.exportPlantsCsv() }
 
     // --- Researched species catalogue --------------------------------------
 
@@ -131,6 +151,12 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         potMaterial: String? = null,
         drainage: Boolean? = null,
         substrate: String? = null,
+        locationDetail: String? = null,
+        barcode: String? = null,
+        price: Double? = null,
+        acquiredOn: String? = null,
+        tags: String? = null,
+        notes: String? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
@@ -156,6 +182,12 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     potMaterial = potMaterial,
                     drainage = drainage,
                     substrate = substrate,
+                    locationDetail = locationDetail,
+                    barcode = barcode,
+                    price = price,
+                    acquiredOn = acquiredOn,
+                    tags = tags,
+                    notes = notes,
                 )
             )
         )
@@ -181,6 +213,12 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         potMaterial: String? = null,
         drainage: Boolean? = null,
         substrate: String? = null,
+        locationDetail: String? = null,
+        barcode: String? = null,
+        price: Double? = null,
+        acquiredOn: String? = null,
+        tags: String? = null,
+        notes: String? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantUpdate(
@@ -204,6 +242,12 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     potMaterial = potMaterial,
                     drainage = drainage,
                     substrate = substrate,
+                    locationDetail = locationDetail,
+                    barcode = barcode,
+                    price = price,
+                    acquiredOn = acquiredOn,
+                    tags = tags,
+                    notes = notes,
                 )
             )
         )

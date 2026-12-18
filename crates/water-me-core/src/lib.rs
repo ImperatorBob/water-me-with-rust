@@ -7,6 +7,7 @@
 pub mod backup;
 pub mod catalog;
 pub mod cloud;
+pub mod collection;
 pub mod crypto;
 pub mod diary;
 pub mod error;

@@ -875,6 +875,17 @@ impl Store {
         Ok(settings)
     }
 
+    /// Device-local switch for the optional collection fields (#20): exact
+    /// location, barcode, price, purchase date, tags and general notes plus
+    /// the statistics button. Off by default; the stored plant data itself is
+    /// untouched and keeps syncing regardless of the switch.
+    pub fn set_extra_fields_enabled(&self, enabled: bool) -> Result<Settings> {
+        let mut settings = self.settings()?;
+        settings.extra_fields_enabled = enabled;
+        self.set_settings(&settings)?;
+        Ok(settings)
+    }
+
     // --- Plant diary photos ----------------------------------------------
 
     /// Add one diary photo (max. [`crate::diary::MAX_DIARY_PHOTOS`] visible

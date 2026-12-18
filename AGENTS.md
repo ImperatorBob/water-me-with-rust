@@ -106,7 +106,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**290 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**336 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -276,6 +276,27 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Bearbeiten („Gießmenge übernehmen“ überschreibt `amount_ml`),
   `WateringAdviceDetails` in der Detailansicht; alte Pflanzen ohne Daten
   zeigen die Art-Standardmenge mit Hinweis.
+- Sammlung/Zusatzfelder, Statistik, CSV, Etiketten & QR (#20):
+  `Settings.extra_fields_enabled` (geräte-lokal, `serde(default)` = **aus**,
+  FFI `configure_extra_fields`, sichtbar in `stats`) blendet pro Pflanze
+  `location_detail` (genauer Standort), `barcode` (frei eingebbar oder in der
+  App per „Generieren“ erzeugt), `price`, `acquired_on` (Kaufdatum), `tags`
+  (kommagetrennt) und `notes` in Anlegen/Bearbeiten/Detailansicht ein; die
+  Felder liegen als `serde(default)`-JSON am `Plant` (kein Schema-Schritt,
+  Backup/Sync transportiert sie, `Plant::touch()` beim Update). Bei aktivem
+  Schalter erscheint in den Einstellungen „Statistik anzeigen“
+  (`CollectionStatsDialog.kt`); die Zahlen kommen aus
+  `crates/water-me-core/src/collection.rs` über FFI `collection_stats`
+  (Pflanzen, Zimmer, Standorte, fällig/überfällig, Spezialpflege/Düngen,
+  nächste Gießtermine, Preise, Barcodes, Tags, Arten, Kaufdaten). Unabhängig
+  vom Schalter: (a) `export_plants_csv` erzeugt die Pflanzenliste als CSV
+  (UTF-8-BOM, Semikolon, CRLF, Dezimalkomma, Quoting) über den SAF-Picker,
+  (b) `PlantLabels.kt` druckt A4-Etiketten (2×4 pro Seite) mit Name und
+  Pflegehinweisen oder als QR-Code (`com.google.zxing:core`), dessen
+  `de.waterme://plant/<id>`-Link die Detailansicht direkt in der App öffnet
+  (Manifest-Intent-Filter + `MainActivity`/`PlantListScreen`).
+  Android: `PlantExtraFields.kt`, `CollectionStatsDialog.kt`,
+  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (336 Keys).
 - Tablet-/Landscape-Layout (#19, vom Nutzer als Kachelansicht präzisiert):
   `PlantListScreen` misst die Inhaltsbreite mit `BoxWithConstraints`; ab
   **600 dp** erscheint statt der Zeilenliste ein `LazyVerticalGrid` mit

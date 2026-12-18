@@ -37,6 +37,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `catalog` | 201 Pflegeprofile (75 mit eigenen artspezifischen DE/EN-Texten, 126 wachstumsform-abgeleitet; inkl. 37 neuer recherchierter Arten aus #16), Toxizitätsfeld `Toxicity` pro Art mit lokalisierten Labels/Hinweisen, Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 201 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD), Tagebuch-Fotos (`add/remove/set_diary_profile_photo`) | rusqlite (bundled) |
 | `diary` | Pflanzentagebuch: Timeline aus allen Special-Care- und den letzten 5 Gießereignissen plus Foto-Einträgen, in der Sprache der Pflanze (DE/EN/FR/ES/ZH/TL, UI-only: EN), Fotoliste (Profilfoto zuerst, max. 10) | serde, chrono |
+| `collection` | Sammlungs-Statistik und CSV-Export der aktiven Pflanzen (UTF-8-BOM, Semikolon, Dezimalkomma) für Zusatzfelder, Statistik und Tabellenprogramme (#20) | serde_json, chrono |
 | `watering` | Gießmengen- und Gießart-Empfehlung aus Art-Standardmenge, Topfvolumen (Durchmesser/Höhe), Topfmaterial, Drainage und Substrat; Staunässe-Risiko + lokalisierte Hinweise (DE/EN/FR/ES/ZH/TL, UI-only: EN) | serde |
 | `symptom` | Offline-Symptom-Ratgeber: 16 Probleme mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen, Vorbeugung und Disclaimer; DE kanonisch + EN/FR/ES/ZH/TL (UI-only: EN) | serde |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
@@ -170,9 +171,13 @@ optionale Topfdaten (`pot_height_cm`, `pot_material`, `drainage`,
 `substrate`; bestehendes `pot_size_cm` bleibt der Durchmesser) und
 normalisiert ungültige Legacy-Durchmesser ohne `updated_at`-Änderung.
 `Settings.care_pause_until` (Urlaubsmodus), `Settings.special_care_enabled`
-(Spezialpflege an/aus) und `Settings.diary_enabled` (Pflanzentagebuch,
+(Spezialpflege an/aus), `Settings.diary_enabled` (Pflanzentagebuch,
+Default `false`) und `Settings.extra_fields_enabled` (Zusatzfelder/Statistik,
 Default `false`) sind `serde(default)`-JSON-Felder und bleiben wie alle
-Geräteeinstellungen aus dem Backup heraus.
+Geräteeinstellungen aus dem Backup heraus. Die optionalen Sammlungsfelder am
+`Plant` (`location_detail`, `barcode`, `price`, `acquired_on`, `tags`,
+`notes`) sind ebenfalls `serde(default)`-JSON und brauchen keinen
+Schema-Schritt; `Plant::touch()` beim Update sorgt für LWW/Sync.
 
 Bei Schemaänderungen: `store::SCHEMA_VERSION` erhöhen und in
 `Store::migrate` einen geordneten Migrationsschritt ergänzen.
@@ -348,7 +353,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 290 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 336 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -515,6 +520,19 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Gießereignissen, Polaroid-Galerie mit max. 10 Fotos (Profilfoto zuerst),
       Löschen mit Bestätigung fürs Profilfoto, Profilfoto wählen, Schema v6,
       SAF-Sync der Tagebuchfotos, `PlantDiaryDialog.kt`.
+- [x] Sammlung/Zusatzfelder, Statistik, CSV und Etiketten (#20):
+      `Settings.extra_fields_enabled` (Default aus, geräte-lokal) schaltet
+      genauen Standort (`location_detail`), Barcode (eingeben/generieren),
+      Preis, Kaufdatum, Tags und Notizen pro Pflanze in Anlegen/Bearbeiten/
+      Detail ein; Speicherung als `serde(default)`-JSON ohne Schema-Schritt,
+      Backup/Sync nimmt sie mit. Bei aktivem Schalter erscheint in den
+      Einstellungen „Statistik anzeigen“ (`collection_stats` aus
+      `collection.rs`). Unabhängig davon lassen sich druckfertige
+      A4-Pflanzenetiketten (Name + Pflegehinweise) oder QR-Etiketten
+      (`PlantLabels.kt`, ZXing) als PDF exportieren; der QR-Code verweist auf
+      `de.waterme://plant/<id>` und öffnet die Detailansicht direkt in der App
+      (Manifest-Intent-Filter, Deep-Link-Handling). Zusätzlich CSV-Export über
+      SAF (`export_plants_csv`, UTF-8-BOM, Semikolon, CRLF).
 - [x] Tablet-/Landscape-Kachelansicht (#19, angepasst): ab 600 dp
       Inhaltsbreite `LazyVerticalGrid` mit adaptiven Kacheln (`PlantTile.kt`,
       Foto-Header, Auswahl, Tagebuch, Gießen/⏰/Spezialpflege) statt der

@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 290 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 336 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -37,6 +37,9 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `TrendDialog.kt` | „Gießintervall anpassen?": zeigt beobachteten Rhythmus und neues Intervall (Zahlen kommen aus Rust) |
 | `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Spezialpflege, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Spezialpflege" (mit Badge), Sync, Einstellungen; ab 600 dp Inhaltsbreite adaptive Kachelansicht (#19) |
 | `PlantTile.kt` | Kachel für die Tablet-/Landscape-Ansicht (#19): Foto-Header mit Name/Zimmer/Standort, Auswahlmodus, Tagebuch-Symbol, kompakte Aktionen Gießen/Später/Spezialpflege mit Badge |
+| `PlantExtraFields.kt` | Optionale Sammlungsfelder (#20): genauer Standort, Barcode (eingeben/generieren), Preis, Kaufdatum, Tags und Notizen für Anlegen/Bearbeiten sowie Anzeige in der Detailansicht |
+| `CollectionStatsDialog.kt` | Statistikübersicht (#20) aus `collection_stats`: Pflanzen/Zimmer/Standorte, fällig/überfällig, Spezialpflege/Düngen, nächste Gießtermine, Preise, Barcodes, Tags, Arten und Kaufdaten |
+| `PlantLabels.kt` | Druckfertige A4-Etiketten (#20) als Text (Name + Pflegehinweise) oder QR-Code (ZXing; `de.waterme://plant/<id>` öffnet die Detailansicht direkt in der App) |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Zimmer-Vorschläge, Foto-Wahl (Kamera/Galerie) + ziehbare Vorschau, Topf/Substrat + Gießmengen-Empfehlung, „Licht messen" mit Übernahme, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
@@ -206,6 +209,22 @@ Geräten bleibt die bisherige `LazyColumn` unverändert; die Detailansicht
 bleibt bewusst ein Dialog (keine Side-Panel-Aufteilung). `MainActivity`
 führt `configChanges` für Orientierung/Größenänderung, damit laufende
 Eingaben und Dialogzustände beim Drehen oder Resize erhalten bleiben.
+
+## Sammlung, Zusatzfelder, Statistik, CSV und Etiketten (#20)
+
+In den Einstellungen lässt sich „Zusatzfelder anzeigen“ einschalten (Standard:
+aus, geräte-lokal). Dann erscheinen in Anlegen/Bearbeiten/Detail pro Pflanze
+genauer Standort, Barcode (frei eingebbar oder per „Generieren“), Preis,
+Kaufdatum, Tags und Notizen; die Werte liegen als JSON am `Plant`, werden
+gespeichert und über Backup/SAF-Sync mitgenommen. Bei aktivem Schalter zeigt
+die Einstellungen den Button „Statistik anzeigen“ (`CollectionStatsDialog`,
+Zahlen aus `collection_stats` im Rust-Kern). Unabhängig vom Schalter gibt es
+in den Einstellungen druckfertige A4-Etiketten als Text (Name und
+Pflegehinweise) oder als QR-Code (`PlantLabels.kt`, 2×4 pro Seite); der
+QR-Code enthält `de.waterme://plant/<id>`, und der Intent-Filter in
+`AndroidManifest.xml` öffnet damit direkt die Detailansicht. Der CSV-Export
+über den SAF-Picker schreibt die aktive Pflanzenliste als UTF-8 mit BOM,
+Semikolon und CRLF für Tabellenprogramme.
 
 ## Topf, Substrat und Gießempfehlung (#17)
 

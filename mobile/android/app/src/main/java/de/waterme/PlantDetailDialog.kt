@@ -39,6 +39,7 @@ fun PlantDetailDialog(
     onEdit: () -> Unit,
     onOpenGuide: () -> Unit,
     diaryEnabled: Boolean = false,
+    extraFieldsEnabled: Boolean = false,
     onOpenDiary: () -> Unit = {},
     onOpenLightMeter: () -> Unit = {},
 ) {
@@ -130,6 +131,9 @@ fun PlantDetailDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 10.dp),
                     )
+                }
+                if (extraFieldsEnabled) {
+                    PlantExtraFieldsDetails(plant)
                 }
                 if (toxicityLabel != null) {
                     Text(
