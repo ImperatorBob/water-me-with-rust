@@ -323,6 +323,32 @@ Pro Art sind hinterlegt (in `care_notes` / `health_signs`):
   wenig Licht. Einblatt: deutliches Hängen = akuter Durst. Bogenhanf: weiche,
   umknickende Blätter = Wurzelfäule.
 
+## Lichtmessung (#18)
+
+Reine Android-Funktion (`LightMeterDialog.kt`), der Rust-Kern bleibt
+unverändert. Die App liest den Umgebungslichtsensor (`Sensor.TYPE_LIGHT`) über
+`SensorManager`; dafür ist **keine** Manifest-Berechtigung nötig (insbesondere
+kein `CAMERA`), und die Messwerte verlassen das Gerät nicht. Der Sensor wird
+rollierend über ca. 3 Sekunden gemittelt, um Wackler und Schatten zu glätten.
+Die Kategorien sind eine bewusste **grobe Orientierung**, keine kalibrierte
+Messung (Telefon-Sensor statt Blattoberfläche, Herstellerabweichungen):
+
+| Kategorie | Lux-Bereich (grob) | App-Lichtstufe |
+|---|---|---|
+| Schatten | `< 250 lx` | `low` |
+| Indirekt hell | `250–1.500 lx` | `indirect` |
+| Hell / Halbschatten | `1.500–10.000 lx` | `bright` |
+| Direkte Sonne | `≥ 10.000 lx` | `direct` |
+
+Die Bereiche orientieren sich an den üblichen Lichtklassen der
+Zimmerpflanzen-Literatur (**RHS** „Light levels for houseplants“, **UF/IFAS**
+Houseplant Care, **Clemson HGIC** Indoor Plants) und sind für die App bewusst
+grob zusammengefasst. Der Vergleich mit dem Pflanzenbedarf ist tolerant:
+Pflanzen mit `low` dürfen auch `indirect` bekommen, `indirect`-Pflanzen auch
+`bright`; niedrigere Messung meldet „zu dunkel“, höhere „zu viel direktes
+Licht“. Der Messwert kann in Anlegen/Bearbeiten/Detail direkt als Lichtstufe
+übernommen werden.
+
 ## Symptom-Ratgeber (#14)
 
 Der Ratgeber in `crates/water-me-core/src/symptom/` ist eine kuratierte

@@ -282,4 +282,22 @@
     <string name="diary_note">Anteckning: %1$s</string>
     <string name="diary_photo_missing">Bilden är inte tillgänglig</string>
     <string name="diary_photo_limit">Högst %1$d foton per växt.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Ljusmätning</string>
+    <string name="settings_light_meter_hint">Mäter ljusstyrkan på den aktuella platsen med enhetens ljussensor. Grov orientering, ingen exakt mätning; inget kameratillstånd, ingen dataöverföring.</string>
+    <string name="action_light_meter">Mät ljus</string>
+    <string name="light_meter_title">Ljusmätning</string>
+    <string name="light_meter_measuring">Mäter…</string>
+    <string name="light_meter_no_sensor">Den här enheten saknar ljussensor. Du kan fortfarande välja växtens ljusnivå manuellt.</string>
+    <string name="light_meter_hint">Grov orientering från enhetens sensor – ingen exakt mätning. Värdena stannar på enheten.</string>
+    <string name="light_meter_average">Medelvärde: %1$d lx</string>
+    <string name="light_meter_current">Aktuellt: %1$d lx</string>
+    <string name="light_meter_category">Kategori: %1$s</string>
+    <string name="light_meter_this_plant">denna växt</string>
+    <string name="light_meter_match_fits">Passar bra för ljusbehovet hos %1$s.</string>
+    <string name="light_meter_match_too_dark">För mörkt för %1$s – flytta närmare ett fönster eller en ljusare plats.</string>
+    <string name="light_meter_match_too_bright">För mycket direkt ljus för %1$s – dra tillbaka lite eller skugga.</string>
+    <string name="light_meter_apply">Använd ljusnivå</string>
+    <string name="light_meter_plants_fit">%1$d av %2$d växter passar på den aktuella platsen.</string>
 </resources>

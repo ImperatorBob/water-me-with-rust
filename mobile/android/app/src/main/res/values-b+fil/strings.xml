@@ -283,4 +283,22 @@
     <string name="diary_note">Tala: %1$s</string>
     <string name="diary_photo_missing">Hindi available ang larawan</string>
     <string name="diary_photo_limit">Hanggang %1$d larawan bawat halaman.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Pagsukat ng liwanag</string>
+    <string name="settings_light_meter_hint">Sinusukat ang liwanag sa kasalukuyang lugar gamit ang light sensor ng device. Magaspang na gabay lamang, hindi eksaktong sukat; walang camera permission, walang paglilipat ng data.</string>
+    <string name="action_light_meter">Sukatin ang liwanag</string>
+    <string name="light_meter_title">Pagsukat ng liwanag</string>
+    <string name="light_meter_measuring">Sinusukat…</string>
+    <string name="light_meter_no_sensor">Walang light sensor ang device na ito. Maaari pa ring piliin nang manu-mano ang antas ng liwanag ng halaman.</string>
+    <string name="light_meter_hint">Magaspang na gabay mula sa sensor ng device – hindi eksaktong sukat. Naiiwan sa device ang mga halaga.</string>
+    <string name="light_meter_average">Katamtaman: %1$d lx</string>
+    <string name="light_meter_current">Kasalukuyan: %1$d lx</string>
+    <string name="light_meter_category">Kategorya: %1$s</string>
+    <string name="light_meter_this_plant">ang halamang ito</string>
+    <string name="light_meter_match_fits">Angkop sa pangangailangan sa liwanag ng %1$s.</string>
+    <string name="light_meter_match_too_dark">Masyadong madilim para sa %1$s – ilapit sa bintana o mas maliwanag na lugar.</string>
+    <string name="light_meter_match_too_bright">Masyadong maraming direktang liwanag para sa %1$s – ilayo nang kaunti o lagyan ng lilim.</string>
+    <string name="light_meter_apply">Ilapat ang antas ng liwanag</string>
+    <string name="light_meter_plants_fit">%1$d sa %2$d halaman ang angkop sa kasalukuyang lugar.</string>
 </resources>

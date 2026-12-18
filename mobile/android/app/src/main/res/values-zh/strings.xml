@@ -283,4 +283,22 @@
     <string name="diary_note">备注：%1$s</string>
     <string name="diary_photo_missing">图片不可用</string>
     <string name="diary_photo_limit">每株植物最多 %1$d 张照片。</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">光照测量</string>
+    <string name="settings_light_meter_hint">通过设备的光线传感器测量当前位置的亮度。仅为粗略参考，不是精确测量；无需相机权限，也不传输数据。</string>
+    <string name="action_light_meter">测量光照</string>
+    <string name="light_meter_title">光照测量</string>
+    <string name="light_meter_measuring">正在测量……</string>
+    <string name="light_meter_no_sensor">此设备没有光线传感器。你仍然可以手动选择植物的光照等级。</string>
+    <string name="light_meter_hint">通过设备传感器提供粗略参考——不是精确测量。数据保留在设备上。</string>
+    <string name="light_meter_average">平均值：%1$d lx</string>
+    <string name="light_meter_current">当前：%1$d lx</string>
+    <string name="light_meter_category">分类：%1$s</string>
+    <string name="light_meter_this_plant">这株植物</string>
+    <string name="light_meter_match_fits">与 %1$s 的光照需求很匹配。</string>
+    <string name="light_meter_match_too_dark">对 %1$s 来说太暗——请靠近窗户或更明亮的位置。</string>
+    <string name="light_meter_match_too_bright">对 %1$s 来说直射光过多——请稍微后退或遮阴。</string>
+    <string name="light_meter_apply">应用光照等级</string>
+    <string name="light_meter_plants_fit">%2$d 株植物中有 %1$d 株适合当前位置。</string>
 </resources>

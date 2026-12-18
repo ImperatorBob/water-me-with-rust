@@ -285,4 +285,22 @@
     <string name="diary_note">Note: %1$s</string>
     <string name="diary_photo_missing">Image not available</string>
     <string name="diary_photo_limit">Up to %1$d photos per plant.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Light meter</string>
+    <string name="settings_light_meter_hint">Measures brightness at the current spot using the device\'s light sensor. Rough orientation, not an exact measurement; no camera permission, no data transfer.</string>
+    <string name="action_light_meter">Measure light</string>
+    <string name="light_meter_title">Light meter</string>
+    <string name="light_meter_measuring">Measuring…</string>
+    <string name="light_meter_no_sensor">This device has no light sensor. You can still choose the plant\'s light level manually.</string>
+    <string name="light_meter_hint">Rough orientation from the device sensor – not an exact measurement. Values stay on the device.</string>
+    <string name="light_meter_average">Average: %1$d lx</string>
+    <string name="light_meter_current">Current: %1$d lx</string>
+    <string name="light_meter_category">Category: %1$s</string>
+    <string name="light_meter_this_plant">this plant</string>
+    <string name="light_meter_match_fits">Fits the light needs of %1$s well.</string>
+    <string name="light_meter_match_too_dark">Too dark for %1$s – move closer to a window or a brighter spot.</string>
+    <string name="light_meter_match_too_bright">Too much direct light for %1$s – pull back or shade it.</string>
+    <string name="light_meter_apply">Apply light level</string>
+    <string name="light_meter_plants_fit">%1$d of %2$d plants fit the current spot.</string>
 </resources>

@@ -283,4 +283,22 @@
     <string name="diary_note">Notitie: %1$s</string>
     <string name="diary_photo_missing">Afbeelding niet beschikbaar</string>
     <string name="diary_photo_limit">Maximaal %1$d foto\'s per plant.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Lichtmeting</string>
+    <string name="settings_light_meter_hint">Meet de helderheid op de huidige plek via de lichtsensor van het apparaat. Ruwe indicatie, geen exacte meting; geen cameratoestemming, geen gegevensoverdracht.</string>
+    <string name="action_light_meter">Licht meten</string>
+    <string name="light_meter_title">Lichtmeting</string>
+    <string name="light_meter_measuring">Meten…</string>
+    <string name="light_meter_no_sensor">Dit apparaat heeft geen lichtsensor. Je kunt de lichtsterkte van de plant nog steeds handmatig kiezen.</string>
+    <string name="light_meter_hint">Ruwe indicatie via de sensor van het apparaat – geen exacte meting. Waarden blijven op het apparaat.</string>
+    <string name="light_meter_average">Gemiddelde: %1$d lx</string>
+    <string name="light_meter_current">Actueel: %1$d lx</string>
+    <string name="light_meter_category">Indeling: %1$s</string>
+    <string name="light_meter_this_plant">deze plant</string>
+    <string name="light_meter_match_fits">Past goed bij de lichtbehoefte van %1$s.</string>
+    <string name="light_meter_match_too_dark">Te donker voor %1$s – dichter bij een raam of een lichtere plek zetten.</string>
+    <string name="light_meter_match_too_bright">Te veel direct licht voor %1$s – iets terugzetten of schaduw geven.</string>
+    <string name="light_meter_apply">Lichtniveau toepassen</string>
+    <string name="light_meter_plants_fit">%1$d van %2$d planten passen op de huidige plek.</string>
 </resources>

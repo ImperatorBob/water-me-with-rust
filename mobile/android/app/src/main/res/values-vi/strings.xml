@@ -273,4 +273,22 @@
     <string name="diary_note">Ghi chú: %1$s</string>
     <string name="diary_photo_missing">Hình ảnh không khả dụng</string>
     <string name="diary_photo_limit">Tối đa %1$d ảnh mỗi cây.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Đo ánh sáng</string>
+    <string name="settings_light_meter_hint">Đo độ sáng tại vị trí hiện tại bằng cảm biến ánh sáng của thiết bị. Định hướng thô, không phải phép đo chính xác; không cần quyền camera, không truyền dữ liệu.</string>
+    <string name="action_light_meter">Đo ánh sáng</string>
+    <string name="light_meter_title">Đo ánh sáng</string>
+    <string name="light_meter_measuring">Đang đo…</string>
+    <string name="light_meter_no_sensor">Thiết bị này không có cảm biến ánh sáng. Bạn vẫn có thể chọn mức ánh sáng của cây thủ công.</string>
+    <string name="light_meter_hint">Định hướng thô từ cảm biến thiết bị – không phải phép đo chính xác. Giá trị chỉ lưu trên thiết bị.</string>
+    <string name="light_meter_average">Trung bình: %1$d lx</string>
+    <string name="light_meter_current">Hiện tại: %1$d lx</string>
+    <string name="light_meter_category">Phân loại: %1$s</string>
+    <string name="light_meter_this_plant">cây này</string>
+    <string name="light_meter_match_fits">Phù hợp tốt với nhu cầu ánh sáng của %1$s.</string>
+    <string name="light_meter_match_too_dark">Quá tối cho %1$s – đưa lại gần cửa sổ hoặc chỗ sáng hơn.</string>
+    <string name="light_meter_match_too_bright">Quá nhiều ánh nắng trực tiếp cho %1$s – lùi lại một chút hoặc che nắng.</string>
+    <string name="light_meter_apply">Áp dụng mức ánh sáng</string>
+    <string name="light_meter_plants_fit">%1$d/%2$d cây phù hợp với vị trí hiện tại.</string>
 </resources>

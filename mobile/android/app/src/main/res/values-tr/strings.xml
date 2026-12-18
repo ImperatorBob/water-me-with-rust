@@ -273,4 +273,22 @@
     <string name="diary_note">Not: %1$s</string>
     <string name="diary_photo_missing">Görsel kullanılamıyor</string>
     <string name="diary_photo_limit">Bitki başına en fazla %1$d fotoğraf.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Işık ölçümü</string>
+    <string name="settings_light_meter_hint">Cihazın ışık sensörüyle mevcut konumdaki parlaklığı ölçer. Kaba bir yönlendirme, kesin ölçüm değil; kamera izni gerekmez, veri aktarılmaz.</string>
+    <string name="action_light_meter">Işığı ölç</string>
+    <string name="light_meter_title">Işık ölçümü</string>
+    <string name="light_meter_measuring">Ölçülüyor…</string>
+    <string name="light_meter_no_sensor">Bu cihazda ışık sensörü yok. Bitkinin ışık seviyesini yine de manuel olarak seçebilirsiniz.</string>
+    <string name="light_meter_hint">Cihaz sensöründen kaba yönlendirme – kesin ölçüm değil. Değerler cihazda kalır.</string>
+    <string name="light_meter_average">Ortalama: %1$d lx</string>
+    <string name="light_meter_current">Güncel: %1$d lx</string>
+    <string name="light_meter_category">Sınıflandırma: %1$s</string>
+    <string name="light_meter_this_plant">bu bitki</string>
+    <string name="light_meter_match_fits">%1$s bitkisinin ışık ihtiyacına iyi uyuyor.</string>
+    <string name="light_meter_match_too_dark">%1$s için çok karanlık – pencereye veya daha aydınlık bir yere yaklaştırın.</string>
+    <string name="light_meter_match_too_bright">%1$s için çok fazla doğrudan ışık – biraz geri çekin veya gölgeleyin.</string>
+    <string name="light_meter_apply">Işık seviyesini uygula</string>
+    <string name="light_meter_plants_fit">%2$d bitkiden %1$d tanesi mevcut konuma uygun.</string>
 </resources>

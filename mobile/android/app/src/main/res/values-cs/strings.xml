@@ -273,4 +273,22 @@
     <string name="diary_note">Poznámka: %1$s</string>
     <string name="diary_photo_missing">Obrázek není dostupný</string>
     <string name="diary_photo_limit">Maximálně %1$d fotografií na rostlinu.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Měření světla</string>
+    <string name="settings_light_meter_hint">Měří jas na aktuálním místě pomocí světelného senzoru zařízení. Hrubé orientační, ne přesné měření; žádné oprávnění k fotoaparátu, žádný přenos dat.</string>
+    <string name="action_light_meter">Změřit světlo</string>
+    <string name="light_meter_title">Měření světla</string>
+    <string name="light_meter_measuring">Měření…</string>
+    <string name="light_meter_no_sensor">Toto zařízení nemá světelný senzor. Úroveň světla rostliny lze stále zvolit ručně.</string>
+    <string name="light_meter_hint">Hrubá orientace ze senzoru zařízení – ne přesné měření. Hodnoty zůstávají v zařízení.</string>
+    <string name="light_meter_average">Průměr: %1$d lx</string>
+    <string name="light_meter_current">Aktuálně: %1$d lx</string>
+    <string name="light_meter_category">Zařazení: %1$s</string>
+    <string name="light_meter_this_plant">tato rostlina</string>
+    <string name="light_meter_match_fits">Dobře odpovídá světelným potřebám: %1$s.</string>
+    <string name="light_meter_match_too_dark">Pro %1$s je příliš tmavé – přesuňte blíže k oknu nebo na světlejší místo.</string>
+    <string name="light_meter_match_too_bright">Pro %1$s je příliš mnoho přímého světla – mírně ustupte nebo stíněte.</string>
+    <string name="light_meter_apply">Použít úroveň světla</string>
+    <string name="light_meter_plants_fit">%1$d z %2$d rostlin se hodí na aktuální místo.</string>
 </resources>

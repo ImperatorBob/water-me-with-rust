@@ -273,4 +273,22 @@
     <string name="diary_note">नोट: %1$s</string>
     <string name="diary_photo_missing">तस्वीर उपलब्ध नहीं है</string>
     <string name="diary_photo_limit">हर पौधे के लिए अधिकतम %1$d फ़ोटो।</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">प्रकाश मापन</string>
+    <string name="settings_light_meter_hint">डिवाइस के प्रकाश सेंसर से वर्तमान स्थान की चमक मापता है। मोटा अनुमान, सटीक माप नहीं; कैमरा अनुमति नहीं, डेटा स्थानांतरण नहीं।</string>
+    <string name="action_light_meter">प्रकाश मापें</string>
+    <string name="light_meter_title">प्रकाश मापन</string>
+    <string name="light_meter_measuring">मापन हो रहा है…</string>
+    <string name="light_meter_no_sensor">इस डिवाइस में प्रकाश सेंसर नहीं है। आप पौधे का प्रकाश स्तर अभी भी मैन्युअल रूप से चुन सकते हैं।</string>
+    <string name="light_meter_hint">डिवाइस सेंसर से मोटा अनुमान – सटीक माप नहीं। मान डिवाइस पर ही रहते हैं।</string>
+    <string name="light_meter_average">औसत: %1$d lx</string>
+    <string name="light_meter_current">वर्तमान: %1$d lx</string>
+    <string name="light_meter_category">श्रेणी: %1$s</string>
+    <string name="light_meter_this_plant">यह पौधा</string>
+    <string name="light_meter_match_fits">%1$s की प्रकाश आवश्यकता से अच्छी तरह मेल खाता है।</string>
+    <string name="light_meter_match_too_dark">%1$s के लिए बहुत अंधेरा है – खिड़की या अधिक रोशनी वाली जगह के पास ले जाएँ।</string>
+    <string name="light_meter_match_too_bright">%1$s के लिए बहुत अधिक सीधी रोशनी है – थोड़ा दूर करें या छाया दें।</string>
+    <string name="light_meter_apply">प्रकाश स्तर लागू करें</string>
+    <string name="light_meter_plants_fit">%2$d पौधों में से %1$d वर्तमान स्थान के लिए उपयुक्त हैं।</string>
 </resources>

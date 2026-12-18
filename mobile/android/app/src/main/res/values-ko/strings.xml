@@ -273,4 +273,22 @@
     <string name="diary_note">메모: %1$s</string>
     <string name="diary_photo_missing">이미지를 사용할 수 없습니다</string>
     <string name="diary_photo_limit">식물당 최대 %1$d장의 사진.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">조도 측정</string>
+    <string name="settings_light_meter_hint">기기의 광 센서로 현재 위치의 밝기를 측정합니다. 대략적인 참고이며 정확한 측정이 아닙니다. 카메라 권한 없음, 데이터 전송 없음.</string>
+    <string name="action_light_meter">빛 측정</string>
+    <string name="light_meter_title">조도 측정</string>
+    <string name="light_meter_measuring">측정 중…</string>
+    <string name="light_meter_no_sensor">이 기기에는 광 센서가 없습니다. 식물의 광량은 계속 수동으로 선택할 수 있습니다.</string>
+    <string name="light_meter_hint">기기 센서 기반의 대략적인 참고 – 정확한 측정이 아닙니다. 값은 기기에만 남습니다.</string>
+    <string name="light_meter_average">평균: %1$d lx</string>
+    <string name="light_meter_current">현재: %1$d lx</string>
+    <string name="light_meter_category">분류: %1$s</string>
+    <string name="light_meter_this_plant">이 식물</string>
+    <string name="light_meter_match_fits">%1$s의 광량 요구에 잘 맞습니다.</string>
+    <string name="light_meter_match_too_dark">%1$s에게 너무 어둡습니다 – 창가나 더 밝은 곳으로 옮기세요.</string>
+    <string name="light_meter_match_too_bright">%1$s에게 직사광이 너무 많습니다 – 조금 뒤로 옮기거나 그늘지게 하세요.</string>
+    <string name="light_meter_apply">광량 단계 적용</string>
+    <string name="light_meter_plants_fit">%2$d개 식물 중 %1$d개가 현재 위치에 맞습니다.</string>
 </resources>

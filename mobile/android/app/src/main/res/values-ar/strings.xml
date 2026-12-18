@@ -273,4 +273,22 @@
     <string name="diary_note">ملاحظة: %1$s</string>
     <string name="diary_photo_missing">الصورة غير متوفرة</string>
     <string name="diary_photo_limit">حتى %1$d صورة لكل نبات.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">قياس الضوء</string>
+    <string name="settings_light_meter_hint">يقيس السطوع في المكان الحالي عبر مستشعر الضوء في الجهاز. تقدير تقريبي وليس قياسًا دقيقًا؛ لا إذن للكاميرا ولا نقل للبيانات.</string>
+    <string name="action_light_meter">قياس الضوء</string>
+    <string name="light_meter_title">قياس الضوء</string>
+    <string name="light_meter_measuring">جارٍ القياس…</string>
+    <string name="light_meter_no_sensor">هذا الجهاز لا يحتوي على مستشعر ضوء. لا يزال بإمكانك اختيار مستوى ضوء النبات يدويًا.</string>
+    <string name="light_meter_hint">تقدير تقريبي عبر مستشعر الجهاز – ليس قياسًا دقيقًا. تبقى القيم على الجهاز.</string>
+    <string name="light_meter_average">المتوسط: %1$d lx</string>
+    <string name="light_meter_current">الحالي: %1$d lx</string>
+    <string name="light_meter_category">التصنيف: %1$s</string>
+    <string name="light_meter_this_plant">هذا النبات</string>
+    <string name="light_meter_match_fits">يناسب احتياجات الضوء لدى %1$s جيدًا.</string>
+    <string name="light_meter_match_too_dark">مظلم جدًا لـ %1$s – اقترب من نافذة أو مكان أكثر إضاءة.</string>
+    <string name="light_meter_match_too_bright">ضوء مباشر أكثر من اللازم لـ %1$s – ابعد قليلًا أو ظلل.</string>
+    <string name="light_meter_apply">تطبيق مستوى الضوء</string>
+    <string name="light_meter_plants_fit">%1$d من %2$d نباتات تناسب المكان الحالي.</string>
 </resources>

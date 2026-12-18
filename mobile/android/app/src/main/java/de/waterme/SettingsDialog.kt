@@ -122,6 +122,8 @@ fun SettingsDialog(
     var sitterMessage by remember { mutableStateOf("") }
     var specialCareEnabled by remember { mutableStateOf(true) }
     var diaryEnabled by remember { mutableStateOf(false) }
+    var showLightMeter by remember { mutableStateOf(false) }
+    var lightMeterPlants by remember { mutableStateOf<List<PlantLightNeed>>(emptyList()) }
 
     LaunchedEffect(Unit) {
         try {
@@ -193,6 +195,24 @@ fun SettingsDialog(
             } catch (e: Exception) {
                 diaryEnabled = !enabled
                 message = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    fun openLightMeter() {
+        showLightMeter = true
+        scope.launch {
+            try {
+                val array = repo.plants()
+                lightMeterPlants = (0 until array.length()).mapNotNull { index ->
+                    val plant = array.optJSONObject(index) ?: return@mapNotNull null
+                    PlantLightNeed(
+                        name = plant.optString("name"),
+                        light = plant.optString("light", "indirect"),
+                    )
+                }
+            } catch (_: Exception) {
+                lightMeterPlants = emptyList()
             }
         }
     }
@@ -641,6 +661,22 @@ fun SettingsDialog(
 
                 Spacer(Modifier.height(12.dp))
 
+                // --- Light meter (#18) -------------------------------------
+                Text(
+                    stringResource(R.string.settings_light_meter),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_light_meter_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = ::openLightMeter) {
+                    Text(stringResource(R.string.action_light_meter))
+                }
+
+                Spacer(Modifier.height(12.dp))
+
                 // --- Special Care: watering-only vs. extra tasks ------------
                 Text(
                     stringResource(R.string.action_special_care),
@@ -941,6 +977,13 @@ fun SettingsDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+
+    if (showLightMeter) {
+        LightMeterDialog(
+            plants = lightMeterPlants,
+            onDismiss = { showLightMeter = false },
+        )
+    }
 }
 
 /**

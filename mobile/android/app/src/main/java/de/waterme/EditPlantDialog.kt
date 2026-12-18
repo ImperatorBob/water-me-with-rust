@@ -68,6 +68,7 @@ fun EditPlantDialog(
     // even when the user renames the plant in this dialog.
     val needle = plant.optString("id")
     val schedule = plant.optJSONObject("schedule")
+    var showLightMeter by remember { mutableStateOf(false) }
 
     var name by remember { mutableStateOf(plant.optString("name", "")) }
     var room by remember { mutableStateOf(plant.optString("room", "")) }
@@ -524,6 +525,9 @@ fun EditPlantDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                TextButton(onClick = { showLightMeter = true }) {
+                    Text(stringResource(R.string.action_light_meter))
+                }
 
                 // --- Winter heating: indoor rooms and seasonal plants ---------
                 if (location != "outdoor_year_round") {
@@ -665,6 +669,15 @@ fun EditPlantDialog(
             plantName = name.ifBlank { plant.optString("name") },
             onDismiss = { showCareTasks = false },
             onChanged = onDataChanged,
+        )
+    }
+
+    if (showLightMeter) {
+        LightMeterDialog(
+            requiredLight = light,
+            displayName = name.takeIf { it.isNotBlank() },
+            onApply = { measured -> light = measured },
+            onDismiss = { showLightMeter = false },
         )
     }
 }

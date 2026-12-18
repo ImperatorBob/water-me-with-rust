@@ -40,6 +40,7 @@ fun PlantDetailDialog(
     onOpenGuide: () -> Unit,
     diaryEnabled: Boolean = false,
     onOpenDiary: () -> Unit = {},
+    onOpenLightMeter: () -> Unit = {},
 ) {
     val name = plant.optString("name")
     val species = plant.optString("species_display").takeIf { it.isNotBlank() }
@@ -185,6 +186,12 @@ fun PlantDetailDialog(
                     ) {
                         Text(stringResource(R.string.diary_action))
                     }
+                }
+                TextButton(
+                    onClick = onOpenLightMeter,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Text(stringResource(R.string.action_light_meter))
                 }
                 TextButton(
                     onClick = onOpenGuide,

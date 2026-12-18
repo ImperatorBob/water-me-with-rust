@@ -125,6 +125,7 @@ fun AddPlantDialog(
     var climateInfo by remember { mutableStateOf("") }
     var toxicityText by remember { mutableStateOf("") }
     var toxicityWarning by remember { mutableStateOf(false) }
+    var showLightMeter by remember { mutableStateOf(false) }
     var photoPath by remember { mutableStateOf<String?>(null) }
     var focusX by remember { mutableStateOf(0.5f) }
     var focusY by remember { mutableStateOf(0.5f) }
@@ -574,6 +575,9 @@ fun AddPlantDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                TextButton(onClick = { showLightMeter = true }) {
+                    Text(stringResource(R.string.action_light_meter))
+                }
 
                 // --- Winter heating: indoor rooms and seasonal plants ---------
                 if (location != "outdoor_year_round") {
@@ -775,6 +779,15 @@ fun AddPlantDialog(
                     Text(stringResource(R.string.action_continue))
                 }
             },
+        )
+    }
+
+    if (showLightMeter) {
+        LightMeterDialog(
+            requiredLight = light,
+            displayName = name.takeIf { it.isNotBlank() },
+            onApply = { measured -> light = measured },
+            onDismiss = { showLightMeter = false },
         )
     }
 }

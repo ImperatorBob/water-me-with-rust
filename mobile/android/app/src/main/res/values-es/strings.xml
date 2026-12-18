@@ -283,4 +283,22 @@
     <string name="diary_note">Nota: %1$s</string>
     <string name="diary_photo_missing">Imagen no disponible</string>
     <string name="diary_photo_limit">Máximo %1$d fotos por planta.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Medición de luz</string>
+    <string name="settings_light_meter_hint">Mide el brillo en el lugar actual mediante el sensor de luz del dispositivo. Orientación aproximada, no una medición exacta; sin permiso de cámara, sin transferencia de datos.</string>
+    <string name="action_light_meter">Medir luz</string>
+    <string name="light_meter_title">Medición de luz</string>
+    <string name="light_meter_measuring">Midiendo…</string>
+    <string name="light_meter_no_sensor">Este dispositivo no tiene sensor de luz. Puedes seguir eligiendo el nivel de luz de la planta manualmente.</string>
+    <string name="light_meter_hint">Orientación aproximada mediante el sensor del dispositivo; no es una medición exacta. Los valores permanecen en el dispositivo.</string>
+    <string name="light_meter_average">Media: %1$d lx</string>
+    <string name="light_meter_current">Actual: %1$d lx</string>
+    <string name="light_meter_category">Clasificación: %1$s</string>
+    <string name="light_meter_this_plant">esta planta</string>
+    <string name="light_meter_match_fits">Se ajusta bien a las necesidades de luz de %1$s.</string>
+    <string name="light_meter_match_too_dark">Demasiado oscuro para %1$s: acercar a una ventana o a un lugar más luminoso.</string>
+    <string name="light_meter_match_too_bright">Demasiada luz directa para %1$s: retirar un poco o dar sombra.</string>
+    <string name="light_meter_apply">Aplicar nivel de luz</string>
+    <string name="light_meter_plants_fit">%1$d de %2$d plantas encajan en el lugar actual.</string>
 </resources>

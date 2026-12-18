@@ -273,4 +273,22 @@
     <string name="diary_note">Нотатка: %1$s</string>
     <string name="diary_photo_missing">Зображення недоступне</string>
     <string name="diary_photo_limit">Не більше %1$d фото на рослину.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Вимірювання світла</string>
+    <string name="settings_light_meter_hint">Вимірює яскравість у поточному місці через датчик світла пристрою. Груба орієнтація, не точне вимірювання; без дозволу камери, без передачі даних.</string>
+    <string name="action_light_meter">Виміряти світло</string>
+    <string name="light_meter_title">Вимірювання світла</string>
+    <string name="light_meter_measuring">Триває вимірювання…</string>
+    <string name="light_meter_no_sensor">Цей пристрій не має датчика світла. Рівень освітлення рослини можна й надалі вибрати вручну.</string>
+    <string name="light_meter_hint">Груба орієнтація за датчиком пристрою — не точне вимірювання. Значення залишаються на пристрої.</string>
+    <string name="light_meter_average">Середнє: %1$d lx</string>
+    <string name="light_meter_current">Поточне: %1$d lx</string>
+    <string name="light_meter_category">Категорія: %1$s</string>
+    <string name="light_meter_this_plant">ця рослина</string>
+    <string name="light_meter_match_fits">Добре відповідає потребі в світлі: %1$s.</string>
+    <string name="light_meter_match_too_dark">Занадто темно для %1$s — перемістіть ближче до вікна або світлішого місця.</string>
+    <string name="light_meter_match_too_bright">Занадто багато прямого світла для %1$s — трохи відсуньте або затініть.</string>
+    <string name="light_meter_apply">Застосувати рівень світла</string>
+    <string name="light_meter_plants_fit">%1$d з %2$d рослин підходять для поточного місця.</string>
 </resources>

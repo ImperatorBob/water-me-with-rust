@@ -121,6 +121,7 @@ fun PlantListScreen(
     var specialCareDue by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var diaryEnabled by remember { mutableStateOf(false) }
     var diaryPlant by remember { mutableStateOf<JSONObject?>(null) }
+    var lightMeterPlant by remember { mutableStateOf<JSONObject?>(null) }
     var specialCarePlantId by remember { mutableStateOf<String?>(null) }
     var specialCareBusy by remember { mutableStateOf(false) }
     var pauseUntil by remember { mutableStateOf("") }
@@ -1255,6 +1256,29 @@ fun PlantListScreen(
                 detailPlant = null
                 diaryPlant = plant
             },
+            onOpenLightMeter = {
+                detailPlant = null
+                lightMeterPlant = plant
+            },
+        )
+    }
+
+    lightMeterPlant?.let { plant ->
+        LightMeterDialog(
+            requiredLight = plant.optString("light", "indirect"),
+            displayName = plant.optString("name"),
+            onApply = { measured ->
+                scope.launch {
+                    try {
+                        repo.configurePlantLight(plant.optString("id"), measured)
+                        reload()
+                        scheduleAutoSync()
+                    } catch (e: Exception) {
+                        message = context.getString(R.string.error_generic, e.message ?: "")
+                    }
+                }
+            },
+            onDismiss = { lightMeterPlant = null },
         )
     }
 
@@ -1391,7 +1415,7 @@ fun PlantListScreen(
 
     // Only ask while no other dialog is open.
     if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
-        specialCarePlantId == null && diaryPlant == null
+        specialCarePlantId == null && diaryPlant == null && lightMeterPlant == null
     ) {
         trendQueue.firstOrNull()?.let { proposal ->
             val plantId = proposal.optString("id")
@@ -1437,8 +1461,8 @@ fun PlantListScreen(
     // not survive the typical winter here (or only as an adult). Shown once
     // per session and never blocking — the plant stays exactly as it is.
     if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
-        specialCarePlantId == null && diaryPlant == null && warnings.isNotEmpty() &&
-        !warningsAcknowledged
+        specialCarePlantId == null && diaryPlant == null && lightMeterPlant == null &&
+        warnings.isNotEmpty() && !warningsAcknowledged
     ) {
         AlertDialog(
             onDismissRequest = { warningsAcknowledged = true },

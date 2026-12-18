@@ -344,7 +344,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 254 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 270 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -433,8 +433,16 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       ASPCA-Orientierung, Quellen in `docs/PLANT_CARE_RESEARCH.md`),
       `species_catalog`/`species_suggest`/`plant_list` liefern lokalisierte
       Labels/Hinweise, Anzeige/Warnung in Artenauswahl und Detailansicht;
-      100 neue verbreitete Zimmer-/Kübel-/Gartenarten (12 mit eigenen
-      DE/EN-Pflegehinweisen), EN/Namen/Formen/Hardiness vollständig ergänzt.
+      100 neue verbreitete Zimmer-/Kübel-/Gartenarten (37 mit eigenen
+      DE/EN- und FR/ES/ZH/TL-Pflegehinweisen, 63 mit Wachstumsform-Profilen),
+      EN/Namen/Formen/Hardiness vollständig ergänzt.
+- [x] Lichtmessung über den Gerätesensor (#18, Android): `LightMeterDialog.kt`
+      nutzt `TYPE_LIGHT` ohne neue Berechtigung, zeigt Lux/Mittelwert und die
+      grobe Kategorie (schattig/indirekt hell/hell/direkte Sonne), vergleicht
+      mit dem Lichtbedarf einer Pflanze bzw. aller Pflanzen in den
+      Einstellungen und bietet „Lichtstufe übernehmen“ in Anlegen/Bearbeiten/
+      Detail; Geräte ohne Sensor erhalten einen Hinweis. Keine Messwerte
+      verlassen das Gerät, der Rust-Kern bleibt unverändert.
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen; rc19 auf 101 Arten (Samt-Geldbaum *Crassula swaziensis* recherchiert, „Zebrakraut" als Alias für *Tradescantia zebrina*, „Zebrakraut Discolor" gleiche Pflege ohne eigenen Eintrag)
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

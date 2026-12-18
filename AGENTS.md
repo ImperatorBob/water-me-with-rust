@@ -106,7 +106,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**254 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**270 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -248,6 +248,17 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `photo_path`; `backup_import` behandelt abweichende lokale Fotopfade bei
   gleichem `updated_at` als äquivalent (kein Scheinkonflikt), und Schema v6
   bereinigt doppelte/leere Tagebuch-Foto-IDs ohne `updated_at`-Churn.
+- Lichtmessung (#18, nur Android): `LightMeterDialog.kt` liest
+  `SensorManager`/`Sensor.TYPE_LIGHT` ohne neue Manifest-Berechtigung
+  (insbesondere kein `CAMERA`), mittelt rollierend über 3 s und zeigt
+  aktuellen Lux-Wert, Mittelwert und grobe Kategorie (`low` < 250 lx,
+  `indirect` < 1.500 lx, `bright` < 10.000 lx, sonst `direct`; Kalibrierung
+  nur Orientierung, keine Datenübertragung). Vergleich mit dem Lichtbedarf
+  (`matchLight`: niedrige Pflanzen tolerieren indirekt, indirekte tolerieren
+  hell; sonst zu dunkel/zu hell) in Anlegen/Bearbeiten/Detailansicht
+  („Lichtstufe übernehmen“) und in den Einstellungen gegen alle Pflanzen;
+  Geräte ohne Sensor erhalten einen klaren Hinweis statt Absturz. Kern bleibt
+  plattformunabhängig; neue Labels in allen 23 `values-*/strings.xml`.
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
   ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`

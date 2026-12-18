@@ -273,4 +273,22 @@
     <string name="diary_note">Заметка: %1$s</string>
     <string name="diary_photo_missing">Изображение недоступно</string>
     <string name="diary_photo_limit">Не более %1$d фото на растение.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Измерение света</string>
+    <string name="settings_light_meter_hint">Измеряет яркость в текущем месте с помощью датчика света устройства. Грубая оценка, не точное измерение; без разрешения камеры, без передачи данных.</string>
+    <string name="action_light_meter">Измерить свет</string>
+    <string name="light_meter_title">Измерение света</string>
+    <string name="light_meter_measuring">Идёт измерение…</string>
+    <string name="light_meter_no_sensor">В этом устройстве нет датчика света. Уровень освещения растения можно по-прежнему выбрать вручную.</string>
+    <string name="light_meter_hint">Грубая оценка по датчику устройства — не точное измерение. Значения остаются на устройстве.</string>
+    <string name="light_meter_average">Среднее: %1$d lx</string>
+    <string name="light_meter_current">Текущее: %1$d lx</string>
+    <string name="light_meter_category">Категория: %1$s</string>
+    <string name="light_meter_this_plant">это растение</string>
+    <string name="light_meter_match_fits">Хорошо соответствует потребности в свете: %1$s.</string>
+    <string name="light_meter_match_too_dark">Слишком темно для %1$s — переместите ближе к окну или в более светлое место.</string>
+    <string name="light_meter_match_too_bright">Слишком много прямого света для %1$s — немного отодвиньте или притените.</string>
+    <string name="light_meter_apply">Применить уровень света</string>
+    <string name="light_meter_plants_fit">%1$d из %2$d растений подходят для текущего места.</string>
 </resources>

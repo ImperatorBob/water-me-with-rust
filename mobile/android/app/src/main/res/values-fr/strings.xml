@@ -283,4 +283,22 @@
     <string name="diary_note">Note : %1$s</string>
     <string name="diary_photo_missing">Image indisponible</string>
     <string name="diary_photo_limit">Jusqu\'à %1$d photos par plante.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Mesure de lumière</string>
+    <string name="settings_light_meter_hint">Mesure la luminosité à l\'endroit actuel via le capteur de lumière de l\'appareil. Orientation grossière, pas une mesure exacte ; aucune autorisation caméra, aucun transfert de données.</string>
+    <string name="action_light_meter">Mesurer la lumière</string>
+    <string name="light_meter_title">Mesure de lumière</string>
+    <string name="light_meter_measuring">Mesure en cours…</string>
+    <string name="light_meter_no_sensor">Cet appareil n\'a pas de capteur de lumière. Vous pouvez toujours choisir manuellement le niveau de lumière de la plante.</string>
+    <string name="light_meter_hint">Orientation grossière via le capteur de l\'appareil – pas une mesure exacte. Les valeurs restent sur l\'appareil.</string>
+    <string name="light_meter_average">Moyenne : %1$d lx</string>
+    <string name="light_meter_current">Actuel : %1$d lx</string>
+    <string name="light_meter_category">Catégorie : %1$s</string>
+    <string name="light_meter_this_plant">cette plante</string>
+    <string name="light_meter_match_fits">Convient bien aux besoins en lumière de %1$s.</string>
+    <string name="light_meter_match_too_dark">Trop sombre pour %1$s – rapprocher d\'une fenêtre ou d\'un endroit plus lumineux.</string>
+    <string name="light_meter_match_too_bright">Trop de lumière directe pour %1$s – reculer ou ombrager.</string>
+    <string name="light_meter_apply">Appliquer le niveau de lumière</string>
+    <string name="light_meter_plants_fit">%1$d plantes sur %2$d conviennent à l\'endroit actuel.</string>
 </resources>

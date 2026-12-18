@@ -273,4 +273,22 @@
     <string name="diary_note">メモ：%1$s</string>
     <string name="diary_photo_missing">画像を表示できません</string>
     <string name="diary_photo_limit">1株あたり最大 %1$d 枚の写真。</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">光の測定</string>
+    <string name="settings_light_meter_hint">端末の光センサーで現在位置の明るさを測定します。目安であり正確な測定ではありません。カメラ権限不要、データ送信なし。</string>
+    <string name="action_light_meter">光を測る</string>
+    <string name="light_meter_title">光の測定</string>
+    <string name="light_meter_measuring">測定中…</string>
+    <string name="light_meter_no_sensor">この端末には光センサーがありません。植物の光レベルは引き続き手動で選択できます。</string>
+    <string name="light_meter_hint">端末センサーによる目安 – 正確な測定ではありません。値は端末内に留まります。</string>
+    <string name="light_meter_average">平均：%1$d lx</string>
+    <string name="light_meter_current">現在：%1$d lx</string>
+    <string name="light_meter_category">分類：%1$s</string>
+    <string name="light_meter_this_plant">この植物</string>
+    <string name="light_meter_match_fits">%1$s の光の必要量によく合っています。</string>
+    <string name="light_meter_match_too_dark">%1$s には暗すぎます – 窓やより明るい場所に近づけてください。</string>
+    <string name="light_meter_match_too_bright">%1$s には直射光が多すぎます – 少し離すか日陰にしてください。</string>
+    <string name="light_meter_apply">光レベルを適用</string>
+    <string name="light_meter_plants_fit">%2$d 株中 %1$d 株が現在位置に合っています。</string>
 </resources>

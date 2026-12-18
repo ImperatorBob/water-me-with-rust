@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 254 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 270 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -22,19 +22,20 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link, First-Run-Onboarding |
 | `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Spezialpflege an/aus (nur Gießen vs. Zusatzaufgaben), Pflanzentagebuch an/aus (Default aus, mit Speicher-/Bandbreiten-Hinweis), Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Lichtmessung („Licht messen“ mit Vergleich zu allen Pflanzen), Urlaubsmodus/Pflegepause, Spezialpflege an/aus (nur Gießen vs. Zusatzaufgaben), Pflanzentagebuch an/aus (Default aus, mit Speicher-/Bandbreiten-Hinweis), Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `LightMeterDialog.kt` | Lichtmessung (#18, nur Android): `TYPE_LIGHT`-Sensor ohne neue Berechtigung, 3-s-Mittelwert, Lux + Kategorie (schattig/indirekt hell/hell/direkte Sonne), Bedarfsvergleich und „Lichtstufe übernehmen“; Hinweis bei Geräten ohne Sensor |
 | `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste als A4-PDF (`PdfDocument`/Canvas, Kartenlayout, Pagination, Kopf-/Fußzeile) aus Rust-Daten und formatiert Datumswerte |
 | `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze plus offene Spezialpflege-Aufgaben; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
-| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") plus Einstieg in den Symptom-Ratgeber und (bei aktivem Tagebuch) ins Pflanzentagebuch |
+| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") plus Einstieg in „Licht messen", den Symptom-Ratgeber und (bei aktivem Tagebuch) ins Pflanzentagebuch |
 | `PlantDiaryDialog.kt` | Pflanzentagebuch (#15): lokalisierte Timeline aus Rust (alle Special-Care- und letzten 5 Gießereignisse, Foto-Einträge) plus Polaroid „Meine Fotos" mit Foto-Galerie (Kamera/Galerie über `PhotoStore`, max. 10 Fotos, Profilfoto zuerst, Löschen mit Bestätigung fürs Profilfoto, anderes Foto als Profilfoto wählen) |
 | `SymptomGuideDialog.kt` | Offline-Symptom-Ratgeber (#14): 16 Probleme aus `symptom_guide` (lokalisiert aus Rust), aufklappbar mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen und Vorbeugung plus Disclaimer |
-| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge, Einstieg in die Aufgabenverwaltung |
+| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge, „Licht messen" mit Übernahme, Einstieg in die Aufgabenverwaltung |
 | `SpecialCareDialog.kt` | Fällige Spezialpflege-Aufgaben nacheinander: Anleitung, „Erledigt" oder „Später erinnern" (3 Tage) |
 | `SpecialCareTasksDialog.kt` | Aufgabenverwaltung pro Pflanze (Standard- und eigene Aufgaben anlegen, ändern, aktivieren/deaktivieren, entfernen) |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
 | `TrendDialog.kt` | „Gießintervall anpassen?": zeigt beobachteten Rhythmus und neues Intervall (Zahlen kommen aus Rust) |
 | `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Spezialpflege, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Spezialpflege" (mit Badge), Sync, Einstellungen |
-| `AddPlantDialog.kt` | Vorschläge, Autofill, Zimmer-Vorschläge, Foto-Wahl (Kamera/Galerie) + ziehbare Vorschau, „Zuletzt gegossen", editierbare Werte |
+| `AddPlantDialog.kt` | Vorschläge, Autofill, Zimmer-Vorschläge, Foto-Wahl (Kamera/Galerie) + ziehbare Vorschau, „Licht messen" mit Übernahme, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
 | `res/xml/file_paths.xml` | FileProvider-Pfade für Kamera-Fotos |
@@ -191,6 +192,26 @@ nach Sync (`SyncWorker`/Auto-Sync), beim App-Start/Resume, durch
 `ReminderWorker` sowie periodisch durch den Launcher (`updatePeriodMillis`,
 min. 30 min). Die Texte folgen der In-App-Sprache, die Farben dem Hell/Dunkel-
 Theme.
+
+## Lichtmessung (#18)
+
+`LightMeterDialog.kt` misst die Helligkeit am aktuellen Platz über
+`SensorManager`/`Sensor.TYPE_LIGHT` – **ohne** neue Manifest-Berechtigung und
+ohne Datenübertragung. Der Sensorwert wird rollierend über ca. 3 Sekunden
+gemittelt; angezeigt werden aktueller Wert, Mittelwert in Lux und eine grobe
+Kategorie (Orientierung, keine kalibrierte Messung):
+
+- `< 250 lx` → Schatten (`low`)
+- `250–1.500 lx` → Indirekt hell (`indirect`)
+- `1.500–10.000 lx` → Halbschatten/hell (`bright`)
+- `≥ 10.000 lx` → Volle Sonne (`direct`)
+
+Erreichbar über die Einstellungen (vergleicht den Messwert mit dem
+Lichtbedarf aller Pflanzen), über „Licht messen“ in Anlegen/Bearbeiten und
+in der Detailansicht. Dort wird der Messwert mit dem Lichtbedarf der Pflanze
+verglichen (zu dunkel / passt / zu viel direktes Licht) und kann per
+„Lichtstufe übernehmen“ direkt gesetzt werden. Geräte ohne Lichtsensor
+zeigen einen klaren Hinweis; die Lichtstufe bleibt manuell wählbar.
 
 ## OAuth / Client-ID (optional)
 

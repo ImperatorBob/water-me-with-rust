@@ -273,4 +273,22 @@
     <string name="diary_note">Catatan: %1$s</string>
     <string name="diary_photo_missing">Gambar tidak tersedia</string>
     <string name="diary_photo_limit">Maksimal %1$d foto per tanaman.</string>
+
+    <!-- Light meter (#18) -->
+    <string name="settings_light_meter">Pengukur cahaya</string>
+    <string name="settings_light_meter_hint">Mengukur kecerahan di tempat saat ini melalui sensor cahaya perangkat. Perkiraan kasar, bukan pengukuran tepat; tanpa izin kamera, tanpa transfer data.</string>
+    <string name="action_light_meter">Ukur cahaya</string>
+    <string name="light_meter_title">Pengukur cahaya</string>
+    <string name="light_meter_measuring">Mengukur…</string>
+    <string name="light_meter_no_sensor">Perangkat ini tidak memiliki sensor cahaya. Anda tetap dapat memilih tingkat cahaya tanaman secara manual.</string>
+    <string name="light_meter_hint">Perkiraan kasar dari sensor perangkat – bukan pengukuran tepat. Nilai tetap di perangkat.</string>
+    <string name="light_meter_average">Rata-rata: %1$d lx</string>
+    <string name="light_meter_current">Saat ini: %1$d lx</string>
+    <string name="light_meter_category">Kategori: %1$s</string>
+    <string name="light_meter_this_plant">tanaman ini</string>
+    <string name="light_meter_match_fits">Cocok dengan kebutuhan cahaya %1$s.</string>
+    <string name="light_meter_match_too_dark">Terlalu gelap untuk %1$s – dekatkan ke jendela atau tempat yang lebih terang.</string>
+    <string name="light_meter_match_too_bright">Terlalu banyak cahaya langsung untuk %1$s – mundurkan sedikit atau beri naungan.</string>
+    <string name="light_meter_apply">Terapkan tingkat cahaya</string>
+    <string name="light_meter_plants_fit">%1$d dari %2$d tanaman cocok di tempat saat ini.</string>
 </resources>
