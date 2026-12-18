@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">Za dużo bezpośredniego światła dla %1$s – odsuń nieco lub zacień.</string>
     <string name="light_meter_apply">Zastosuj poziom światła</string>
     <string name="light_meter_plants_fit">%1$d z %2$d roślin pasuje do bieżącego miejsca.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Średnica doniczki (cm)</string>
+    <string name="label_pot_height">Wysokość doniczki (cm)</string>
+    <string name="label_pot_material">Materiał doniczki</string>
+    <string name="pot_terracotta">Terakota</string>
+    <string name="pot_plastic">Plastik</string>
+    <string name="label_drainage">Drenaż (otwór odpływowy)</string>
+    <string name="drainage_yes">Tak</string>
+    <string name="drainage_no">Nie</string>
+    <string name="label_substrate">Podłoże</string>
+    <string name="substrate_peat">Torfowe</string>
+    <string name="substrate_mineral">Mineralne</string>
+    <string name="substrate_cactus">Podłoże dla kaktusów</string>
+    <string name="substrate_orchid">Kora dla storczyków</string>
+    <string name="hint_pot_optional">Opcjonalnie: dane doniczki i podłoża poprawiają zalecenie ilości wody.</string>
+    <string name="action_apply_amount">Zastosuj ilość</string>
+    <string name="watering_advice_title">Zalecenie podlewania</string>
+    <string name="watering_advice_amount">Zalecana ilość: około %1$d ml (na podstawie gatunku i wielkości doniczki)</string>
+    <string name="watering_advice_amount_base">Zalecana ilość: około %1$d ml (wartość standardowa gatunku; podaj wielkość doniczki, aby dostosować)</string>
+    <string name="watering_advice_method">Sposób podlewania</string>
+    <string name="watering_advice_risk">Ryzyko przelania: %1$s</string>
 </resources>

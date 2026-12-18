@@ -126,6 +126,12 @@ fun AddPlantDialog(
     var toxicityText by remember { mutableStateOf("") }
     var toxicityWarning by remember { mutableStateOf(false) }
     var showLightMeter by remember { mutableStateOf(false) }
+    var potDiameter by remember { mutableStateOf("") }
+    var potHeight by remember { mutableStateOf("") }
+    var potMaterial by remember { mutableStateOf<String?>(null) }
+    var drainage by remember { mutableStateOf<Boolean?>(null) }
+    var substrate by remember { mutableStateOf<String?>(null) }
+    var wateringAdvice by remember { mutableStateOf<JSONObject?>(null) }
     var photoPath by remember { mutableStateOf<String?>(null) }
     var focusX by remember { mutableStateOf(0.5f) }
     var focusY by remember { mutableStateOf(0.5f) }
@@ -342,6 +348,22 @@ fun AddPlantDialog(
         }
     }
 
+    LaunchedEffect(selectedKey, amount, potDiameter, potHeight, potMaterial, drainage, substrate) {
+        try {
+            wateringAdvice = repo.wateringAdvice(
+                species = selectedKey,
+                amountMl = amount.toUIntOrNull() ?: 0u,
+                potDiameterCm = potDiameter.toUIntOrNull(),
+                potHeightCm = potHeight.toUIntOrNull(),
+                potMaterial = potMaterial,
+                drainage = drainage,
+                substrate = substrate,
+            )
+        } catch (_: Exception) {
+            wateringAdvice = null
+        }
+    }
+
     // Back / outside tap must not silently throw away a partly filled form.
     fun hasInput(): Boolean =
         name.isNotBlank() ||
@@ -355,6 +377,11 @@ fun AddPlantDialog(
             amount.isNotBlank() ||
             fertilizer.isNotBlank() ||
             careNotes.isNotBlank() ||
+            potDiameter.isNotBlank() ||
+            potHeight.isNotBlank() ||
+            potMaterial != null ||
+            drainage != null ||
+            substrate != null ||
             photoPath != null ||
             lastWateredAt != null ||
             lastFertilizedAt != null
@@ -606,6 +633,18 @@ fun AddPlantDialog(
                             .padding(vertical = 6.dp),
                     )
                 }
+                PotAndSubstrateFields(
+                    potDiameter = potDiameter,
+                    onPotDiameterChange = { potDiameter = it },
+                    potHeight = potHeight,
+                    onPotHeightChange = { potHeight = it },
+                    potMaterial = potMaterial,
+                    onPotMaterialChange = { potMaterial = it },
+                    drainage = drainage,
+                    onDrainageChange = { drainage = it },
+                    substrate = substrate,
+                    onSubstrateChange = { substrate = it },
+                )
                 OutlinedTextField(
                     value = interval,
                     onValueChange = { interval = it },
@@ -620,6 +659,14 @@ fun AddPlantDialog(
                     label = { Text(labelAmount) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                )
+                WateringAdvicePreview(
+                    advice = wateringAdvice,
+                    onApplyAmount = wateringAdvice?.optInt("recommended_ml")
+                        ?.takeIf { it > 0 }
+                        ?.let { recommended ->
+                            { amount = recommended.toString() }
+                        },
                 )
                 OutlinedTextField(
                     value = fertilizer,
@@ -745,6 +792,11 @@ fun AddPlantDialog(
                             heatedInWinter = heatedInWinter,
                             photoFocusX = focusX.toDouble(),
                             photoFocusY = focusY.toDouble(),
+                            potSizeCm = potDiameter.toUIntOrNull(),
+                            potHeightCm = potHeight.toUIntOrNull(),
+                            potMaterial = potMaterial,
+                            drainage = drainage,
+                            substrate = substrate,
                         )
                         // Missing dates default to "now" in Rust, so a new
                         // plant starts its cycles instead of being overdue.

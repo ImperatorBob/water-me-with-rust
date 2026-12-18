@@ -373,6 +373,15 @@ mod tests {
             .as_object_mut()
             .unwrap()
             .remove("diary_photos");
+        for field in [
+            "pot_size_cm",
+            "pot_height_cm",
+            "pot_material",
+            "drainage",
+            "substrate",
+        ] {
+            value["plants"][0].as_object_mut().unwrap().remove(field);
+        }
         let legacy = BackupBundle::from_json(&value.to_string()).unwrap();
 
         let target = Store::in_memory().unwrap();
@@ -381,5 +390,10 @@ mod tests {
         let imported = target.plant(plant.id).unwrap().unwrap();
         assert_eq!(imported.photo_path.as_deref(), Some("/photos/old.jpg"));
         assert!(imported.diary_photos.is_empty());
+        assert!(imported.pot_size_cm.is_none());
+        assert!(imported.pot_height_cm.is_none());
+        assert!(imported.pot_material.is_none());
+        assert!(imported.drainage.is_none());
+        assert!(imported.substrate.is_none());
     }
 }

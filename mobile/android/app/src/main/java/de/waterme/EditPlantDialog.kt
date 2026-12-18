@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,38 @@ fun EditPlantDialog(
     val needle = plant.optString("id")
     val schedule = plant.optJSONObject("schedule")
     var showLightMeter by remember { mutableStateOf(false) }
+    var potDiameter by remember {
+        mutableStateOf(
+            plant.optInt("pot_size_cm", 0).takeIf { it > 0 }?.toString() ?: ""
+        )
+    }
+    var potHeight by remember {
+        mutableStateOf(
+            plant.optInt("pot_height_cm", 0).takeIf { it > 0 }?.toString() ?: ""
+        )
+    }
+    var potMaterial by remember {
+        mutableStateOf(
+            if (plant.isNull("pot_material")) null
+            else plant.optString("pot_material", "").takeIf { it.isNotBlank() }
+        )
+    }
+    var drainage by remember {
+        mutableStateOf(
+            if (plant.has("drainage") && !plant.isNull("drainage")) {
+                plant.optBoolean("drainage")
+            } else {
+                null
+            }
+        )
+    }
+    var substrate by remember {
+        mutableStateOf(
+            if (plant.isNull("substrate")) null
+            else plant.optString("substrate", "").takeIf { it.isNotBlank() }
+        )
+    }
+    var wateringAdvice by remember { mutableStateOf<JSONObject?>(null) }
 
     var name by remember { mutableStateOf(plant.optString("name", "")) }
     var room by remember { mutableStateOf(plant.optString("room", "")) }
@@ -230,6 +263,31 @@ fun EditPlantDialog(
 
     // "Last watered" / "last fertilized" are corrected by adding append-only
     // events. The due date and the current cycle then follow automatically.
+    // Live watering recommendation (#17) from the current draft fields.
+    LaunchedEffect(
+        amount,
+        potDiameter,
+        potHeight,
+        potMaterial,
+        drainage,
+        substrate,
+    ) {
+        try {
+            val speciesKey = plant.optString("species_key", "").takeIf { it.isNotBlank() }
+            wateringAdvice = repo.wateringAdvice(
+                species = speciesKey,
+                amountMl = amount.toUIntOrNull() ?: 0u,
+                potDiameterCm = potDiameter.toUIntOrNull(),
+                potHeightCm = potHeight.toUIntOrNull(),
+                potMaterial = potMaterial,
+                drainage = drainage,
+                substrate = substrate,
+            )
+        } catch (_: Exception) {
+            wateringAdvice = null
+        }
+    }
+
     fun dateOf(key: String): String? {
         val value = lastDates?.opt(key) ?: return null
         return (value as? String)?.takeIf { it.length >= 10 }?.substring(0, 10)
@@ -300,6 +358,11 @@ fun EditPlantDialog(
                     heatedInWinter = heatedInWinter,
                     photoFocusX = focusX.toDouble(),
                     photoFocusY = focusY.toDouble(),
+                    potSizeCm = if (potDiameter.isBlank()) 0u else potDiameter.toUIntOrNull(),
+                    potHeightCm = if (potHeight.isBlank()) 0u else potHeight.toUIntOrNull(),
+                    potMaterial = potMaterial ?: "",
+                    drainage = drainage,
+                    substrate = substrate ?: "",
                 )
                 saved = true
                 if ((photoChanged || photoRemoved) && originalPhoto != null &&
@@ -549,6 +612,18 @@ fun EditPlantDialog(
                         }
                     }
                 }
+                PotAndSubstrateFields(
+                    potDiameter = potDiameter,
+                    onPotDiameterChange = { potDiameter = it },
+                    potHeight = potHeight,
+                    onPotHeightChange = { potHeight = it },
+                    potMaterial = potMaterial,
+                    onPotMaterialChange = { potMaterial = it },
+                    drainage = drainage,
+                    onDrainageChange = { drainage = it },
+                    substrate = substrate,
+                    onSubstrateChange = { substrate = it },
+                )
                 OutlinedTextField(
                     value = interval,
                     onValueChange = { interval = it },
@@ -563,6 +638,14 @@ fun EditPlantDialog(
                     label = { Text(stringResource(R.string.label_amount_ml)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                )
+                WateringAdvicePreview(
+                    advice = wateringAdvice,
+                    onApplyAmount = wateringAdvice?.optInt("recommended_ml")
+                        ?.takeIf { it > 0 }
+                        ?.let { recommended ->
+                            { amount = recommended.toString() }
+                        },
                 )
                 OutlinedTextField(
                     value = fertilizer,

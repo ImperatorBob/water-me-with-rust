@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">Pro %1$s je příliš mnoho přímého světla – mírně ustupte nebo stíněte.</string>
     <string name="light_meter_apply">Použít úroveň světla</string>
     <string name="light_meter_plants_fit">%1$d z %2$d rostlin se hodí na aktuální místo.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Průměr květináče (cm)</string>
+    <string name="label_pot_height">Výška květináče (cm)</string>
+    <string name="label_pot_material">Materiál květináče</string>
+    <string name="pot_terracotta">Terakota</string>
+    <string name="pot_plastic">Plast</string>
+    <string name="label_drainage">Drenáž (odtokový otvor)</string>
+    <string name="drainage_yes">Ano</string>
+    <string name="drainage_no">Ne</string>
+    <string name="label_substrate">Substrát</string>
+    <string name="substrate_peat">Rašelinový</string>
+    <string name="substrate_mineral">Minerální</string>
+    <string name="substrate_cactus">Kaktusový substrát</string>
+    <string name="substrate_orchid">Kůra pro orchideje</string>
+    <string name="hint_pot_optional">Volitelné: údaje o květináči a substrátu zlepší doporučení množství vody.</string>
+    <string name="action_apply_amount">Použít množství</string>
+    <string name="watering_advice_title">Doporučení zalévání</string>
+    <string name="watering_advice_amount">Doporučené množství: asi %1$d ml (podle druhu a velikosti květináče)</string>
+    <string name="watering_advice_amount_base">Doporučené množství: asi %1$d ml (standard druhu; pro úpravu zadejte velikost květináče)</string>
+    <string name="watering_advice_method">Způsob zalévání</string>
+    <string name="watering_advice_risk">Riziko přemokření: %1$s</string>
 </resources>

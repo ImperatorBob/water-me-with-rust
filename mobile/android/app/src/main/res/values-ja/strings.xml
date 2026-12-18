@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">%1$s には直射光が多すぎます – 少し離すか日陰にしてください。</string>
     <string name="light_meter_apply">光レベルを適用</string>
     <string name="light_meter_plants_fit">%2$d 株中 %1$d 株が現在位置に合っています。</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">鉢の直径（cm）</string>
+    <string name="label_pot_height">鉢の高さ（cm）</string>
+    <string name="label_pot_material">鉢の素材</string>
+    <string name="pot_terracotta">テラコッタ</string>
+    <string name="pot_plastic">プラスチック</string>
+    <string name="label_drainage">排水（排水穴）</string>
+    <string name="drainage_yes">はい</string>
+    <string name="drainage_no">いいえ</string>
+    <string name="label_substrate">用土</string>
+    <string name="substrate_peat">ピート系</string>
+    <string name="substrate_mineral">鉱物系</string>
+    <string name="substrate_cactus">サボテン用土</string>
+    <string name="substrate_orchid">ラン用バーク</string>
+    <string name="hint_pot_optional">任意：鉢と用土の情報があると水やりの量の提案がより適切になります。</string>
+    <string name="action_apply_amount">量を適用</string>
+    <string name="watering_advice_title">水やり提案</string>
+    <string name="watering_advice_amount">推奨量：約 %1$d ml（品種と鉢のサイズに基づく）</string>
+    <string name="watering_advice_amount_base">推奨量：約 %1$d ml（品種の標準値。鉢のサイズを入力すると調整されます）</string>
+    <string name="watering_advice_method">水やりの方法</string>
+    <string name="watering_advice_risk">過湿リスク：%1$s</string>
 </resources>

@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">%1$s için çok fazla doğrudan ışık – biraz geri çekin veya gölgeleyin.</string>
     <string name="light_meter_apply">Işık seviyesini uygula</string>
     <string name="light_meter_plants_fit">%2$d bitkiden %1$d tanesi mevcut konuma uygun.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Saksı çapı (cm)</string>
+    <string name="label_pot_height">Saksı yüksekliği (cm)</string>
+    <string name="label_pot_material">Saksı malzemesi</string>
+    <string name="pot_terracotta">Terakota</string>
+    <string name="pot_plastic">Plastik</string>
+    <string name="label_drainage">Drenaj (drenaj deliği)</string>
+    <string name="drainage_yes">Evet</string>
+    <string name="drainage_no">Hayır</string>
+    <string name="label_substrate">Substrat</string>
+    <string name="substrate_peat">Torf ağırlıklı</string>
+    <string name="substrate_mineral">Mineral</string>
+    <string name="substrate_cactus">Kaktüs karışımı</string>
+    <string name="substrate_orchid">Orkide kabuğu</string>
+    <string name="hint_pot_optional">İsteğe bağlı: saksı ve substrat bilgileri sulama miktarı önerisini iyileştirir.</string>
+    <string name="action_apply_amount">Miktarı uygula</string>
+    <string name="watering_advice_title">Sulama önerisi</string>
+    <string name="watering_advice_amount">Önerilen miktar: yaklaşık %1$d ml (tür ve saksı boyutuna göre)</string>
+    <string name="watering_advice_amount_base">Önerilen miktar: yaklaşık %1$d ml (türün standart değeri; uyarlamak için saksı boyutunu girin)</string>
+    <string name="watering_advice_method">Sulama yöntemi</string>
+    <string name="watering_advice_risk">Su birikmesi riski: %1$s</string>
 </resources>

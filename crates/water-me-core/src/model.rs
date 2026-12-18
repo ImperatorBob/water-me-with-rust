@@ -434,6 +434,69 @@ fn default_photo_focus() -> f64 {
     0.5
 }
 
+/// Pot material: porous terracotta dries faster than non-porous plastic.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PotMaterial {
+    Terracotta,
+    Plastic,
+}
+
+impl PotMaterial {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Terracotta => "terracotta",
+            Self::Plastic => "plastic",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "terracotta" | "clay" | "ton" | "toepfer" | "töpfer" => Some(Self::Terracotta),
+            "plastic" | "kunststoff" | "plastik" => Some(Self::Plastic),
+            _ => None,
+        }
+    }
+}
+
+/// Substrate family for watering advice. The concrete mix stays user data;
+/// these coarse groups drive the recommendation hints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Substrate {
+    /// Peat/coir-heavy standard houseplant mix: holds a lot of water.
+    PeatBased,
+    /// Loam/mineral/perlite-rich mix: drains faster and holds less.
+    Mineral,
+    /// Very free-draining cactus/succulent mix.
+    Cactus,
+    /// Coarse orchid bark: little water retention, needs thorough flushing.
+    OrchidBark,
+}
+
+impl Substrate {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::PeatBased => "peat_based",
+            Self::Mineral => "mineral",
+            Self::Cactus => "cactus",
+            Self::OrchidBark => "orchid_bark",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "peat_based" | "peat-based" | "peat" | "torf" | "torfhaltig" => Some(Self::PeatBased),
+            "mineral" | "mineralisch" | "loam" => Some(Self::Mineral),
+            "cactus" | "kakteensubstrat" | "cactus_mix" => Some(Self::Cactus),
+            "orchid_bark" | "orchid-bark" | "orchid" | "orchideenrinde" | "rinde" => {
+                Some(Self::OrchidBark)
+            }
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plant {
     pub id: PlantId,
@@ -459,6 +522,17 @@ pub struct Plant {
     #[serde(default)]
     pub heated_in_winter: bool,
     pub pot_size_cm: Option<u32>,
+    /// Pot height in cm (together with `pot_size_cm` as diameter for the
+    /// approximate pot volume used by the watering recommendation).
+    #[serde(default)]
+    pub pot_height_cm: Option<u32>,
+    #[serde(default)]
+    pub pot_material: Option<PotMaterial>,
+    /// Whether the pot has drainage holes; `None` = not specified (old plants).
+    #[serde(default)]
+    pub drainage: Option<bool>,
+    #[serde(default)]
+    pub substrate: Option<Substrate>,
     pub soil: Option<String>,
     pub light: LightLevel,
     pub notes: String,
@@ -527,6 +601,10 @@ impl Plant {
             air_conditioned: false,
             heated_in_winter: false,
             pot_size_cm: None,
+            pot_height_cm: None,
+            pot_material: None,
+            drainage: None,
+            substrate: None,
             soil: None,
             light: LightLevel::default(),
             notes: String::new(),

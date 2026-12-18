@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">ضوء مباشر أكثر من اللازم لـ %1$s – ابعد قليلًا أو ظلل.</string>
     <string name="light_meter_apply">تطبيق مستوى الضوء</string>
     <string name="light_meter_plants_fit">%1$d من %2$d نباتات تناسب المكان الحالي.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">قطر الوعاء (سم)</string>
+    <string name="label_pot_height">ارتفاع الوعاء (سم)</string>
+    <string name="label_pot_material">مادة الوعاء</string>
+    <string name="pot_terracotta">فخار</string>
+    <string name="pot_plastic">بلاستيك</string>
+    <string name="label_drainage">تصريف (ثقب تصريف)</string>
+    <string name="drainage_yes">نعم</string>
+    <string name="drainage_no">لا</string>
+    <string name="label_substrate">الركيزة</string>
+    <string name="substrate_peat">تعتمد على الخث</string>
+    <string name="substrate_mineral">معدنية</string>
+    <string name="substrate_cactus">خليط الصبار</string>
+    <string name="substrate_orchid">لحاء الأوركيد</string>
+    <string name="hint_pot_optional">اختياري: تفاصيل الوعاء والركيزة تحسّن توصية كمية الماء.</string>
+    <string name="action_apply_amount">تطبيق الكمية</string>
+    <string name="watering_advice_title">توصية الري</string>
+    <string name="watering_advice_amount">الكمية الموصى بها: حوالي %1$d مل (حسب النوع وحجم الوعاء)</string>
+    <string name="watering_advice_amount_base">الكمية الموصى بها: حوالي %1$d مل (القيمة القياسية للنوع؛ أدخل حجم الوعاء للتعديل)</string>
+    <string name="watering_advice_method">طريقة الري</string>
+    <string name="watering_advice_risk">خطر تجمع الماء: %1$s</string>
 </resources>

@@ -323,6 +323,42 @@ Pro Art sind hinterlegt (in `care_notes` / `health_signs`):
   wenig Licht. Einblatt: deutliches Hängen = akuter Durst. Bogenhanf: weiche,
   umknickende Blätter = Wurzelfäule.
 
+## Topf, Substrat, Drainage und Gießmenge (#17)
+
+Die Empfehlung ist eine transparente **Orientierung**, keine Messung. Der
+Kern (`crates/water-me-core/src/watering.rs`) startet mit der recherchierten
+Art-Standardmenge `amount_ml` für einen Referenztopf von ca. **2 Litern**
+(≈ 14 cm Durchmesser × 13 cm Höhe). Sind Durchmesser und Höhe angegeben, wird
+das Zylindervolumen `π · (d/2)² · h` geschätzt und die Menge linear skaliert,
+begrenzt auf den Faktor 0,4–2,5 und auf 25 ml gerundet. Ohne Topfdaten bleibt
+die Art-Menge unverändert (Altbestand funktioniert ohne Angaben).
+
+Quellen für die Einordnung: **RHS** (Container watering: Wasser langsam und
+gründlich geben, Menge hängt von Topfvolumen und Substrat ab; ~10 % des
+Topfvolumens als Anhalt, Ton trocknet schneller als Kunststoff), **Clemson
+HGIC** (Indoor Plants – Watering: poröse Tonpötte trocknen schneller, torf-
+haltige Mischungen halten mehr Wasser, durchdringend gießen bis Wasser unten
+austritt), **Iowa State / Missouri Extension** und **Virginia Tech VCE**
+(Topf mit Abzugsloch, Überschuss nach 10–20 Minuten entfernen, torfhaltige
+Erde kann beim Austrocknen wasserabweisend werden, mineralische/barkhaltige
+Mischungen drainieren schneller; unten gießen bei blattempfindlichen Arten).
+
+Abgeleitete Hinweise:
+- **Ton** → trocknet schneller, häufiger kontrollieren; **Kunststoff** →
+  speichert Feuchtigkeit länger, Staunässe prüfen.
+- **Torfhaltig** → hält viel Wasser, langsam mehrmals gießen, wenn trocken;
+  **mineralisch** → drainiert schnell; **Kakteensubstrat** → nur gießen wenn
+  völlig trocken, danach komplett abtrocknen; **Orchideenrinde** → gründlich
+  durchspülen/abtropfen.
+- **Keine Drainage** → hohes Staunässe-Risiko, vorsichtig gießen, langfristig
+  Topf mit Abzugsloch; unangekündigte Drainage → mittleres Risiko/Hinweis.
+- **Von unten gießen** bei blattempfindlichen Arten (`african-violet`,
+  `calathea`, `maranta`, `begonia`, `knollenbegonie`, `alpenveilchen`,
+  `streptocarpus`) gemäß Extension-Empfehlung, Blätter trocken zu halten.
+- Kein automatisches Ändern des Gießintervalls: Topfmaterial/Substrat
+  beeinflussen die Häufigkeit, die App bleibt bei der dokumentierten
+  Klima-/Saisonformel; die Menge bleibt überschreibbar.
+
 ## Lichtmessung (#18)
 
 Reine Android-Funktion (`LightMeterDialog.kt`), der Rust-Kern bleibt

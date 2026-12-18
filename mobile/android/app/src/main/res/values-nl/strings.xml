@@ -301,4 +301,26 @@
     <string name="light_meter_match_too_bright">Te veel direct licht voor %1$s – iets terugzetten of schaduw geven.</string>
     <string name="light_meter_apply">Lichtniveau toepassen</string>
     <string name="light_meter_plants_fit">%1$d van %2$d planten passen op de huidige plek.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Potdiameter (cm)</string>
+    <string name="label_pot_height">Pothoogte (cm)</string>
+    <string name="label_pot_material">Potmateriaal</string>
+    <string name="pot_terracotta">Terracotta</string>
+    <string name="pot_plastic">Kunststof</string>
+    <string name="label_drainage">Drainage (afvoergat)</string>
+    <string name="drainage_yes">Ja</string>
+    <string name="drainage_no">Nee</string>
+    <string name="label_substrate">Substraat</string>
+    <string name="substrate_peat">Veenhoudend</string>
+    <string name="substrate_mineral">Mineraal</string>
+    <string name="substrate_cactus">Cactussubstraat</string>
+    <string name="substrate_orchid">Orchideeëenschors</string>
+    <string name="hint_pot_optional">Optioneel: gegevens over pot en substraat verbeteren de aanbeveling voor de waterhoeveelheid.</string>
+    <string name="action_apply_amount">Hoeveelheid toepassen</string>
+    <string name="watering_advice_title">Wateradvies</string>
+    <string name="watering_advice_amount">Aanbevolen hoeveelheid: ongeveer %1$d ml (op basis van soort en potmaat)</string>
+    <string name="watering_advice_amount_base">Aanbevolen hoeveelheid: ongeveer %1$d ml (standaardwaarde van de soort; vul de potmaat in om aan te passen)</string>
+    <string name="watering_advice_method">Manier van water geven</string>
+    <string name="watering_advice_risk">Risico op wateroverlast: %1$s</string>
 </resources>

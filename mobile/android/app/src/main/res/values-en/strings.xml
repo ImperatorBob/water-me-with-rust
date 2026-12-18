@@ -303,4 +303,26 @@
     <string name="light_meter_match_too_bright">Too much direct light for %1$s – pull back or shade it.</string>
     <string name="light_meter_apply">Apply light level</string>
     <string name="light_meter_plants_fit">%1$d of %2$d plants fit the current spot.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Pot diameter (cm)</string>
+    <string name="label_pot_height">Pot height (cm)</string>
+    <string name="label_pot_material">Pot material</string>
+    <string name="pot_terracotta">Terracotta</string>
+    <string name="pot_plastic">Plastic</string>
+    <string name="label_drainage">Drainage (drainage hole)</string>
+    <string name="drainage_yes">Yes</string>
+    <string name="drainage_no">No</string>
+    <string name="label_substrate">Substrate</string>
+    <string name="substrate_peat">Peat-based</string>
+    <string name="substrate_mineral">Mineral</string>
+    <string name="substrate_cactus">Cactus mix</string>
+    <string name="substrate_orchid">Orchid bark</string>
+    <string name="hint_pot_optional">Optional: pot and substrate details improve the watering amount recommendation.</string>
+    <string name="action_apply_amount">Apply amount</string>
+    <string name="watering_advice_title">Watering recommendation</string>
+    <string name="watering_advice_amount">Recommended amount: about %1$d ml (from species and pot size)</string>
+    <string name="watering_advice_amount_base">Recommended amount: about %1$d ml (species default; enter pot size to adjust)</string>
+    <string name="watering_advice_method">Watering method</string>
+    <string name="watering_advice_risk">Waterlogging risk: %1$s</string>
 </resources>

@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">Слишком много прямого света для %1$s — немного отодвиньте или притените.</string>
     <string name="light_meter_apply">Применить уровень света</string>
     <string name="light_meter_plants_fit">%1$d из %2$d растений подходят для текущего места.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Диаметр горшка (см)</string>
+    <string name="label_pot_height">Высота горшка (см)</string>
+    <string name="label_pot_material">Материал горшка</string>
+    <string name="pot_terracotta">Терракота</string>
+    <string name="pot_plastic">Пластик</string>
+    <string name="label_drainage">Дренаж (дренажное отверстие)</string>
+    <string name="drainage_yes">Да</string>
+    <string name="drainage_no">Нет</string>
+    <string name="label_substrate">Субстрат</string>
+    <string name="substrate_peat">Торфяной</string>
+    <string name="substrate_mineral">Минеральный</string>
+    <string name="substrate_cactus">Субстрат для кактусов</string>
+    <string name="substrate_orchid">Кора для орхидей</string>
+    <string name="hint_pot_optional">Необязательно: данные о горшке и субстрате улучшают рекомендацию по объёму воды.</string>
+    <string name="action_apply_amount">Применить объём</string>
+    <string name="watering_advice_title">Рекомендация по поливу</string>
+    <string name="watering_advice_amount">Рекомендуемый объём: около %1$d мл (с учётом вида и размера горшка)</string>
+    <string name="watering_advice_amount_base">Рекомендуемый объём: около %1$d мл (стандарт вида; укажите размер горшка для корректировки)</string>
+    <string name="watering_advice_method">Способ полива</string>
+    <string name="watering_advice_risk">Риск переувлажнения: %1$s</string>
 </resources>

@@ -10,7 +10,7 @@ use std::path::Path;
 
 /// Bump this whenever the SQL schema / plant shape changes and add an ordered
 /// migration in [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 6;
+pub const SCHEMA_VERSION: u32 = 7;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -234,6 +234,24 @@ impl Store {
                 }
             }
             self.set_meta("schema_version", "6")?;
+        }
+        if version < 7 {
+            // v7: optional pot data (height/material/drainage/substrate) for
+            // the watering recommendation. Existing plants keep their legacy
+            // `pot_size_cm` (diameter) and get `None` for all new fields via
+            // serde defaults; out-of-range legacy diameters are cleared or
+            // clamped without touching `updated_at`.
+            for mut plant in self.plants(true)? {
+                let normalized = plant
+                    .pot_size_cm
+                    .filter(|value| *value >= 3)
+                    .map(|value| value.min(100));
+                if plant.pot_size_cm != normalized {
+                    plant.pot_size_cm = normalized;
+                    self.upsert_plant(&plant)?;
+                }
+            }
+            self.set_meta("schema_version", "7")?;
         }
         if version < SCHEMA_VERSION {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;

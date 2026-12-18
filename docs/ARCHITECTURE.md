@@ -37,6 +37,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `catalog` | 201 Pflegeprofile (75 mit eigenen artspezifischen DE/EN-Texten, 126 wachstumsform-abgeleitet; inkl. 37 neuer recherchierter Arten aus #16), Toxizitätsfeld `Toxicity` pro Art mit lokalisierten Labels/Hinweisen, Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 201 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD), Tagebuch-Fotos (`add/remove/set_diary_profile_photo`) | rusqlite (bundled) |
 | `diary` | Pflanzentagebuch: Timeline aus allen Special-Care- und den letzten 5 Gießereignissen plus Foto-Einträgen, in der Sprache der Pflanze (DE/EN/FR/ES/ZH/TL, UI-only: EN), Fotoliste (Profilfoto zuerst, max. 10) | serde, chrono |
+| `watering` | Gießmengen- und Gießart-Empfehlung aus Art-Standardmenge, Topfvolumen (Durchmesser/Höhe), Topfmaterial, Drainage und Substrat; Staunässe-Risiko + lokalisierte Hinweise (DE/EN/FR/ES/ZH/TL, UI-only: EN) | serde |
 | `symptom` | Offline-Symptom-Ratgeber: 16 Probleme mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen, Vorbeugung und Disclaimer; DE kanonisch + EN/FR/ES/ZH/TL (UI-only: EN) | serde |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
 | `warnings` | Frost-Hinweise für ganzjährig draußen stehende Pflanzen (`FrostRisk`, `JuvenileRisk`, `ZoneMissing`) | — |
@@ -139,7 +140,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 - **Geräteeinstellungen werden nie exportiert** (Geräte-ID, Backup-Pfad,
   Tokens, letzter Sync).
 
-## Datenbankschema (v6)
+## Datenbankschema (v7)
 
 ```
 meta(key PK, value)                  -- schema_version, sequence
@@ -164,7 +165,10 @@ Zyklus mit deterministischen Seed-Events; Gieß-/Dünge-Daten bleiben
 unangetastet, `updated_at` bleibt unberührt. v6 ergänzt
 `Plant.diary_photos` (zusätzliche Tagebuchfotos; das bisherige Einzelfoto
 bleibt als `photo_path` das Profilfoto und erscheint im Tagebuch zuerst) und
-bereinigt leere/doppelte Foto-IDs ohne `updated_at`-Änderung.
+bereinigt leere/doppelte Foto-IDs ohne `updated_at`-Änderung. v7 ergänzt
+optionale Topfdaten (`pot_height_cm`, `pot_material`, `drainage`,
+`substrate`; bestehendes `pot_size_cm` bleibt der Durchmesser) und
+normalisiert ungültige Legacy-Durchmesser ohne `updated_at`-Änderung.
 `Settings.care_pause_until` (Urlaubsmodus), `Settings.special_care_enabled`
 (Spezialpflege an/aus) und `Settings.diary_enabled` (Pflanzentagebuch,
 Default `false`) sind `serde(default)`-JSON-Felder und bleiben wie alle
@@ -344,7 +348,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 270 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 290 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -443,6 +447,13 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Einstellungen und bietet „Lichtstufe übernehmen“ in Anlegen/Bearbeiten/
       Detail; Geräte ohne Sensor erhalten einen Hinweis. Keine Messwerte
       verlassen das Gerät, der Rust-Kern bleibt unverändert.
+- [x] Topfgröße, Substrat, Drainage und Gießmengen-Empfehlung (#17):
+      optionale Felder (`pot_size_cm`/Durchmesser, `pot_height_cm`,
+      `pot_material`, `drainage`, `substrate`) in Anlegen/Bearbeiten und Sync;
+      `watering.rs` liefert lokalisiert Menge (Art-Standardmenge ×
+      Zylindervolumen/2-L-Referenz, geklemmt 0,4–2,5, auf 25 ml gerundet),
+      Gießart, Staunässe-Risiko und Hinweise; Detailansicht zeigt Empfehlung,
+      Altpflanzen ohne Topfdaten fallen auf die Art-Menge zurück (Schema v7).
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen; rc19 auf 101 Arten (Samt-Geldbaum *Crassula swaziensis* recherchiert, „Zebrakraut" als Alias für *Tradescantia zebrina*, „Zebrakraut Discolor" gleiche Pflege ohne eigenen Eintrag)
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)

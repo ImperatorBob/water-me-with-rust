@@ -300,4 +300,26 @@
     <string name="light_meter_match_too_bright">Demasiada luz direta para %1$s – recuar um pouco ou sombrear.</string>
     <string name="light_meter_apply">Aplicar nível de luz</string>
     <string name="light_meter_plants_fit">%1$d de %2$d plantas adequam-se ao local atual.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Diâmetro do vaso (cm)</string>
+    <string name="label_pot_height">Altura do vaso (cm)</string>
+    <string name="label_pot_material">Material do vaso</string>
+    <string name="pot_terracotta">Terracota</string>
+    <string name="pot_plastic">Plástico</string>
+    <string name="label_drainage">Drenagem (orifício de escoamento)</string>
+    <string name="drainage_yes">Sim</string>
+    <string name="drainage_no">Não</string>
+    <string name="label_substrate">Substrato</string>
+    <string name="substrate_peat">À base de turfa</string>
+    <string name="substrate_mineral">Mineral</string>
+    <string name="substrate_cactus">Substrato para cactos</string>
+    <string name="substrate_orchid">Casca de orquídea</string>
+    <string name="hint_pot_optional">Opcional: os dados do vaso e do substrato melhoram a recomendação da quantidade de água.</string>
+    <string name="action_apply_amount">Aplicar quantidade</string>
+    <string name="watering_advice_title">Recomendação de rega</string>
+    <string name="watering_advice_amount">Quantidade recomendada: cerca de %1$d ml (conforme espécie e tamanho do vaso)</string>
+    <string name="watering_advice_amount_base">Quantidade recomendada: cerca de %1$d ml (valor padrão da espécie; indique o tamanho do vaso para ajustar)</string>
+    <string name="watering_advice_method">Método de rega</string>
+    <string name="watering_advice_risk">Risco de encharcamento: %1$s</string>
 </resources>

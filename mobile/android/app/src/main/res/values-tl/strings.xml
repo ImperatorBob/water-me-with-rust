@@ -301,4 +301,26 @@
     <string name="light_meter_match_too_bright">Masyadong maraming direktang liwanag para sa %1$s – ilayo nang kaunti o lagyan ng lilim.</string>
     <string name="light_meter_apply">Ilapat ang antas ng liwanag</string>
     <string name="light_meter_plants_fit">%1$d sa %2$d halaman ang angkop sa kasalukuyang lugar.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Diyametro ng paso (cm)</string>
+    <string name="label_pot_height">Taas ng paso (cm)</string>
+    <string name="label_pot_material">Materyal ng paso</string>
+    <string name="pot_terracotta">Terracotta</string>
+    <string name="pot_plastic">Plastik</string>
+    <string name="label_drainage">Drainage (butas sa ilalim)</string>
+    <string name="drainage_yes">Oo</string>
+    <string name="drainage_no">Hindi</string>
+    <string name="label_substrate">Substrate</string>
+    <string name="substrate_peat">May peat</string>
+    <string name="substrate_mineral">Mineral</string>
+    <string name="substrate_cactus">Cactus mix</string>
+    <string name="substrate_orchid">Orchid bark</string>
+    <string name="hint_pot_optional">Opsyonal: pinapabuti ng datos ng paso at substrate ang rekomendasyon ng dami ng tubig.</string>
+    <string name="action_apply_amount">Ilapat ang dami</string>
+    <string name="watering_advice_title">Rekomendasyon sa pagdidilig</string>
+    <string name="watering_advice_amount">Inirerekomendang dami: mga %1$d ml (mula sa species at laki ng paso)</string>
+    <string name="watering_advice_amount_base">Inirerekomendang dami: mga %1$d ml (standard ng species; ilagay ang laki ng paso para iakma)</string>
+    <string name="watering_advice_method">Paraan ng pagdidilig</string>
+    <string name="watering_advice_risk">Panganib ng tubig na nakatiim: %1$s</string>
 </resources>

@@ -50,6 +50,28 @@ fun PlantDetailDialog(
     val toxicityLabel = plant.optString("toxicity_label", "").takeIf { it.isNotBlank() }
     val toxicityNote = plant.optString("toxicity_note", "")
     val toxicityWarning = toxicity == "toxic" || toxicity == "mildly_toxic"
+    val advice = plant.optJSONObject("watering_advice")
+    val potDiameter = plant.optInt("pot_size_cm", 0).takeIf { it > 0 }
+    val potHeight = plant.optInt("pot_height_cm", 0).takeIf { it > 0 }
+    val potMaterial = plant.optString("pot_material", "").takeIf { it.isNotBlank() }
+    val drainage = if (plant.has("drainage") && !plant.isNull("drainage")) {
+        plant.optBoolean("drainage")
+    } else {
+        null
+    }
+    val substrate = plant.optString("substrate", "").takeIf { it.isNotBlank() }
+    val potMaterialLabel = when (potMaterial) {
+        "terracotta" -> stringResource(R.string.pot_terracotta)
+        "plastic" -> stringResource(R.string.pot_plastic)
+        else -> null
+    }
+    val substrateLabel = when (substrate) {
+        "peat_based" -> stringResource(R.string.substrate_peat)
+        "mineral" -> stringResource(R.string.substrate_mineral)
+        "cactus" -> stringResource(R.string.substrate_cactus)
+        "orchid_bark" -> stringResource(R.string.substrate_orchid)
+        else -> null
+    }
     val photoRaw = plant.optString("photo_path", "")
     val hasPhoto = remember(photoRaw) {
         photoRaw.isNotBlank() && File(photoRaw).isFile
@@ -132,6 +154,51 @@ fun PlantDetailDialog(
                             modifier = Modifier.padding(top = 2.dp),
                         )
                     }
+                }
+                if (potDiameter != null || potHeight != null || potMaterialLabel != null ||
+                    drainage != null || substrateLabel != null
+                ) {
+                    Text(
+                        stringResource(R.string.label_pot_material).substringBefore(" ("),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    if (potDiameter != null) {
+                        Text(
+                            "${stringResource(R.string.label_pot_diameter)}: $potDiameter cm",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    if (potHeight != null) {
+                        Text(
+                            "${stringResource(R.string.label_pot_height)}: $potHeight cm",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    if (potMaterialLabel != null) {
+                        Text(
+                            "${stringResource(R.string.label_pot_material)}: $potMaterialLabel",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    if (drainage != null) {
+                        val drainLabel = stringResource(
+                            if (drainage) R.string.drainage_yes else R.string.drainage_no
+                        )
+                        Text(
+                            "${stringResource(R.string.label_drainage)}: $drainLabel",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    if (substrateLabel != null) {
+                        Text(
+                            "${stringResource(R.string.label_substrate)}: $substrateLabel",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+                if (advice != null) {
+                    WateringAdviceDetails(advice)
                 }
                 if (notes != null) {
                     Text(

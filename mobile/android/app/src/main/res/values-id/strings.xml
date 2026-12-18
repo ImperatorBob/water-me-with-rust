@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">Terlalu banyak cahaya langsung untuk %1$s – mundurkan sedikit atau beri naungan.</string>
     <string name="light_meter_apply">Terapkan tingkat cahaya</string>
     <string name="light_meter_plants_fit">%1$d dari %2$d tanaman cocok di tempat saat ini.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Diameter pot (cm)</string>
+    <string name="label_pot_height">Tinggi pot (cm)</string>
+    <string name="label_pot_material">Bahan pot</string>
+    <string name="pot_terracotta">Terakota</string>
+    <string name="pot_plastic">Plastik</string>
+    <string name="label_drainage">Drainase (lubang pembuangan)</string>
+    <string name="drainage_yes">Ya</string>
+    <string name="drainage_no">Tidak</string>
+    <string name="label_substrate">Substrat</string>
+    <string name="substrate_peat">Berbasis gambut</string>
+    <string name="substrate_mineral">Mineral</string>
+    <string name="substrate_cactus">Campuran kaktus</string>
+    <string name="substrate_orchid">Kulit kayu anggrek</string>
+    <string name="hint_pot_optional">Opsional: data pot dan substrat meningkatkan rekomendasi jumlah air.</string>
+    <string name="action_apply_amount">Terapkan jumlah</string>
+    <string name="watering_advice_title">Rekomendasi penyiraman</string>
+    <string name="watering_advice_amount">Jumlah yang disarankan: sekitar %1$d ml (sesuai spesies dan ukuran pot)</string>
+    <string name="watering_advice_amount_base">Jumlah yang disarankan: sekitar %1$d ml (nilai standar spesies; isi ukuran pot untuk menyesuaikan)</string>
+    <string name="watering_advice_method">Cara penyiraman</string>
+    <string name="watering_advice_risk">Risiko genangan air: %1$s</string>
 </resources>

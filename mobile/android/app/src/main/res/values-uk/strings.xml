@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">Занадто багато прямого світла для %1$s — трохи відсуньте або затініть.</string>
     <string name="light_meter_apply">Застосувати рівень світла</string>
     <string name="light_meter_plants_fit">%1$d з %2$d рослин підходять для поточного місця.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Діаметр горщика (см)</string>
+    <string name="label_pot_height">Висота горщика (см)</string>
+    <string name="label_pot_material">Матеріал горщика</string>
+    <string name="pot_terracotta">Теракота</string>
+    <string name="pot_plastic">Пластик</string>
+    <string name="label_drainage">Дренаж (дренажний отвір)</string>
+    <string name="drainage_yes">Так</string>
+    <string name="drainage_no">Ні</string>
+    <string name="label_substrate">Субстрат</string>
+    <string name="substrate_peat">Торф\'яний</string>
+    <string name="substrate_mineral">Мінеральний</string>
+    <string name="substrate_cactus">Субстрат для кактусів</string>
+    <string name="substrate_orchid">Кора для орхідей</string>
+    <string name="hint_pot_optional">Необов\'язково: дані про горщик і субстрат покращують рекомендацію щодо об\'єму води.</string>
+    <string name="action_apply_amount">Застосувати об\'єм</string>
+    <string name="watering_advice_title">Рекомендація щодо поливу</string>
+    <string name="watering_advice_amount">Рекомендований об\'єм: близько %1$d мл (за видом і розміром горщика)</string>
+    <string name="watering_advice_amount_base">Рекомендований об\'єм: близько %1$d мл (стандарт виду; вкажіть розмір горщика для коригування)</string>
+    <string name="watering_advice_method">Спосіб поливу</string>
+    <string name="watering_advice_risk">Ризик перезволоження: %1$s</string>
 </resources>

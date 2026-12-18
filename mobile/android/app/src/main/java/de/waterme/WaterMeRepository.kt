@@ -7,6 +7,7 @@ import org.json.JSONObject
 import uniffi.water_me_ffi.NewPlant
 import uniffi.water_me_ffi.PlantChanges
 import uniffi.water_me_ffi.WaterMeApp
+import uniffi.water_me_ffi.WateringDraft
 
 /**
  * Thin wrapper around the generated UniFFI bindings.
@@ -49,6 +50,11 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     heatedInWinter = null,
                     photoFocusX = null,
                     photoFocusY = null,
+                    potSizeCm = null,
+                    potHeightCm = null,
+                    potMaterial = null,
+                    drainage = null,
+                    substrate = null,
                 )
             )
         )
@@ -120,6 +126,11 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         heatedInWinter: Boolean? = null,
         photoFocusX: Double? = null,
         photoFocusY: Double? = null,
+        potSizeCm: UInt? = null,
+        potHeightCm: UInt? = null,
+        potMaterial: String? = null,
+        drainage: Boolean? = null,
+        substrate: String? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantAdd(
@@ -140,6 +151,11 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     heatedInWinter = heatedInWinter,
                     photoFocusX = photoFocusX,
                     photoFocusY = photoFocusY,
+                    potSizeCm = potSizeCm,
+                    potHeightCm = potHeightCm,
+                    potMaterial = potMaterial,
+                    drainage = drainage,
+                    substrate = substrate,
                 )
             )
         )
@@ -160,6 +176,11 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
         heatedInWinter: Boolean? = null,
         photoFocusX: Double? = null,
         photoFocusY: Double? = null,
+        potSizeCm: UInt? = null,
+        potHeightCm: UInt? = null,
+        potMaterial: String? = null,
+        drainage: Boolean? = null,
+        substrate: String? = null,
     ): JSONObject = withContext(Dispatchers.IO) {
         JSONObject(
             app.plantUpdate(
@@ -178,6 +199,39 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
                     heatedInWinter = heatedInWinter,
                     photoFocusX = photoFocusX,
                     photoFocusY = photoFocusY,
+                    potSizeCm = potSizeCm,
+                    potHeightCm = potHeightCm,
+                    potMaterial = potMaterial,
+                    drainage = drainage,
+                    substrate = substrate,
+                )
+            )
+        )
+    }
+
+    /**
+     * Live watering recommendation from a draft (species + pot/substrate data);
+     * amount, method, waterlogging risk and localized hints.
+     */
+    suspend fun wateringAdvice(
+        species: String?,
+        amountMl: UInt,
+        potDiameterCm: UInt?,
+        potHeightCm: UInt?,
+        potMaterial: String?,
+        drainage: Boolean?,
+        substrate: String?,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(
+            app.wateringAdvice(
+                WateringDraft(
+                    species = species,
+                    amountMl = amountMl,
+                    potDiameterCm = potDiameterCm,
+                    potHeightCm = potHeightCm,
+                    potMaterial = potMaterial,
+                    drainage = drainage,
+                    substrate = substrate,
                 )
             )
         )

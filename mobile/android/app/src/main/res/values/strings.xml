@@ -304,4 +304,26 @@
     <string name="light_meter_match_too_bright">Zu viel direktes Licht für %1$s – etwas zurückziehen oder schattieren.</string>
     <string name="light_meter_apply">Lichtstufe übernehmen</string>
     <string name="light_meter_plants_fit">%1$d von %2$d Pflanzen passen am aktuellen Platz.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Topfdurchmesser (cm)</string>
+    <string name="label_pot_height">Topfhöhe (cm)</string>
+    <string name="label_pot_material">Topfmaterial</string>
+    <string name="pot_terracotta">Ton</string>
+    <string name="pot_plastic">Kunststoff</string>
+    <string name="label_drainage">Drainage (Abzugsloch)</string>
+    <string name="drainage_yes">Ja</string>
+    <string name="drainage_no">Nein</string>
+    <string name="label_substrate">Substrat</string>
+    <string name="substrate_peat">Torfhaltig</string>
+    <string name="substrate_mineral">Mineralisch</string>
+    <string name="substrate_cactus">Kakteensubstrat</string>
+    <string name="substrate_orchid">Orchideenrinde</string>
+    <string name="hint_pot_optional">Optional: Topf und Substrat verbessern die Gießmengen-Empfehlung.</string>
+    <string name="action_apply_amount">Gießmenge übernehmen</string>
+    <string name="watering_advice_title">Gieß-Empfehlung</string>
+    <string name="watering_advice_amount">Empfohlene Menge: ca. %1$d ml (aus Art und Topfgröße)</string>
+    <string name="watering_advice_amount_base">Empfohlene Menge: ca. %1$d ml (Art-Standardwert; Topfgröße für Anpassung angeben)</string>
+    <string name="watering_advice_method">Gießart</string>
+    <string name="watering_advice_risk">Staunässe-Risiko: %1$s</string>
 </resources>

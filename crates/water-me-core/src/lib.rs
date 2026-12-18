@@ -17,12 +17,13 @@ pub mod symptom;
 pub mod sync;
 pub mod trend;
 pub mod warnings;
+pub mod watering;
 
 pub use error::{Error, Result};
 pub use model::{
     DiaryPhoto, DuePlant, DueSpecialCare, EventId, EventSource, LightLevel, Plant, PlantId,
-    PlantLocation, Season, SeasonalFactor, Settings, SpecialCareKind, SpecialCareTask,
-    SpeciesProfile, UnitSystem, WateringEvent, WateringMethod, WateringSchedule,
+    PlantLocation, PotMaterial, Season, SeasonalFactor, Settings, SpecialCareKind, SpecialCareTask,
+    SpeciesProfile, Substrate, UnitSystem, WateringEvent, WateringMethod, WateringSchedule,
 };
 pub use remote::{DropboxProvider, GoogleDriveProvider, OneDriveProvider};
 pub use store::Store;

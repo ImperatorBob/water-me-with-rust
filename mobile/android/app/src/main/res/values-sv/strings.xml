@@ -300,4 +300,26 @@
     <string name="light_meter_match_too_bright">För mycket direkt ljus för %1$s – dra tillbaka lite eller skugga.</string>
     <string name="light_meter_apply">Använd ljusnivå</string>
     <string name="light_meter_plants_fit">%1$d av %2$d växter passar på den aktuella platsen.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Krukdiameter (cm)</string>
+    <string name="label_pot_height">Krukans höjd (cm)</string>
+    <string name="label_pot_material">Krukmaterial</string>
+    <string name="pot_terracotta">Terrakotta</string>
+    <string name="pot_plastic">Plast</string>
+    <string name="label_drainage">Dränering (dräneringshål)</string>
+    <string name="drainage_yes">Ja</string>
+    <string name="drainage_no">Nej</string>
+    <string name="label_substrate">Substrat</string>
+    <string name="substrate_peat">Torvbaserat</string>
+    <string name="substrate_mineral">Mineraliskt</string>
+    <string name="substrate_cactus">Kaktussubstrat</string>
+    <string name="substrate_orchid">Orkidébark</string>
+    <string name="hint_pot_optional">Valfritt: uppgifter om kruka och substrat förbättrar rekommendationen för vattenmängd.</string>
+    <string name="action_apply_amount">Använd mängd</string>
+    <string name="watering_advice_title">Vattningsrekommendation</string>
+    <string name="watering_advice_amount">Rekommenderad mängd: cirka %1$d ml (utifrån art och krukstorlek)</string>
+    <string name="watering_advice_amount_base">Rekommenderad mängd: cirka %1$d ml (artens standardvärde; ange krukstorlek för anpassning)</string>
+    <string name="watering_advice_method">Vattningsmetod</string>
+    <string name="watering_advice_risk">Risk för vattenansamling: %1$s</string>
 </resources>

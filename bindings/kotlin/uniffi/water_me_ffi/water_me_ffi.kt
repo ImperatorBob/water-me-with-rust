@@ -851,6 +851,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_water(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_watering_advice(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_constructor_watermeapp_in_memory(
     ): Int
     external fun uniffi_water_me_ffi_checksum_constructor_watermeapp_new(
@@ -995,6 +997,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_version(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_water(`ptr`: Long,`needle`: RustBuffer.ByValue,`amountMl`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_watering_advice(`ptr`: Long,`draft`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_func_oauth_begin(`provider`: RustBuffer.ByValue,`clientId`: RustBuffer.ByValue,`redirectUri`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1296,6 +1300,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_water() and 0xFFFF) != 7313) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_watering_advice() and 0xFFFF) != 3130) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_constructor_watermeapp_in_memory() and 0xFFFF) != 29301) {
@@ -2039,6 +2046,13 @@ public interface WaterMeAppInterface {
     fun `version`(): kotlin.String
     
     fun `water`(`needle`: kotlin.String, `amountMl`: kotlin.UInt?, `notes`: kotlin.String?): kotlin.String
+    
+    /**
+     * Live watering recommendation for a draft (add/edit dialogs) or stored
+     * fields: species amount scaled by approximate pot volume plus method,
+     * waterlogging risk and localized hints. Orientation only; user-overridable.
+     */
+    fun `wateringAdvice`(`draft`: WateringDraft): kotlin.String
     
     companion object
 }
@@ -3245,6 +3259,26 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     
 
     
+    /**
+     * Live watering recommendation for a draft (add/edit dialogs) or stored
+     * fields: species amount scaled by approximate pot volume plus method,
+     * waterlogging risk and localized hints. Orientation only; user-overridable.
+     */
+    @Throws(WaterMeException::class)override fun `wateringAdvice`(`draft`: WateringDraft): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_watering_advice(
+        it,
+        
+        FfiConverterTypeWateringDraft.lower(`draft`),_status)
+}
+    }
+    )
+    }
+    
+
+    
 
     
 
@@ -3340,6 +3374,16 @@ data class NewPlant (
     var `photoFocusX`: kotlin.Double?
     , 
     var `photoFocusY`: kotlin.Double?
+    , 
+    var `potSizeCm`: kotlin.UInt?
+    , 
+    var `potHeightCm`: kotlin.UInt?
+    , 
+    var `potMaterial`: kotlin.String?
+    , 
+    var `drainage`: kotlin.Boolean?
+    , 
+    var `substrate`: kotlin.String?
     
 ){
     
@@ -3372,6 +3416,11 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalDouble.read(buf),
             FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -3391,7 +3440,12 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalString.allocationSize(value.`light`) +
             FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`) +
             FfiConverterOptionalDouble.allocationSize(value.`photoFocusX`) +
-            FfiConverterOptionalDouble.allocationSize(value.`photoFocusY`)
+            FfiConverterOptionalDouble.allocationSize(value.`photoFocusY`) +
+            FfiConverterOptionalUInt.allocationSize(value.`potSizeCm`) +
+            FfiConverterOptionalUInt.allocationSize(value.`potHeightCm`) +
+            FfiConverterOptionalString.allocationSize(value.`potMaterial`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`drainage`) +
+            FfiConverterOptionalString.allocationSize(value.`substrate`)
     )
 
     override fun write(value: NewPlant, buf: ByteBuffer) {
@@ -3411,6 +3465,11 @@ public object FfiConverterTypeNewPlant: FfiConverterRustBuffer<NewPlant> {
             FfiConverterOptionalBoolean.write(value.`heatedInWinter`, buf)
             FfiConverterOptionalDouble.write(value.`photoFocusX`, buf)
             FfiConverterOptionalDouble.write(value.`photoFocusY`, buf)
+            FfiConverterOptionalUInt.write(value.`potSizeCm`, buf)
+            FfiConverterOptionalUInt.write(value.`potHeightCm`, buf)
+            FfiConverterOptionalString.write(value.`potMaterial`, buf)
+            FfiConverterOptionalBoolean.write(value.`drainage`, buf)
+            FfiConverterOptionalString.write(value.`substrate`, buf)
     }
 }
 
@@ -3446,6 +3505,16 @@ data class PlantChanges (
     var `photoFocusX`: kotlin.Double?
     , 
     var `photoFocusY`: kotlin.Double?
+    , 
+    var `potSizeCm`: kotlin.UInt?
+    , 
+    var `potHeightCm`: kotlin.UInt?
+    , 
+    var `potMaterial`: kotlin.String?
+    , 
+    var `drainage`: kotlin.Boolean?
+    , 
+    var `substrate`: kotlin.String?
     
 ){
     
@@ -3475,6 +3544,11 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalBoolean.read(buf),
             FfiConverterOptionalDouble.read(buf),
             FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -3491,7 +3565,12 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalString.allocationSize(value.`light`) +
             FfiConverterOptionalBoolean.allocationSize(value.`heatedInWinter`) +
             FfiConverterOptionalDouble.allocationSize(value.`photoFocusX`) +
-            FfiConverterOptionalDouble.allocationSize(value.`photoFocusY`)
+            FfiConverterOptionalDouble.allocationSize(value.`photoFocusY`) +
+            FfiConverterOptionalUInt.allocationSize(value.`potSizeCm`) +
+            FfiConverterOptionalUInt.allocationSize(value.`potHeightCm`) +
+            FfiConverterOptionalString.allocationSize(value.`potMaterial`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`drainage`) +
+            FfiConverterOptionalString.allocationSize(value.`substrate`)
     )
 
     override fun write(value: PlantChanges, buf: ByteBuffer) {
@@ -3508,6 +3587,77 @@ public object FfiConverterTypePlantChanges: FfiConverterRustBuffer<PlantChanges>
             FfiConverterOptionalBoolean.write(value.`heatedInWinter`, buf)
             FfiConverterOptionalDouble.write(value.`photoFocusX`, buf)
             FfiConverterOptionalDouble.write(value.`photoFocusY`, buf)
+            FfiConverterOptionalUInt.write(value.`potSizeCm`, buf)
+            FfiConverterOptionalUInt.write(value.`potHeightCm`, buf)
+            FfiConverterOptionalString.write(value.`potMaterial`, buf)
+            FfiConverterOptionalBoolean.write(value.`drainage`, buf)
+            FfiConverterOptionalString.write(value.`substrate`, buf)
+    }
+}
+
+
+
+/**
+ * Draft for the live watering recommendation in the add/edit dialogs.
+ */
+data class WateringDraft (
+    var `species`: kotlin.String?
+    , 
+    var `amountMl`: kotlin.UInt
+    , 
+    var `potDiameterCm`: kotlin.UInt?
+    , 
+    var `potHeightCm`: kotlin.UInt?
+    , 
+    var `potMaterial`: kotlin.String?
+    , 
+    var `drainage`: kotlin.Boolean?
+    , 
+    var `substrate`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeWateringDraft: FfiConverterRustBuffer<WateringDraft> {
+    override fun read(buf: ByteBuffer): WateringDraft {
+        return WateringDraft(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: WateringDraft) = (
+            FfiConverterOptionalString.allocationSize(value.`species`) +
+            FfiConverterUInt.allocationSize(value.`amountMl`) +
+            FfiConverterOptionalUInt.allocationSize(value.`potDiameterCm`) +
+            FfiConverterOptionalUInt.allocationSize(value.`potHeightCm`) +
+            FfiConverterOptionalString.allocationSize(value.`potMaterial`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`drainage`) +
+            FfiConverterOptionalString.allocationSize(value.`substrate`)
+    )
+
+    override fun write(value: WateringDraft, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`species`, buf)
+            FfiConverterUInt.write(value.`amountMl`, buf)
+            FfiConverterOptionalUInt.write(value.`potDiameterCm`, buf)
+            FfiConverterOptionalUInt.write(value.`potHeightCm`, buf)
+            FfiConverterOptionalString.write(value.`potMaterial`, buf)
+            FfiConverterOptionalBoolean.write(value.`drainage`, buf)
+            FfiConverterOptionalString.write(value.`substrate`, buf)
     }
 }
 

@@ -301,4 +301,26 @@
     <string name="light_meter_match_too_bright">Trop de lumière directe pour %1$s – reculer ou ombrager.</string>
     <string name="light_meter_apply">Appliquer le niveau de lumière</string>
     <string name="light_meter_plants_fit">%1$d plantes sur %2$d conviennent à l\'endroit actuel.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Diamètre du pot (cm)</string>
+    <string name="label_pot_height">Hauteur du pot (cm)</string>
+    <string name="label_pot_material">Matériau du pot</string>
+    <string name="pot_terracotta">Terre cuite</string>
+    <string name="pot_plastic">Plastique</string>
+    <string name="label_drainage">Drainage (trou d\'écoulement)</string>
+    <string name="drainage_yes">Oui</string>
+    <string name="drainage_no">Non</string>
+    <string name="label_substrate">Substrat</string>
+    <string name="substrate_peat">Tourbeux</string>
+    <string name="substrate_mineral">Minéral</string>
+    <string name="substrate_cactus">Substrat pour cactus</string>
+    <string name="substrate_orchid">Écorce d\'orchidée</string>
+    <string name="hint_pot_optional">Facultatif : les données de pot et de substrat améliorent la recommandation de quantité d\'eau.</string>
+    <string name="action_apply_amount">Appliquer la quantité</string>
+    <string name="watering_advice_title">Recommandation d\'arrosage</string>
+    <string name="watering_advice_amount">Quantité recommandée : environ %1$d ml (selon l\'espèce et la taille du pot)</string>
+    <string name="watering_advice_amount_base">Quantité recommandée : environ %1$d ml (valeur standard de l\'espèce ; indiquer la taille du pot pour adapter)</string>
+    <string name="watering_advice_method">Méthode d\'arrosage</string>
+    <string name="watering_advice_risk">Risque d\'eau stagnante : %1$s</string>
 </resources>

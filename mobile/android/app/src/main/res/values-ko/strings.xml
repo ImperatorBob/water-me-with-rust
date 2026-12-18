@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">%1$s에게 직사광이 너무 많습니다 – 조금 뒤로 옮기거나 그늘지게 하세요.</string>
     <string name="light_meter_apply">광량 단계 적용</string>
     <string name="light_meter_plants_fit">%2$d개 식물 중 %1$d개가 현재 위치에 맞습니다.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">화분 지름(cm)</string>
+    <string name="label_pot_height">화분 높이(cm)</string>
+    <string name="label_pot_material">화분 재질</string>
+    <string name="pot_terracotta">테라코타</string>
+    <string name="pot_plastic">플라스틱</string>
+    <string name="label_drainage">배수(배수 구멍)</string>
+    <string name="drainage_yes">예</string>
+    <string name="drainage_no">아니요</string>
+    <string name="label_substrate">배양토</string>
+    <string name="substrate_peat">피트 기반</string>
+    <string name="substrate_mineral">미네랄</string>
+    <string name="substrate_cactus">선인장 배양토</string>
+    <string name="substrate_orchid">난초 바크</string>
+    <string name="hint_pot_optional">선택 사항: 화분과 배양토 정보를 입력하면 물 주기 양 추천이 더 정확해집니다.</string>
+    <string name="action_apply_amount">양 적용</string>
+    <string name="watering_advice_title">물 주기 추천</string>
+    <string name="watering_advice_amount">권장량: 약 %1$d ml(식물 종류와 화분 크기 기준)</string>
+    <string name="watering_advice_amount_base">권장량: 약 %1$d ml(종류 표준값, 조정하려면 화분 크기를 입력하세요)</string>
+    <string name="watering_advice_method">물 주는 방법</string>
+    <string name="watering_advice_risk">과습 위험: %1$s</string>
 </resources>

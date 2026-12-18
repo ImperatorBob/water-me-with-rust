@@ -291,4 +291,26 @@
     <string name="light_meter_match_too_bright">%1$s के लिए बहुत अधिक सीधी रोशनी है – थोड़ा दूर करें या छाया दें।</string>
     <string name="light_meter_apply">प्रकाश स्तर लागू करें</string>
     <string name="light_meter_plants_fit">%2$d पौधों में से %1$d वर्तमान स्थान के लिए उपयुक्त हैं।</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">गमले का व्यास (सेमी)</string>
+    <string name="label_pot_height">गमले की ऊँचाई (सेमी)</string>
+    <string name="label_pot_material">गमले की सामग्री</string>
+    <string name="pot_terracotta">टेराकोटा</string>
+    <string name="pot_plastic">प्लास्टिक</string>
+    <string name="label_drainage">जल निकासी (छेद)</string>
+    <string name="drainage_yes">हाँ</string>
+    <string name="drainage_no">नहीं</string>
+    <string name="label_substrate">सब्सट्रेट</string>
+    <string name="substrate_peat">पीट-आधारित</string>
+    <string name="substrate_mineral">खनिज</string>
+    <string name="substrate_cactus">कैक्टस मिश्रण</string>
+    <string name="substrate_orchid">ऑर्किड छाल</string>
+    <string name="hint_pot_optional">वैकल्पिक: गमले और सब्सट्रेट की जानकारी पानी की मात्रा की सिफ़ारिश सुधारती है।</string>
+    <string name="action_apply_amount">मात्रा लागू करें</string>
+    <string name="watering_advice_title">पानी देने की सिफ़ारिश</string>
+    <string name="watering_advice_amount">अनुशंसित मात्रा: लगभग %1$d मिली (प्रजाति और गमले के आकार के अनुसार)</string>
+    <string name="watering_advice_amount_base">अनुशंसित मात्रा: लगभग %1$d मिली (प्रजाति का मानक मान; समायोजन के लिए गमले का आकार भरें)</string>
+    <string name="watering_advice_method">पानी देने का तरीका</string>
+    <string name="watering_advice_risk">जलभराव का जोखिम: %1$s</string>
 </resources>

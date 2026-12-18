@@ -19,13 +19,14 @@ use water_me_core::catalog::{self, hardiness, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
 use water_me_core::diary;
 use water_me_core::model::{
-    LightLevel, Plant, PlantLocation, Season, SpecialCareKind, SpeciesProfile, WateringEvent,
-    WateringSchedule, FERTILIZE_TASK_ID,
+    LightLevel, Plant, PlantLocation, PotMaterial, Season, SpecialCareKind, SpeciesProfile,
+    Substrate, WateringEvent, WateringSchedule, FERTILIZE_TASK_ID,
 };
 use water_me_core::store::Store;
 use water_me_core::symptom;
 use water_me_core::sync::SyncEngine;
 use water_me_core::warnings;
+use water_me_core::watering::{self, WateringInput};
 use water_me_http::UreqTransport;
 
 /// Errors crossing the FFI boundary. All Rust errors are flattened into a
@@ -55,6 +56,11 @@ pub struct NewPlant {
     pub heated_in_winter: Option<bool>,
     pub photo_focus_x: Option<f64>,
     pub photo_focus_y: Option<f64>,
+    pub pot_size_cm: Option<u32>,
+    pub pot_height_cm: Option<u32>,
+    pub pot_material: Option<String>,
+    pub drainage: Option<bool>,
+    pub substrate: Option<String>,
 }
 
 /// Changed fields for `plant_update`; `None` means "keep the current value".
@@ -74,6 +80,23 @@ pub struct PlantChanges {
     pub heated_in_winter: Option<bool>,
     pub photo_focus_x: Option<f64>,
     pub photo_focus_y: Option<f64>,
+    pub pot_size_cm: Option<u32>,
+    pub pot_height_cm: Option<u32>,
+    pub pot_material: Option<String>,
+    pub drainage: Option<bool>,
+    pub substrate: Option<String>,
+}
+
+/// Draft for the live watering recommendation in the add/edit dialogs.
+#[derive(Debug, Clone, Default, uniffi::Record)]
+pub struct WateringDraft {
+    pub species: Option<String>,
+    pub amount_ml: u32,
+    pub pot_diameter_cm: Option<u32>,
+    pub pot_height_cm: Option<u32>,
+    pub pot_material: Option<String>,
+    pub drainage: Option<bool>,
+    pub substrate: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
@@ -216,7 +239,8 @@ impl WaterMeApp {
 
     fn plant_json(plant: &Plant, language: Language) -> FfiResult<serde_json::Value> {
         let mut value = serde_json::to_value(plant).map_err(err)?;
-        if let Some(care) = plant.species_key.as_deref().and_then(catalog::find) {
+        let care = plant.species_key.as_deref().and_then(catalog::find);
+        if let Some(care) = care {
             value["toxicity"] = serde_json::json!(care.toxicity.as_str());
             value["toxicity_label"] =
                 serde_json::json!(catalog::toxicity_label(care.toxicity, language));
@@ -227,6 +251,22 @@ impl WaterMeApp {
             value["toxicity_label"] = serde_json::json!("");
             value["toxicity_note"] = serde_json::json!("");
         }
+        let base_amount = care
+            .map(|entry| entry.amount_ml)
+            .unwrap_or(plant.schedule.amount_ml);
+        let advice = watering::advice(
+            &WateringInput {
+                species_key: plant.species_key.as_deref(),
+                base_amount_ml: base_amount,
+                pot_diameter_cm: plant.pot_size_cm,
+                pot_height_cm: plant.pot_height_cm,
+                pot_material: plant.pot_material,
+                drainage: plant.drainage,
+                substrate: plant.substrate,
+            },
+            language,
+        );
+        value["watering_advice"] = serde_json::to_value(advice).map_err(err)?;
         Ok(value)
     }
 }
@@ -296,6 +336,11 @@ impl WaterMeApp {
             heated_in_winter,
             photo_focus_x,
             photo_focus_y,
+            pot_size_cm,
+            pot_height_cm,
+            pot_material,
+            drainage,
+            substrate,
         } = draft;
         let language = self.lang()?;
         // Validate the optional dates up front: a malformed value must not
@@ -331,6 +376,15 @@ impl WaterMeApp {
         if let Some(y) = photo_focus_y {
             plant.photo_focus_y = y.clamp(0.0, 1.0);
         }
+        plant.pot_size_cm = pot_size_cm
+            .filter(|value| *value >= 3)
+            .map(|value| value.min(100));
+        plant.pot_height_cm = pot_height_cm
+            .filter(|value| *value >= 3)
+            .map(|value| value.min(100));
+        plant.pot_material = pot_material.as_deref().and_then(PotMaterial::parse);
+        plant.drainage = drainage;
+        plant.substrate = substrate.as_deref().and_then(Substrate::parse);
         plant.location = location
             .as_deref()
             .and_then(PlantLocation::parse)
@@ -423,7 +477,7 @@ impl WaterMeApp {
             fertilizing.seeded = initial_fertilizing.is_none();
             store.add_event(&fertilizing).map_err(err)?;
         }
-        to_json(&plant)
+        to_json(&Self::plant_json(&plant, language)?)
     }
 
     /// Full researched catalogue with climate-adjusted recommendations.
@@ -1056,6 +1110,11 @@ impl WaterMeApp {
             heated_in_winter,
             photo_focus_x,
             photo_focus_y,
+            pot_size_cm,
+            pot_height_cm,
+            pot_material,
+            drainage,
+            substrate,
         } = changes;
         let store = self.lock()?;
         let mut plant = self.one_plant_for(&store, &needle)?;
@@ -1085,6 +1144,37 @@ impl WaterMeApp {
         }
         if let Some(y) = photo_focus_y {
             plant.photo_focus_y = y.clamp(0.0, 1.0);
+        }
+        if let Some(value) = pot_size_cm {
+            plant.pot_size_cm = if value == 0 {
+                None
+            } else {
+                Some(value.clamp(3, 100))
+            };
+        }
+        if let Some(value) = pot_height_cm {
+            plant.pot_height_cm = if value == 0 {
+                None
+            } else {
+                Some(value.clamp(3, 100))
+            };
+        }
+        if let Some(value) = pot_material {
+            plant.pot_material = if value.trim().is_empty() {
+                None
+            } else {
+                PotMaterial::parse(&value)
+            };
+        }
+        if let Some(value) = drainage {
+            plant.drainage = Some(value);
+        }
+        if let Some(value) = substrate {
+            plant.substrate = if value.trim().is_empty() {
+                None
+            } else {
+                Substrate::parse(&value)
+            };
         }
         if let Some(notes) = care_notes {
             plant.care_notes = notes;
@@ -1145,6 +1235,28 @@ impl WaterMeApp {
         plant.touch();
         store.upsert_plant(&plant).map_err(err)?;
         to_json(&plant)
+    }
+
+    /// Live watering recommendation for a draft (add/edit dialogs) or stored
+    /// fields: species amount scaled by approximate pot volume plus method,
+    /// waterlogging risk and localized hints. Orientation only; user-overridable.
+    pub fn watering_advice(&self, draft: WateringDraft) -> FfiResult<String> {
+        let language = self.lang()?;
+        let care = draft.species.as_deref().and_then(catalog::find);
+        let base_amount = care.map(|entry| entry.amount_ml).unwrap_or(draft.amount_ml);
+        let advice = watering::advice(
+            &WateringInput {
+                species_key: draft.species.as_deref(),
+                base_amount_ml: base_amount,
+                pot_diameter_cm: draft.pot_diameter_cm,
+                pot_height_cm: draft.pot_height_cm,
+                pot_material: draft.pot_material.as_deref().and_then(PotMaterial::parse),
+                drainage: draft.drainage,
+                substrate: draft.substrate.as_deref().and_then(Substrate::parse),
+            },
+            language,
+        );
+        to_json(&advice)
     }
 
     // --- Watering ---------------------------------------------------------
@@ -3144,6 +3256,11 @@ mod tests {
                 light: None,
                 air_conditioned: None,
                 heated_in_winter: None,
+                pot_size_cm: None,
+                pot_height_cm: None,
+                pot_material: None,
+                drainage: None,
+                substrate: None,
             })
             .unwrap(),
         )
@@ -3595,5 +3712,101 @@ mod tests {
             .unwrap()
             .iter()
             .any(|entry| entry["text"].as_str().unwrap().contains("water")));
+    }
+
+    #[test]
+    fn pot_data_and_watering_advice_round_trip_over_ffi() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: Some("monstera".into()),
+                pot_size_cm: Some(14),
+                pot_height_cm: Some(13),
+                pot_material: Some("terracotta".into()),
+                drainage: Some(true),
+                substrate: Some("mineral".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+        assert_eq!(created["pot_size_cm"], 14);
+        assert_eq!(created["pot_height_cm"], 13);
+        assert_eq!(created["pot_material"], "terracotta");
+        assert_eq!(created["drainage"], true);
+        assert_eq!(created["substrate"], "mineral");
+        let advice = &created["watering_advice"];
+        assert_eq!(advice["recommended_ml"], 400);
+        assert_eq!(advice["uses_pot_size"], true);
+        assert_eq!(advice["method"], "thorough");
+        assert_eq!(advice["risk"], "low");
+        assert!(!advice["method_text"].as_str().unwrap().is_empty());
+        assert!(!advice["hints"].as_array().unwrap().is_empty());
+
+        // Old plants without pot details still receive a fallback advice.
+        let plain: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Ficus".into(),
+                species: Some("ficus".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(plain["pot_size_cm"].is_null());
+        assert_eq!(plain["watering_advice"]["recommended_ml"], 350);
+        assert_eq!(plain["watering_advice"]["uses_pot_size"], false);
+
+        // Live draft endpoint returns the localized recommendation directly.
+        let draft: serde_json::Value = serde_json::from_str(
+            &app.watering_advice(WateringDraft {
+                species: Some("monstera".into()),
+                amount_ml: 0,
+                pot_diameter_cm: Some(18),
+                pot_height_cm: Some(16),
+                pot_material: Some("plastic".into()),
+                drainage: Some(false),
+                substrate: Some("peat_based".into()),
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(draft["risk"], "high");
+        assert_eq!(draft["method"], "careful");
+        assert!(draft["recommended_ml"].as_u64().unwrap() > 400);
+
+        // Updating pot fields persists and clearing uses 0 / empty strings.
+        let updated: serde_json::Value = serde_json::from_str(
+            &app.plant_update(
+                id.clone(),
+                PlantChanges {
+                    pot_size_cm: Some(0),
+                    pot_height_cm: Some(0),
+                    pot_material: Some(String::new()),
+                    drainage: Some(false),
+                    substrate: Some("cactus".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(updated["pot_size_cm"].is_null());
+        assert!(updated["pot_height_cm"].is_null());
+        assert!(updated["pot_material"].is_null());
+        assert_eq!(updated["drainage"], false);
+        assert_eq!(updated["substrate"], "cactus");
+        let listed: serde_json::Value =
+            serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
+        let entry = listed
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|plant| plant["id"] == id.as_str())
+            .unwrap();
+        assert_eq!(entry["watering_advice"]["uses_pot_size"], false);
+        assert_eq!(entry["watering_advice"]["risk"], "high");
     }
 }

@@ -301,4 +301,26 @@
     <string name="light_meter_match_too_bright">对 %1$s 来说直射光过多——请稍微后退或遮阴。</string>
     <string name="light_meter_apply">应用光照等级</string>
     <string name="light_meter_plants_fit">%2$d 株植物中有 %1$d 株适合当前位置。</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">花盆直径（厘米）</string>
+    <string name="label_pot_height">花盆高度（厘米）</string>
+    <string name="label_pot_material">花盆材质</string>
+    <string name="pot_terracotta">陶盆</string>
+    <string name="pot_plastic">塑料盆</string>
+    <string name="label_drainage">排水（排水孔）</string>
+    <string name="drainage_yes">是</string>
+    <string name="drainage_no">否</string>
+    <string name="label_substrate">基质</string>
+    <string name="substrate_peat">泥炭为主</string>
+    <string name="substrate_mineral">矿物</string>
+    <string name="substrate_cactus">仙人掌基质</string>
+    <string name="substrate_orchid">兰花树皮</string>
+    <string name="hint_pot_optional">可选：花盆和基质信息能改进浇水量的建议。</string>
+    <string name="action_apply_amount">应用水量</string>
+    <string name="watering_advice_title">浇水建议</string>
+    <string name="watering_advice_amount">建议水量：约 %1$d 毫升（根据种类和花盆大小）</string>
+    <string name="watering_advice_amount_base">建议水量：约 %1$d 毫升（种类标准值；填写花盆尺寸可调整）</string>
+    <string name="watering_advice_method">浇水方式</string>
+    <string name="watering_advice_risk">积水风险：%1$s</string>
 </resources>

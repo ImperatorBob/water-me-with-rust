@@ -106,7 +106,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**270 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**290 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -259,6 +259,23 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   („Lichtstufe übernehmen“) und in den Einstellungen gegen alle Pflanzen;
   Geräte ohne Sensor erhalten einen klaren Hinweis statt Absturz. Kern bleibt
   plattformunabhängig; neue Labels in allen 23 `values-*/strings.xml`.
+- Topf, Substrat, Drainage & Gießmengen-Empfehlung (#17):
+  `Plant.pot_size_cm` (Durchmesser), `pot_height_cm`, `pot_material`
+  (`terracotta`/`plastic`), `drainage` (`Option<bool>`) und `substrate`
+  (`peat_based`/`mineral`/`cactus`/`orchid_bark`) sind optional
+  (`serde(default)`, Schema v7; Altbestand bleibt `None` und funktioniert).
+  `watering.rs` berechnet eine transparente Orientierung: Art-Standardmenge
+  für ~2-L-Referenztopf, linear mit dem Zylindervolumen aus Durchmesser/Höhe
+  skaliert (Faktor 0,4–2,5, Rundung auf 25 ml); ohne Topfdaten bleibt die
+  Art-Menge. Substrat/Topfmaterial/Drainage steuern Gießart (durchdringend,
+  von unten, durchspülen, durchtränken+durchtrocknen, vorsichtig ohne
+  Drainage), Staunässe-Risiko und Hinweise. FFI: `watering_advice(draft)` für
+  Live-Vorschau, `plant_list`/`plant_add` liefern `watering_advice` mit;
+  `NewPlant`/`PlantChanges` tragen die neuen Felder (Bindings regeneriert).
+  Android: `PotAndSubstrateFields`/`WateringAdvicePreview` in Anlegen/
+  Bearbeiten („Gießmenge übernehmen“ überschreibt `amount_ml`),
+  `WateringAdviceDetails` in der Detailansicht; alte Pflanzen ohne Daten
+  zeigen die Art-Standardmenge mit Hinweis.
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
   ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`
@@ -290,7 +307,10 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Special-Care-Aufgaben an und startet deren Zyklus (deterministische
   ID-Formen, `updated_at` bleibt unangetastet). Schema v6 ergänzt
   `Plant.diary_photos` (bestehendes Einzelfoto bleibt Profilfoto) und
-  bereinigt nur ungültige/doppelte Tagebuch-Foto-IDs.
+  bereinigt nur ungültige/doppelte Tagebuch-Foto-IDs. Schema v7 ergänzt
+  optionale Topfdaten (`pot_height_cm`, `pot_material`, `drainage`,
+  `substrate`), normalisiert Legacy-`pot_size_cm` auf 3–100 cm und lässt
+  `updated_at` unangetastet.
   Land in der App als **Auswahlliste**, kein Freitext. Nach Änderungen
   `settingsEpoch` erhöhen, damit `PlantListScreen` die neu berechneten
   Intervalle neu lädt; Land-/USDA-Zonenwechsel erhöht zusätzlich

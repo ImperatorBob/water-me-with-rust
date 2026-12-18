@@ -301,4 +301,26 @@
     <string name="light_meter_match_too_bright">Demasiada luz directa para %1$s: retirar un poco o dar sombra.</string>
     <string name="light_meter_apply">Aplicar nivel de luz</string>
     <string name="light_meter_plants_fit">%1$d de %2$d plantas encajan en el lugar actual.</string>
+
+    <!-- Pot, substrate and watering advice (#17) -->
+    <string name="label_pot_diameter">Diámetro de la maceta (cm)</string>
+    <string name="label_pot_height">Altura de la maceta (cm)</string>
+    <string name="label_pot_material">Material de la maceta</string>
+    <string name="pot_terracotta">Terracota</string>
+    <string name="pot_plastic">Plástico</string>
+    <string name="label_drainage">Drenaje (orificio)</string>
+    <string name="drainage_yes">Sí</string>
+    <string name="drainage_no">No</string>
+    <string name="label_substrate">Sustrato</string>
+    <string name="substrate_peat">Con turba</string>
+    <string name="substrate_mineral">Mineral</string>
+    <string name="substrate_cactus">Sustrato para cactus</string>
+    <string name="substrate_orchid">Corteza de orquídea</string>
+    <string name="hint_pot_optional">Opcional: los datos de maceta y sustrato mejoran la recomendación de cantidad de agua.</string>
+    <string name="action_apply_amount">Aplicar cantidad</string>
+    <string name="watering_advice_title">Recomendación de riego</string>
+    <string name="watering_advice_amount">Cantidad recomendada: aprox. %1$d ml (según especie y tamaño de maceta)</string>
+    <string name="watering_advice_amount_base">Cantidad recomendada: aprox. %1$d ml (valor estándar de la especie; indica el tamaño de maceta para ajustar)</string>
+    <string name="watering_advice_method">Método de riego</string>
+    <string name="watering_advice_risk">Riesgo de encharcamiento: %1$s</string>
 </resources>
