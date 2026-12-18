@@ -227,4 +227,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Water gegeven</string>
     <string name="notification_due_one">1 plant heeft water nodig</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Foto\'s synchroniseren</string>
+    <string name="settings_sync_photos_hint">Kopieer ook de plantenfoto\'s naar de synchronisatiemap (max. 1600 px, JPEG). Foto\'s die al zijn overgedragen worden niet opnieuw geüpload.</string>
+    <string name="sync_folder_photos">%1$d foto\'s geüpload, %2$d gedownload.</string>
 </resources>

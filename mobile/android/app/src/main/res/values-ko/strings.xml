@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">물 줌</string>
     <string name="notification_due_one">식물 1개에 물이 필요합니다</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">사진 동기화</string>
+    <string name="settings_sync_photos_hint">식물 사진도 동기화 폴더에 복사합니다(최대 1600px, JPEG). 이미 전송된 사진은 다시 업로드하지 않습니다.</string>
+    <string name="sync_folder_photos">사진 %1$d장 업로드, %2$d장 다운로드했습니다.</string>
 </resources>

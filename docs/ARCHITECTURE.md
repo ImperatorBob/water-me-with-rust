@@ -237,6 +237,17 @@ alle 6 h, solange ein Ordner verbunden ist. Der OAuth-Pfad in Core/FFI
 bleibt für CLI/Desktop und optionale Authentifizierung erhalten; Android
 zeigt keine Client-ID-Meldung mehr an.
 
+**Fotos im SAF-Sync:** Über den Schalter „Fotos mitsynchronisieren“ in den
+Einstellungen (SharedPreferences `KEY_SYNC_PHOTOS`, Default an) werden die
+Pflanzenfotos mitgespiegelt. Weil `photo_path` im Pflanzendatensatz ein
+geräte-lokaler absoluter Pfad ist, schreibt der Export ihn im Sync-JSON auf
+einen relativen, inhaltsadressierten Namen `water-me-photo-<sha256-16>.jpg`
+um und legt die Datei daneben im Sync-Ordner ab (vorhandene Hashes werden
+übersprungen). Der Import löst diese Namen wieder in lokale Dateien unter
+`filesDir/photos/` auf (fehlende Dateien werden heruntergeladen) und leert
+geräte-lokale Pfade, deren Datei lokal fehlt. Das manuelle Backup-JSON
+bleibt unverändert bei Pfaden ohne Bilddaten.
+
 ## Mehrsprachigkeit
 
 **23 Locale-Tags in zwei Stufen**: 6 volle Sprachen (`de` Default/kanonisch,

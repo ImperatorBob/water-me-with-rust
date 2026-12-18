@@ -277,6 +277,7 @@ class MainActivity : ComponentActivity() {
         const val KEY_NOTIFY_HOUR = "notify_hour"
         const val KEY_NOTIFY_MINUTE = "notify_minute"
         const val KEY_SYNC_FOLDER_URI = "sync_folder_uri"
+        const val KEY_SYNC_PHOTOS = "sync_photos"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val DEFAULT_NOTIFY_HOUR = 9
         const val DEFAULT_NOTIFY_MINUTE = 0

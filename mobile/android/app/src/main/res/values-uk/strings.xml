@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Полито</string>
     <string name="notification_due_one">1 рослина потребує поливу</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Синхронізувати фото</string>
+    <string name="settings_sync_photos_hint">Копіювати фотографії рослин до папки синхронізації (макс. 1600 px, JPEG). Уже передані фото повторно не завантажуються.</string>
+    <string name="sync_folder_photos">Завантажено фото: %1$d, отримано: %2$d.</string>
 </resources>

@@ -265,12 +265,23 @@ fun PlantListScreen(
                 val changed = result.plantsAdded + result.plantsUpdated +
                     result.eventsAdded > 0
                 val text = if (result.conflicts.isEmpty()) {
+                    val photosSuffix = if (
+                        result.photosUploaded + result.photosDownloaded > 0
+                    ) {
+                        " " + context.getString(
+                            R.string.sync_folder_photos,
+                            result.photosUploaded,
+                            result.photosDownloaded,
+                        )
+                    } else {
+                        ""
+                    }
                     context.getString(
                         R.string.sync_folder_synced,
                         result.plantsAdded,
                         result.plantsUpdated,
                         result.eventsAdded,
-                    )
+                    ) + photosSuffix
                 } else {
                     context.getString(R.string.sync_conflicts, result.conflicts.size)
                 }

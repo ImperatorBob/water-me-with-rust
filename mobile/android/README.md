@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 206 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 209 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -39,7 +39,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `res/values/colors.xml`, `values-night/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund, Statusleiste und Widget-Farben (hell/dunkel) passend zum Theme |
 | `res/mipmap-anydpi-v26/ic_launcher*.xml`, `res/drawable/ic_launcher_{background,foreground,monochrome}.xml` | Adaptives App-Icon (Wassertropfen mit Blatt, eigenes Design, inkl. monochromer Variante für Themed Icons) |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
-| `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, `water-me-sync.json` lesen → `backup_import` → `backup_export` schreiben |
+| `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, `water-me-sync.json` lesen → `backup_import` → `backup_export` schreiben; optional Fotos (`water-me-photo-<hash>.jpg`) hoch-/herunterladen |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange (optional) |
 | `TokenStore.kt` | `EncryptedSharedPreferences` + Android Keystore (optional) |
 | `WaterMeApplication.kt` | Notification-Channel + WorkManager-Jobs (Sync 6 h, tägliche Erinnerung zur gewählten Uhrzeit) |
@@ -79,6 +79,16 @@ Snackbar). Auto-Sync pullt beim Start/Resume und schreibt lokale Änderungen
 ~2 s später; `SyncWorker` erledigt dasselbe alle 6 h, solange ein Ordner
 verbunden ist. „Trennen" entfernt Grant und Ordnerwahl (die Datei im Ordner
 bleibt erhalten).
+
+**Fotos:** Über den Schalter „Fotos mitsynchronisieren" in den Einstellungen
+(Standard: an, `KEY_SYNC_PHOTOS`) kopiert der Sync Pflanzenfotos zusätzlich in
+den Ordner. Im Export-JSON steht bei `photo_path` dann der relative,
+inhaltsadressierte Name `water-me-photo-<sha256-16>.jpg`; die Datei liegt
+daneben im selben Ordner. Bereits vorhandene Fotos werden nicht erneut
+hochgeladen. Beim Import werden die Namen zurück in lokale Dateien unter
+`filesDir/photos/` aufgelöst (fehlende Fotos werden heruntergeladen);
+geräte-lokale Pfade ohne Datei werden geleert. Das manuelle Backup-JSON
+enthält weiterhin nur Pfade, keine Bilddateien.
 
 ## Pflegekalender und Sammelaktionen
 

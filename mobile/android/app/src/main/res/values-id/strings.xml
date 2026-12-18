@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Disiram</string>
     <string name="notification_due_one">1 tanaman perlu disiram</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Sinkronkan foto</string>
+    <string name="settings_sync_photos_hint">Salin juga foto tanaman ke folder sinkronisasi (maks. 1600 px, JPEG). Foto yang sudah ditransfer tidak diunggah ulang.</string>
+    <string name="sync_folder_photos">%1$d foto diunggah, %2$d diunduh.</string>
 </resources>

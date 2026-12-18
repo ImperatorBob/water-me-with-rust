@@ -227,4 +227,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Annaffiata</string>
     <string name="notification_due_one">1 pianta ha bisogno d\'acqua</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Sincronizza le foto</string>
+    <string name="settings_sync_photos_hint">Copia anche le foto delle piante nella cartella di sincronizzazione (max 1600 px, JPEG). Le foto già trasferite non vengono caricate di nuovo.</string>
+    <string name="sync_folder_photos">%1$d foto caricate, %2$d scaricate.</string>
 </resources>

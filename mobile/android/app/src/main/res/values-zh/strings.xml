@@ -227,4 +227,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">已浇水</string>
     <string name="notification_due_one">1 株植物需要浇水</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">同步照片</string>
+    <string name="settings_sync_photos_hint">同时将植物照片复制到同步文件夹（最长边 1600 像素，JPEG）。已传输的照片不会重复上传。</string>
+    <string name="sync_folder_photos">已上传 %1$d 张照片，已下载 %2$d 张。</string>
 </resources>

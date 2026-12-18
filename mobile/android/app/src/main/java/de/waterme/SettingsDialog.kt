@@ -23,6 +23,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -290,6 +291,7 @@ fun SettingsDialog(
     var folderLabel by remember { mutableStateOf(folderSync.folderName()) }
     var folderSyncing by remember { mutableStateOf(false) }
     var syncFolderMessage by remember { mutableStateOf("") }
+    var syncPhotos by remember { mutableStateOf(folderSync.photosEnabled()) }
 
     fun syncFolderNow() {
         if (folderSyncing) return
@@ -308,12 +310,21 @@ fun SettingsDialog(
                 } else {
                     ""
                 }
+                val photoSuffix = if (result.photosUploaded + result.photosDownloaded > 0) {
+                    " " + context.getString(
+                        R.string.sync_folder_photos,
+                        result.photosUploaded,
+                        result.photosDownloaded,
+                    )
+                } else {
+                    ""
+                }
                 syncFolderMessage = context.getString(
                     R.string.sync_folder_synced,
                     result.plantsAdded,
                     result.plantsUpdated,
                     result.eventsAdded,
-                ) + conflictsSuffix
+                ) + photoSuffix + conflictsSuffix
                 onDataChanged()
             } catch (e: Exception) {
                 syncFolderMessage = context.getString(R.string.sync_error, e.message ?: "")
@@ -704,6 +715,27 @@ fun SettingsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.settings_sync_photos),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            stringResource(R.string.settings_sync_photos_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = syncPhotos,
+                        onCheckedChange = { checked ->
+                            syncPhotos = checked
+                            folderSync.setPhotosEnabled(checked)
+                            if (folderConnected) syncFolderNow()
+                        },
+                    )
+                }
                 Text(
                     if (folderConnected) {
                         stringResource(

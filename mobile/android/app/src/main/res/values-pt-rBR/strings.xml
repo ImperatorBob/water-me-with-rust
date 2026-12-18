@@ -226,4 +226,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Regada</string>
     <string name="notification_due_one">1 planta precisa de água</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Sincronizar fotos</string>
+    <string name="settings_sync_photos_hint">Copiar também as fotos das plantas para a pasta de sincronização (máx. 1600 px, JPEG). As fotos já transferidas não são enviadas novamente.</string>
+    <string name="sync_folder_photos">%1$d fotos enviadas, %2$d baixadas.</string>
 </resources>

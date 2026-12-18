@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Zalito</string>
     <string name="notification_due_one">1 rostlina potřebuje zálivku</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Synchronizovat fotografie</string>
+    <string name="settings_sync_photos_hint">Kopírovat také fotografie rostlin do složky synchronizace (max. 1600 px, JPEG). Již přenesené fotografie se znovu nenahrávají.</string>
+    <string name="sync_folder_photos">Nahráno fotografií: %1$d, staženo: %2$d.</string>
 </resources>

@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**206 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**209 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -181,7 +181,14 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   bei 0 Änderungen, plus `SyncWorker` alle 6 h. In den Einstellungen Ordner
   wählen/wechseln/trennen. Funktioniert mit jedem DocumentsProvider (Drive,
   OneDrive, Nextcloud, lokal). OAuth bleibt optional in Core/FFI für
-  CLI/Desktop.
+  CLI/Desktop. **Fotos** werden optional (Schalter „Fotos mitsynchronisieren“
+  in den Einstellungen, `KEY_SYNC_PHOTOS`, Default an) mitgespiegelt: Im
+  Export-JSON steht `photo_path` als relativer, inhaltsadressierter Name
+  `water-me-photo-<sha256-16>.jpg`, die Datei liegt daneben im Sync-Ordner
+  (bereits vorhandene Hashes werden nicht erneut hochgeladen); beim Import
+  werden relative Namen unter `filesDir/photos/` aufgelöst (fehlende Fotos
+  herunterladen), nicht existierende geräte-lokale Pfade geleert. Das
+  manuelle Backup-JSON enthält weiterhin nur Pfade.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig,
   SAF-Ordner falls verbunden, sonst No-op);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`

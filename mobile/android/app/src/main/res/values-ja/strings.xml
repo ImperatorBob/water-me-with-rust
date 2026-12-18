@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">水やり済み</string>
     <string name="notification_due_one">1 株の植物に水やりが必要です</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">写真を同期</string>
+    <string name="settings_sync_photos_hint">植物の写真も同期フォルダーにコピーします（最大 1600 px、JPEG）。転送済みの写真は再アップロードされません。</string>
+    <string name="sync_folder_photos">写真を %1$d 枚アップロード、%2$d 枚ダウンロードしました。</string>
 </resources>

@@ -226,4 +226,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Vattnad</string>
     <string name="notification_due_one">1 växt behöver vatten</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Synkronisera foton</string>
+    <string name="settings_sync_photos_hint">Kopiera även växtfoton till synkmappen (max 1600 px, JPEG). Foton som redan överförts laddas inte upp igen.</string>
+    <string name="sync_folder_photos">%1$d foton uppladdade, %2$d nedladdade.</string>
 </resources>

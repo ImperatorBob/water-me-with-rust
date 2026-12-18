@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">पानी दिया</string>
     <string name="notification_due_one">1 पौधे को पानी चाहिए</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">फ़ोटो सिंक करें</string>
+    <string name="settings_sync_photos_hint">पौधों की फ़ोटो भी सिंक फ़ोल्डर में कॉपी करें (अधिकतम 1600 px, JPEG)। पहले भेजी गई फ़ोटो दोबारा अपलोड नहीं होतीं।</string>
+    <string name="sync_folder_photos">%1$d फ़ोटो अपलोड हुईं, %2$d डाउनलोड हुईं।</string>
 </resources>

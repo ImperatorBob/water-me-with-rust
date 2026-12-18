@@ -230,4 +230,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Gegossen</string>
     <string name="notification_due_one">1 Pflanze muss gegossen werden</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Fotos mitsynchronisieren</string>
+    <string name="settings_sync_photos_hint">Pflanzenfotos zusätzlich in den Sync-Ordner kopieren (max. 1600 px, JPEG). Bereits übertragene Fotos werden nicht erneut hochgeladen.</string>
+    <string name="sync_folder_photos">%1$d Fotos hochgeladen, %2$d geladen.</string>
 </resources>

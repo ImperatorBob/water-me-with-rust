@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Đã tưới</string>
     <string name="notification_due_one">1 cây cần tưới nước</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Đồng bộ ảnh</string>
+    <string name="settings_sync_photos_hint">Sao chép cả ảnh cây vào thư mục đồng bộ (tối đa 1600 px, JPEG). Ảnh đã truyền sẽ không được tải lên lại.</string>
+    <string name="sync_folder_photos">Đã tải lên %1$d ảnh, tải xuống %2$d ảnh.</string>
 </resources>

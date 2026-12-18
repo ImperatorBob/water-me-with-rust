@@ -7,6 +7,9 @@ import android.provider.DocumentsContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.security.MessageDigest
 
 /** Result of merging the folder bundle into the local store. */
 data class FolderSyncResult(
@@ -14,6 +17,8 @@ data class FolderSyncResult(
     val plantsUpdated: Int,
     val eventsAdded: Int,
     val conflicts: List<String>,
+    val photosUploaded: Int = 0,
+    val photosDownloaded: Int = 0,
 )
 
 /**
@@ -28,6 +33,12 @@ data class FolderSyncResult(
  *    reported instead of silently overwriting local edits);
  * 2. export the merged store and write it back to the same file.
  *
+ * Photos are device-local paths in the plant JSON. When the optional photo
+ * sync is enabled, they are stored next to the JSON as content-addressed
+ * `water-me-photo-<hash>.jpg` files (the bundle carries the relative name),
+ * and resolved back into `filesDir/photos/` on import. Already transferred
+ * photos are never uploaded twice.
+ *
  * Two devices converge on their next sync because each sync pulls before it
  * pushes. The chosen tree URI and its persistable read/write grant are stored
  * in [MainActivity.PREFS], so background sync works without any UI.
@@ -37,11 +48,21 @@ class FolderSync(private val context: Context) {
     private val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
     private val resolver = context.contentResolver
 
+    private class Exported(val json: String, val uploaded: Int)
+
     fun treeUri(): Uri? = prefs.getString(MainActivity.KEY_SYNC_FOLDER_URI, null)
         ?.takeIf { it.isNotBlank() }
         ?.let(Uri::parse)
 
     fun isConfigured(): Boolean = treeUri() != null
+
+    /** Whether plant photos are copied into the sync folder (default on). */
+    fun photosEnabled(): Boolean =
+        prefs.getBoolean(MainActivity.KEY_SYNC_PHOTOS, true)
+
+    fun setPhotosEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(MainActivity.KEY_SYNC_PHOTOS, enabled).apply()
+    }
 
     /** Persist the read/write grant and remember the chosen folder. */
     fun connect(uri: Uri) {
@@ -101,14 +122,25 @@ class FolderSync(private val context: Context) {
     /** Pull `water-me-sync.json`, merge it locally and write the merged state back. */
     suspend fun sync(repo: WaterMeRepository): FolderSyncResult = withContext(Dispatchers.IO) {
         val tree = treeUri() ?: error("No sync folder connected")
-        val fileUri = findOrCreateFile(tree)
+        val children = listChildren(tree)
+        val fileUri = findOrCreateFile(tree, children)
         val existing = readText(fileUri)
+        var photosDownloaded = 0
         val report = if (existing.isBlank()) {
             JSONObject()
         } else {
-            repo.backupImport(existing)
+            val prepared = translateIncoming(existing, children)
+            photosDownloaded = prepared.second
+            repo.backupImport(prepared.first)
         }
-        writeText(fileUri, repo.backupExport())
+
+        val exportJson = repo.backupExport()
+        val exported = if (photosEnabled()) {
+            exportPhotos(exportJson, tree, children)
+        } else {
+            Exported(exportJson, 0)
+        }
+        writeText(fileUri, exported.json)
 
         val conflicts = report.optJSONArray("conflicts")?.let { array ->
             (0 until array.length()).map { index ->
@@ -122,51 +154,176 @@ class FolderSync(private val context: Context) {
             plantsUpdated = report.optInt("plants_updated"),
             eventsAdded = report.optInt("events_added"),
             conflicts = conflicts,
+            photosUploaded = exported.uploaded,
+            photosDownloaded = photosDownloaded,
         )
     }
 
-    private fun findOrCreateFile(tree: Uri): Uri {
-        val treeDocId = DocumentsContract.getTreeDocumentId(tree)
-        findChild(tree, treeDocId)?.let { return it }
+    // --- Photos -----------------------------------------------------------
 
-        val parentUri = DocumentsContract.buildDocumentUriUsingTree(tree, treeDocId)
-        val created = try {
-            DocumentsContract.createDocument(
-                resolver,
-                parentUri,
-                "application/json",
-                FILE_NAME,
-            )
-        } catch (e: Exception) {
-            // Providers may race on creation or report a conflict; re-query first.
-            findChild(tree, treeDocId) ?: throw e
+    private fun photoDir(): File = File(context.filesDir, "photos").apply { mkdirs() }
+
+    /** Relative content-addressed photo names never contain a path separator. */
+    private fun remotePhotoName(path: String): String? =
+        path.takeIf {
+            it.startsWith(PHOTO_PREFIX) && it.endsWith(PHOTO_SUFFIX) && !it.contains('/')
         }
-        return created ?: findChild(tree, treeDocId)
-            ?: error("Could not create $FILE_NAME")
+
+    private fun photoName(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        val hex = buildString(PHOTO_HASH_BYTES * 2) {
+            for (index in 0 until PHOTO_HASH_BYTES) {
+                val value = digest[index].toInt() and 0xff
+                append(HEX_DIGITS[value ushr 4])
+                append(HEX_DIGITS[value and 0x0f])
+            }
+        }
+        return "$PHOTO_PREFIX$hex$PHOTO_SUFFIX"
     }
 
-    private fun findChild(tree: Uri, parentDocId: String): Uri? {
-        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentDocId)
+    /**
+     * Resolve the bundle's relative photo names into local files (downloading
+     * missing ones when photo sync is on). Device-local paths from another
+     * phone are cleared so the UI does not try to decode a nonexistent file.
+     */
+    private fun translateIncoming(
+        json: String,
+        children: Map<String, Uri>,
+    ): Pair<String, Int> {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return json to 0
+        val plants = root.optJSONArray("plants") ?: return json to 0
+        val download = photosEnabled()
+        var downloaded = 0
+        for (index in 0 until plants.length()) {
+            val plant = plants.optJSONObject(index) ?: continue
+            val raw = plant.optString("photo_path", "")
+            if (raw.isBlank()) continue
+            val remoteName = remotePhotoName(raw)
+            if (remoteName == null) {
+                if (!File(raw).isFile) plant.put("photo_path", JSONObject.NULL)
+                continue
+            }
+            val local = File(photoDir(), remoteName)
+            if (!local.isFile && download) {
+                val doc = children[remoteName]
+                if (doc != null && copyToLocal(doc, local)) downloaded++
+            }
+            plant.put(
+                "photo_path",
+                if (local.isFile) local.absolutePath else JSONObject.NULL,
+            )
+        }
+        return root.toString() to downloaded
+    }
+
+    /**
+     * Replace local photo paths with content-addressed names in the exported
+     * bundle and copy any photo not yet present in the sync folder.
+     */
+    private fun exportPhotos(
+        json: String,
+        tree: Uri,
+        children: MutableMap<String, Uri>,
+    ): Exported {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return Exported(json, 0)
+        val plants = root.optJSONArray("plants") ?: return Exported(json, 0)
+        var uploaded = 0
+        for (index in 0 until plants.length()) {
+            val plant = plants.optJSONObject(index) ?: continue
+            val raw = plant.optString("photo_path", "")
+            if (raw.isBlank()) continue
+            val file = File(raw)
+            if (!file.isFile) {
+                plant.put("photo_path", JSONObject.NULL)
+                continue
+            }
+            val bytes = runCatching { file.readBytes() }.getOrNull() ?: continue
+            val name = photoName(bytes)
+            if (children.containsKey(name)) {
+                plant.put("photo_path", name)
+                continue
+            }
+            val doc = runCatching { createFile(tree, PHOTO_MIME, name) }.getOrNull()
+                ?: continue
+            val written = runCatching { writeBytes(doc, bytes) }.isSuccess
+            if (!written) {
+                runCatching { DocumentsContract.deleteDocument(resolver, doc) }
+                continue
+            }
+            children[name] = doc
+            plant.put("photo_path", name)
+            uploaded++
+        }
+        return Exported(root.toString(), uploaded)
+    }
+
+    private fun copyToLocal(doc: Uri, dest: File): Boolean {
+        val dir = dest.parentFile ?: return false
+        if (!dir.exists() && !dir.mkdirs()) return false
+        val temp = File(dir, "${dest.name}.part")
+        return try {
+            val input = resolver.openInputStream(doc)
+            if (input == null) {
+                false
+            } else {
+                input.use { source ->
+                    FileOutputStream(temp).use { output -> source.copyTo(output) }
+                }
+                if (temp.renameTo(dest)) {
+                    true
+                } else {
+                    temp.copyTo(dest, overwrite = true)
+                    temp.delete()
+                    true
+                }
+            }
+        } catch (_: Exception) {
+            temp.delete()
+            false
+        }
+    }
+
+    // --- SAF helpers ------------------------------------------------------
+
+    private fun listChildren(tree: Uri): MutableMap<String, Uri> {
+        val treeDocId = DocumentsContract.getTreeDocumentId(tree)
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeDocId)
         val projection = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             DocumentsContract.Document.COLUMN_MIME_TYPE,
         )
+        val children = LinkedHashMap<String, Uri>()
         resolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
             while (cursor.moveToNext()) {
-                val name = cursor.getString(1)
+                val name = cursor.getString(1) ?: continue
                 val mime = cursor.getString(2)
-                if (name == FILE_NAME &&
-                    mime != DocumentsContract.Document.MIME_TYPE_DIR
-                ) {
-                    return DocumentsContract.buildDocumentUriUsingTree(
-                        tree,
-                        cursor.getString(0),
-                    )
-                }
+                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) continue
+                children[name] = DocumentsContract.buildDocumentUriUsingTree(
+                    tree,
+                    cursor.getString(0),
+                )
             }
         }
-        return null
+        return children
+    }
+
+    private fun createFile(tree: Uri, mime: String, name: String): Uri {
+        val treeDocId = DocumentsContract.getTreeDocumentId(tree)
+        val parentUri = DocumentsContract.buildDocumentUriUsingTree(tree, treeDocId)
+        return DocumentsContract.createDocument(resolver, parentUri, mime, name)
+            ?: error("Could not create $name")
+    }
+
+    private fun findOrCreateFile(tree: Uri, children: MutableMap<String, Uri>): Uri {
+        children[FILE_NAME]?.let { return it }
+        val created = runCatching { createFile(tree, "application/json", FILE_NAME) }.getOrNull()
+        if (created != null) {
+            children[FILE_NAME] = created
+            return created
+        }
+        // Providers may race on creation or report a conflict; re-query first.
+        return listChildren(tree)[FILE_NAME] ?: error("Could not create $FILE_NAME")
     }
 
     private fun readText(uri: Uri): String =
@@ -175,12 +332,15 @@ class FolderSync(private val context: Context) {
         } ?: error("Could not read $FILE_NAME")
 
     private fun writeText(uri: Uri, text: String) {
-        val bytes = text.toByteArray(Charsets.UTF_8)
+        writeBytes(uri, text.toByteArray(Charsets.UTF_8))
+    }
+
+    private fun writeBytes(uri: Uri, bytes: ByteArray) {
         // Prefer truncate mode; not every provider supports every mode.
         val stream = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull()
             ?: runCatching { resolver.openOutputStream(uri, "rwt") }.getOrNull()
             ?: runCatching { resolver.openOutputStream(uri, "w") }.getOrNull()
-            ?: error("Could not write $FILE_NAME")
+            ?: error("Could not write ${uri.lastPathSegment ?: FILE_NAME}")
         stream.use { out ->
             out.write(bytes)
             out.flush()
@@ -189,5 +349,10 @@ class FolderSync(private val context: Context) {
 
     companion object {
         const val FILE_NAME = "water-me-sync.json"
+        private const val PHOTO_PREFIX = "water-me-photo-"
+        private const val PHOTO_SUFFIX = ".jpg"
+        private const val PHOTO_MIME = "image/jpeg"
+        private const val PHOTO_HASH_BYTES = 8
+        private const val HEX_DIGITS = "0123456789abcdef"
     }
 }

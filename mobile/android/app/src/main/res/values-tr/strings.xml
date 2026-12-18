@@ -217,4 +217,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Sulandı</string>
     <string name="notification_due_one">1 bitkinin sulanması gerekiyor</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Fotoğrafları eşitle</string>
+    <string name="settings_sync_photos_hint">Bitki fotoğraflarını da eşitleme klasörüne kopyala (en fazla 1600 px, JPEG). Daha önce aktarılan fotoğraflar yeniden yüklenmez.</string>
+    <string name="sync_folder_photos">%1$d fotoğraf yüklendi, %2$d indirildi.</string>
 </resources>

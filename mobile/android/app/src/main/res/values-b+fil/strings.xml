@@ -227,4 +227,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Nadiligan</string>
     <string name="notification_due_one">1 halaman ang kailangan ng tubig</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">I-sync ang mga larawan</string>
+    <string name="settings_sync_photos_hint">Kopyahin din ang mga larawan ng halaman sa sync folder (max. 1600 px, JPEG). Hindi na muling ia-upload ang mga nailipat nang larawan.</string>
+    <string name="sync_folder_photos">%1$d larawan ang na-upload, %2$d ang na-download.</string>
 </resources>

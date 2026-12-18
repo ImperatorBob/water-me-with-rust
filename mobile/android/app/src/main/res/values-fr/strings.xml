@@ -227,4 +227,9 @@
     <!-- Notification quick actions -->
     <string name="notification_action_watered">Arrosée</string>
     <string name="notification_due_one">1 plante a besoin d\'eau</string>
+
+    <!-- Sync photos -->
+    <string name="settings_sync_photos">Synchroniser les photos</string>
+    <string name="settings_sync_photos_hint">Copier aussi les photos des plantes dans le dossier de synchronisation (max. 1600 px, JPEG). Les photos déjà transférées ne sont pas renvoyées.</string>
+    <string name="sync_folder_photos">%1$d photos envoyées, %2$d téléchargées.</string>
 </resources>
