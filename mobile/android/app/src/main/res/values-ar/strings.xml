@@ -213,4 +213,8 @@
     <string name="view_calendar">عرض التقويم</string>
     <string name="view_list">عرض القائمة</string>
     <string name="selection_mode">تحديد متعدد</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">تم السقي</string>
+    <string name="notification_due_one">نبتة واحدة تحتاج إلى الماء</string>
 </resources>

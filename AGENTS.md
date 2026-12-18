@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**204 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**206 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -143,6 +143,19 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `refreshSchedules()`, `reload()` (inkl. Widget-Update) und gebündelter
   `scheduleAutoSync()`. Datumsgrenzen über lokale Zeitzone, keine
   Klimaformel in Kotlin.
+- Benachrichtigungen mit Schnellaktionen (`DueNotifications.kt`,
+  `NotificationActionReceiver.kt`): je fälliger Pflanze eine Notification
+  (Titel = Pflanzenname, Text = Zimmer · „fällig am …“, Small-Icon
+  `ic_launcher_monochrome`) plus Summary; Aktionen „Gegossen“ (`water`) und
+  „Später gießen“ (`snooze` 3 Tage, kein Gieß-Event). Der Receiver ist
+  `exported="false"`, läuft mit `goAsync()` auf `Dispatchers.IO`, ruft
+  danach `refreshSchedules()`, baut die Notifications neu (`DueNotifications.refresh`),
+  aktualisiert das Widget und enqueued bei verbundenem SAF-Ordner einen
+  einmaligen `SyncWorker` (Netz-Constraint). Gepostete Notification-IDs
+  werden in `SharedPreferences` (`active_notification_ids`) gemerkt und vor
+  jedem Neuaufbau bzw. bei Pflegepause (`cancelAll`) entfernt.
+  `POST_NOTIFICATIONS` wird weiterhin **direkt bei der Einrichtung** (nach
+  dem Onboarding) abgefragt, nicht erst beim Aktivieren in den Einstellungen.
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
   begrenzen, sonst rutschen Speichern/Abbrechen aus dem Bildschirm.
   Zurück/Abbrechen im Anlegen-Dialog fragt bei bereits eingegebenen Daten

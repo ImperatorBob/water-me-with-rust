@@ -213,4 +213,8 @@
     <string name="view_calendar">Takvim görünümü</string>
     <string name="view_list">Liste görünümü</string>
     <string name="selection_mode">Çoklu seçim</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Sulandı</string>
+    <string name="notification_due_one">1 bitkinin sulanması gerekiyor</string>
 </resources>

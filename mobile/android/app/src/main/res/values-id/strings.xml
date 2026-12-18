@@ -213,4 +213,8 @@
     <string name="view_calendar">Tampilan kalender</string>
     <string name="view_list">Tampilan daftar</string>
     <string name="selection_mode">Pilih banyak</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Disiram</string>
+    <string name="notification_due_one">1 tanaman perlu disiram</string>
 </resources>

@@ -213,4 +213,8 @@
     <string name="view_calendar">Chế độ xem lịch</string>
     <string name="view_list">Chế độ xem danh sách</string>
     <string name="selection_mode">Chọn nhiều</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Đã tưới</string>
+    <string name="notification_due_one">1 cây cần tưới nước</string>
 </resources>

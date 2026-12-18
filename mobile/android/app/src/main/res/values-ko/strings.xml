@@ -213,4 +213,8 @@
     <string name="view_calendar">캘린더 보기</string>
     <string name="view_list">목록 보기</string>
     <string name="selection_mode">다중 선택</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">물 줌</string>
+    <string name="notification_due_one">식물 1개에 물이 필요합니다</string>
 </resources>

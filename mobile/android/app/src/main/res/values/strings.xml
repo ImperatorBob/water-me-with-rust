@@ -226,4 +226,8 @@
     <string name="view_calendar">Kalenderansicht</string>
     <string name="view_list">Listenansicht</string>
     <string name="selection_mode">Mehrfachauswahl</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Gegossen</string>
+    <string name="notification_due_one">1 Pflanze muss gegossen werden</string>
 </resources>

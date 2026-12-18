@@ -213,4 +213,8 @@
     <string name="view_calendar">कैलेंडर दृश्य</string>
     <string name="view_list">सूची दृश्य</string>
     <string name="selection_mode">बहु-चयन</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">पानी दिया</string>
+    <string name="notification_due_one">1 पौधे को पानी चाहिए</string>
 </resources>

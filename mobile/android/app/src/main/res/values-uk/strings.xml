@@ -213,4 +213,8 @@
     <string name="view_calendar">Вигляд календаря</string>
     <string name="view_list">Вигляд списку</string>
     <string name="selection_mode">Множинний вибір</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Полито</string>
+    <string name="notification_due_one">1 рослина потребує поливу</string>
 </resources>

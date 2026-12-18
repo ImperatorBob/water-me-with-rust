@@ -223,4 +223,8 @@
     <string name="view_calendar">Vue calendrier</string>
     <string name="view_list">Vue liste</string>
     <string name="selection_mode">Sélection multiple</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Arrosée</string>
+    <string name="notification_due_one">1 plante a besoin d\'eau</string>
 </resources>

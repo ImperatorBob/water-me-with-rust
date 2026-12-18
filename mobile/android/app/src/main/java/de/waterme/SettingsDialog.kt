@@ -180,6 +180,8 @@ fun SettingsDialog(
                 pauseMessage = context.getString(
                     if (until.isNullOrBlank()) R.string.pause_ended else R.string.pause_saved
                 )
+                // Pausing care also removes any visible reminder notifications.
+                DueNotifications.cancelAll(context)
                 WaterMeWidget.requestUpdate(context)
                 onDataChanged()
             } catch (e: Exception) {

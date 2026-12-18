@@ -213,4 +213,8 @@
     <string name="view_calendar">Widok kalendarza</string>
     <string name="view_list">Widok listy</string>
     <string name="selection_mode">Wielokrotny wybór</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Podlano</string>
+    <string name="notification_due_one">1 roślina wymaga podlania</string>
 </resources>

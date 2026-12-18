@@ -213,4 +213,8 @@
     <string name="view_calendar">Zobrazení kalendáře</string>
     <string name="view_list">Zobrazení seznamu</string>
     <string name="selection_mode">Vícenásobný výběr</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Zalito</string>
+    <string name="notification_due_one">1 rostlina potřebuje zálivku</string>
 </resources>

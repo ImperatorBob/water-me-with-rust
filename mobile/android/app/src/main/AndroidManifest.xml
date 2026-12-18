@@ -52,6 +52,11 @@
                 android:resource="@xml/water_me_widget_info" />
         </receiver>
 
+        <!-- Quick actions on due-plant notifications (Gegossen / Später). -->
+        <receiver
+            android:name=".NotificationActionReceiver"
+            android:exported="false" />
+
         <!-- Temporary files for the camera intent in the add-plant flow. -->
         <provider
             android:name="androidx.core.content.FileProvider"

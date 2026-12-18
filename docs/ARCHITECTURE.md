@@ -398,6 +398,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       (append-only pro Pflanze, danach `refreshSchedules`, Widget-Update und
       debounced Auto-Sync); `plant_schedule` liefert dafür zusätzlich
       `fertilizer_due_at`.
+- [x] Benachrichtigungs-Schnellaktionen: je fälliger Pflanze eine
+      gruppierte Notification mit „Gegossen“ und „Später gießen“ (3 Tage
+      Snooze), `NotificationActionReceiver` (`exported=false`, `goAsync`),
+      danach Notification-/Widget-Refresh und einmaliger Sync bei
+      verbundenem Ordner; `POST_NOTIFICATIONS` bleibt direkt bei der
+      Einrichtung (nach dem Onboarding) abgefragt.
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

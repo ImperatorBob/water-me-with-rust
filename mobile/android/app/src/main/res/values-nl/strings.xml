@@ -223,4 +223,8 @@
     <string name="view_calendar">Kalenderweergave</string>
     <string name="view_list">Lijstweergave</string>
     <string name="selection_mode">Meervoudige selectie</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Water gegeven</string>
+    <string name="notification_due_one">1 plant heeft water nodig</string>
 </resources>

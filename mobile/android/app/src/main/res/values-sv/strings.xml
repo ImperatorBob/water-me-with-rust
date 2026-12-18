@@ -222,4 +222,8 @@
     <string name="view_calendar">Kalendervy</string>
     <string name="view_list">Listvy</string>
     <string name="selection_mode">Flerval</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Vattnad</string>
+    <string name="notification_due_one">1 växt behöver vatten</string>
 </resources>

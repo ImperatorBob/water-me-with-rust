@@ -223,4 +223,8 @@
     <string name="view_calendar">日历视图</string>
     <string name="view_list">列表视图</string>
     <string name="selection_mode">多选</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">已浇水</string>
+    <string name="notification_due_one">1 株植物需要浇水</string>
 </resources>

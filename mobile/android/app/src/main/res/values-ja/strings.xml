@@ -213,4 +213,8 @@
     <string name="view_calendar">カレンダー表示</string>
     <string name="view_list">リスト表示</string>
     <string name="selection_mode">複数選択</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">水やり済み</string>
+    <string name="notification_due_one">1 株の植物に水やりが必要です</string>
 </resources>

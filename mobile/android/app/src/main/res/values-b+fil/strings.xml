@@ -223,4 +223,8 @@
     <string name="view_calendar">View ng kalendaryo</string>
     <string name="view_list">View ng listahan</string>
     <string name="selection_mode">Maramihang pagpili</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Nadiligan</string>
+    <string name="notification_due_one">1 halaman ang kailangan ng tubig</string>
 </resources>

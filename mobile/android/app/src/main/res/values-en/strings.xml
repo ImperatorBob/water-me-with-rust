@@ -225,4 +225,8 @@
     <string name="view_calendar">Calendar view</string>
     <string name="view_list">List view</string>
     <string name="selection_mode">Multi-select</string>
+
+    <!-- Notification quick actions -->
+    <string name="notification_action_watered">Watered</string>
+    <string name="notification_due_one">1 plant needs water</string>
 </resources>
