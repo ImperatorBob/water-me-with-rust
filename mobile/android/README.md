@@ -249,7 +249,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Spezialpflege (`special_care_due`, Badge-Button, Aufgabenverwaltung, eigene Aufgaben) | ✅ |
 | Live-Sync der Rust-Provider mit gültigen Tokens (CLI/Desktop) | ⏳ benötigt eigene Credentials |
 | Umtopfen als Hinweis in den Pflegehinweisen | ✅ (kein eigenes Feature) |
-| Katalog auf 101 Arten erweitert (Samt-Geldbaum, Zebrakraut-Alias) | ✅ |
+| Katalog auf 201 Arten erweitert, Toxizitätsfeld + Warnhinweise in Artenauswahl/Detailansicht (#16) | ✅ |
 | 4-Jahreszeiten-Profil pro Pflanze, Basisintervall, Saisonprofil im Dialog | ✅ |
 | Neuberechnung bei App-Start / Landeswechsel / `onResume` | ✅ |
 | Mehrsprachig: 6 volle + 16 UI-only-Sprachen, artspezifische Pflegetexte | ✅ |

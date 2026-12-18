@@ -15,12 +15,17 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 - `crates/water-me-http` — `UreqTransport`, die einzige HTTP/TLS-Abhängigkeit.
 - `crates/water-me-oauth` — OAuth 2.0 PKCE (S256), Token-Exchange/Refresh.
 - `crates/water-me-core/src/crypto.rs` — AES-256-GCM E2E-Backup-Verschlüsselung.
-- `crates/water-me-core/src/catalog.rs` — 100 Pflegeprofile (25 einzeln recherchiert, 75 `grow()` + `GrowthForm`-Defaults), Vorschläge,
-  Klima (Land/Monat/Hemisphäre), `Language`/`localized()` (6 volle Sprachen +
-  `UiOnly` für 16 UI-only); `src/catalog/en.rs` = vollständige EN-Texte,
-  `tier2.rs` = FR/ES/ZH/TL-Namen + Wachstumsform-Texte, `forms.rs` =
-  Wachstumsform je Art, `species_{fr,es,zh,tl}.rs` = artspezifische
-  Pflegetexte (**alle nur Texte**); Quellen in `docs/PLANT_CARE_RESEARCH.md`.
+- `crates/water-me-core/src/catalog.rs` — 201 Pflegeprofile (50 mit eigenen
+  artspezifischen DE/EN-Texten inkl. 12 neuer Arten aus #16, 151 `grow()` +
+  `GrowthForm`-Defaults; die 12 neuen recherchierten Arten haben auch
+  FR/ES/ZH/TL-Artspezifika), Vorschläge, Klima (Land/Monat/Hemisphäre),
+  `Language`/`localized()` (6 volle Sprachen + `UiOnly` für 16 UI-only),
+  Toxizitätsfeld `Toxicity` (`non_toxic` / `mildly_toxic` / `toxic`) pro Art
+  plus lokalisierte `toxicity_label`/`toxicity_note`; `src/catalog/en.rs` =
+  vollständige EN-Texte, `tier2.rs` = FR/ES/ZH/TL-Namen + Wachstumsform-Texte,
+  `forms.rs` = Wachstumsform je Art, `species_{fr,es,zh,tl}.rs` =
+  artspezifische Pflegetexte (**alle nur Texte**); Quellen in
+  `docs/PLANT_CARE_RESEARCH.md`.
 - Arten-/Klimadaten nie raten: Änderungen an Pflegewerten gehören in `catalog.rs`
   UND in die Recherche-Doku (mit Quelle). Alle Werte sind in der UI überschreibbar.
   Übersetzungen ändern **nie** Pflegewerte — sie gehören nur in `catalog/en.rs`,

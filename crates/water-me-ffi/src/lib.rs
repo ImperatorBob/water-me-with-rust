@@ -213,6 +213,22 @@ impl WaterMeApp {
             catalog::special_care_instructions(kind, language).to_string()
         }
     }
+
+    fn plant_json(plant: &Plant, language: Language) -> FfiResult<serde_json::Value> {
+        let mut value = serde_json::to_value(plant).map_err(err)?;
+        if let Some(care) = plant.species_key.as_deref().and_then(catalog::find) {
+            value["toxicity"] = serde_json::json!(care.toxicity.as_str());
+            value["toxicity_label"] =
+                serde_json::json!(catalog::toxicity_label(care.toxicity, language));
+            value["toxicity_note"] =
+                serde_json::json!(catalog::toxicity_note(care.toxicity, language));
+        } else {
+            value["toxicity"] = serde_json::Value::Null;
+            value["toxicity_label"] = serde_json::json!("");
+            value["toxicity_note"] = serde_json::json!("");
+        }
+        Ok(value)
+    }
 }
 
 #[uniffi::export]
@@ -244,8 +260,14 @@ impl WaterMeApp {
     // --- Plants -----------------------------------------------------------
 
     pub fn plant_list(&self, include_archived: bool) -> FfiResult<String> {
+        let language = self.lang()?;
         let store = self.lock()?;
-        to_json(&store.plants(include_archived).map_err(err)?)
+        let plants = store.plants(include_archived).map_err(err)?;
+        let list: Vec<_> = plants
+            .iter()
+            .map(|plant| Self::plant_json(plant, language))
+            .collect::<FfiResult<Vec<_>>>()?;
+        to_json(&list)
     }
 
     /// Add a plant. When a species key is given, watering/fertilizing
@@ -453,6 +475,9 @@ impl WaterMeApp {
                     "water_quality": format!("{:?}", care.water_quality).to_lowercase(),
                     "care_notes": text.care_notes,
                     "health_signs": text.health_signs,
+                    "toxicity": text.toxicity.as_str(),
+                    "toxicity_label": text.toxicity_label,
+                    "toxicity_note": text.toxicity_note,
                     "season": format!("{:?}", climate.season()).to_lowercase(),
                     "hemisphere": format!("{:?}", climate.hemisphere()).to_lowercase(),
                     "climate_band": format!("{:?}", climate.band()).to_lowercase(),
@@ -476,6 +501,9 @@ impl WaterMeApp {
                     "display_name": text.display_name,
                     "botanical_name": care.botanical_name,
                     "aliases": text.aliases,
+                    "toxicity": text.toxicity.as_str(),
+                    "toxicity_label": text.toxicity_label,
+                    "toxicity_note": text.toxicity_note,
                 })
             })
             .collect();
@@ -1901,7 +1929,29 @@ mod tests {
                 .unwrap(),
         )
         .unwrap();
-        assert_eq!(catalog.as_array().unwrap().len(), 101);
+        assert_eq!(catalog.as_array().unwrap().len(), 201);
+        let entries = catalog.as_array().unwrap();
+        let monstera = entries
+            .iter()
+            .find(|entry| entry["key"] == "monstera")
+            .unwrap();
+        assert_eq!(monstera["toxicity"], "toxic");
+        assert!(monstera["toxicity_label"]
+            .as_str()
+            .unwrap()
+            .contains("Giftig"));
+        assert!(!monstera["toxicity_note"].as_str().unwrap().is_empty());
+        let spider = entries
+            .iter()
+            .find(|entry| entry["key"] == "spider-plant")
+            .unwrap();
+        assert_eq!(spider["toxicity"], "non_toxic");
+        assert_eq!(spider["toxicity_label"], "Ungiftig");
+        let new_species = entries
+            .iter()
+            .find(|entry| entry["key"] == "phlebodium-aureum")
+            .unwrap();
+        assert_eq!(new_species["toxicity"], "non_toxic");
         let winter = catalog[0]["recommended_interval_days"].as_u64().unwrap();
         let catalog_summer: serde_json::Value = serde_json::from_str(
             &app.species_catalog("DE".into(), 7, None, None, None, None)
@@ -1946,10 +1996,22 @@ mod tests {
             4
         );
 
+        let listed: serde_json::Value =
+            serde_json::from_str(&app.plant_list(false).unwrap()).unwrap();
+        assert_eq!(listed[0]["toxicity"], "mildly_toxic");
+        assert!(listed[0]["toxicity_label"]
+            .as_str()
+            .unwrap()
+            .contains("Leicht"));
+        assert!(!listed[0]["toxicity_note"].as_str().unwrap().is_empty());
+
         let suggestions: serde_json::Value =
             serde_json::from_str(&app.species_suggest("bogen".into()).unwrap()).unwrap();
-        assert_eq!(suggestions.as_array().unwrap().len(), 1);
-        assert_eq!(suggestions[0]["key"], "sansevieria");
+        assert!(suggestions
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|entry| entry["key"] == "sansevieria"));
     }
 
     #[test]
@@ -2050,7 +2112,7 @@ mod tests {
         )
         .unwrap();
         let en = entry(&english, "sansevieria");
-        assert_eq!(english.as_array().unwrap().len(), 101);
+        assert_eq!(english.as_array().unwrap().len(), 201);
         assert_eq!(en["display_name"], "Snake Plant");
         assert!(en["care_notes"].as_str().unwrap().contains("Repotting"));
         assert!(!en["care_notes"].as_str().unwrap().contains("Umtopfen"));
@@ -2134,7 +2196,7 @@ mod tests {
                     .unwrap(),
             )
             .unwrap();
-            assert_eq!(catalog.as_array().unwrap().len(), 101);
+            assert_eq!(catalog.as_array().unwrap().len(), 201);
             let snake = entry(&catalog, "sansevieria");
             assert_eq!(snake["display_name"], name, "language {code}");
             assert!(

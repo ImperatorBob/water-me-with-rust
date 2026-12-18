@@ -45,6 +45,10 @@ fun PlantDetailDialog(
     val species = plant.optString("species_display").takeIf { it.isNotBlank() }
     val room = plant.optString("room").takeIf { it.isNotBlank() }
     val notes = plant.optString("care_notes").takeIf { it.isNotBlank() }
+    val toxicity = plant.optString("toxicity", "")
+    val toxicityLabel = plant.optString("toxicity_label", "").takeIf { it.isNotBlank() }
+    val toxicityNote = plant.optString("toxicity_note", "")
+    val toxicityWarning = toxicity == "toxic" || toxicity == "mildly_toxic"
     val photoRaw = plant.optString("photo_path", "")
     val hasPhoto = remember(photoRaw) {
         photoRaw.isNotBlank() && File(photoRaw).isFile
@@ -103,6 +107,30 @@ fun PlantDetailDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 10.dp),
                     )
+                }
+                if (toxicityLabel != null) {
+                    Text(
+                        (if (toxicityWarning) "⚠ " else "") + toxicityLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (toxicityWarning) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    if (toxicityNote.isNotBlank()) {
+                        Text(
+                            toxicityNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (toxicityWarning) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
                 }
                 if (notes != null) {
                     Text(

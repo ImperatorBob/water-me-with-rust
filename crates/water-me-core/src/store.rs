@@ -1485,24 +1485,25 @@ mod tests {
 
     #[test]
     fn builtin_species_are_reseeded_when_the_catalogue_grows() {
+        let total = crate::catalog::CATALOG.len();
         let path =
             std::env::temp_dir().join(format!("water-me-reseed-{}.db", uuid::Uuid::new_v4()));
         {
             let store = Store::open(&path).unwrap();
-            assert_eq!(store.species().unwrap().len(), 101);
+            assert_eq!(store.species().unwrap().len(), total);
             // Simulate a database created with an older catalogue.
             store.set_meta("catalog_version", "8").unwrap();
             store
                 .conn
                 .execute("DELETE FROM species WHERE key = 'calathea'", [])
                 .unwrap();
-            assert_eq!(store.species().unwrap().len(), 100);
+            assert_eq!(store.species().unwrap().len(), total - 1);
         }
         {
             let reopened = Store::open(&path).unwrap();
             assert_eq!(
                 reopened.species().unwrap().len(),
-                101,
+                total,
                 "reopening must restore missing built-in species"
             );
             assert!(reopened.species_by_key("calathea").unwrap().is_some());

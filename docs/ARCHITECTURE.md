@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Special-Care-Typen, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 101 Pflegeprofile (26 einzeln recherchiert, 75 wachstumsform-abgeleitet), Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 101 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
+| `catalog` | 201 Pflegeprofile (50 mit eigenen artspezifischen DE/EN-Texten, 151 wachstumsform-abgeleitet; inkl. 12 neuer recherchierter Arten aus #16), Toxizitätsfeld `Toxicity` pro Art mit lokalisierten Labels/Hinweisen, Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 201 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD), Tagebuch-Fotos (`add/remove/set_diary_profile_photo`) | rusqlite (bundled) |
 | `diary` | Pflanzentagebuch: Timeline aus allen Special-Care- und den letzten 5 Gießereignissen plus Foto-Einträgen, in der Sprache der Pflanze (DE/EN/FR/ES/ZH/TL, UI-only: EN), Fotoliste (Profilfoto zuerst, max. 10) | serde, chrono |
 | `symptom` | Offline-Symptom-Ratgeber: 16 Probleme mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen, Vorbeugung und Disclaimer; DE kanonisch + EN/FR/ES/ZH/TL (UI-only: EN) | serde |
@@ -319,11 +319,12 @@ bleiben unverändert; die CLI bleibt deutsch.
 Übersetzungsschichten (siehe `docs/PLANT_CARE_RESEARCH.md`):
 
 - **`catalog/en.rs`** — vollständige artspezifische EN-Texte für alle
-  101 Arten; die 75 abgeleiteten nutzen zusätzlich `en::form_text`.
-- **`catalog/tier2.rs`** — FR/ES/ZH/TL: je 101 lokalisierte Artnamen und
+  201 Arten; die wachstumsform-abgeleiteten nutzen zusätzlich `en::form_text`.
+- **`catalog/tier2.rs`** — FR/ES/ZH/TL: je 201 lokalisierte Artnamen und
   vier `*_FORMS`-Blöcke mit je 14 übersetzten Wachstumsform-Texten.
   **`catalog/species_{fr,es,zh,tl}.rs`** ergänzt artspezifische
-  Pflegehinweise und Symptome für die 26 recherchierten + 12 Sonderarten;
+  Pflegehinweise und Symptome für die 26 recherchierten + 12 Sonderarten
+  sowie die 12 neuen recherchierten Arten aus #16;
   `catalog/forms.rs` + `growth_form()` geben allen übrigen Keys lokale
   Wachstumsform-Texte. Fehlt ein etablierter Name, wird der botanische Name
   verwendet (statt einen zu erfinden). `catalog/special.rs` liefert
@@ -427,6 +428,13 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       überfällig rot getönt) und als Vorschau in den Dialogen
 - [x] Export/Import des `BackupBundle`-JSON in den Einstellungen über den
       Android-Dateipicker (SAF); Import merged und dedupliziert Events
+- [x] Toxizität für Haustiere/Kinder (#16) und Katalog auf 201 Arten: jedes
+      Profil trägt `Toxicity` (`non_toxic` / `mildly_toxic` / `toxic`,
+      ASPCA-Orientierung, Quellen in `docs/PLANT_CARE_RESEARCH.md`),
+      `species_catalog`/`species_suggest`/`plant_list` liefern lokalisierte
+      Labels/Hinweise, Anzeige/Warnung in Artenauswahl und Detailansicht;
+      100 neue verbreitete Zimmer-/Kübel-/Gartenarten (12 mit eigenen
+      DE/EN-Pflegehinweisen), EN/Namen/Formen/Hardiness vollständig ergänzt.
 - [x] Katalog auf 100 Arten erweitert (25 einzeln recherchiert, 75 über Wachstumsform-Profile); Umtopfen als Hinweis in den Pflegehinweisen; rc19 auf 101 Arten (Samt-Geldbaum *Crassula swaziensis* recherchiert, „Zebrakraut" als Alias für *Tradescantia zebrina*, „Zebrakraut Discolor" gleiche Pflege ohne eigenen Eintrag)
 - [x] 4-Jahreszeiten-Profile pro Pflanze, stabiles Basisintervall,
       automatische Neuberechnung bei Monats-/Landeswechsel (Schema v2)
@@ -440,7 +448,7 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       `configure_plant_heating`, Schema v4); `species_catalog` und
       `plant_add`/`plant_update` kennen Standort, Licht und Heizung; die
       Frost-Warnung erscheint nach Landes-/Zonenwechsel erneut
-- [x] Winterhärte für alle 101 Arten (`catalog/hardiness.rs`), Länderband +
+- [x] Winterhärte für alle 201 Arten (`catalog/hardiness.rs`), Länderband +
       optionale USDA-Zone für US/CA/AU/CN/RU, Frost-/Jungpflanzen-/
       Zonen-Hinweise (`warnings.rs`, `plant_warnings`), nicht blockierend
 - [x] Detailansicht beim Antippen (schmaler Fotoband, Art, Zimmer,

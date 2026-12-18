@@ -46,6 +46,120 @@ pub enum WaterQuality {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+pub enum Toxicity {
+    /// Considered non-toxic to pets and children (ASPCA orientation).
+    #[default]
+    NonToxic,
+    /// Mildly toxic or irritating sap (skin/mucous irritation, upset stomach).
+    MildlyToxic,
+    /// Toxic to pets and/or children if plant parts are eaten.
+    Toxic,
+}
+
+impl Toxicity {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::NonToxic => "non_toxic",
+            Self::MildlyToxic => "mildly_toxic",
+            Self::Toxic => "toxic",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "non_toxic" | "non-toxic" | "safe" | "ungiftig" => Some(Self::NonToxic),
+            "mildly_toxic" | "mildly-toxic" | "mild" | "leicht_giftig" => Some(Self::MildlyToxic),
+            "toxic" | "giftig" => Some(Self::Toxic),
+            _ => None,
+        }
+    }
+}
+
+/// Short localized toxicity label shown in the species picker and detail view.
+/// Orientation only, not medical advice (sources: `docs/PLANT_CARE_RESEARCH.md`).
+pub fn toxicity_label(level: Toxicity, language: Language) -> &'static str {
+    let effective = match language {
+        Language::UiOnly(_) => Language::En,
+        other => other,
+    };
+    match effective {
+        Language::De => match level {
+            Toxicity::NonToxic => "Ungiftig",
+            Toxicity::MildlyToxic => "Leicht giftig / reizend",
+            Toxicity::Toxic => "Giftig für Haustiere/Kinder",
+        },
+        Language::En => match level {
+            Toxicity::NonToxic => "Non-toxic",
+            Toxicity::MildlyToxic => "Mildly toxic / irritating",
+            Toxicity::Toxic => "Toxic to pets/children",
+        },
+        Language::Fr => match level {
+            Toxicity::NonToxic => "Non toxique",
+            Toxicity::MildlyToxic => "Légèrement toxique / irritant",
+            Toxicity::Toxic => "Toxique pour les animaux/enfants",
+        },
+        Language::Es => match level {
+            Toxicity::NonToxic => "No tóxico",
+            Toxicity::MildlyToxic => "Ligeramente tóxico / irritante",
+            Toxicity::Toxic => "Tóxico para mascotas/niños",
+        },
+        Language::Zh => match level {
+            Toxicity::NonToxic => "无毒",
+            Toxicity::MildlyToxic => "轻微毒性/刺激性",
+            Toxicity::Toxic => "对宠物/儿童有毒",
+        },
+        Language::Tl => match level {
+            Toxicity::NonToxic => "Hindi nakakalason",
+            Toxicity::MildlyToxic => "Bahagyang nakakalason / nakakairita",
+            Toxicity::Toxic => "Nakakalason sa mga alagang hayop/bata",
+        },
+        Language::UiOnly(_) => unreachable!("ui-only languages already map to English"),
+    }
+}
+
+/// Short localized explanation with source orientation.
+pub fn toxicity_note(level: Toxicity, language: Language) -> &'static str {
+    let effective = match language {
+        Language::UiOnly(_) => Language::En,
+        other => other,
+    };
+    match effective {
+        Language::De => match level {
+            Toxicity::NonToxic => "Gilt als ungiftig für Haustiere und Kinder (ASPCA-Orientierung); trotzdem nicht als Futter anbieten.",
+            Toxicity::MildlyToxic => "Leicht giftig oder reizend: Haut-/Schleimhautreizung oder Magen-Darm-Beschwerden möglich. Von Haustieren und Kleinkindern fernhalten (ASPCA-Orientierung).",
+            Toxicity::Toxic => "Giftig für Haustiere und/oder Kinder: Pflanzenteile nicht essen lassen und außer Reichweite halten. Bei Symptomen Tierarzt/Arzt kontaktieren (ASPCA-Orientierung, kein medizinischer Rat).",
+        },
+        Language::En => match level {
+            Toxicity::NonToxic => "Considered non-toxic to pets and children (ASPCA orientation); do not offer plant parts as food.",
+            Toxicity::MildlyToxic => "Mildly toxic or irritating: skin/mucous irritation or stomach upset possible. Keep away from pets and small children (ASPCA orientation).",
+            Toxicity::Toxic => "Toxic to pets and/or children: do not let them eat plant parts and keep out of reach. Contact a vet/doctor if symptoms occur (ASPCA orientation, not medical advice).",
+        },
+        Language::Fr => match level {
+            Toxicity::NonToxic => "Considérée comme non toxique pour les animaux et les enfants (orientation ASPCA) ; ne pas proposer les parties de la plante comme nourriture.",
+            Toxicity::MildlyToxic => "Légèrement toxique ou irritant : irritation de la peau/des muqueuses ou troubles digestifs possibles. Tenir à l'écart des animaux et des jeunes enfants (orientation ASPCA).",
+            Toxicity::Toxic => "Toxique pour les animaux et/ou les enfants : ne pas laisser manger les parties de la plante et garder hors de portée. Consulter un vétérinaire/un médecin en cas de symptômes (orientation ASPCA, pas un avis médical).",
+        },
+        Language::Es => match level {
+            Toxicity::NonToxic => "Se considera no tóxico para mascotas y niños (orientación ASPCA); no ofrecer partes de la planta como alimento.",
+            Toxicity::MildlyToxic => "Ligeramente tóxico o irritante: posible irritación de piel/mucosas o malestar digestivo. Mantener lejos de mascotas y niños pequeños (orientación ASPCA).",
+            Toxicity::Toxic => "Tóxico para mascotas y/o niños: no dejar que coman partes de la planta y mantener fuera de su alcance. Consultar al veterinario/médico si aparecen síntomas (orientación ASPCA, no es consejo médico).",
+        },
+        Language::Zh => match level {
+            Toxicity::NonToxic => "一般认为对宠物和儿童无毒（ASPCA 参考）；仍不要把植物部分当作食物喂食。",
+            Toxicity::MildlyToxic => "轻微有毒或刺激性：可能引起皮肤/黏膜刺激或肠胃不适。请让宠物和幼儿远离（ASPCA 参考）。",
+            Toxicity::Toxic => "对宠物和/或儿童有毒：不要让宠物或儿童食用植物部分，并放在够不到的地方。如出现症状请联系兽医/医生（ASPCA 参考，非医疗建议）。",
+        },
+        Language::Tl => match level {
+            Toxicity::NonToxic => "Itinuturing na hindi nakakalason sa mga alagang hayop at bata (ASPCA reference); huwag pa ring ipakain ang bahagi ng halaman.",
+            Toxicity::MildlyToxic => "Bahagyang nakakalason o nakakairita: maaaring magdulot ng pangangati sa balat/mukosa o pananakit ng tiyan. Ilayo sa mga alagang hayop at maliliit na bata (ASPCA reference).",
+            Toxicity::Toxic => "Nakakalason sa mga alagang hayop at/o bata: huwag hayaang kumain ng bahagi ng halaman at ilayo sa abot. Makipag-ugnayan sa beterinaryo/doktor kapag may sintomas (ASPCA reference, hindi medikal na payo).",
+        },
+        Language::UiOnly(_) => unreachable!("ui-only languages already map to English"),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Hemisphere {
     #[default]
     North,
@@ -81,6 +195,9 @@ pub struct SpeciesCare {
     pub water_quality: WaterQuality,
     pub care_notes: &'static str,
     pub health_signs: &'static str,
+    /// Orientation for pet/child safety; not medical advice. Sources live in
+    /// `docs/PLANT_CARE_RESEARCH.md`.
+    pub toxicity: Toxicity,
 }
 
 /// Growth form of a species. For the extended catalogue entries the
@@ -326,6 +443,7 @@ const fn grow(
         water_quality: defaults.water,
         care_notes: defaults.notes,
         health_signs: defaults.signs,
+        toxicity: Toxicity::NonToxic,
     }
 }
 
@@ -363,13 +481,21 @@ impl SpeciesCare {
         self.health_signs = signs;
         self
     }
+    const fn with_toxicity(mut self, toxicity: Toxicity) -> Self {
+        self.toxicity = toxicity;
+        self
+    }
 }
 
-/// 101 researched / growth-form-derived care profiles. Entries 1-26 have
-/// per-species sources; the rest use `grow()` above. See the research doc.
+/// 201 care profiles (50 with own species-specific DE/EN prose, 151 derived
+/// from growth-form defaults via `grow()`). Entries 1-26 are the originally
+/// researched profiles; entries 102-201 were added in #16 (12 with own
+/// DE/EN notes, the rest conservative growth-form defaults). See the research
+/// doc for sources.
 pub static CATALOG: &[SpeciesCare] = &[
     SpeciesCare {
         key: "monstera",
+        toxicity: Toxicity::Toxic,
         display_name: "Monstera",
         botanical_name: "Monstera deliciosa",
         aliases: &["Fensterblatt", "Swiss Cheese Plant", "Monstera deliciosa"],
@@ -385,6 +511,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "sansevieria",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Bogenhanf",
         botanical_name: "Dracaena trifasciata (früher Sansevieria)",
         aliases: &["Sansevieria", "Schwiegermutterzunge", "Snake Plant", "Dracaena trifasciata"],
@@ -400,6 +527,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "ficus",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Gummibaum",
         botanical_name: "Ficus elastica",
         aliases: &["Ficus elastica", "Rubber Plant", "Gummifeige"],
@@ -415,6 +543,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "pothos",
+        toxicity: Toxicity::Toxic,
         display_name: "Efeutute",
         botanical_name: "Epipremnum aureum",
         aliases: &["Pothos", "Epipremnum aureum", "Devil's Ivy", "Goldranke"],
@@ -430,6 +559,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "spider-plant",
+        toxicity: Toxicity::NonToxic,
         display_name: "Grünlilie",
         botanical_name: "Chlorophytum comosum",
         aliases: &["Grünlilie", "Spider Plant", "Chlorophytum", "Fliegender Holländer"],
@@ -445,6 +575,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "cactus",
+        toxicity: Toxicity::NonToxic,
         display_name: "Kaktus",
         botanical_name: "Cactaceae",
         aliases: &["Cactus", "Kaktee", "Cactaceae"],
@@ -460,6 +591,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "peace-lily",
+        toxicity: Toxicity::Toxic,
         display_name: "Einblatt",
         botanical_name: "Spathiphyllum wallisii",
         aliases: &["Peace Lily", "Spathiphyllum", "Friedenslilie", "Blattfahne"],
@@ -475,6 +607,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "aloe",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Aloe Vera",
         botanical_name: "Aloe barbadensis (Aloe vera)",
         aliases: &["Aloe", "Aloe barbadensis", "Echte Aloe", "Aloe vera"],
@@ -490,6 +623,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "calathea",
+        toxicity: Toxicity::NonToxic,
         display_name: "Calathea",
         botanical_name: "Calathea spp. (Korbmarante)",
         aliases: &["Korbmarante", "Calathea orbifolia", "Calathea makoyana"],
@@ -505,6 +639,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "maranta",
+        toxicity: Toxicity::NonToxic,
         display_name: "Gebetspflanze",
         botanical_name: "Maranta leuconeura",
         aliases: &["Maranta", "Prayer Plant", "Herringbone Plant"],
@@ -520,6 +655,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "fiddle-leaf-fig",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Geigenfeige",
         botanical_name: "Ficus lyrata",
         aliases: &["Ficus lyrata", "Fiddle Leaf Fig", "Geigenblatt"],
@@ -535,6 +671,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "dragon-tree",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Drachenbaum",
         botanical_name: "Dracaena marginata",
         aliases: &["Dracaena marginata", "Madagascar Dragon Tree", "Drachenlilie"],
@@ -550,6 +687,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "zz-plant",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Glücksfeder",
         botanical_name: "Zamioculcas zamiifolia",
         aliases: &["Zamioculcas", "ZZ-Pflanze", "ZZ Plant", "Zanzibar Gem"],
@@ -565,6 +703,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "pilea",
+        toxicity: Toxicity::NonToxic,
         display_name: "Ufopflanze",
         botanical_name: "Pilea peperomioides",
         aliases: &["Pilea", "Chinese Money Plant", "Pfannkuchenpflanze", "Missionary Plant"],
@@ -580,6 +719,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "jade-plant",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Geldbaum",
         botanical_name: "Crassula ovata",
         aliases: &["Crassula", "Jade Plant", "Pfennigbaum", "Dickblatt"],
@@ -595,6 +735,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "crassula-swaziensis",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Samt-Geldbaum",
         botanical_name: "Crassula swaziensis",
         aliases: &[
@@ -615,6 +756,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "holiday-cactus",
+        toxicity: Toxicity::NonToxic,
         display_name: "Weihnachtskaktus",
         botanical_name: "Schlumbergera truncata",
         aliases: &["Schlumbergera", "Thanksgiving Cactus", "Christmas Cactus", "Osterkaktus"],
@@ -630,6 +772,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "orchid",
+        toxicity: Toxicity::NonToxic,
         display_name: "Orchidee",
         botanical_name: "Phalaenopsis (Schmetterlingsorchidee)",
         aliases: &["Phalaenopsis", "Schmetterlingsorchidee", "Moth Orchid"],
@@ -645,6 +788,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "boston-fern",
+        toxicity: Toxicity::NonToxic,
         display_name: "Schwertfarn",
         botanical_name: "Nephrolepis exaltata",
         aliases: &["Nephrolepis", "Boston Fern", "Bostonfarn", "Schwertfarn"],
@@ -660,6 +804,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "weeping-fig",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Birkenfeige",
         botanical_name: "Ficus benjamina",
         aliases: &["Ficus benjamina", "Weeping Fig", "Trauerfeige"],
@@ -675,6 +820,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "hoya",
+        toxicity: Toxicity::NonToxic,
         display_name: "Wachsblume",
         botanical_name: "Hoya carnosa",
         aliases: &["Hoya", "Wachsblume", "Wax Plant", "Porzellanblume"],
@@ -690,6 +836,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "african-violet",
+        toxicity: Toxicity::NonToxic,
         display_name: "Usambaraveilchen",
         botanical_name: "Streptocarpus sect. Saintpaulia",
         aliases: &["Saintpaulia", "African Violet", "Veilchen"],
@@ -705,6 +852,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "cast-iron-plant",
+        toxicity: Toxicity::NonToxic,
         display_name: "Schusterpalme",
         botanical_name: "Aspidistra elatior",
         aliases: &["Aspidistra", "Cast Iron Plant", "Schusterpalme", "Metzgerpalme"],
@@ -720,6 +868,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "tradescantia",
+        toxicity: Toxicity::MildlyToxic,
         display_name: "Dreimasterblume",
         botanical_name: "Tradescantia zebrina",
         aliases: &[
@@ -742,6 +891,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "syngonium",
+        toxicity: Toxicity::Toxic,
         display_name: "Purpurtute",
         botanical_name: "Syngonium podophyllum",
         aliases: &["Syngonium", "Arrowhead Plant", "Pfeilblatt", "Purpurtute"],
@@ -757,6 +907,7 @@ pub static CATALOG: &[SpeciesCare] = &[
     },
     SpeciesCare {
         key: "parlor-palm",
+        toxicity: Toxicity::NonToxic,
         display_name: "Bergpalme",
         botanical_name: "Chamaedorea elegans",
         aliases: &["Chamaedorea", "Parlor Palm", "Zimmerpalme", "Bergpalme"],
@@ -782,7 +933,7 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(21)
         .with_amount(60)
         .with_notes("Lebende Steine: extrem sparsam gießen. Während der Blattwechsel-Phase im Frühjahr und nach der Blüte gar nicht gießen, bis die alten Blätter trocken sind. Sehr hell, mineralisches Substrat, tiefer Topf für die Pfahlwurzel. Umtopfen: alle 3-4 Jahre nach der Blüte, nur eine Nummer größer."),
-    grow("kalanchoe", "Kalanchoe", "Kalanchoe blossfeldiana", &["Flammendes Käthchen", "Kalanchoe", "Sukkulente"], GrowthForm::Succulent)
+    grow("kalanchoe", "Kalanchoe", "Kalanchoe blossfeldiana", &["Flammendes Käthchen", "Kalanchoe", "Sukkulente"], GrowthForm::Succulent).with_toxicity(Toxicity::Toxic)
         .with_factors(0.8, 1.5)
         .with_fert(Some(30))
         .with_light(LightLevel::Bright),
@@ -816,24 +967,24 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("pinguicula", "Fettkraut", "Pinguicula vulgaris", &["Pinguicula", "Karnivore", "Butterkraut"], GrowthForm::Carnivorous),
 
     // --- 41-48 Zitrus ------------------------------------------------------
-    grow("calamondin", "Calamondin", "x Citrofortunella microcarpa", &["Calamondinorange", "Zwergorange", "Citrus mitis", "Calamondin"], GrowthForm::Citrus)
+    grow("calamondin", "Calamondin", "x Citrofortunella microcarpa", &["Calamondinorange", "Zwergorange", "Citrus mitis", "Calamondin"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic)
         .with_notes("Calamondin (Texas A&M, RHS): sehr hell, im Sommer draußen, im Winter kühl (5-10 C) und hell überwintern; vor dem Umzug eine Woche langsam akklimatisieren (sonst Blattabwurf). Obere 2 cm Erde antrocknen lassen, dann gründlich gießen, keine Staunässe - Staunässe tötet Zitrus. Weiches Wasser (salzempfindlich). März-September alle 1-2 Wochen Zitrusdünger, im Winter halbe Dosis oder pausieren. Kleine saure Früchte, ganz essbar. Umtopfen: alle 3-4 Jahre im Frühjahr, nur eine Nummer größer, Zitruserde, Wurzelhals nicht tiefer setzen."),
-    grow("zitrone", "Zitrone", "Citrus limon", &["Zitronenbaum", "Citrus limon"], GrowthForm::Citrus),
-    grow("limette", "Limette", "Citrus aurantiifolia", &["Lime", "Citrus aurantiifolia"], GrowthForm::Citrus),
-    grow("orange", "Orange", "Citrus sinensis", &["Apfelsine", "Orangenbaum"], GrowthForm::Citrus),
-    grow("mandarine", "Mandarine", "Citrus reticulata", &["Clementine", "Mandarinenbaum", "Satsuma"], GrowthForm::Citrus),
-    grow("kumquat", "Kumquat", "Fortunella japonica", &["Zwergorange", "Fortunella", "Kumquatbaum"], GrowthForm::Citrus),
-    grow("grapefruit", "Grapefruit", "Citrus paradisi", &["Pampelmuse", "Citrus paradisi"], GrowthForm::Citrus),
-    grow("pomeranze", "Pomeranze", "Citrus aurantium", &["Bitterorange", "Sevilla-Orange", "Citrus aurantium"], GrowthForm::Citrus),
+    grow("zitrone", "Zitrone", "Citrus limon", &["Zitronenbaum", "Citrus limon"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
+    grow("limette", "Limette", "Citrus aurantiifolia", &["Lime", "Citrus aurantiifolia"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
+    grow("orange", "Orange", "Citrus sinensis", &["Apfelsine", "Orangenbaum"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
+    grow("mandarine", "Mandarine", "Citrus reticulata", &["Clementine", "Mandarinenbaum", "Satsuma"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
+    grow("kumquat", "Kumquat", "Fortunella japonica", &["Zwergorange", "Fortunella", "Kumquatbaum"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
+    grow("grapefruit", "Grapefruit", "Citrus paradisi", &["Pampelmuse", "Citrus paradisi"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
+    grow("pomeranze", "Pomeranze", "Citrus aurantium", &["Bitterorange", "Sevilla-Orange", "Citrus aurantium"], GrowthForm::Citrus).with_toxicity(Toxicity::MildlyToxic),
 
     // --- 49-60 Kräuter ----------------------------------------------------
     grow("basilikum", "Basilikum", "Ocimum basilicum", &["Basil", "Basilienkraut", "Königskraut", "Basilikum"], GrowthForm::Herb)
         .with_notes("Basilikum: warm (>15 C), sonnig, windgeschützt, gleichmäßig feucht aber keine Staunässe - nie von oben auf die Blätter gießen (Pilzkrankheiten). Regelmäßig Triebspitzen über dem Blattpaar schneiden, sonst schießt es in die Blüte und wird bitter. Alle 2 Wochen schwach düngen. Einjährig. Umtopfen: nach dem Kauf in einen größeren Topf mit lockere Kräutererde, eine Nummer größer; mehrfach im Jahr neu aussäen."),
-    grow("minze", "Minze", "Mentha x piperita", &["Pfefferminze", "Mentha", "Nana-Minze", "Minze"], GrowthForm::Herb)
+    grow("minze", "Minze", "Mentha x piperita", &["Pfefferminze", "Mentha", "Nana-Minze", "Minze"], GrowthForm::Herb).with_toxicity(Toxicity::MildlyToxic)
         .with_notes("Minze ist sehr durstig und verträgt keine Trockenheit; gleichmäßig feucht, aber keine Staunässe. Bildet unterirdische Ausläufer und wuchert stark - deshalb immer im eigenen Topf halten, im Garten in eine Wurzelsperre. Hell bis halbschattig. Alle 2-3 Wochen schwach düngen, regelmäßig ernten. Umtopfen: jährlich im Frühjahr teilen, eine Nummer größer, nahrhafte lockere Erde; im Winter zieht sie ein und treibt neu aus."),
-    grow("petersilie", "Petersilie", "Petroselinum crispum", &["Petersil", "Petroselinum"], GrowthForm::Herb)
+    grow("petersilie", "Petersilie", "Petroselinum crispum", &["Petersil", "Petroselinum"], GrowthForm::Herb).with_toxicity(Toxicity::MildlyToxic)
         .with_interval(4),
-    grow("schnittlauch", "Schnittlauch", "Allium schoenoprasum", &["Chives", "Allium schoenoprasum"], GrowthForm::Herb)
+    grow("schnittlauch", "Schnittlauch", "Allium schoenoprasum", &["Chives", "Allium schoenoprasum"], GrowthForm::Herb).with_toxicity(Toxicity::Toxic)
         .with_interval(4),
     grow("dill", "Dill", "Anethum graveolens", &["Dillkraut", "Anethum"], GrowthForm::Herb)
         .with_interval(4),
@@ -847,22 +998,22 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_light(LightLevel::Direct),
     grow("salbei", "Salbei", "Salvia officinalis", &["Gartensalbei", "Salvia"], GrowthForm::Herb)
         .with_interval(7),
-    grow("oregano", "Oregano", "Origanum vulgare", &["Dost", "Wilder Majoran", "Origanum"], GrowthForm::Herb)
+    grow("oregano", "Oregano", "Origanum vulgare", &["Dost", "Wilder Majoran", "Origanum"], GrowthForm::Herb).with_toxicity(Toxicity::MildlyToxic)
         .with_interval(7),
     grow("zitronenmelisse", "Zitronenmelisse", "Melissa officinalis", &["Melisse", "Melissa"], GrowthForm::Herb),
-    grow("majoran", "Majoran", "Origanum majorana", &["Wurstkraut", "Origanum majorana"], GrowthForm::Herb)
+    grow("majoran", "Majoran", "Origanum majorana", &["Wurstkraut", "Origanum majorana"], GrowthForm::Herb).with_toxicity(Toxicity::MildlyToxic)
         .with_interval(7),
 
     // --- 61-72 Gemüse, Zwiebeln, Bulben ------------------------------------
-    grow("speisezwiebel", "Speisezwiebel", "Allium cepa", &["Zwiebel", "Küchenzwiebel", "Sommerzwiebel", "Speisezwiebel"], GrowthForm::Bulb)
+    grow("speisezwiebel", "Speisezwiebel", "Allium cepa", &["Zwiebel", "Küchenzwiebel", "Sommerzwiebel", "Speisezwiebel"], GrowthForm::Bulb).with_toxicity(Toxicity::Toxic)
         .with_notes("Speisezwiebel: sonnig, lockere sandige Erde, mäßig gießen - Staunässe lässt die Zwiebel faulen. Sobald sich die Blätter gelb legen und umknicken, Gießen komplett einstellen, Zwiebeln ernten und trocken/kühl lagern (Curieren). Alle 2-3 Wochen schwach düngen, gegen Ende nicht mehr. Umtopfen: Steckzwiebeln/Samen im Frühjahr direkt in den Endtopf, flach setzen (Spitze knapp über der Erde), eine Nummer größer; keine tiefen Gefäße."),
-    grow("knoblauch", "Knoblauch", "Allium sativum", &["Knoblauchzehe", "Allium sativum"], GrowthForm::Bulb),
-    grow("lauch", "Lauch", "Allium porrum", &["Porree", "Allium porrum"], GrowthForm::Bulb)
+    grow("knoblauch", "Knoblauch", "Allium sativum", &["Knoblauchzehe", "Allium sativum"], GrowthForm::Bulb).with_toxicity(Toxicity::Toxic),
+    grow("lauch", "Lauch", "Allium porrum", &["Porree", "Allium porrum"], GrowthForm::Bulb).with_toxicity(Toxicity::Toxic)
         .with_interval(5),
-    grow("schalotte", "Schalotte", "Allium cepa var. aggregatum", &["Eschlauch", "Schalottenzwiebel"], GrowthForm::Bulb),
-    grow("fruehlingszwiebel", "Fruehlingszwiebel", "Allium fistulosum", &["Lauchzwiebel", "Frühlingslauch", "Allium fistulosum"], GrowthForm::Bulb)
+    grow("schalotte", "Schalotte", "Allium cepa var. aggregatum", &["Eschlauch", "Schalottenzwiebel"], GrowthForm::Bulb).with_toxicity(Toxicity::Toxic),
+    grow("fruehlingszwiebel", "Fruehlingszwiebel", "Allium fistulosum", &["Lauchzwiebel", "Frühlingslauch", "Allium fistulosum"], GrowthForm::Bulb).with_toxicity(Toxicity::Toxic)
         .with_interval(4),
-    grow("tomate", "Tomate", "Solanum lycopersicum", &["Tomatenpflanze", "Paradeiser", "Solanum"], GrowthForm::Vegetable),
+    grow("tomate", "Tomate", "Solanum lycopersicum", &["Tomatenpflanze", "Paradeiser", "Solanum"], GrowthForm::Vegetable).with_toxicity(Toxicity::MildlyToxic),
     grow("paprika", "Paprika", "Capsicum annuum", &["Peperoni", "Gemüsepaprika", "Capsicum"], GrowthForm::Vegetable),
     grow("gurke", "Gurke", "Cucumis sativus", &["Salatgurke", "Cucumis"], GrowthForm::Vegetable)
         .with_interval(3),
@@ -877,18 +1028,18 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_light(LightLevel::Bright),
 
     // --- 73-80 Begonien und Blühpflanzen ---------------------------------
-    grow("begonia", "Begonie", "Begonia rex", &["Blattbegonie", "Königsbegonie", "Rex-Begonie", "Begonia"], GrowthForm::Flowering)
+    grow("begonia", "Begonie", "Begonia rex", &["Blattbegonie", "Königsbegonie", "Rex-Begonie", "Begonia"], GrowthForm::Flowering).with_toxicity(Toxicity::Toxic)
         .with_notes("Begonien: hell-indirekt, gleichmäßig leicht feucht, aber empfindlich gegen Staunässe und kaltes Wasser auf den Blättern (Flecken, Mehltau). Rhizom-/Blattbegonien nicht zu tief setzen, lieber von unten gießen. Im Winter weniger gießen und nicht düngen. Alle 2 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr in lockere, humose Erde, eher flacher Topf; Rhizome horizontal auf die Erde setzen."),
-    grow("knollenbegonie", "Knollenbegonie", "Begonia x tuberhybrida", &["Begonia tuberhybrida", "Knollenbegonie"], GrowthForm::Flowering)
+    grow("knollenbegonie", "Knollenbegonie", "Begonia x tuberhybrida", &["Begonia tuberhybrida", "Knollenbegonie"], GrowthForm::Flowering).with_toxicity(Toxicity::Toxic)
         .with_water(WaterQuality::Filtered),
-    grow("alpenveilchen", "Alpenveilchen", "Cyclamen persicum", &["Cyclamen", "Zyklame", "Alpenveilchen"], GrowthForm::Flowering)
+    grow("alpenveilchen", "Alpenveilchen", "Cyclamen persicum", &["Cyclamen", "Zyklame", "Alpenveilchen"], GrowthForm::Flowering).with_toxicity(Toxicity::Toxic)
         .with_water(WaterQuality::Filtered),
     grow("streptocarpus", "Drehfrucht", "Streptocarpus x hybridus", &["Streptocarpus", "Kapveilchen"], GrowthForm::Flowering)
         .with_water(WaterQuality::Filtered),
-    grow("primel", "Primel", "Primula vulgaris", &["Schlüsselblume", "Primula", "Primel"], GrowthForm::Flowering),
-    grow("weihnachtsstern", "Weihnachtsstern", "Euphorbia pulcherrima", &["Poinsettie", "Adventstern", "Euphorbia"], GrowthForm::Flowering)
+    grow("primel", "Primel", "Primula vulgaris", &["Schlüsselblume", "Primula", "Primel"], GrowthForm::Flowering).with_toxicity(Toxicity::MildlyToxic),
+    grow("weihnachtsstern", "Weihnachtsstern", "Euphorbia pulcherrima", &["Poinsettie", "Adventstern", "Euphorbia"], GrowthForm::Flowering).with_toxicity(Toxicity::MildlyToxic)
         .with_notes("Weihnachtsstern: hell-indirekt, mäßig gießen, keine Staunässe, nicht unter 15 C und keine Zugluft. Für die Rotfärbung ab September ca. 6 Wochen 12-14 Stunden ununterbrochene Dunkelheit pro Tag (Kurztag). Milchsaft reizt Haut und Schleimhäute. Umtopfen: alle 1-2 Jahre nach der Blüte im Frühjahr, eine Nummer größer, lockere Erde; nach dem Umtopfen 2-3 Wochen nicht düngen."),
-    grow("amaryllis", "Amaryllis", "Hippeastrum x hybridum", &["Ritterstern", "Hippeastrum"], GrowthForm::Flowering)
+    grow("amaryllis", "Amaryllis", "Hippeastrum x hybridum", &["Ritterstern", "Hippeastrum"], GrowthForm::Flowering).with_toxicity(Toxicity::Toxic)
         .with_amount(200),
     grow("bergaster", "Bergaster", "Aster amellus", &["Sternwurz", "Kalkaster", "Aster"], GrowthForm::Flowering)
         .with_notes("Sternwurz (DWDS) bezeichnet historisch auch die Bergaster (Aster amellus) - eine mehrjährige, winterharte Gartenstaude mit blauen Sternchenblüten im Spätsommer. Sonnig, kalkhaltiger durchlässiger Boden, mäßig gießen, im Frühjahr zurückschneiden. Umtopfen: alle 2-3 Jahre im Frühjahr teilen, eine Nummer größer; Staude alle 3-4 Jahre verjüngen, sonst blüht sie weniger."),
@@ -903,16 +1054,16 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(5),
 
     // --- 86-95 Aroiden und Blattpflanzen -----------------------------------
-    grow("philodendron", "Philodendron", "Philodendron hederaceum", &["Baumfreund", "Herzblatt-Philodendron", "Philodendron"], GrowthForm::Aroid),
-    grow("dieffenbachie", "Dieffenbachie", "Dieffenbachia seguine", &["Dieffenbachia", "Schweigrohr", "Dieffenbachie"], GrowthForm::Aroid)
+    grow("philodendron", "Philodendron", "Philodendron hederaceum", &["Baumfreund", "Herzblatt-Philodendron", "Philodendron"], GrowthForm::Aroid).with_toxicity(Toxicity::Toxic),
+    grow("dieffenbachie", "Dieffenbachie", "Dieffenbachia seguine", &["Dieffenbachia", "Schweigrohr", "Dieffenbachie"], GrowthForm::Aroid).with_toxicity(Toxicity::Toxic)
         .with_notes("Dieffenbachie: hell-indirekt, gleichmäßig leicht feucht, im Winter seltener. Alle 4 Wochen schwach düngen. Blätter gelegentlich abwischen. Der Milchsaft enthält Calciumoxalat und ist stark reizend/giftig - Handschuhe beim Schneiden, von Kindern und Haustieren fernhalten. Umtopfen: alle 2 Jahre im Frühjahr, eine Größe größer, lockere Erde; nach dem Umtopfen eine Woche sparsam gießen."),
-    grow("alocasia", "Alocasia", "Alocasia amazonica", &["Elefantenohr", "Pfeilblatt", "Alocasia"], GrowthForm::Aroid)
+    grow("alocasia", "Alocasia", "Alocasia amazonica", &["Elefantenohr", "Pfeilblatt", "Alocasia"], GrowthForm::Aroid).with_toxicity(Toxicity::Toxic)
         .with_amount(300),
-    grow("aglaonema", "Kolbenfaden", "Aglaonema modestum", &["Aglaonema", "Zimmergrün", "Kolbenfaden"], GrowthForm::Foliage)
+    grow("aglaonema", "Kolbenfaden", "Aglaonema modestum", &["Aglaonema", "Zimmergrün", "Kolbenfaden"], GrowthForm::Foliage).with_toxicity(Toxicity::Toxic)
         .with_interval(9),
-    grow("anthurium", "Flamingoblume", "Anthurium andraeanum", &["Anthurium", "Schweifblume", "Flamingoblume"], GrowthForm::Aroid)
+    grow("anthurium", "Flamingoblume", "Anthurium andraeanum", &["Anthurium", "Schweifblume", "Flamingoblume"], GrowthForm::Aroid).with_toxicity(Toxicity::Toxic)
         .with_water(WaterQuality::Filtered),
-    grow("caladium", "Buntwurz", "Caladium bicolor", &["Caladium", "Engelsflügel", "Buntwurz"], GrowthForm::Foliage)
+    grow("caladium", "Buntwurz", "Caladium bicolor", &["Caladium", "Engelsflügel", "Buntwurz"], GrowthForm::Foliage).with_toxicity(Toxicity::Toxic)
         .with_interval(5),
     grow("fittonia", "Mosaikpflanze", "Fittonia albivenis", &["Fittonia", "Nervenpflanze", "Mosaikpflanze"], GrowthForm::Foliage)
         .with_interval(4)
@@ -920,28 +1071,682 @@ pub static CATALOG: &[SpeciesCare] = &[
     grow("peperomia", "Zwergpfeffer", "Peperomia obtusifolia", &["Peperomia", "Peperomie", "Zwergpfeffer"], GrowthForm::Foliage)
         .with_interval(10)
         .with_amount(120),
-    grow("strelitzia", "Paradiesvogelblume", "Strelitzia nicolai", &["Strelitzie", "Weiße Paradiesvogelblume", "Strelitzia"], GrowthForm::Foliage)
+    grow("strelitzia", "Paradiesvogelblume", "Strelitzia nicolai", &["Strelitzie", "Weiße Paradiesvogelblume", "Strelitzia"], GrowthForm::Foliage).with_toxicity(Toxicity::Toxic)
         .with_interval(9)
         .with_amount(500)
         .with_light(LightLevel::Bright),
-    grow("kroton", "Kroton", "Codiaeum variegatum", &["Wunderstrauch", "Codiaeum", "Kroton"], GrowthForm::Woody)
+    grow("kroton", "Kroton", "Codiaeum variegatum", &["Wunderstrauch", "Codiaeum", "Kroton"], GrowthForm::Woody).with_toxicity(Toxicity::Toxic)
         .with_interval(7)
         .with_light(LightLevel::Bright),
 
     // --- 96-100 Gehölze und Sonstige --------------------------------------
-    grow("yucca", "Yucca", "Yucca elephantipes", &["Palmlilie", "Riesenpalmlilie", "Yucca"], GrowthForm::Woody)
+    grow("yucca", "Yucca", "Yucca elephantipes", &["Palmlilie", "Riesenpalmlilie", "Yucca"], GrowthForm::Woody).with_toxicity(Toxicity::MildlyToxic)
         .with_interval(14)
         .with_amount(250)
         .with_light(LightLevel::Direct),
-    grow("cordyline", "Keulenlilie", "Cordyline fruticosa", &["Cordyline", "Ti-Pflanze", "Keulenlilie"], GrowthForm::Woody)
+    grow("cordyline", "Keulenlilie", "Cordyline fruticosa", &["Cordyline", "Ti-Pflanze", "Keulenlilie"], GrowthForm::Woody).with_toxicity(Toxicity::MildlyToxic)
         .with_water(WaterQuality::Filtered),
-    grow("schefflera", "Strahlenaralie", "Schefflera arboricola", &["Schefflera", "Zimmeraralie", "Strahlenaralie"], GrowthForm::Woody),
+    grow("schefflera", "Strahlenaralie", "Schefflera arboricola", &["Schefflera", "Zimmeraralie", "Strahlenaralie"], GrowthForm::Woody).with_toxicity(Toxicity::MildlyToxic),
     grow("zimmertanne", "Zimmertanne", "Araucaria heterophylla", &["Araucaria", "Norfolktanne", "Zimmertanne"], GrowthForm::Woody)
         .with_light(LightLevel::Indirect),
     grow("hibiskus", "Roseneibisch", "Hibiscus rosa-sinensis", &["Hibiscus", "Chinaröschen", "Roseneibisch"], GrowthForm::Woody)
         .with_interval(4)
         .with_fert(Some(14))
         .with_light(LightLevel::Direct),
+
+    // --- 102-201: 100 weitere verbreitete Arten (Wachstumsform-Defaults, Quellen in docs/PLANT_CARE_RESEARCH.md) ---
+    grow("monstera-adansonii", "Affenmaske", "Monstera adansonii", &["Swiss Cheese Vine", "Monstera obliqua", "Affenmaske"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(250)
+        .with_factors(0.9, 1.9)
+        .with_fert(Some(21))
+        .with_notes("Hell-indirekt, keine pralle Mittagssonne. Obere 2 cm Erde antrocknen lassen, dann gründlich gießen; Staunässe vermeiden. Hohe Luftfeuchte und eine Kletterhilfe oder Moosstab geben Halt, Blätter regelmäßig abwischen. Im Winter seltener gießen. Alle 2-3 Wochen schwach düngen. Milchsaft mit Calciumoxalat ist für Haustiere und Kinder giftig. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere drainierende Erde.")
+        .with_signs("Gelbe Blätter bei nasser Erde = Überwässerung; braune Blattränder = trockene Luft; kleine Blätter ohne Löcher = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.")
+        .with_toxicity(Toxicity::Toxic),
+    grow("philodendron-birkin", "Birkin-Philodendron", "Philodendron 'Birkin'", &["Philodendron Birkin", "Birkin-Philodendron"], GrowthForm::Aroid)
+        .with_interval(8)
+        .with_amount(250)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_notes("Hell-indirekt bis hell; die cremeweißen Streifen brauchen gutes Licht, aber keine direkte Mittagssonne. Obere 2-3 cm antrocknen lassen, dann gründlich gießen, keine Staunässe. Blätter abwischen, hohe Luftfeuchte. Im Winter weniger gießen und nicht düngen. Alle 3-4 Wochen schwach düngen. Milchsaft ist giftig für Haustiere und Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere Erde.")
+        .with_signs("Gelbe Blätter = zu nass; braune Ränder = trockene Luft; grüne Blätter ohne Streifen = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.")
+        .with_toxicity(Toxicity::Toxic),
+    grow("philodendron-gloriosum", "Samt-Philodendron", "Philodendron gloriosum", &["Philodendron gloriosum", "Velvet Philodendron"], GrowthForm::Aroid)
+        .with_interval(8)
+        .with_amount(300)
+        .with_factors(0.9, 1.7)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("philodendron-micans", "Samt-Philodendron", "Philodendron hederaceum var. micans", &["Philodendron micans", "Velvet Philodendron", "Samtblättriger Philodendron"], GrowthForm::Aroid)
+        .with_interval(8)
+        .with_amount(220)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("alocasia-zebrina", "Zebra-Alocasia", "Alocasia zebrina", &["Alocasia zebrina", "Zebra Elephant Ear"], GrowthForm::Aroid)
+        .with_interval(5)
+        .with_amount(250)
+        .with_factors(0.85, 2.0)
+        .with_fert(Some(21))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt, hohe Luftfeuchte; obere 2 cm antrocknen lassen, gleichmäßig leicht feucht, keine Staunässe. Im Winter bei kühleren Temperaturen weniger gießen (Ruhephase). Weiches Wasser verwenden. Alle 2-3 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, grobe drainierende Erde.")
+        .with_signs("Gelbe Blätter = Staunässe; braune Ränder = trockene Luft; welke Blätter = Durst oder Wurzelfäule; Blattabwurf im Winter = normale Ruhephase.")
+        .with_toxicity(Toxicity::Toxic),
+    grow("alocasia-black-velvet", "Schwarzsamt-Alocasia", "Alocasia reginula 'Black Velvet'", &["Alocasia Black Velvet", "Alocasia reginula"], GrowthForm::Aroid)
+        .with_interval(6)
+        .with_amount(180)
+        .with_factors(0.9, 2.0)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered)
+        .with_toxicity(Toxicity::Toxic),
+    grow("anthurium-clarinervium", "Samtanthurium", "Anthurium clarinervium", &["Anthurium clarinervium", "Velvet Anthurium"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(200)
+        .with_factors(0.9, 1.8)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered)
+        .with_toxicity(Toxicity::Toxic),
+    grow("anthurium-crystallinum", "Kristall-Anthurium", "Anthurium crystallinum", &["Anthurium crystallinum", "Crystal Anthurium"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(200)
+        .with_factors(0.9, 1.8)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered)
+        .with_toxicity(Toxicity::Toxic),
+    grow("epipremnum-pinnatum", "Gefiedertes Fensterblatt", "Epipremnum pinnatum", &["Dragon Tail Plant", "Epipremnum pinnatum", "Gefiedertes Fensterblatt"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(250)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("scindapsus-pictus", "Silber-Pothos", "Scindapsus pictus", &["Satin Pothos", "Silver Pothos", "Scindapsus pictus"], GrowthForm::Aroid)
+        .with_interval(8)
+        .with_amount(220)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("rhaphidophora-tetrasperma", "Mini-Monstera", "Rhaphidophora tetrasperma", &["Mini Monstera", "Monstera minima", "Rhaphidophora tetrasperma"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(250)
+        .with_factors(0.9, 1.8)
+        .with_fert(Some(21))
+        .with_toxicity(Toxicity::Toxic),
+    grow("zantedeschia-aethiopica", "Zimmercalla", "Zantedeschia aethiopica", &["Calla-Lilie", "Calla Lily", "Zantedeschia aethiopica"], GrowthForm::Aroid)
+        .with_interval(5)
+        .with_amount(250)
+        .with_factors(0.9, 1.5)
+        .with_fert(Some(21))
+        .with_toxicity(Toxicity::Toxic),
+    grow("colocasia-esculenta", "Taro", "Colocasia esculenta", &["Wasserbrotwurzel", "Taro", "Elephant Ear", "Colocasia esculenta"], GrowthForm::Aroid)
+        .with_light(LightLevel::Bright)
+        .with_interval(3)
+        .with_amount(300)
+        .with_factors(0.9, 2.0)
+        .with_fert(Some(14))
+        .with_toxicity(Toxicity::Toxic),
+    grow("calathea-medallion", "Medaillon-Korbmarante", "Goeppertia roseopicta 'Medallion'", &["Calathea Medallion", "Calathea roseopicta", "Medaillon-Korbmarante"], GrowthForm::Foliage)
+        .with_interval(6)
+        .with_amount(220)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled)
+        .with_notes("Nur destilliertes Wasser oder Regenwasser (Fluorid/Salze -> braune Ränder). Hell-indirekt, hohe Luftfeuchte über 60 %, gleichmäßig feucht ohne Staunässe. Blätter abends zusammengerollt = normal. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, lockere humose Erde, eher flacher Topf.")
+        .with_signs("Braune, knusprige Blattränder = trockene Luft oder Leitungswasser; eingerollte Blätter = Durst/Hitze; gelbe Blätter = Staunässe; blasse Blätter = zu wenig Licht."),
+    grow("calathea-lancifolia", "Lanzen-Korbmarante", "Goeppertia lancifolia", &["Calathea lancifolia", "Rattlesnake Plant", "Lanzen-Korbmarante"], GrowthForm::Foliage)
+        .with_interval(6)
+        .with_amount(200)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled),
+    grow("calathea-zebrina", "Zebra-Korbmarante", "Goeppertia zebrina", &["Calathea zebrina", "Zebra Plant", "Zebra-Korbmarante"], GrowthForm::Foliage)
+        .with_interval(6)
+        .with_amount(220)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled),
+    grow("ctenanthe-burle-marxii", "Fischgräten-Ctenanthe", "Ctenanthe burle-marxii", &["Ctenanthe burle-marxii", "Fishbone Prayer Plant"], GrowthForm::Foliage)
+        .with_interval(6)
+        .with_amount(200)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled),
+    grow("stromanthe-triostar", "Dreifarbige Stromanthe", "Stromanthe sanguinea 'Triostar'", &["Stromanthe Triostar", "Triostar", "Stromanthe sanguinea"], GrowthForm::Foliage)
+        .with_interval(6)
+        .with_amount(220)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled),
+    grow("dracaena-reflexa", "Reflexa-Drachenbaum", "Dracaena reflexa", &["Song of India", "Dracaena reflexa", "Reflexa-Drachenbaum"], GrowthForm::Woody)
+        .with_interval(10)
+        .with_amount(250)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled)
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("dracaena-fragrans", "Duft-Drachenbaum", "Dracaena fragrans", &["Corn Plant", "Massangeana", "Duft-Drachenbaum", "Dracaena fragrans"], GrowthForm::Woody)
+        .with_interval(10)
+        .with_amount(300)
+        .with_factors(0.85, 1.9)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Distilled)
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("dracaena-sanderiana", "Glücksbambus", "Dracaena sanderiana", &["Lucky Bamboo", "Glücksbambus", "Dracaena sanderiana"], GrowthForm::Woody)
+        .with_light(LightLevel::Indirect)
+        .with_interval(7)
+        .with_amount(150)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Distilled)
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("aglaonema-silver-bay", "Silber-Kolbenfaden", "Aglaonema commutatum 'Silver Bay'", &["Aglaonema Silver Bay", "Aglaonema commutatum"], GrowthForm::Foliage)
+        .with_light(LightLevel::Indirect)
+        .with_interval(9)
+        .with_amount(220)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("dieffenbachia-amoena", "Amoena-Dieffenbachie", "Dieffenbachia seguine 'Amoena'", &["Dieffenbachia Amoena", "Dieffenbachia maculata", "Amoena-Dieffenbachie"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(250)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("homalomena-rubescens", "Rötliches Schildblatt", "Homalomena rubescens", &["Homalomena rubescens", "Schildblatt"], GrowthForm::Aroid)
+        .with_interval(7)
+        .with_amount(220)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("coleus", "Buntnessel", "Coleus scutellarioides", &["Coleus", "Plectranthus scutellarioides", "Buntnessel"], GrowthForm::Foliage)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(180)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(14))
+        .with_toxicity(Toxicity::Toxic),
+    grow("hypoestes-phyllostachya", "Tupfenblatt", "Hypoestes phyllostachya", &["Polka Dot Plant", "Flamingo Plant", "Hypoestes phyllostachya"], GrowthForm::Foliage)
+        .with_interval(4)
+        .with_amount(150)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(30)),
+    grow("pilea-cadierei", "Aluminiumpflanze", "Pilea cadierei", &["Aluminum Plant", "Pilea cadierei"], GrowthForm::Foliage)
+        .with_interval(5)
+        .with_amount(150)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(30)),
+    grow("hoya-kerrii", "Herzblatt-Hoya", "Hoya kerrii", &["Sweetheart Hoya", "Valentine Hoya", "Herzblatt-Hoya"], GrowthForm::Succulent)
+        .with_interval(14)
+        .with_amount(120)
+        .with_factors(0.8, 2.0)
+        .with_fert(Some(60))
+        .with_notes("Hell-indirekt mit etwas Morgen-/Abendsonne. Substrat zwischen den Gaben fast vollständig trocknen lassen; die Herzblatt-Hoya ist sukkulent und toleriert Trockenheit besser als Nässe. Im Winter sehr sparsam gießen. Im Sommer alle 4-6 Wochen schwach düngen. Umtopfen: nur alle 2-3 Jahre im Frühjahr, eine Nummer größer, sehr lockere Erde mit Perlite.")
+        .with_signs("Runzelige, weiche Blätter = Durst; gelbe, abfallende Blätter = Staunässe; keine Blüten = zu wenig Licht; klebrige Blätter = Wollläuse."),
+    grow("peperomia-argyreia", "Wassermelonen-Peperomie", "Peperomia argyreia", &["Watermelon Peperomia", "Peperomia argyreia", "Wassermelonen-Peperomie"], GrowthForm::Foliage)
+        .with_interval(8)
+        .with_amount(120)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(60))
+        .with_notes("Hell-indirekt, keine direkte Mittagssonne. Obere 1-2 cm antrocknen lassen, dann mäßig gießen; kleine Töpfe und flache Wurzeln, keine Staunässe. Blätter nicht von oben benetzen. Alle 6-8 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, nur eine Nummer größer, lockere Erde.")
+        .with_signs("Gelbe, matschige Blätter = Überwässerung; welke Blätter bei trockener Erde = Durst; blasse Blätter = zu wenig Licht; braune Flecken = Sonnenbrand oder Kälte."),
+    grow("phlebodium-aureum", "Blauer Farn", "Phlebodium aureum", &["Blue Star Fern", "Phlebodium aureum", "Blauer Farn"], GrowthForm::Fern)
+        .with_interval(7)
+        .with_amount(200)
+        .with_factors(0.8, 1.7)
+        .with_fert(Some(42))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt, keine direkte Sonne. Gleichmäßig leicht feucht halten, obere Schicht antrocknen lassen, hohe Luftfeuchte; weiches Wasser verwenden. Epiphytisch wachsende Art, lockere Erde mit Rinde und Perlite. Alle 4-6 Wochen schwach düngen. Umtopfen: alle 2 Jahre im Frühjahr, eine Nummer größer, luftige drainierende Erde.")
+        .with_signs("Braune, knusprige Wedel = trockene Luft; gelbe Wedel = Staunässe; graue schlaffe Wedel = ausgetrocknet; braune Flecken = Sonnenbrand."),
+    grow("pellaea-rotundifolia", "Rundblättriger Tüpfelfarn", "Pellaea rotundifolia", &["Button Fern", "Pellaea rotundifolia"], GrowthForm::Fern)
+        .with_interval(5)
+        .with_amount(150)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(42)),
+    grow("polypodium-vulgare", "Gewöhnlicher Tüpfelfarn", "Polypodium vulgare", &["Common Polypody", "Polypodium vulgare"], GrowthForm::Fern)
+        .with_interval(6)
+        .with_amount(180)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(42)),
+    grow("asplenium-bulbiferum", "Brutblattfarn", "Asplenium bulbiferum", &["Mother Fern", "Hen and Chicken Fern", "Asplenium bulbiferum"], GrowthForm::Fern)
+        .with_interval(3)
+        .with_amount(200)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered),
+    grow("cyrtomium-falcatum", "Ilexfarn", "Cyrtomium falcatum", &["Holly Fern", "Cyrtomium falcatum", "Ilexfarn"], GrowthForm::Fern)
+        .with_interval(5)
+        .with_amount(200)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(42)),
+    grow("blechnum-gibbum", "Zwerg-Ochsenzunge", "Blechnum gibbum", &["Dwarf Tree Fern", "Blechnum gibbum"], GrowthForm::Fern)
+        .with_interval(4)
+        .with_amount(200)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered),
+    grow("microsorum-diversifolium", "Känguru-Farn", "Microsorum diversifolium", &["Kangaroo Fern", "Microsorum diversifolium"], GrowthForm::Fern)
+        .with_interval(5)
+        .with_amount(200)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(42)),
+    grow("didymochlaena-truncatula", "Goldschuppenfarn", "Didymochlaena truncatula", &["Mahogany Fern", "Didymochlaena truncatula"], GrowthForm::Fern)
+        .with_interval(4)
+        .with_amount(220)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered),
+    grow("chamaerops-humilis", "Europäische Zwergpalme", "Chamaerops humilis", &["European Fan Palm", "Chamaerops humilis", "Zwergpalme"], GrowthForm::Palm)
+        .with_light(LightLevel::Direct)
+        .with_interval(10)
+        .with_amount(250)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(30)),
+    grow("trachycarpus-fortunei", "Hanfpalme", "Trachycarpus fortunei", &["Windmill Palm", "Chusan Palm", "Trachycarpus fortunei"], GrowthForm::Palm)
+        .with_light(LightLevel::Bright)
+        .with_interval(7)
+        .with_amount(300)
+        .with_factors(0.8, 1.9)
+        .with_fert(Some(30)),
+    grow("washingtonia-filifera", "Kalifornische Fächerpalme", "Washingtonia filifera", &["California Fan Palm", "Washingtonia filifera"], GrowthForm::Palm)
+        .with_light(LightLevel::Direct)
+        .with_interval(7)
+        .with_amount(350)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(30)),
+    grow("phoenix-canariensis", "Kanarische Dattelpalme", "Phoenix canariensis", &["Canary Island Date Palm", "Phoenix canariensis"], GrowthForm::Palm)
+        .with_light(LightLevel::Direct)
+        .with_interval(7)
+        .with_amount(400)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(30)),
+    grow("livistona-chinensis", "Chinesische Fächerpalme", "Livistona chinensis", &["Chinese Fan Palm", "Livistona chinensis"], GrowthForm::Palm)
+        .with_light(LightLevel::Bright)
+        .with_interval(8)
+        .with_amount(300)
+        .with_factors(0.8, 1.7)
+        .with_fert(Some(30)),
+    grow("rhapis-excelsa", "Rundblattpalme", "Rhapis excelsa", &["Bamboo Palm", "Lady Palm", "Rhapis excelsa"], GrowthForm::Palm)
+        .with_light(LightLevel::Indirect)
+        .with_interval(8)
+        .with_amount(250)
+        .with_factors(0.8, 1.7)
+        .with_fert(Some(30)),
+    grow("butia-capitata", "Geleepalme", "Butia capitata", &["Jelly Palm", "Butia Palm", "Butia capitata"], GrowthForm::Palm)
+        .with_light(LightLevel::Direct)
+        .with_interval(8)
+        .with_amount(350)
+        .with_factors(0.8, 1.9)
+        .with_fert(Some(30)),
+    grow("syagrus-romanzoffiana", "Königspalme", "Syagrus romanzoffiana", &["Queen Palm", "Syagrus romanzoffiana"], GrowthForm::Palm)
+        .with_light(LightLevel::Bright)
+        .with_interval(6)
+        .with_amount(350)
+        .with_factors(0.8, 1.7)
+        .with_fert(Some(30)),
+    grow("dypsis-lutescens", "Areca-Palme", "Dypsis lutescens", &["Golden Cane Palm", "Areca Palm", "Chrysalidocarpus lutescens"], GrowthForm::Palm)
+        .with_interval(5)
+        .with_amount(300)
+        .with_factors(0.8, 1.6)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt bis sonnig, hohe Luftfeuchte; gleichmäßig feucht halten, obere 1-2 cm antrocknen lassen, keine Staunässe. Weiches Wasser verwenden. Im Sommer alle 2-4 Wochen schwach düngen. Umtopfen: alle 2 Jahre im Frühjahr, eine Nummer größer, lockere drainierende Erde; mehrere Stämme zusammen lassen.")
+        .with_signs("Braune Blattspitzen = Salze/Fluorid oder trockene Luft; gelbe Wedel = zu nass; Gespinste = Spinnmilben; braune untere Wedel = normal alternd."),
+    grow("howea-forsteriana", "Kentia-Palme", "Howea forsteriana", &["Kentia Palm", "Thatch Palm", "Howea forsteriana"], GrowthForm::Palm)
+        .with_interval(10)
+        .with_amount(300)
+        .with_factors(0.8, 1.7)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt bis leicht sonnig, verträgt auch etwas weniger Licht. Obere 3 cm Erde antrocknen lassen, dann gründlich gießen; im Winter seltener. Weiches Wasser, Wedel gelegentlich abduschen. Alle 4 Wochen schwach düngen. Umtopfen: alle 2-3 Jahre im Frühjahr, nur eine Nummer größer, drainierende Palmenerde, nicht zu tief setzen.")
+        .with_signs("Braune Blattspitzen = Salze/Fluorid, trockene Luft oder Zugluft; gelbe Wedel = zu nass oder Nährstoffmangel; Gespinste = Spinnmilben; braune untere Wedel = normal alternd."),
+    grow("dendrobium-nobile", "Dendrobium-Orchidee", "Dendrobium nobile", &["Dendrobium", "Dendrobium nobile"], GrowthForm::Orchid)
+        .with_light(LightLevel::Bright)
+        .with_interval(7)
+        .with_amount(150)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(14)),
+    grow("cymbidium", "Cymbidium-Orchidee", "Cymbidium hybridum", &["Cymbidium", "Boat Orchid"], GrowthForm::Orchid)
+        .with_light(LightLevel::Bright)
+        .with_interval(6)
+        .with_amount(250)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(14)),
+    grow("oncidium", "Tanzende Dame", "Oncidium hybridum", &["Oncidium", "Dancing Lady Orchid", "Tanzende Dame"], GrowthForm::Orchid)
+        .with_interval(6)
+        .with_amount(150)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(14)),
+    grow("cattleya", "Cattleya-Orchidee", "Cattleya hybrida", &["Cattleya", "Corsage Orchid"], GrowthForm::Orchid)
+        .with_light(LightLevel::Bright)
+        .with_interval(7)
+        .with_amount(150)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(14)),
+    grow("vanda", "Vanda-Orchidee", "Vanda hybrida", &["Vanda", "Vanda Orchid"], GrowthForm::Orchid)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(150)
+        .with_factors(0.9, 1.3)
+        .with_fert(Some(14))
+        .with_water(WaterQuality::Filtered),
+    grow("zygopetalum", "Zygopetalum-Orchidee", "Zygopetalum hybridum", &["Zygopetalum", "Zygopetalum Orchid"], GrowthForm::Orchid)
+        .with_interval(7)
+        .with_amount(150)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(14)),
+    grow("guzmania", "Guzmania", "Guzmania lingulata", &["Guzmania", "Scarlet Star", "Bromelie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Indirect)
+        .with_interval(7)
+        .with_amount(150)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Filtered),
+    grow("tillandsia", "Luftpflanze", "Tillandsia ionantha", &["Air Plant", "Tillandsia", "Luftpflanze"], GrowthForm::Foliage)
+        .with_light(LightLevel::Bright)
+        .with_interval(3)
+        .with_amount(80)
+        .with_factors(0.8, 1.6)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Filtered),
+    grow("aechmea", "Lanzenbromelie", "Aechmea fasciata", &["Aechmea", "Silver Vase", "Lanzenbromelie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Indirect)
+        .with_interval(7)
+        .with_amount(180)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Filtered),
+    grow("neoregelia", "Nestbromelie", "Neoregelia carolinae", &["Neoregelia", "Blushing Bromeliad", "Nestbromelie"], GrowthForm::Foliage)
+        .with_light(LightLevel::Bright)
+        .with_interval(7)
+        .with_amount(180)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Filtered),
+    grow("vriesea", "Flammenbromelie", "Vriesea splendens", &["Vriesea", "Flaming Sword", "Flammenbromelie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Indirect)
+        .with_interval(7)
+        .with_amount(180)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Filtered),
+    grow("cryptanthus", "Erdstern", "Cryptanthus bivittatus", &["Earth Star", "Cryptanthus", "Erdstern"], GrowthForm::Foliage)
+        .with_light(LightLevel::Bright)
+        .with_interval(8)
+        .with_amount(120)
+        .with_factors(0.85, 1.7)
+        .with_fert(Some(60)),
+    grow("aeonium", "Aeonium", "Aeonium arboreum", &["Aeonium", "Dickblatt", "Houseleek Tree"], GrowthForm::Succulent)
+        .with_interval(14)
+        .with_amount(150)
+        .with_factors(0.8, 1.6)
+        .with_fert(Some(90)),
+    grow("pachyphytum-oviferum", "Mondsteine", "Pachyphytum oviferum", &["Moonstones", "Sugar Almonds", "Pachyphytum oviferum"], GrowthForm::Succulent)
+        .with_interval(18)
+        .with_amount(100)
+        .with_factors(0.75, 1.9)
+        .with_fert(Some(90)),
+    grow("cotyledon-orbiculata", "Wachskerze", "Cotyledon orbiculata", &["Pig's Ear", "Cotyledon orbiculata", "Wachskerze"], GrowthForm::Succulent)
+        .with_interval(16)
+        .with_amount(150)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(90))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("curio-rowleyanus", "Erbsenpflanze", "Curio rowleyanus", &["String of Pearls", "Senecio rowleyanus", "Erbsenpflanze"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(16)
+        .with_amount(100)
+        .with_factors(0.8, 1.9)
+        .with_fert(Some(90))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("ceropegia-woodii", "Leuchterblume", "Ceropegia woodii", &["String of Hearts", "Chain of Hearts", "Leuchterblume"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(14)
+        .with_amount(100)
+        .with_factors(0.82, 1.9)
+        .with_fert(Some(90)),
+    grow("dischidia-ruscifolia", "Million Hearts", "Dischidia ruscifolia", &["Million Hearts", "Dischidia ruscifolia"], GrowthForm::Foliage)
+        .with_light(LightLevel::Bright)
+        .with_interval(10)
+        .with_amount(100)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(60)),
+    grow("euphorbia-milii", "Christusdorn", "Euphorbia milii", &["Crown of Thorns", "Euphorbia milii", "Christusdorn"], GrowthForm::Succulent)
+        .with_light(LightLevel::Direct)
+        .with_interval(14)
+        .with_amount(150)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(60))
+        .with_toxicity(Toxicity::Toxic),
+    grow("euphorbia-trigona", "Afrikanischer Milchbaum", "Euphorbia trigona", &["African Milk Tree", "Euphorbia trigona", "Milchbaum"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(16)
+        .with_amount(180)
+        .with_factors(0.8, 1.9)
+        .with_fert(Some(90))
+        .with_toxicity(Toxicity::Toxic),
+    grow("hylocereus-undatus", "Drachenfrucht-Kaktus", "Hylocereus undatus", &["Dragon Fruit Cactus", "Pitaya", "Hylocereus undatus"], GrowthForm::Cactus)
+        .with_light(LightLevel::Bright)
+        .with_interval(10)
+        .with_amount(150)
+        .with_factors(0.8, 1.5)
+        .with_fert(Some(60)),
+    grow("opuntia-microdasys", "Kaninchenohr-Kaktus", "Opuntia microdasys", &["Bunny Ears Cactus", "Opuntia microdasys", "Kaninchenohr"], GrowthForm::Cactus)
+        .with_light(LightLevel::Direct)
+        .with_interval(21)
+        .with_amount(100)
+        .with_factors(0.6, 1.6)
+        .with_fert(Some(90)),
+    grow("mammillaria-elongata", "Goldkugelkaktus", "Mammillaria elongata", &["Ladyfinger Cactus", "Gold Lace Cactus", "Mammillaria elongata"], GrowthForm::Cactus)
+        .with_light(LightLevel::Direct)
+        .with_interval(21)
+        .with_amount(90)
+        .with_factors(0.6, 1.7)
+        .with_fert(Some(90)),
+    grow("echinopsis-chamaecereus", "Erdnusskaktus", "Echinopsis chamaecereus", &["Peanut Cactus", "Chamaecereus silvestrii", "Erdnusskaktus"], GrowthForm::Cactus)
+        .with_light(LightLevel::Bright)
+        .with_interval(18)
+        .with_amount(90)
+        .with_factors(0.65, 1.8)
+        .with_fert(Some(90)),
+    grow("aloe-juvenna", "Zwerg-Aloe", "Aloe juvenna", &["Tiger Tooth Aloe", "Aloe juvenna", "Zwerg-Aloe"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(18)
+        .with_amount(120)
+        .with_factors(0.75, 1.9)
+        .with_fert(Some(90))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("sedum-adolphi", "Gold-Sedum", "Sedum adolphi", &["Golden Sedum", "Sedum adolphi", "Gold-Sedum"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(14)
+        .with_amount(100)
+        .with_factors(0.75, 1.9)
+        .with_fert(Some(90)),
+    grow("echeveria-pulvinata", "Samt-Echeverie", "Echeveria pulvinata", &["Chenille Plant", "Echeveria pulvinata", "Samt-Echeverie"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(16)
+        .with_amount(100)
+        .with_factors(0.75, 1.9)
+        .with_fert(Some(90)),
+    grow("sansevieria-cylindrica", "Zylindrischer Bogenhanf", "Dracaena angolensis", &["Sansevieria cylindrica", "Cylindrical Snake Plant", "Zylindrischer Bogenhanf"], GrowthForm::Succulent)
+        .with_light(LightLevel::Bright)
+        .with_interval(18)
+        .with_amount(180)
+        .with_factors(0.8, 2.0)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Distilled)
+        .with_notes("Sehr hell bis sonnig, verträgt aber auch Halbschatten. Erst gießen, wenn das Substrat komplett durchgetrocknet ist; im Winter nur alle 4-8 Wochen. Weiches oder destilliertes Wasser verwenden. Nur in der Wachstumszeit halb dosiert düngen. Umtopfen: alle 3-4 Jahre im Frühjahr, flacher Topf mit Kakteenerde, nur eine Nummer größer.")
+        .with_signs("Weiche, gelbe oder umknickende Blätter = Überwässerung/Wurzelfäule; runzelige Blätter = Durst; braune Spitzen = unregelmäßiges Gießen oder Leitungswasser.")
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("rhipsalis-baccifera", "Rutenkaktus", "Rhipsalis baccifera", &["Mistletoe Cactus", "Rhipsalis baccifera", "Rutenkaktus"], GrowthForm::Cactus)
+        .with_light(LightLevel::Indirect)
+        .with_interval(8)
+        .with_amount(150)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(60))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt ohne direkte Mittagssonne. Als epiphytischer Kaktus gleichmäßig leicht feucht halten, obere Schicht antrocknen lassen, keine Staunässe; hohe Luftfeuchte. Weiches Wasser verwenden. Alle 4-6 Wochen schwach düngen. Umtopfen: alle 2 Jahre im Frühjahr, eine Nummer größer, lockere Rinden-/Kakteenerde.")
+        .with_signs("Gelbe, matschige Triebe = Staunässe; dünne, runzelige Triebe = Durst; rötliche Verfärbung = zu viel Sonne; keine Verzweigung = zu wenig Licht."),
+    grow("camellia-japonica", "Kamelie", "Camellia japonica", &["Camellia", "Common Camellia", "Kamelie"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(5)
+        .with_amount(300)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered),
+    grow("gardenia-jasminoides", "Gardenie", "Gardenia jasminoides", &["Gardenia", "Cape Jasmine", "Gardenie"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(250)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(21))
+        .with_water(WaterQuality::Filtered)
+        .with_toxicity(Toxicity::Toxic),
+    grow("jasminum-sambac", "Arabischer Jasmin", "Jasminum sambac", &["Arabian Jasmine", "Sambac Jasmine", "Arabischer Jasmin"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(250)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(21)),
+    grow("bougainvillea", "Bougainvillea", "Bougainvillea glabra", &["Bougainvillea", "Paper Flower", "Drillingsblume"], GrowthForm::Woody)
+        .with_light(LightLevel::Direct)
+        .with_interval(5)
+        .with_amount(350)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(21))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("dipladenia", "Dipladenia", "Mandevilla sanderi", &["Mandevilla", "Dipladenia", "Brasilianischer Jasmin"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(300)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(21))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("pelargonium", "Geranie", "Pelargonium zonale", &["Pelargonium", "Zonal Geranium", "Geranie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Direct)
+        .with_interval(4)
+        .with_amount(200)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(14))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("fuchsia", "Fuchsie", "Fuchsia hybrida", &["Fuchsia", "Lady's Eardrops", "Fuchsie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(200)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(14)),
+    grow("petunia", "Petunie", "Petunia x hybrida", &["Petunia", "Garden Petunia", "Petunie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Direct)
+        .with_interval(3)
+        .with_amount(200)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(14)),
+    grow("hydrangea", "Hortensie", "Hydrangea macrophylla", &["Hydrangea", "Bigleaf Hydrangea", "Hortensie"], GrowthForm::Flowering)
+        .with_light(LightLevel::Bright)
+        .with_interval(3)
+        .with_amount(300)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(21))
+        .with_toxicity(Toxicity::Toxic),
+    grow("azalea", "Zimmerazalee", "Rhododendron simsii", &["Azalea", "Indoor Azalea", "Zimmerazalee"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(200)
+        .with_factors(0.85, 1.4)
+        .with_fert(Some(21))
+        .with_water(WaterQuality::Filtered)
+        .with_toxicity(Toxicity::Toxic),
+    grow("clivia", "Riemenblatt", "Clivia miniata", &["Clivia", "Bush Lily", "Riemenblatt"], GrowthForm::Flowering)
+        .with_light(LightLevel::Indirect)
+        .with_interval(7)
+        .with_amount(250)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::Toxic),
+    grow("sinningia", "Gloxinia", "Sinningia speciosa", &["Gloxinia", "Florist's Gloxinia", "Gloxinia"], GrowthForm::Flowering)
+        .with_light(LightLevel::Bright)
+        .with_interval(4)
+        .with_amount(180)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(14))
+        .with_water(WaterQuality::Filtered),
+    grow("rosa", "Zimmerrose", "Rosa hybrida", &["Indoor Rose", "Miniature Rose", "Zimmerrose"], GrowthForm::Woody)
+        .with_light(LightLevel::Direct)
+        .with_interval(3)
+        .with_amount(250)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(14)),
+    grow("oleander", "Oleander", "Nerium oleander", &["Oleander", "Rose Laurel", "Oleander"], GrowthForm::Woody)
+        .with_light(LightLevel::Direct)
+        .with_interval(5)
+        .with_amount(350)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(21))
+        .with_toxicity(Toxicity::Toxic),
+    grow("schefflera-actinophylla", "Große Strahlenaralie", "Schefflera actinophylla", &["Umbrella Tree", "Octopus Tree", "Schefflera actinophylla"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(7)
+        .with_amount(350)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("ficus-microcarpa", "Lorbeerfeige", "Ficus microcarpa", &["Ginseng Ficus", "Indian Laurel", "Ficus microcarpa"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(7)
+        .with_amount(350)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_notes("Hell bis hell-indirekt, vor Zugluft und Kälte schützen. Obere 2-3 cm antrocknen lassen, dann gründlich gießen; im Winter seltener. Verträgt Rückschnitt gut, Blätter gelegentlich abwischen. Im Sommer alle 3-4 Wochen schwach düngen. Milchsaft reizt Haut und ist für Haustiere giftig. Umtopfen: alle 2 Jahre im Frühjahr, eine Nummer größer, schwere lockere Erde.")
+        .with_signs("Gelbe Blätter bei nasser Erde = zu viel Wasser; Blattabwurf = Zugluft, Kälte oder Standortwechsel; eingerollte Blätter = Durst; kahle Triebe = zu wenig Licht.")
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("lavendel", "Lavendel", "Lavandula angustifolia", &["Lavender", "Echter Lavendel", "Lavendel"], GrowthForm::Herb)
+        .with_light(LightLevel::Direct)
+        .with_interval(7)
+        .with_amount(200)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(60))
+        .with_toxicity(Toxicity::MildlyToxic),
+    grow("echinacea-purpurea", "Roter Sonnenhut", "Echinacea purpurea", &["Purple Coneflower", "Echinacea", "Roter Sonnenhut"], GrowthForm::Flowering)
+        .with_light(LightLevel::Direct)
+        .with_interval(4)
+        .with_amount(250)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(30)),
+    grow("calendula", "Ringelblume", "Calendula officinalis", &["Pot Marigold", "Calendula", "Ringelblume"], GrowthForm::Flowering)
+        .with_light(LightLevel::Direct)
+        .with_interval(3)
+        .with_amount(200)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(21)),
+    grow("aloysia-citrodora", "Zitronenverbene", "Aloysia citrodora", &["Lemon Verbena", "Lippia citriodora", "Zitronenverbene"], GrowthForm::Herb)
+        .with_light(LightLevel::Direct)
+        .with_interval(4)
+        .with_amount(250)
+        .with_factors(0.85, 1.6)
+        .with_fert(Some(30)),
+    grow("cymbopogon-citratus", "Zitronengras", "Cymbopogon citratus", &["Lemongrass", "Lemon Grass", "Zitronengras"], GrowthForm::Herb)
+        .with_light(LightLevel::Direct)
+        .with_interval(3)
+        .with_amount(250)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(21)),
+    grow("fragaria", "Erdbeere", "Fragaria x ananassa", &["Garden Strawberry", "Strawberry", "Erdbeere"], GrowthForm::Vegetable)
+        .with_light(LightLevel::Direct)
+        .with_interval(3)
+        .with_amount(250)
+        .with_factors(0.85, 1.5)
+        .with_fert(Some(14)),
+    grow("olea-europaea", "Olivenbaum", "Olea europaea", &["Olive Tree", "European Olive", "Olivenbaum"], GrowthForm::Woody)
+        .with_light(LightLevel::Direct)
+        .with_interval(9)
+        .with_amount(300)
+        .with_factors(0.8, 1.8)
+        .with_fert(Some(30)),
+    grow("laurus-nobilis", "Lorbeer", "Laurus nobilis", &["Bay Laurel", "Sweet Bay", "Lorbeer"], GrowthForm::Woody)
+        .with_light(LightLevel::Bright)
+        .with_interval(8)
+        .with_amount(300)
+        .with_factors(0.85, 1.8)
+        .with_fert(Some(30))
+        .with_toxicity(Toxicity::MildlyToxic),
 ];
 
 pub fn find(key: &str) -> Option<&'static SpeciesCare> {
@@ -1192,10 +1997,13 @@ pub struct LocalizedCare<'a> {
     pub aliases: &'a [&'a str],
     pub care_notes: &'a str,
     pub health_signs: &'a str,
+    pub toxicity: Toxicity,
+    pub toxicity_label: &'static str,
+    pub toxicity_note: &'static str,
 }
 
-/// Growth form for any of the 101 keys. The 75 `grow()` entries carry it in
-/// `en.rs`; the 25 researched ones are mapped in `forms.rs`.
+/// Growth form for any of the 201 keys. Every `en.rs` entry carries its form;
+/// the 26 originally researched struct entries are mapped in `forms.rs`.
 fn growth_form(key: &str) -> Option<GrowthForm> {
     en::find(key).and_then(|entry| entry.form).or_else(|| {
         forms::RESEARCHED_FORMS
@@ -1234,6 +2042,9 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
         aliases: care.aliases,
         care_notes: care.care_notes,
         health_signs: care.health_signs,
+        toxicity: care.toxicity,
+        toxicity_label: toxicity_label(care.toxicity, Language::De),
+        toxicity_note: toxicity_note(care.toxicity, Language::De),
     };
     match language {
         Language::De => german,
@@ -1256,6 +2067,9 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
                     .signs
                     .or_else(|| fallback.map(|(_, signs)| signs))
                     .unwrap_or(care.health_signs),
+                toxicity: care.toxicity,
+                toxicity_label: toxicity_label(care.toxicity, Language::En),
+                toxicity_note: toxicity_note(care.toxicity, Language::En),
             }
         }
         Language::Fr | Language::Es | Language::Zh | Language::Tl => {
@@ -1285,6 +2099,9 @@ pub fn localized(care: &'static SpeciesCare, language: Language) -> LocalizedCar
                 } else {
                     species_signs
                 },
+                toxicity: care.toxicity,
+                toxicity_label: toxicity_label(care.toxicity, language),
+                toxicity_note: toxicity_note(care.toxicity, language),
             }
         }
     }
@@ -1546,7 +2363,7 @@ mod tests {
 
     #[test]
     fn catalogue_covers_all_species() {
-        assert_eq!(CATALOG.len(), 101);
+        assert_eq!(CATALOG.len(), 201);
         assert!(find("sansevieria").is_some());
         assert!(find("calathea").is_some());
         assert!(find("orchid").is_some());
@@ -1597,14 +2414,46 @@ mod tests {
     }
 
     #[test]
+    fn toxicity_is_assigned_and_localized_for_every_species() {
+        for care in CATALOG {
+            for language in [
+                Language::De,
+                Language::En,
+                Language::Fr,
+                Language::Es,
+                Language::Zh,
+                Language::Tl,
+            ] {
+                let text = localized(care, language);
+                assert_eq!(text.toxicity, care.toxicity, "{}", care.key);
+                assert!(!text.toxicity_label.trim().is_empty(), "{}", care.key);
+                assert!(!text.toxicity_note.trim().is_empty(), "{}", care.key);
+            }
+        }
+        assert_eq!(find("monstera").unwrap().toxicity, Toxicity::Toxic);
+        assert_eq!(find("sansevieria").unwrap().toxicity, Toxicity::MildlyToxic);
+        assert_eq!(find("spider-plant").unwrap().toxicity, Toxicity::NonToxic);
+        assert_eq!(
+            find("phlebodium-aureum").unwrap().toxicity,
+            Toxicity::NonToxic
+        );
+        assert_eq!(find("oleander").unwrap().toxicity, Toxicity::Toxic);
+        assert_eq!(Toxicity::parse("toxic"), Some(Toxicity::Toxic));
+        assert_eq!(Toxicity::parse("ungiftig"), Some(Toxicity::NonToxic));
+        assert_ne!(
+            toxicity_label(Toxicity::Toxic, Language::De),
+            toxicity_label(Toxicity::Toxic, Language::En)
+        );
+    }
+
+    #[test]
     fn suggestions_include_aliases() {
         let results = suggest("bogen");
-        assert_eq!(results.len(), 1);
-        assert_eq!(results[0].key, "sansevieria");
+        assert!(results.iter().any(|care| care.key == "sansevieria"));
         assert!(suggest("snake").iter().any(|c| c.key == "sansevieria"));
         assert!(suggest("orchidee").iter().any(|c| c.key == "orchid"));
         assert!(suggest("ufo").iter().any(|c| c.key == "pilea"));
-        assert_eq!(suggest("").len(), 101);
+        assert_eq!(suggest("").len(), 201);
     }
 
     #[test]
@@ -1780,7 +2629,7 @@ mod tests {
 
     #[test]
     fn english_suggestions_accept_both_languages() {
-        assert_eq!(suggest_in("", Language::En).len(), 101);
+        assert_eq!(suggest_in("", Language::En).len(), 201);
         assert!(suggest_in("snake plant", Language::En)
             .iter()
             .any(|care| care.key == "sansevieria"));
@@ -1795,7 +2644,9 @@ mod tests {
             .iter()
             .any(|care| care.key == "venus-flytrap"));
         // The default German API is unchanged.
-        assert_eq!(suggest("bogen").len(), 1);
+        assert!(suggest("bogen")
+            .iter()
+            .any(|care| care.key == "sansevieria"));
     }
 
     #[test]
@@ -1841,7 +2692,7 @@ mod tests {
                     );
                 }
             }
-            assert_eq!(suggest_in("", language).len(), 101);
+            assert_eq!(suggest_in("", language).len(), 201);
         }
     }
 
@@ -1910,6 +2761,18 @@ mod tests {
             "tradescantia",
             "syngonium",
             "parlor-palm",
+            "monstera-adansonii",
+            "philodendron-birkin",
+            "alocasia-zebrina",
+            "calathea-medallion",
+            "phlebodium-aureum",
+            "dypsis-lutescens",
+            "howea-forsteriana",
+            "hoya-kerrii",
+            "peperomia-argyreia",
+            "sansevieria-cylindrica",
+            "rhipsalis-baccifera",
+            "ficus-microcarpa",
         ];
         const SPECIAL: &[&str] = &[
             "echeveria",
@@ -1925,7 +2788,7 @@ mod tests {
             "bergaster",
             "dieffenbachie",
         ];
-        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 38);
+        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 50);
         for language in [Language::Fr, Language::Es, Language::Zh, Language::Tl] {
             for key in RESEARCHED.iter().chain(SPECIAL.iter()) {
                 let (notes, _) = species_text(key, language)
@@ -1958,7 +2821,7 @@ mod tests {
             assert_eq!(ui.key, care.key);
             assert_eq!(ui.botanical_name, care.botanical_name);
         }
-        assert_eq!(suggest_in("", Language::UiOnly("it")).len(), 101);
+        assert_eq!(suggest_in("", Language::UiOnly("it")).len(), 201);
     }
 
     #[test]

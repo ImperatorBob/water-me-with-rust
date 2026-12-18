@@ -156,7 +156,7 @@ Stufe A + 75 Wachstumsform). Zwei Qualitätsstufen, bewusst transparent:
 
 Gruppenquellen für Gieß-/Dünge-/Licht-Grundsätze: **UF/IFAS** Caring for Houseplants, **University of Wisconsin Extension** Houseplant Care, **Iowa State Extension** Houseplant Care, **University of Maryland Extension** Houseplant Care, **Missouri Extension** G6510, **Smithsonian Gardens** Houseplant Care Sheets, **RHS** Growing Guides, **Clemson HGIC** Indoor Plants. Daraus abgeleitete Startwerte sind keine Messwerte — sie werden über `season_multiplier` (Frühling/Herbst als Mittelwert) und `Climate` (Land/Monat/Hitze) verfeinert.
 
-**Verteilung der 101 Einträge:** 26 Stufe A + 10 Sukkulenten + 5 Karnivoren + 8 Zitrus + 12 Kräuter + 12 Gemüse/Zwiebeln + 8 Begonien/Blühpflanzen + 5 Farne + 10 Aroiden/Blattpflanzen + 5 Gehölze = 101. `Store::migrate` verteilt neue Built-in-Arten über `catalog_version` automatisch an Bestandsdatenbanken; `speciesCatalog`/`speciesSuggest` liefern alle 101.
+**Verteilung der 101 Einträge (vor #16):** 26 Stufe A + 10 Sukkulenten + 5 Karnivoren + 8 Zitrus + 12 Kräuter + 12 Gemüse/Zwiebeln + 8 Begonien/Blühpflanzen + 5 Farne + 10 Aroiden/Blattpflanzen + 5 Gehölze = 101. Mit der Erweiterung aus #16 sind es 201 (siehe unten); `Store::migrate` verteilt neue Built-in-Arten über `catalog_version` automatisch an Bestandsdatenbanken; `speciesCatalog`/`speciesSuggest` liefern alle 201.
 
 ### Nachtrag rc19: Samt-Geldbaum und Zebrakraut
 
@@ -164,6 +164,107 @@ Gruppenquellen für Gieß-/Dünge-/Licht-Grundsätze: **UF/IFAS** Caring for Hou
 |---|---|---|---|
 | **Samt-Geldbaum** (*Crassula swaziensis*) | `crassula-swaziensis` | 14 T Basis, Sommer ×0,75, Winter ×2,0, 100 ml, Düngung 30 T, Leitungswasser, volle Sonne, Winterhärte `HalfHardy` (−5 °C) | **RHS** (*C. swaziensis* 'Money Maker'): Kakteenerde, volles Licht, Frühjahr–Herbst mäßig gießen ohne die Blätter zu benetzen, monatlich schwach mit ausgewogenem Flüssigdünger, im Winter sparsam, Vermehrung über Kopf-/Blattstecklinge. **SANBI PlantZAfrica**: langsam wachsend, teppichbildend, gut durchlässige Erde, Staunässe → Wurzelfäule und rostähnliche Blattflecken, verträgt Hitze und mäßigen Frost, Stecklinge/Teilung. **Succulents Network**: zwischen den Gaben durchtrocknen lassen, volle Sonne, USDA 9b–11b (≈ −3,9 °C), nicht überwässern. Härtestufe aus RHS + USDA 9b → `HalfHardy`; die abweichende Garten.org-Angabe „Zone 5a" wird als Ausreißer nicht verwendet. |
 | **Zebrakraut** = Alias für *Tradescantia zebrina* (`tradescantia`) | `tradescantia` | unverändert (5 T, ×0,8 / ×1,5, 30 T) | Bestehender recherchierter Eintrag; nur die Namen/Aliase „Zebrakraut" (DE + EN) ergänzt. **Zebrakraut Discolor** ist eine panaschierte Sorte derselben Art mit derselben Pflege (**RHS**: helles, gefiltertes Licht, mäßig gießen, durchlässiges Substrat, direkte Sonne verbrennt die Blätter) → **kein** eigener Katalogeintrag, sondern Alias/Hinweis. |
+
+## Erweiterung auf 201 Arten und Toxizität (#16)
+
+Der Katalog wurde um **100 weitere verbreitete Zimmer-, Kübel-, Balkon- und
+Gartenpflanzen** auf **201 Arten** erweitert (Stand Dezember 2026). 12 der
+neuen Arten haben eigene, einzeln recherchierte Pflegehinweise in DE und EN;
+die übrigen 88 verwenden die dokumentierten `GrowthForm`-Startwerte aus der
+Tabelle oben (Stufe B) und sind vollständig übersetzt (EN-Name/Aliase,
+FR/ES/ZH/TL-Name, Wachstumsform-Texte, Hardiness). Wo kein etablierter
+Trivialname belegt war, wurde der botanische Name verwendet.
+
+### 12 neue einzeln recherchierte Arten (DE/EN-Prosa)
+
+| Art | Key | Besonderheit / Quelle |
+|---|---|---|
+| Affenmaske (*Monstera adansonii*) | `monstera-adansonii` | Kletteraroid, obere 2 cm antrocknen, hohe Luftfeuchte/Moosstab, im Winter seltener; Milchsaft giftig — **RHS**, **UF/IFAS**, **NC State Extension** (Aroiden-Prinzipien), **ASPCA** (Toxizität) |
+| Birkin-Philodendron | `philodendron-birkin` | panaschierter Aroid: gutes indirektes Licht für die Streifen, obere 2–3 cm antrocknen, keine Staunässe — **RHS/UF-IFAS** Aroiden-Prinzipien, **ASPCA** |
+| Zebra-Alocasia (*Alocasia zebrina*) | `alocasia-zebrina` | hell-indirekt, gleichmäßig leicht feucht, hohe Luftfeuchte, weiches Wasser, Winterruhe kühler/trockener; giftig — **RHS**, **NC State** (Alocasia), **ASPCA** |
+| Medaillon-Korbmarante | `calathea-medallion` | nur destilliertes/Regenwasser (Fluorid/Salze), >60 % LF, gleichmäßig feucht, abends eingerollte Blätter normal — **RHS/UF-IFAS** Calathea-Prinzipien |
+| Blauer Farn (*Phlebodium aureum*) | `phlebodium-aureum` | epiphytischer Farn, hell-indirekt, leicht feucht mit antrocknender Oberfläche, weiches Wasser — **RHS** Farn-Guide, **UF/IFAS** |
+| Areca-Palme (*Dypsis lutescens*) | `dypsis-lutescens` | hell bis sonnig, hohe LF, gleichmäßig feucht, weiches Wasser, keine Staunässe — **RHS/UF-IFAS** Palmen-Guide |
+| Kentia-Palme (*Howea forsteriana*) | `howea-forsteriana` | hell-indirekt, obere 3 cm antrocknen, weiches Wasser, Wedel abduschen, nicht zu tief topfen — **RHS/UF-IFAS** Palmen-Guide |
+| Herzblatt-Hoya (*Hoya kerrii*) | `hoya-kerrii` | sukkulente Epiphyten-Hoya: zwischen den Gaben fast durchtrocknen, hell mit Morgen-/Abendsonne, sehr sparsam im Winter — **RHS/UF-IFAS** Hoya-Prinzipien, **ASPCA** (ungiftig) |
+| Wassermelonen-Peperomie (*Peperomia argyreia*) | `peperomia-argyreia` | hell-indirekt, obere 1–2 cm antrocknen, kleine Töpfe/flache Wurzeln, keine Staunässe, Blätter nicht von oben benetzen — **RHS/UF-IFAS** Peperomia-Prinzipien |
+| Zylindrischer Bogenhanf (*Dracaena angolensis*) | `sansevieria-cylindrica` | wie Bogenhanf: komplett durchtrocknen, sehr hell bis sonnig, weiches/destilliertes Wasser, sparsam düngen — **Clemson/UF-IFAS** Sansevieria, **ASPCA** |
+| Rutenkaktus (*Rhipsalis baccifera*) | `rhipsalis-baccifera` | epiphytischer Kaktus: gleichmäßig leicht feucht statt knochentrocken, hell-indirekt, weiches Wasser — **RHS/NC State** Epiphyten-Kakteen |
+| Lorbeerfeige (*Ficus microcarpa*) | `ficus-microcarpa` | hell bis hell-indirekt, obere 2–3 cm antrocknen, schnittverträglich, kein Zugluft; Milchsaft reizt/giftig — **RHS/UF-IFAS** Ficus, **ASPCA** |
+
+### 88 neue Wachstumsform-Arten (Stufe B)
+
+- **Aroiden (10):** `philodendron-gloriosum`, `philodendron-micans`,
+  `alocasia-black-velvet`, `anthurium-clarinervium`, `anthurium-crystallinum`,
+  `epipremnum-pinnatum`, `scindapsus-pictus`, `rhaphidophora-tetrasperma`,
+  `zantedeschia-aethiopica`, `colocasia-esculenta`
+- **Blattschmuck/Calathea (13):** `calathea-lancifolia`, `calathea-zebrina`,
+  `ctenanthe-burle-marxii`, `stromanthe-triostar`, `dracaena-reflexa`,
+  `dracaena-fragrans`, `dracaena-sanderiana`, `aglaonema-silver-bay`,
+  `dieffenbachia-amoena`, `homalomena-rubescens`, `coleus`,
+  `hypoestes-phyllostachya`, `pilea-cadierei`
+- **Farne (7):** `pellaea-rotundifolia`, `polypodium-vulgare`,
+  `asplenium-bulbiferum`, `cyrtomium-falcatum`, `blechnum-gibbum`,
+  `microsorum-diversifolium`, `didymochlaena-truncatula`
+- **Palmen (8):** `chamaerops-humilis`, `trachycarpus-fortunei`,
+  `washingtonia-filifera`, `phoenix-canariensis`, `livistona-chinensis`,
+  `rhapis-excelsa`, `butia-capitata`, `syagrus-romanzoffiana`
+- **Orchideen (6):** `dendrobium-nobile`, `cymbidium`, `oncidium`,
+  `cattleya`, `vanda`, `zygopetalum`
+- **Bromelien (6):** `guzmania`, `tillandsia`, `aechmea`, `neoregelia`,
+  `vriesea`, `cryptanthus`
+- **Sukkulenten/Kakteen (15):** `aeonium`, `pachyphytum-oviferum`,
+  `cotyledon-orbiculata`, `curio-rowleyanus`, `ceropegia-woodii`,
+  `dischidia-ruscifolia`, `euphorbia-milii`, `euphorbia-trigona`,
+  `hylocereus-undatus`, `opuntia-microdasys`, `mammillaria-elongata`,
+  `echinopsis-chamaecereus`, `aloe-juvenna`, `sedum-adolphi`,
+  `echeveria-pulvinata`
+- **Gehölze/Blühpflanzen (15):** `camellia-japonica`, `gardenia-jasminoides`,
+  `jasminum-sambac`, `bougainvillea`, `dipladenia`, `pelargonium`,
+  `fuchsia`, `petunia`, `hydrangea`, `azalea`, `clivia`, `sinningia`,
+  `rosa`, `oleander`, `schefflera-actinophylla`
+- **Kräuter/Garten (8):** `lavendel`, `echinacea-purpurea`, `calendula`,
+  `aloysia-citrodora`, `cymbopogon-citratus`, `fragaria`, `olea-europaea`,
+  `laurus-nobilis`
+
+Zusammen mit `ficus-microcarpa` (eigene Prosa, siehe oben) und den übrigen
+11 einzeln recherchierten Arten sind das 100 neue Einträge; die Gruppen oben
+enthalten zusammen 88 Wachstumsform-Arten.
+
+- **FR/ES/ZH/TL-Übersetzungen (aufbauend):** Die 12 neu recherchierten Arten
+  haben auch in `species_{fr,es,zh,tl}.rs` eigene kurze Pflegehinweise und
+  Symptomtexte; die übrigen 88 nutzen die übersetzten Wachstumsform-Texte.
+  Für alle neuen Arten wurden außerdem der EN-Katalog, die FR/ES/ZH/TL-Namen,
+  die Wachstumsform-Zuordnung und die Winterhärte-Zeile ergänzt. Die
+Hardiness-Bänder folgen wie bisher RHS/USDA (tropische Zimmerpflanzen
+`Tender`, Kübel-/Mittelmeerarten `HalfHardy`, winterharte Gartenarten
+`Hardy`/`VeryHardy`).
+
+### Toxizität für Haustiere und Kinder
+
+Jedes der 201 Profile trägt ein `Toxicity`-Feld:
+
+- `non_toxic` – laut ASPCA-Liste ungiftig für Hunde/Katzen (bzw. in der
+  VPIS-Liste als haustiersicher geführt); trotzdem kein Futter.
+- `mildly_toxic` – giftig/reizend mit meist leichten Magen-Darm-/Haut-
+  symptomen (z. B. Ficus/Milchsaft, Dracaena, Sansevieria, Aloe, Jadebaum,
+  Zitrusblätter/-schalen).
+- `toxic` – bekanntermaßen giftig für Haustiere und/oder Kinder (z. B.
+  Calciumoxalat-Raphiden der Araceae wie Monstera, Philodendron,
+  Dieffenbachie, Alocasia, Caladium, Syngonium; Kalanchoe; Oleander;
+  Azalee/Rhododendron; Hortensie; Amaryllis/Clivia; Euphorbia-Arten;
+  Allium-Arten; Nachtschatten-Grün).
+
+Quellen (abgerufen Dezember 2026):
+**ASPCA Toxic and Non-Toxic Plants** (`aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants`)
+für die Einzelarten; ergänzend **Veterinary Poisons Information Service
+(VPIS) Pet Safe Plants** für als haustiersicher gelistete Arten sowie
+**Poison Control** für *Strelitzia*/*Birds of Paradise*. Die Einstufung ist
+eine Orientierung, kein medizinischer Rat; die App zeigt Label, kurze
+Einordnung und den Hinweis, bei Symptomen Tierarzt/Arzt zu kontaktieren.
+Die Pflegewerte der 100 neuen Arten sind entweder oben einzeln belegt oder
+aus den dokumentierten Wachstumsform-Profilen abgeleitet; alle Werte bleiben
+in der App überschreibbar.
 
 ## Umtopfen
 
@@ -338,7 +439,7 @@ bestehenden Pflanzen als `false`.
 ### Winterhärte und Frost-Warnungen
 
 Ob eine Art ganzjährig draußen überlebt, hängt von ihrer Winterhärte ab.
-`catalog/hardiness.rs` ordnet **allen 101 Arten** ein Band zu (untere Grenze
+`catalog/hardiness.rs` ordnet **allen 201 Arten** ein Band zu (untere Grenze
 der überstandenen Tiefsttemperatur):
 
 | Band | untere Grenze | typische Vertreter (echte Tabelleneinträge) |
@@ -626,7 +727,7 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   - Die Zimmer-Eingabe zeigt **Vorschläge aus bereits verwendeten Zimmern**
     (Filter-Chips unter dem Feld, passend zum getippten Text); die Liste
     leitet sie aus den vorhandenen Pflanzen ab, es gibt keine neue Tabelle.
-- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 101 Arten,
+- **Vorschläge starten mit den bekannten Einträgen** — inzwischen 201 Arten,
   inkl. Aliasen: „Bogenhanf", „Sansevieria", „Schwiegermutterzunge", „Snake
   Plant", „Ufopflanze", „Geigenfeige", „Usambaraveilchen" … →
   `catalog::suggest()` (DE) bzw. `catalog::suggest_in(query, Language::En)`.
@@ -710,7 +811,7 @@ Kamatis, Gumamela.
   unbekannte Locales → Deutsch.
 
 Tests in `catalog.rs`, `catalog/tier2.rs` und `water-me-ffi` sichern ab, dass
-alle 101 Keys in **allen sechs vollen Sprachen** vollständige Namen und
+alle 201 Keys in **allen sechs vollen Sprachen** vollständige Namen und
 Pflegetexte haben, die 38 artspezifischen Einträge in FR/ES/ZH/TL eigene
 Texte besitzen, keine deutschen Reste durchsickern (`Umtopfen` / deutsche
 ASCII-Umschreibungen), UI-only-Sprachen exakt den EN-Katalog liefern und alle

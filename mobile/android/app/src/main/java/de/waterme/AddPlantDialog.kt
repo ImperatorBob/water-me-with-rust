@@ -123,6 +123,8 @@ fun AddPlantDialog(
     var fertilizer by remember { mutableStateOf("") }
     var careNotes by remember { mutableStateOf("") }
     var climateInfo by remember { mutableStateOf("") }
+    var toxicityText by remember { mutableStateOf("") }
+    var toxicityWarning by remember { mutableStateOf(false) }
     var photoPath by remember { mutableStateOf<String?>(null) }
     var focusX by remember { mutableStateOf(0.5f) }
     var focusY by remember { mutableStateOf(0.5f) }
@@ -313,6 +315,15 @@ fun AddPlantDialog(
                 entry.optString("light").takeIf { it.isNotBlank() }?.let { light = it }
                 careNotes = entry.optString("care_notes")
                 climateInfo = climateLine(entry)
+                val toxicity = entry.optString("toxicity")
+                toxicityWarning = toxicity == "toxic" || toxicity == "mildly_toxic"
+                val toxicityLabel = entry.optString("toxicity_label")
+                val toxicityNote = entry.optString("toxicity_note")
+                toxicityText = if (toxicityNote.isBlank()) {
+                    toxicityLabel
+                } else {
+                    "$toxicityLabel: $toxicityNote"
+                }
             } catch (e: Exception) {
                 error = context.getString(R.string.error_catalog, e.message ?: "")
             }
@@ -389,23 +400,50 @@ fun AddPlantDialog(
                     onValueChange = {
                         speciesQuery = it
                         selectedKey = null
+                        toxicityText = ""
+                        toxicityWarning = false
                     },
                     label = { Text(labelSpecies) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
                 suggestions.take(5).forEach { item ->
+                    val itemToxic = item.optString("toxicity") == "toxic" ||
+                        item.optString("toxicity") == "mildly_toxic"
+                    val base = context.getString(
+                        R.string.suggestion_item,
+                        item.optString("display_name"),
+                        item.optString("botanical_name"),
+                    )
+                    val label = if (itemToxic) {
+                        " ⚠ " + item.optString("toxicity_label")
+                    } else {
+                        ""
+                    }
                     Text(
-                        context.getString(
-                            R.string.suggestion_item,
-                            item.optString("display_name"),
-                            item.optString("botanical_name"),
-                        ),
+                        base + label,
                         style = MaterialTheme.typography.bodyMedium,
+                        color = if (itemToxic) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { applySpecies(item) }
                             .padding(vertical = 6.dp, horizontal = 8.dp),
+                    )
+                }
+                if (toxicityText.isNotBlank()) {
+                    Text(
+                        toxicityText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (toxicityWarning) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.padding(vertical = 4.dp),
                     )
                 }
                 OutlinedTextField(

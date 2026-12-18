@@ -6,7 +6,7 @@
 //! swaps the text fields. That keeps the data model, the SQLite schema and
 //! the CLI untouched and makes a third language a single new table.
 //!
-//! For the 75 growth-form-derived entries, `form` supplies shared English
+//! For the growth-form-derived entries, `form` supplies shared English
 //! `care_notes` / `health_signs` via `form_text()`. Species with their own
 //! researched German prose also have their own English prose here.
 
@@ -117,7 +117,7 @@ pub(super) const fn form_text(form: GrowthForm) -> (&'static str, &'static str) 
 }
 
 /// English names, aliases and (where researched) species-specific prose for
-/// all 101 catalogue keys. Order matches `CATALOG`.
+/// all 201 catalogue keys. Order matches `CATALOG`.
 pub(super) static EN_CATALOG: &[EnEntry] = &[
     // --- 1-25: individually researched species ---------------------------
     en("monstera", "Monstera", &["Swiss Cheese Plant", "Window Leaf"], None)
@@ -304,4 +304,118 @@ pub(super) static EN_CATALOG: &[EnEntry] = &[
     en("schefflera", "Schefflera", &["Umbrella Tree"], Some(GrowthForm::Woody)),
     en("zimmertanne", "Norfolk Island Pine", &["Araucaria heterophylla"], Some(GrowthForm::Woody)),
     en("hibiskus", "Hibiscus", &["Chinese Hibiscus", "Rose of China"], Some(GrowthForm::Woody)),
+
+    // --- 102-201: 100 weitere Arten ---
+    en("monstera-adansonii", "Swiss Cheese Vine", &["Monstera adansonii", "Swiss Cheese Vine"], Some(GrowthForm::Aroid))
+        .notes("Bright indirect light, no direct midday sun. Let the top 2 cm of soil dry, then water thoroughly; avoid waterlogging. High humidity and a trellis or moss pole give support; wipe leaves regularly. Water less in winter. Feed weakly every 2-3 weeks. The sap with calcium oxalate is toxic to pets and children. Repotting: every 1-2 years in spring, one size up, loose free-draining soil.").signs("Yellow leaves with wet soil = overwatering; brown leaf edges = dry air; small leaves without holes = too little light; black soft stems = root rot."),
+    en("philodendron-birkin", "Philodendron 'Birkin'", &["Philodendron Birkin"], Some(GrowthForm::Aroid))
+        .notes("Bright indirect to bright light; the creamy stripes need good light but no direct midday sun. Let the top 2-3 cm dry, then water thoroughly; no waterlogging. Wipe leaves, high humidity. Water less in winter and do not feed. Feed weakly every 3-4 weeks. The sap is toxic to pets and children. Repotting: every 1-2 years in spring, one size up, loose soil.").signs("Yellow leaves = too wet; brown edges = dry air; plain green leaves = too little light; black soft stems = root rot."),
+    en("philodendron-gloriosum", "Velvet Philodendron", &["Philodendron gloriosum"], Some(GrowthForm::Aroid)),
+    en("philodendron-micans", "Velvet Philodendron", &["Philodendron micans", "Philodendron hederaceum var. micans"], Some(GrowthForm::Aroid)),
+    en("alocasia-zebrina", "Zebra Alocasia", &["Alocasia zebrina"], Some(GrowthForm::Aroid))
+        .notes("Bright indirect light, high humidity; let the top 2 cm dry, keep evenly slightly moist, no waterlogging. Water less in winter when cooler (dormancy). Use soft water. Feed weakly every 2-3 weeks. The sap is toxic to pets/children. Repotting: every 1-2 years in spring, one size up, coarse free-draining mix.").signs("Yellow leaves = waterlogging; brown edges = dry air; wilting leaves = thirst or root rot; leaf drop in winter = normal dormancy."),
+    en("alocasia-black-velvet", "Black Velvet Alocasia", &["Alocasia reginula 'Black Velvet'"], Some(GrowthForm::Aroid)),
+    en("anthurium-clarinervium", "Velvet Anthurium", &["Anthurium clarinervium"], Some(GrowthForm::Aroid)),
+    en("anthurium-crystallinum", "Crystal Anthurium", &["Anthurium crystallinum"], Some(GrowthForm::Aroid)),
+    en("epipremnum-pinnatum", "Dragon Tail Plant", &["Epipremnum pinnatum"], Some(GrowthForm::Aroid)),
+    en("scindapsus-pictus", "Satin Pothos", &["Silver Pothos", "Scindapsus pictus"], Some(GrowthForm::Aroid)),
+    en("rhaphidophora-tetrasperma", "Mini Monstera", &["Monstera minima", "Rhaphidophora tetrasperma"], Some(GrowthForm::Aroid)),
+    en("zantedeschia-aethiopica", "Calla Lily", &["Calla Lily", "Zantedeschia aethiopica"], Some(GrowthForm::Aroid)),
+    en("colocasia-esculenta", "Taro", &["Elephant Ear", "Colocasia esculenta"], Some(GrowthForm::Aroid)),
+    en("calathea-medallion", "Medallion Calathea", &["Goeppertia roseopicta 'Medallion'", "Calathea roseopicta"], Some(GrowthForm::Foliage))
+        .notes("Only distilled or rain water (fluoride/salts -> brown edges). Bright indirect light, humidity above 60 %, evenly moist without waterlogging. Leaves curled up in the evening = normal. Feed weakly every 4 weeks. Repotting: every 1-2 years in spring, loose humus-rich soil, rather shallow pot.").signs("Brown crispy leaf edges = dry air or tap water; curled leaves = thirst/heat; yellow leaves = waterlogging; pale leaves = too little light."),
+    en("calathea-lancifolia", "Rattlesnake Plant", &["Calathea lancifolia", "Goeppertia lancifolia"], Some(GrowthForm::Foliage)),
+    en("calathea-zebrina", "Zebra Plant", &["Calathea zebrina", "Goeppertia zebrina"], Some(GrowthForm::Foliage)),
+    en("ctenanthe-burle-marxii", "Fishbone Prayer Plant", &["Ctenanthe burle-marxii"], Some(GrowthForm::Foliage)),
+    en("stromanthe-triostar", "Triostar Stromanthe", &["Stromanthe sanguinea 'Triostar'"], Some(GrowthForm::Foliage)),
+    en("dracaena-reflexa", "Song of India", &["Dracaena reflexa"], Some(GrowthForm::Woody)),
+    en("dracaena-fragrans", "Corn Plant", &["Dracaena fragrans", "Massangeana"], Some(GrowthForm::Woody)),
+    en("dracaena-sanderiana", "Lucky Bamboo", &["Dracaena sanderiana"], Some(GrowthForm::Woody)),
+    en("aglaonema-silver-bay", "Silver Bay Aglaonema", &["Aglaonema commutatum 'Silver Bay'"], Some(GrowthForm::Foliage)),
+    en("dieffenbachia-amoena", "Amoena Dieffenbachia", &["Dieffenbachia seguine 'Amoena'", "Dieffenbachia maculata"], Some(GrowthForm::Aroid)),
+    en("homalomena-rubescens", "Homalomena", &["Homalomena rubescens"], Some(GrowthForm::Aroid)),
+    en("coleus", "Coleus", &["Plectranthus scutellarioides", "Painted Nettle"], Some(GrowthForm::Foliage)),
+    en("hypoestes-phyllostachya", "Polka Dot Plant", &["Flamingo Plant", "Hypoestes phyllostachya"], Some(GrowthForm::Foliage)),
+    en("pilea-cadierei", "Aluminum Plant", &["Pilea cadierei"], Some(GrowthForm::Foliage)),
+    en("hoya-kerrii", "Sweetheart Hoya", &["Hoya kerrii", "Valentine Hoya"], Some(GrowthForm::Succulent))
+        .notes("Bright indirect light with some morning/evening sun. Let the substrate dry almost completely between waterings; sweetheart hoya is succulent and tolerates drought better than wetness. Water very sparingly in winter. Feed weakly every 4-6 weeks in summer. Repotting: only every 2-3 years in spring, one size up, very loose soil with perlite.").signs("Wrinkled soft leaves = thirst; yellow dropping leaves = waterlogging; no flowers = too little light; sticky leaves = mealybugs."),
+    en("peperomia-argyreia", "Watermelon Peperomia", &["Peperomia argyreia"], Some(GrowthForm::Foliage))
+        .notes("Bright indirect light, no direct midday sun. Let the top 1-2 cm dry, then water moderately; small pots and shallow roots, no waterlogging. Do not wet the leaves from above. Feed weakly every 6-8 weeks. Repotting: every 1-2 years in spring, only one size up, loose soil.").signs("Yellow mushy leaves = overwatering; wilted leaves with dry soil = thirst; pale leaves = too little light; brown spots = sunburn or cold."),
+    en("phlebodium-aureum", "Blue Star Fern", &["Phlebodium aureum"], Some(GrowthForm::Fern))
+        .notes("Bright indirect light, no direct sun. Keep evenly slightly moist, let the surface dry, high humidity; use soft water. Epiphytic species, loose soil with bark and perlite. Feed weakly every 4-6 weeks. Repotting: every 2 years in spring, one size up, airy free-draining soil.").signs("Brown crispy fronds = dry air; yellow fronds = waterlogging; grey limp fronds = dried out; brown spots = sunburn."),
+    en("pellaea-rotundifolia", "Button Fern", &["Pellaea rotundifolia"], Some(GrowthForm::Fern)),
+    en("polypodium-vulgare", "Common Polypody", &["Polypodium vulgare"], Some(GrowthForm::Fern)),
+    en("asplenium-bulbiferum", "Mother Fern", &["Asplenium bulbiferum"], Some(GrowthForm::Fern)),
+    en("cyrtomium-falcatum", "Holly Fern", &["Cyrtomium falcatum"], Some(GrowthForm::Fern)),
+    en("blechnum-gibbum", "Dwarf Tree Fern", &["Blechnum gibbum"], Some(GrowthForm::Fern)),
+    en("microsorum-diversifolium", "Kangaroo Fern", &["Microsorum diversifolium"], Some(GrowthForm::Fern)),
+    en("didymochlaena-truncatula", "Mahogany Fern", &["Didymochlaena truncatula"], Some(GrowthForm::Fern)),
+    en("chamaerops-humilis", "European Fan Palm", &["Chamaerops humilis"], Some(GrowthForm::Palm)),
+    en("trachycarpus-fortunei", "Windmill Palm", &["Chusan Palm", "Trachycarpus fortunei"], Some(GrowthForm::Palm)),
+    en("washingtonia-filifera", "California Fan Palm", &["Washingtonia filifera"], Some(GrowthForm::Palm)),
+    en("phoenix-canariensis", "Canary Island Date Palm", &["Phoenix canariensis"], Some(GrowthForm::Palm)),
+    en("livistona-chinensis", "Chinese Fan Palm", &["Livistona chinensis"], Some(GrowthForm::Palm)),
+    en("rhapis-excelsa", "Bamboo Palm", &["Lady Palm", "Rhapis excelsa"], Some(GrowthForm::Palm)),
+    en("butia-capitata", "Jelly Palm", &["Butia capitata"], Some(GrowthForm::Palm)),
+    en("syagrus-romanzoffiana", "Queen Palm", &["Syagrus romanzoffiana"], Some(GrowthForm::Palm)),
+    en("dypsis-lutescens", "Areca Palm", &["Golden Cane Palm", "Chrysalidocarpus lutescens"], Some(GrowthForm::Palm))
+        .notes("Bright indirect to sunny light, high humidity; keep evenly moist, let the top 1-2 cm dry, no waterlogging. Use soft water. Feed weakly every 2-4 weeks in summer. Repotting: every 2 years in spring, one size up, loose free-draining soil; keep several stems together.").signs("Brown leaf tips = salts/fluoride or dry air; yellow fronds = too wet; webbing = spider mites; brown lower fronds = normal ageing."),
+    en("howea-forsteriana", "Kentia Palm", &["Howea forsteriana"], Some(GrowthForm::Palm))
+        .notes("Bright indirect to slightly sunny light, tolerates lower light. Let the top 3 cm dry, then water thoroughly; less in winter. Soft water, shower the fronds occasionally. Feed weakly every 4 weeks. Repotting: every 2-3 years in spring, only one size up, free-draining palm compost, do not plant too deep.").signs("Brown leaf tips = salts/fluoride, dry air or draughts; yellow fronds = too wet or nutrient deficiency; webbing = spider mites; brown lower fronds = normal ageing."),
+    en("dendrobium-nobile", "Dendrobium Orchid", &["Dendrobium nobile"], Some(GrowthForm::Orchid)),
+    en("cymbidium", "Cymbidium", &["Cymbidium hybridum"], Some(GrowthForm::Orchid)),
+    en("oncidium", "Dancing Lady Orchid", &["Oncidium"], Some(GrowthForm::Orchid)),
+    en("cattleya", "Cattleya", &["Cattleya hybrida"], Some(GrowthForm::Orchid)),
+    en("vanda", "Vanda Orchid", &["Vanda"], Some(GrowthForm::Orchid)),
+    en("zygopetalum", "Zygopetalum", &["Zygopetalum hybridum"], Some(GrowthForm::Orchid)),
+    en("guzmania", "Guzmania", &["Guzmania lingulata", "Scarlet Star"], Some(GrowthForm::Flowering)),
+    en("tillandsia", "Air Plant", &["Tillandsia", "Tillandsia ionantha"], Some(GrowthForm::Foliage)),
+    en("aechmea", "Silver Vase Bromeliad", &["Aechmea fasciata"], Some(GrowthForm::Flowering)),
+    en("neoregelia", "Blushing Bromeliad", &["Neoregelia carolinae"], Some(GrowthForm::Foliage)),
+    en("vriesea", "Flaming Sword Bromeliad", &["Vriesea splendens"], Some(GrowthForm::Flowering)),
+    en("cryptanthus", "Earth Star", &["Cryptanthus bivittatus"], Some(GrowthForm::Foliage)),
+    en("aeonium", "Aeonium", &["Aeonium arboreum"], Some(GrowthForm::Succulent)),
+    en("pachyphytum-oviferum", "Moonstones", &["Pachyphytum oviferum"], Some(GrowthForm::Succulent)),
+    en("cotyledon-orbiculata", "Pig's Ear", &["Cotyledon orbiculata"], Some(GrowthForm::Succulent)),
+    en("curio-rowleyanus", "String of Pearls", &["Senecio rowleyanus", "Curio rowleyanus"], Some(GrowthForm::Succulent)),
+    en("ceropegia-woodii", "String of Hearts", &["Ceropegia woodii"], Some(GrowthForm::Succulent)),
+    en("dischidia-ruscifolia", "Million Hearts", &["Dischidia ruscifolia"], Some(GrowthForm::Foliage)),
+    en("euphorbia-milii", "Crown of Thorns", &["Euphorbia milii"], Some(GrowthForm::Succulent)),
+    en("euphorbia-trigona", "African Milk Tree", &["Euphorbia trigona"], Some(GrowthForm::Succulent)),
+    en("hylocereus-undatus", "Dragon Fruit Cactus", &["Hylocereus undatus", "Pitaya"], Some(GrowthForm::Cactus)),
+    en("opuntia-microdasys", "Bunny Ears Cactus", &["Opuntia microdasys"], Some(GrowthForm::Cactus)),
+    en("mammillaria-elongata", "Ladyfinger Cactus", &["Mammillaria elongata"], Some(GrowthForm::Cactus)),
+    en("echinopsis-chamaecereus", "Peanut Cactus", &["Echinopsis chamaecereus", "Chamaecereus silvestrii"], Some(GrowthForm::Cactus)),
+    en("aloe-juvenna", "Tiger Tooth Aloe", &["Aloe juvenna"], Some(GrowthForm::Succulent)),
+    en("sedum-adolphi", "Golden Sedum", &["Sedum adolphi"], Some(GrowthForm::Succulent)),
+    en("echeveria-pulvinata", "Chenille Plant Echeveria", &["Echeveria pulvinata"], Some(GrowthForm::Succulent)),
+    en("sansevieria-cylindrica", "Cylindrical Snake Plant", &["Dracaena angolensis", "Sansevieria cylindrica"], Some(GrowthForm::Succulent))
+        .notes("Very bright to sunny, tolerates partial shade. Water only when the substrate is completely dry; in winter only every 4-8 weeks. Use soft or distilled water. Feed at half strength only in the growing season. Repotting: every 3-4 years in spring, shallow pot with cactus mix, only one size up.").signs("Soft, yellow or folded leaves = overwatering/root rot; wrinkled leaves = thirst; brown tips = irregular watering or tap water."),
+    en("rhipsalis-baccifera", "Mistletoe Cactus", &["Rhipsalis baccifera"], Some(GrowthForm::Cactus))
+        .notes("Bright indirect light, no direct midday sun. As an epiphytic cactus keep evenly slightly moist, let the surface dry, no waterlogging; high humidity. Use soft water. Feed weakly every 4-6 weeks. Repotting: every 2 years in spring, one size up, loose bark/cactus mix.").signs("Yellow mushy stems = waterlogging; thin wrinkled stems = thirst; reddish colour = too much sun; no branching = too little light."),
+    en("camellia-japonica", "Camellia", &["Camellia japonica"], Some(GrowthForm::Woody)),
+    en("gardenia-jasminoides", "Gardenia", &["Gardenia jasminoides"], Some(GrowthForm::Woody)),
+    en("jasminum-sambac", "Arabian Jasmine", &["Jasminum sambac"], Some(GrowthForm::Woody)),
+    en("bougainvillea", "Bougainvillea", &["Bougainvillea glabra"], Some(GrowthForm::Woody)),
+    en("dipladenia", "Dipladenia", &["Mandevilla sanderi", "Mandevilla"], Some(GrowthForm::Woody)),
+    en("pelargonium", "Geranium", &["Pelargonium zonale", "Zonal Geranium"], Some(GrowthForm::Flowering)),
+    en("fuchsia", "Fuchsia", &["Fuchsia hybrida"], Some(GrowthForm::Flowering)),
+    en("petunia", "Petunia", &["Petunia x hybrida"], Some(GrowthForm::Flowering)),
+    en("hydrangea", "Hydrangea", &["Hydrangea macrophylla"], Some(GrowthForm::Flowering)),
+    en("azalea", "Azalea", &["Rhododendron simsii", "Indoor Azalea"], Some(GrowthForm::Woody)),
+    en("clivia", "Clivia", &["Clivia miniata", "Natal Lily"], Some(GrowthForm::Flowering)),
+    en("sinningia", "Gloxinia", &["Sinningia speciosa"], Some(GrowthForm::Flowering)),
+    en("rosa", "Indoor Rose", &["Rosa hybrida", "Miniature Rose"], Some(GrowthForm::Woody)),
+    en("oleander", "Oleander", &["Nerium oleander"], Some(GrowthForm::Woody)),
+    en("schefflera-actinophylla", "Umbrella Tree", &["Schefflera actinophylla"], Some(GrowthForm::Woody)),
+    en("ficus-microcarpa", "Ginseng Ficus", &["Ficus microcarpa", "Indian Laurel"], Some(GrowthForm::Woody))
+        .notes("Bright to bright indirect light, protect from draughts and cold. Let the top 2-3 cm dry, then water thoroughly; less in winter. Tolerates pruning well, wipe leaves occasionally. Feed weakly every 3-4 weeks in summer. The sap irritates skin and is toxic to pets. Repotting: every 2 years in spring, one size up, heavy loose soil.").signs("Yellow leaves with wet soil = too much water; leaf drop = draughts, cold or change of location; curled leaves = thirst; bare shoots = too little light."),
+    en("lavendel", "Lavender", &["Lavandula angustifolia"], Some(GrowthForm::Herb)),
+    en("echinacea-purpurea", "Purple Coneflower", &["Echinacea purpurea"], Some(GrowthForm::Flowering)),
+    en("calendula", "Pot Marigold", &["Calendula officinalis"], Some(GrowthForm::Flowering)),
+    en("aloysia-citrodora", "Lemon Verbena", &["Aloysia citrodora", "Lippia citriodora"], Some(GrowthForm::Herb)),
+    en("cymbopogon-citratus", "Lemongrass", &["Cymbopogon citratus"], Some(GrowthForm::Herb)),
+    en("fragaria", "Garden Strawberry", &["Fragaria x ananassa"], Some(GrowthForm::Vegetable)),
+    en("olea-europaea", "Olive Tree", &["Olea europaea"], Some(GrowthForm::Woody)),
+    en("laurus-nobilis", "Bay Laurel", &["Laurus nobilis", "Sweet Bay"], Some(GrowthForm::Woody)),
 ];
