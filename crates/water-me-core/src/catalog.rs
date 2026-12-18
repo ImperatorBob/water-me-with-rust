@@ -1112,17 +1112,27 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_signs("Gelbe Blätter = zu nass; braune Ränder = trockene Luft; grüne Blätter ohne Streifen = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
     grow("philodendron-gloriosum", "Samt-Philodendron", "Philodendron gloriosum", &["Philodendron gloriosum", "Velvet Philodendron"], GrowthForm::Aroid)
+        .with_light(LightLevel::Indirect)
         .with_interval(8)
-        .with_amount(300)
+        .with_amount(250)
         .with_factors(0.9, 1.7)
         .with_fert(Some(30))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt, keine direkte Mittagssonne. Die kriechende Art wächst über den Boden: breiter, flacher Topf, Rhizom nicht mit Erde bedecken. Obere 2 cm antrocknen lassen, dann gründlich gießen, hohe Luftfeuchte, keine Staunässe. Im Winter seltener. Alle 3-4 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere Erde mit Rinde und Perlite.")
+        .with_signs("Gelbe Blätter bei nasser Erde = Überwässerung; braune Ränder = trockene Luft; kleine Blätter = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("philodendron-micans", "Samt-Philodendron", "Philodendron hederaceum var. micans", &["Philodendron micans", "Velvet Philodendron", "Samtblättriger Philodendron"], GrowthForm::Aroid)
+        .with_light(LightLevel::Indirect)
         .with_interval(8)
         .with_amount(220)
-        .with_factors(0.85, 1.8)
+        .with_factors(0.85, 1.9)
         .with_fert(Some(30))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt, vor direkter Mittagssonne schützen. Samtige Herzblätter, kletternd oder hängend; obere 2-3 cm antrocknen lassen, dann gründlich gießen, keine Staunässe. Hohe Luftfeuchte, Blätter nicht nass abwischen. Im Winter deutlich seltener. Alle 4 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere drainierende Erde mit Moosstab.")
+        .with_signs("Gelbe Blätter = zu nass; braune Ränder = trockene Luft; blasse Blätter = zu viel Sonne; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("alocasia-zebrina", "Zebra-Alocasia", "Alocasia zebrina", &["Alocasia zebrina", "Zebra Elephant Ear"], GrowthForm::Aroid)
         .with_interval(5)
         .with_amount(250)
@@ -1133,19 +1143,27 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_signs("Gelbe Blätter = Staunässe; braune Ränder = trockene Luft; welke Blätter = Durst oder Wurzelfäule; Blattabwurf im Winter = normale Ruhephase.")
         .with_toxicity(Toxicity::Toxic),
     grow("alocasia-black-velvet", "Schwarzsamt-Alocasia", "Alocasia reginula 'Black Velvet'", &["Alocasia Black Velvet", "Alocasia reginula"], GrowthForm::Aroid)
-        .with_interval(6)
-        .with_amount(180)
+        .with_light(LightLevel::Indirect)
+        .with_interval(7)
+        .with_amount(150)
         .with_factors(0.9, 2.0)
         .with_fert(Some(30))
         .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt, keine direkte Sonne. Kompakte Juwel-Alocasia: luftige, drainierende Erde (Rinde, Perlite, Kokos), obere 2-3 cm antrocknen lassen, dann gründlich gießen; keine Staunässe. Hohe Luftfeuchte, weiches Wasser. Im Winter kühler und deutlich trockener (Ruhephase). Alle 3-4 Wochen schwach düngen. Milchsaft giftig. Umtopfen: alle 1-2 Jahre im Frühjahr, kleine Nummer größer, sehr luftige Erde.")
+        .with_signs("Gelbe Blätter = Staunässe; braune Ränder = trockene Luft; welke Blätter = Durst oder Wurzelfäule; Blattabwurf im Winter = normale Ruhephase.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("anthurium-clarinervium", "Samtanthurium", "Anthurium clarinervium", &["Anthurium clarinervium", "Velvet Anthurium"], GrowthForm::Aroid)
+        .with_light(LightLevel::Indirect)
         .with_interval(7)
-        .with_amount(200)
+        .with_amount(180)
         .with_factors(0.9, 1.8)
         .with_fert(Some(30))
         .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt, keine direkte Sonne. Epiphytisches Samtanthurium: sehr luftige Erde mit Rinde, Perlite und wenig Torf, obere 2-3 cm antrocknen lassen, dann gründlich gießen; keine Staunässe. Hohe Luftfeuchte über 60 %, weiches Wasser. Im Winter seltener gießen. Alle 4-6 Wochen schwach düngen. Milchsaft giftig. Umtopfen: alle 1-2 Jahre im Frühjahr, nur eine Nummer größer, luftige Orchideen-/Aroidenerde.")
+        .with_signs("Gelbe Blätter = zu nass; braune Ränder = trockene Luft; welke Blätter = Durst oder Wurzelfäule; neue Blätter ohne Muster = zu wenig Licht.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("anthurium-crystallinum", "Kristall-Anthurium", "Anthurium crystallinum", &["Anthurium crystallinum", "Crystal Anthurium"], GrowthForm::Aroid)
         .with_interval(7)
         .with_amount(200)
@@ -1154,23 +1172,38 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_water(WaterQuality::Filtered)
         .with_toxicity(Toxicity::Toxic),
     grow("epipremnum-pinnatum", "Gefiedertes Fensterblatt", "Epipremnum pinnatum", &["Dragon Tail Plant", "Epipremnum pinnatum", "Gefiedertes Fensterblatt"], GrowthForm::Aroid)
+        .with_light(LightLevel::Indirect)
         .with_interval(7)
         .with_amount(250)
         .with_factors(0.85, 1.8)
         .with_fert(Some(30))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt, kletternde Art mit Moosstab; gute Lichtmenge fördert größere, gefiederte Blätter. Obere 2 cm antrocknen lassen, dann gründlich gießen, keine Staunässe. Luftfeuchte normal bis hoch, Blätter abwischen. Im Winter seltener. Alle 4 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere drainierende Erde.")
+        .with_signs("Gelbe Blätter = zu nass; kleine ungeteilte Blätter = zu wenig Licht; braune Ränder = trockene Luft; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("scindapsus-pictus", "Silber-Pothos", "Scindapsus pictus", &["Satin Pothos", "Silver Pothos", "Scindapsus pictus"], GrowthForm::Aroid)
+        .with_light(LightLevel::Indirect)
         .with_interval(8)
-        .with_amount(220)
-        .with_factors(0.85, 1.8)
+        .with_amount(200)
+        .with_factors(0.85, 1.9)
         .with_fert(Some(30))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt bis halbschattig, keine direkte Mittagssonne. Kletternde oder hängende Art mit silbrigen Flecken; obere 2-3 cm antrocknen lassen, dann gründlich gießen, keine Staunässe. Verträgt normale Luftfeuchte. Im Winter deutlich seltener gießen. Alle 4-6 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere drainierende Erde; Kletterhilfe geben.")
+        .with_signs("Gelbe Blätter bei nasser Erde = Überwässerung; eingerollte Blätter = Durst; blasse Blätter = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("rhaphidophora-tetrasperma", "Mini-Monstera", "Rhaphidophora tetrasperma", &["Mini Monstera", "Monstera minima", "Rhaphidophora tetrasperma"], GrowthForm::Aroid)
+        .with_light(LightLevel::Indirect)
         .with_interval(7)
         .with_amount(250)
         .with_factors(0.9, 1.8)
         .with_fert(Some(21))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt, gute Lichtmenge fördert die charakteristischen Einschnitte. Schnell kletternde Art: Moosstab geben, obere 2 cm antrocknen lassen, dann gründlich gießen, keine Staunässe. Hohe Luftfeuchte, Blätter abwischen. Im Winter seltener. Alle 2-3 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere drainierende Erde.")
+        .with_signs("Gelbe Blätter = zu nass; ungeteilte Blätter = zu wenig Licht; braune Ränder = trockene Luft; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("zantedeschia-aethiopica", "Zimmercalla", "Zantedeschia aethiopica", &["Calla-Lilie", "Calla Lily", "Zantedeschia aethiopica"], GrowthForm::Aroid)
         .with_interval(5)
         .with_amount(250)
@@ -1193,17 +1226,27 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_notes("Nur destilliertes Wasser oder Regenwasser (Fluorid/Salze -> braune Ränder). Hell-indirekt, hohe Luftfeuchte über 60 %, gleichmäßig feucht ohne Staunässe. Blätter abends zusammengerollt = normal. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, lockere humose Erde, eher flacher Topf.")
         .with_signs("Braune, knusprige Blattränder = trockene Luft oder Leitungswasser; eingerollte Blätter = Durst/Hitze; gelbe Blätter = Staunässe; blasse Blätter = zu wenig Licht."),
     grow("calathea-lancifolia", "Lanzen-Korbmarante", "Goeppertia lancifolia", &["Calathea lancifolia", "Rattlesnake Plant", "Lanzen-Korbmarante"], GrowthForm::Foliage)
+        .with_light(LightLevel::Indirect)
         .with_interval(6)
         .with_amount(200)
         .with_factors(0.8, 1.5)
         .with_fert(Some(30))
-        .with_water(WaterQuality::Distilled),
+        .with_water(WaterQuality::Distilled)
+        .with_notes("Nur destilliertes Wasser oder Regenwasser (Fluorid/Salze -> braune Blätter). Hell-indirekt, hohe Luftfeuchte über 60 %, gleichmäßig feucht ohne Staunässe. Blätter abends eingerollt = normal. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, lockere humose Erde, eher flacher Topf.")
+        .with_signs("Braune, knusprige Blattränder = trockene Luft oder Leitungswasser; eingerollte Blätter = Durst/Hitze; gelbe Blätter = Staunässe; blasse Blätter = zu wenig Licht.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("calathea-zebrina", "Zebra-Korbmarante", "Goeppertia zebrina", &["Calathea zebrina", "Zebra Plant", "Zebra-Korbmarante"], GrowthForm::Foliage)
+        .with_light(LightLevel::Indirect)
         .with_interval(6)
         .with_amount(220)
         .with_factors(0.8, 1.5)
         .with_fert(Some(30))
-        .with_water(WaterQuality::Distilled),
+        .with_water(WaterQuality::Distilled)
+        .with_notes("Nur destilliertes Wasser oder Regenwasser. Hell-indirekt, hohe Luftfeuchte, gleichmäßig feucht ohne Staunässe; Blätter abends einrollen = normal. Weiches Wasser verhindert braune Ränder. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, lockere humose Erde, flacher Topf.")
+        .with_signs("Braune Ränder = Leitungswasser oder trockene Luft; gelbe Blätter = Staunässe; eingerollte Blätter = Durst; blasse Blätter = zu wenig Licht.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("ctenanthe-burle-marxii", "Fischgräten-Ctenanthe", "Ctenanthe burle-marxii", &["Ctenanthe burle-marxii", "Fishbone Prayer Plant"], GrowthForm::Foliage)
         .with_interval(6)
         .with_amount(200)
@@ -1211,11 +1254,16 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_fert(Some(30))
         .with_water(WaterQuality::Distilled),
     grow("stromanthe-triostar", "Dreifarbige Stromanthe", "Stromanthe sanguinea 'Triostar'", &["Stromanthe Triostar", "Triostar", "Stromanthe sanguinea"], GrowthForm::Foliage)
+        .with_light(LightLevel::Indirect)
         .with_interval(6)
-        .with_amount(220)
+        .with_amount(200)
         .with_factors(0.8, 1.5)
         .with_fert(Some(30))
-        .with_water(WaterQuality::Distilled),
+        .with_water(WaterQuality::Distilled)
+        .with_notes("Hell-indirekt bis hell, keine direkte Mittagssonne; gutes Licht hält die rosa Unterseiten kräftig. Nur destilliertes Wasser/Regenwasser, hohe Luftfeuchte, gleichmäßig feucht ohne Staunässe. Blätter falten sich abends = normal. Alle 4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, lockere humose Erde.")
+        .with_signs("Braune Spitzen = trockene Luft oder Leitungswasser; blasse Blätter = zu dunkel; gelbe Blätter = Staunässe; eingerollte Blätter = Durst.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("dracaena-reflexa", "Reflexa-Drachenbaum", "Dracaena reflexa", &["Song of India", "Dracaena reflexa", "Reflexa-Drachenbaum"], GrowthForm::Woody)
         .with_interval(10)
         .with_amount(250)
@@ -1224,12 +1272,16 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_water(WaterQuality::Distilled)
         .with_toxicity(Toxicity::MildlyToxic),
     grow("dracaena-fragrans", "Duft-Drachenbaum", "Dracaena fragrans", &["Corn Plant", "Massangeana", "Duft-Drachenbaum", "Dracaena fragrans"], GrowthForm::Woody)
+        .with_light(LightLevel::Indirect)
         .with_interval(10)
         .with_amount(300)
         .with_factors(0.85, 1.9)
         .with_fert(Some(30))
         .with_water(WaterQuality::Distilled)
+        .with_notes("Hell-indirekt, verträgt auch etwas weniger Licht. Fluoridempfindlich wie alle Dracaena: destilliertes Wasser oder Regenwasser verwenden. Obere 4-5 cm antrocknen lassen, dann gründlich gießen; im Winter deutlich seltener. Blätter gelegentlich abwischen. Alle 4-6 Wochen schwach düngen. Umtopfen: alle 2-3 Jahre im Frühjahr, eine Nummer größer, drainierende Erde.")
+        .with_signs("Braune Blattspitzen = Fluorid/Salze oder trockene Luft; gelbe untere Blätter = zu nass oder normal; weicher Stamm = Wurzelfäule.")
         .with_toxicity(Toxicity::MildlyToxic),
+
     grow("dracaena-sanderiana", "Glücksbambus", "Dracaena sanderiana", &["Lucky Bamboo", "Glücksbambus", "Dracaena sanderiana"], GrowthForm::Woody)
         .with_light(LightLevel::Indirect)
         .with_interval(7)
@@ -1242,9 +1294,13 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_light(LightLevel::Indirect)
         .with_interval(9)
         .with_amount(220)
-        .with_factors(0.85, 1.7)
+        .with_factors(0.85, 1.8)
         .with_fert(Some(30))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt bis halbschattig, keine direkte Sonne; verträgt auch weniger Licht. Obere 2-3 cm antrocknen lassen, dann gründlich gießen, keine Staunässe. Weiches/gefiltertes Wasser, normale bis hohe Luftfeuchte. Im Winter seltener und nicht düngen. Alle 4-6 Wochen schwach düngen. Milchsaft giftig für Haustiere/Kinder. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere Erde.")
+        .with_signs("Gelbe Blätter bei nasser Erde = Überwässerung; braune Ränder = trockene Luft oder Kälte; blasse Blätter = zu wenig Licht; schwarze weiche Stiele = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("dieffenbachia-amoena", "Amoena-Dieffenbachie", "Dieffenbachia seguine 'Amoena'", &["Dieffenbachia Amoena", "Dieffenbachia maculata", "Amoena-Dieffenbachie"], GrowthForm::Aroid)
         .with_interval(7)
         .with_amount(250)
@@ -1263,12 +1319,22 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_amount(180)
         .with_factors(0.85, 1.7)
         .with_fert(Some(14))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell bis halbschattig, keine pralle Mittagssonne; kräftige Farben brauchen gutes Licht. Gleichmäßig feucht halten, obere 1 cm antrocknen lassen, keine Staunässe. Triebspitzen und Blütenansätze regelmäßig entfernen, damit die Pflanze buschig bleibt. Alle 2 Wochen schwach düngen. Für Haustiere giftig. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere nahrhafte Erde; Stecklinge bewurzeln leicht.")
+        .with_signs("Welke Blätter = Durst; gelbe Blätter = Staunässe; blasse Farben und lange Triebe = zu wenig Licht; braune Spitzen = Sonnenbrand oder Salz.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("hypoestes-phyllostachya", "Tupfenblatt", "Hypoestes phyllostachya", &["Polka Dot Plant", "Flamingo Plant", "Hypoestes phyllostachya"], GrowthForm::Foliage)
+        .with_light(LightLevel::Bright)
         .with_interval(4)
         .with_amount(150)
         .with_factors(0.85, 1.5)
-        .with_fert(Some(30)),
+        .with_fert(Some(30))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt, keine pralle Sonne; bei zu wenig Licht verblassen die Tupfen. Gleichmäßig feucht halten, obere 1 cm antrocknen lassen, keine Staunässe. Triebspitzen regelmäßig einkneifen, sonst wird die Pflanze lang und kahl. Hohe Luftfeuchte hilft. Alle 3-4 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere Erde; aus Stecklingen leicht nachzuziehen.")
+        .with_signs("Welke Blätter = Durst; gelbe Blätter = Staunässe; blasse Tupfen und lange Triebe = zu wenig Licht; braune Spitzen = trockene Luft.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("pilea-cadierei", "Aluminiumpflanze", "Pilea cadierei", &["Aluminum Plant", "Pilea cadierei"], GrowthForm::Foliage)
         .with_interval(5)
         .with_amount(150)
@@ -1403,7 +1469,12 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(7)
         .with_amount(150)
         .with_factors(0.85, 1.4)
-        .with_fert(Some(14)),
+        .with_fert(Some(14))
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell bis hell-indirekt mit etwas Morgen-/Abendsonne. In grober Rinde/Orchideensubstrat, nicht in Blumenerde. Im Sommer wöchentlich gründlich durchspülen und gut abtropfen lassen; im Herbst/Winter kühler, heller und deutlich trockener halten (Ruhezeit für die Blüte). Alle 2 Wochen schwach düngen, in der Ruhezeit pausieren. Umtopfen: alle 2-3 Jahre nach der Blüte in frische Rinde.")
+        .with_signs("Welke, ledrige Blätter = Durst oder Wurzelfäule; gelbe Blätter = zu viel Licht; schlaffe, nicht ausreifende Triebe = zu warm/zu feucht im Winter; keine Blüten = fehlende kühle Trockenruhe.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("cymbidium", "Cymbidium-Orchidee", "Cymbidium hybridum", &["Cymbidium", "Boat Orchid"], GrowthForm::Orchid)
         .with_light(LightLevel::Bright)
         .with_interval(6)
@@ -1444,9 +1515,13 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_light(LightLevel::Bright)
         .with_interval(3)
         .with_amount(80)
-        .with_factors(0.8, 1.6)
+        .with_factors(0.8, 1.5)
         .with_fert(Some(60))
-        .with_water(WaterQuality::Filtered),
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Luftpflanze ohne Erde: hell bis hell-indirekt, viel Luftbewegung, keine pralle Mittagssonne. Etwa wöchentlich 20-30 Minuten in weiches Wasser tauchen, dann kopfüber gut abtropfen lassen (kein Wasser in der Rosette). Im Winter seltener besprühen/tauchen. Alle 4-6 Wochen extrem verdünnten Orchideendünger. Umtopfen: nicht in Blumenerde topfen; alle 1-2 Jahre teilen oder auf neues Holz/Substrat binden.")
+        .with_signs("Vertrocknete, eingerollte Blätter = zu wenig Wasser; schwarze matschige Basis = Wasser in der Rosette/zu lange nass; blasse Blätter = zu viel Sonne; braune Spitzen = Salz oder trockene Luft.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("aechmea", "Lanzenbromelie", "Aechmea fasciata", &["Aechmea", "Silver Vase", "Lanzenbromelie"], GrowthForm::Flowering)
         .with_light(LightLevel::Indirect)
         .with_interval(7)
@@ -1496,13 +1571,22 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_amount(100)
         .with_factors(0.8, 1.9)
         .with_fert(Some(90))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell bis vollsonnig, aber vor praller Mittagssonne schützen. Erbsenförmige Blätter speichern Wasser: Substrat zwischen den Gaben komplett trocknen lassen, im Winter nur alle 4-6 Wochen. Flache Töpfe, sehr durchlässige Kakteenerde, keine Staunässe. Blätter nicht dauerhaft nass halten. 2-3x in der Wachstumszeit mit Sukkulentendünger. Für Haustiere giftig. Umtopfen: alle 2 Jahre im Frühjahr in mineralisches Substrat; Stecklinge leicht bewurzeln.")
+        .with_signs("Runzelige, geschrumpfte Blätter = Durst; weiche, glasige Blätter = Überwässerung; lange kahle Triebe = zu wenig Licht; Blattabfall bei Nässe = Wurzelfäule.")
         .with_toxicity(Toxicity::MildlyToxic),
+
     grow("ceropegia-woodii", "Leuchterblume", "Ceropegia woodii", &["String of Hearts", "Chain of Hearts", "Leuchterblume"], GrowthForm::Succulent)
         .with_light(LightLevel::Bright)
         .with_interval(14)
         .with_amount(100)
         .with_factors(0.82, 1.9)
-        .with_fert(Some(90)),
+        .with_fert(Some(90))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell bis hell-indirekt mit etwas Morgen-/Abendsonne. Sukkulente, hängende Triebe mit herzförmigen Blättern: Substrat zwischen den Gaben komplett trocknen lassen, dann durchdringend gießen; im Winter nur sparsam. Flache, breite Töpfe und lockere Kakteenerde. 2-3x in der Wachstumszeit mit Sukkulentendünger. Umtopfen: alle 2 Jahre im Frühjahr in mineralisches Substrat; Knollen/Stecklinge können abgetrennt werden.")
+        .with_signs("Weiche, glasige Blätter = Überwässerung; dünne, runzelige Blätter = Durst; lange kahle Triebe = zu wenig Licht; braune Flecken = Sonnenbrand.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("dischidia-ruscifolia", "Million Hearts", "Dischidia ruscifolia", &["Million Hearts", "Dischidia ruscifolia"], GrowthForm::Foliage)
         .with_light(LightLevel::Bright)
         .with_interval(10)
@@ -1534,7 +1618,12 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(21)
         .with_amount(100)
         .with_factors(0.6, 1.6)
-        .with_fert(Some(90)),
+        .with_fert(Some(90))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Vollsonnig und sehr hell. Nur gießen, wenn das Substrat völlig trocken ist, dann durchdringend wässern und vollständig abtrocknen lassen; im Winter fast kein Wasser. Mineralisches Kakteensubstrat, gute Drainage. Die feinen Glochiden nicht berühren (Hautreizung), beim Umgang Handschuhe verwenden. 1-2x in der Wachstumszeit mit Kaktusdünger. Umtopfen: alle 3-4 Jahre im Frühjahr, nur eine Nummer größer, mit Handschuhen; danach eine Woche trocken halten.")
+        .with_signs("Weiche, schwarze Stellen = Fäule; geschrumpfte, dünne Scheiben = Durst; gelbes, langgezogenes Wachstum = zu wenig Licht; abfallende Scheiben = Kälte oder Nässe.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("mammillaria-elongata", "Goldkugelkaktus", "Mammillaria elongata", &["Ladyfinger Cactus", "Gold Lace Cactus", "Mammillaria elongata"], GrowthForm::Cactus)
         .with_light(LightLevel::Direct)
         .with_interval(21)
@@ -1591,7 +1680,11 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_amount(300)
         .with_factors(0.85, 1.4)
         .with_fert(Some(30))
-        .with_water(WaterQuality::Filtered),
+        .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt bis hell, im Sommer vor praller Mittagssonne schützen; kühle Winterruhe (ca. 5-12 °C) fördert die Blüte. Saure, humose, gut durchlässige und gleichmäßig feuchte Erde; Regenwasser/gefiltertes Wasser verwenden. Nicht austrocknen lassen, keine Staunässe. Im Frühjahr/Sommer alle 4 Wochen sauren Dünger, im Winter pausieren. Umtopfen: alle 2-3 Jahre nach der Blüte im Frühjahr in saure Kamelien-/Rhododendronerde.")
+        .with_signs("Gelbe Blätter mit grünen Adern = Kalkmangel; Knospenabfall = Trockenheit, Hitze oder Standortwechsel; braune Blattränder = Sonnenbrand/Wind; dunkle Flecken = Staunässe oder Pilz.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("gardenia-jasminoides", "Gardenie", "Gardenia jasminoides", &["Gardenia", "Cape Jasmine", "Gardenie"], GrowthForm::Woody)
         .with_light(LightLevel::Bright)
         .with_interval(4)
@@ -1599,7 +1692,10 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_factors(0.85, 1.4)
         .with_fert(Some(21))
         .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt bis hell, keine pralle Mittagssonne; kühle Nächte fördern Knospen. Saures, gut durchlässiges, gleichmäßig feuchtes Substrat, hohe Luftfeuchte. Kalkempfindlich: Regenwasser oder gefiltertes Wasser verwenden. Während der Blüte alle 2 Wochen sauren Dünger (Eisen), im Winter pausieren. Für Haustiere giftig. Umtopfen: alle 2 Jahre im Frühjahr in saure Rhododendron-Erde, Wurzelballen nicht zerstören.")
+        .with_signs("Gelbe Blätter mit grünen Adern = Eisenmangel/Kalk; Knospenabfall = Trockenheit, Zugluft oder Standortwechsel; braune Spitzen = trockene Luft; gelbe Blätter bei nasser Erde = Staunässe.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("jasminum-sambac", "Arabischer Jasmin", "Jasminum sambac", &["Arabian Jasmine", "Sambac Jasmine", "Arabischer Jasmin"], GrowthForm::Woody)
         .with_light(LightLevel::Bright)
         .with_interval(4)
@@ -1612,7 +1708,11 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_amount(350)
         .with_factors(0.8, 1.8)
         .with_fert(Some(21))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Vollsonnig, mindestens 5-6 Stunden direkte Sonne; je sonniger, desto reicher die Blüte. Substrat zwischen den Gaben antrocknen lassen, dann durchdringend gießen; im Winter kühler und sparsamer. Zu viel Wasser fördert nur Blätter. In der Wachstums- und Blütezeit alle 2-3 Wochen Dünger mit mehr Phosphor/Kalium. Rückschnitt nach der Blüte. Milchsaft reizt Haut/Schleimhaut. Umtopfen: alle 2 Jahre im Frühjahr, eine Nummer größer, durchlässige Erde.")
+        .with_signs("Wenig Blüten und viel Laub = zu wenig Sonne oder zu viel Wasser; gelbe Blätter = Staunässe; Blattabwurf = Kälte/Zugluft oder Trockenstress; braune Spitzen = Salz.")
         .with_toxicity(Toxicity::MildlyToxic),
+
     grow("dipladenia", "Dipladenia", "Mandevilla sanderi", &["Mandevilla", "Dipladenia", "Brasilianischer Jasmin"], GrowthForm::Woody)
         .with_light(LightLevel::Bright)
         .with_interval(4)
@@ -1632,7 +1732,12 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_interval(4)
         .with_amount(200)
         .with_factors(0.85, 1.5)
-        .with_fert(Some(14)),
+        .with_fert(Some(14))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt bis halbschattig, vor heißer Mittagssonne schützen. Gleichmäßig feucht halten, obere 1-2 cm antrocknen lassen, keine Staunässe; kühler Standort hilft gegen Knospenabfall. Verblühtes regelmäßig entfernen. Während der Blüte alle 1-2 Wochen schwach düngen. Umtopfen: alle 1-2 Jahre im Frühjahr, eine Nummer größer, lockere humose Erde.")
+        .with_signs("Knospenabfall = Hitze, Trockenheit oder Standortwechsel; gelbe Blätter = Staunässe; braune Ränder = Sonnenbrand oder trockene Luft; blasse Blätter und keine Blüten = zu wenig Licht.")
+        .with_toxicity(Toxicity::NonToxic),
+
     grow("petunia", "Petunie", "Petunia x hybrida", &["Petunia", "Garden Petunia", "Petunie"], GrowthForm::Flowering)
         .with_light(LightLevel::Direct)
         .with_interval(3)
@@ -1653,14 +1758,21 @@ pub static CATALOG: &[SpeciesCare] = &[
         .with_factors(0.85, 1.4)
         .with_fert(Some(21))
         .with_water(WaterQuality::Filtered)
+        .with_notes("Hell-indirekt bis hell, kühl und luftig, keine pralle Mittagssonne. Saure, gleichmäßig feuchte, luftige Erde; nie ganz austrocknen lassen, keine Staunässe. Kalkempfindlich: Regenwasser oder gefiltertes Wasser verwenden. Hohe Luftfeuchte hilft. Während der Blüte alle 2-3 Wochen sauren Dünger, danach pausieren. Für Haustiere giftig. Umtopfen: nach der Blüte im Frühjahr in saure Rhododendron-Erde, Wurzelballen heil lassen.")
+        .with_signs("Knospen- oder Blattfall = Trockenheit, Hitze oder Zugluft; gelbe Blätter mit grünen Adern = Kalkmangel; braune Spitzen = trockene Luft; welke Blätter bei nasser Erde = Wurzelfäule.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("clivia", "Riemenblatt", "Clivia miniata", &["Clivia", "Bush Lily", "Riemenblatt"], GrowthForm::Flowering)
         .with_light(LightLevel::Indirect)
         .with_interval(7)
         .with_amount(250)
         .with_factors(0.85, 1.6)
         .with_fert(Some(30))
+        .with_water(WaterQuality::Tap)
+        .with_notes("Hell-indirekt bis halbschattig, verträgt wenig Licht, keine direkte Sonne. Obere 2-3 cm antrocknen lassen, dann gründlich gießen; im Herbst/Winter kühler (ca. 10-15 °C) und trockener halten, damit sich Blütenknospen bilden. Zu viel Wasser im Winter verhindert die Blüte. Im Frühjahr/Sommer alle 4-6 Wochen schwach düngen. Für Haustiere giftig. Umtopfen: nur alle 3-4 Jahre im Frühjahr, eine Nummer größer, lockere Erde; blüht besser in engen Töpfen.")
+        .with_signs("Gelbe, matschige Blätter = Staunässe; braune Blattspitzen = trockene Luft oder Salz; keine Blüten = Winter zu warm oder zu nass; eingerollte Blätter = Durst.")
         .with_toxicity(Toxicity::Toxic),
+
     grow("sinningia", "Gloxinia", "Sinningia speciosa", &["Gloxinia", "Florist's Gloxinia", "Gloxinia"], GrowthForm::Flowering)
         .with_light(LightLevel::Bright)
         .with_interval(4)
@@ -2773,6 +2885,31 @@ mod tests {
             "sansevieria-cylindrica",
             "rhipsalis-baccifera",
             "ficus-microcarpa",
+            "philodendron-gloriosum",
+            "philodendron-micans",
+            "alocasia-black-velvet",
+            "anthurium-clarinervium",
+            "scindapsus-pictus",
+            "rhaphidophora-tetrasperma",
+            "epipremnum-pinnatum",
+            "calathea-lancifolia",
+            "calathea-zebrina",
+            "stromanthe-triostar",
+            "dracaena-fragrans",
+            "aglaonema-silver-bay",
+            "coleus",
+            "hypoestes-phyllostachya",
+            "ceropegia-woodii",
+            "curio-rowleyanus",
+            "tillandsia",
+            "dendrobium-nobile",
+            "gardenia-jasminoides",
+            "camellia-japonica",
+            "bougainvillea",
+            "fuchsia",
+            "clivia",
+            "azalea",
+            "opuntia-microdasys",
         ];
         const SPECIAL: &[&str] = &[
             "echeveria",
@@ -2788,7 +2925,7 @@ mod tests {
             "bergaster",
             "dieffenbachie",
         ];
-        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 50);
+        assert_eq!(RESEARCHED.len() + SPECIAL.len(), 75);
         for language in [Language::Fr, Language::Es, Language::Zh, Language::Tl] {
             for key in RESEARCHED.iter().chain(SPECIAL.iter()) {
                 let (notes, _) = species_text(key, language)

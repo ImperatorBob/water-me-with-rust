@@ -34,7 +34,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Special-Care-Typen, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 201 Pflegeprofile (50 mit eigenen artspezifischen DE/EN-Texten, 151 wachstumsform-abgeleitet; inkl. 12 neuer recherchierter Arten aus #16), Toxizitätsfeld `Toxicity` pro Art mit lokalisierten Labels/Hinweisen, Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 201 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
+| `catalog` | 201 Pflegeprofile (75 mit eigenen artspezifischen DE/EN-Texten, 126 wachstumsform-abgeleitet; inkl. 37 neuer recherchierter Arten aus #16), Toxizitätsfeld `Toxicity` pro Art mit lokalisierten Labels/Hinweisen, Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 201 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD), Tagebuch-Fotos (`add/remove/set_diary_profile_photo`) | rusqlite (bundled) |
 | `diary` | Pflanzentagebuch: Timeline aus allen Special-Care- und den letzten 5 Gießereignissen plus Foto-Einträgen, in der Sprache der Pflanze (DE/EN/FR/ES/ZH/TL, UI-only: EN), Fotoliste (Profilfoto zuerst, max. 10) | serde, chrono |
 | `symptom` | Offline-Symptom-Ratgeber: 16 Probleme mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen, Vorbeugung und Disclaimer; DE kanonisch + EN/FR/ES/ZH/TL (UI-only: EN) | serde |
@@ -324,7 +324,7 @@ bleiben unverändert; die CLI bleibt deutsch.
   vier `*_FORMS`-Blöcke mit je 14 übersetzten Wachstumsform-Texten.
   **`catalog/species_{fr,es,zh,tl}.rs`** ergänzt artspezifische
   Pflegehinweise und Symptome für die 26 recherchierten + 12 Sonderarten
-  sowie die 12 neuen recherchierten Arten aus #16;
+  sowie die 37 neuen recherchierten Arten aus #16;
   `catalog/forms.rs` + `growth_form()` geben allen übrigen Keys lokale
   Wachstumsform-Texte. Fehlt ein etablierter Name, wird der botanische Name
   verwendet (statt einen zu erfinden). `catalog/special.rs` liefert

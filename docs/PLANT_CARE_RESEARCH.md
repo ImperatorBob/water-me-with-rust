@@ -168,12 +168,13 @@ Gruppenquellen für Gieß-/Dünge-/Licht-Grundsätze: **UF/IFAS** Caring for Hou
 ## Erweiterung auf 201 Arten und Toxizität (#16)
 
 Der Katalog wurde um **100 weitere verbreitete Zimmer-, Kübel-, Balkon- und
-Gartenpflanzen** auf **201 Arten** erweitert (Stand Dezember 2026). 12 der
-neuen Arten haben eigene, einzeln recherchierte Pflegehinweise in DE und EN;
-die übrigen 88 verwenden die dokumentierten `GrowthForm`-Startwerte aus der
-Tabelle oben (Stufe B) und sind vollständig übersetzt (EN-Name/Aliase,
-FR/ES/ZH/TL-Name, Wachstumsform-Texte, Hardiness). Wo kein etablierter
-Trivialname belegt war, wurde der botanische Name verwendet.
+Gartenpflanzen** auf **201 Arten** erweitert (Stand Dezember 2026). 37 der
+neuen Arten haben eigene, einzeln recherchierte Pflegehinweise in DE/EN und
+FR/ES/ZH/TL (12 aus rc39 + 25 aus rc40); die übrigen 63 verwenden die
+dokumentierten `GrowthForm`-Startwerte aus der Tabelle oben (Stufe B) und
+sind vollständig übersetzt (EN-Name/Aliase, FR/ES/ZH/TL-Name,
+Wachstumsform-Texte, Hardiness). Wo kein etablierter Trivialname belegt war,
+wurde der botanische Name verwendet.
 
 ### 12 neue einzeln recherchierte Arten (DE/EN-Prosa)
 
@@ -192,49 +193,80 @@ Trivialname belegt war, wurde der botanische Name verwendet.
 | Rutenkaktus (*Rhipsalis baccifera*) | `rhipsalis-baccifera` | epiphytischer Kaktus: gleichmäßig leicht feucht statt knochentrocken, hell-indirekt, weiches Wasser — **RHS/NC State** Epiphyten-Kakteen |
 | Lorbeerfeige (*Ficus microcarpa*) | `ficus-microcarpa` | hell bis hell-indirekt, obere 2–3 cm antrocknen, schnittverträglich, kein Zugluft; Milchsaft reizt/giftig — **RHS/UF-IFAS** Ficus, **ASPCA** |
 
-### 88 neue Wachstumsform-Arten (Stufe B)
+### 25 weitere beliebte Arten einzeln recherchiert (rc40)
 
-- **Aroiden (10):** `philodendron-gloriosum`, `philodendron-micans`,
-  `alocasia-black-velvet`, `anthurium-clarinervium`, `anthurium-crystallinum`,
-  `epipremnum-pinnatum`, `scindapsus-pictus`, `rhaphidophora-tetrasperma`,
-  `zantedeschia-aethiopica`, `colocasia-esculenta`
-- **Blattschmuck/Calathea (13):** `calathea-lancifolia`, `calathea-zebrina`,
-  `ctenanthe-burle-marxii`, `stromanthe-triostar`, `dracaena-reflexa`,
-  `dracaena-fragrans`, `dracaena-sanderiana`, `aglaonema-silver-bay`,
-  `dieffenbachia-amoena`, `homalomena-rubescens`, `coleus`,
-  `hypoestes-phyllostachya`, `pilea-cadierei`
+Diese 25 Arten haben jetzt eigene DE/EN-Pflegehinweise und Symptome sowie
+eigene FR/ES/ZH/TL-Texte in `species_*.rs`; ihre Werte weichen bewusst von
+den Wachstumsform-Defaults ab, wo die Art es verlangt. Quellen je Gruppe:
+**RHS Growing Guides**, **UF/IFAS Extension**, **NC State Extension**,
+**Clemson HGIC**, **Missouri Botanical Garden**, **ASPCA Toxic and Non-Toxic
+Plants** (Toxizität) und **VPIS Pet Safe Plants**.
+
+| Art | Key | Werte (Basis, S/W, ml, Düngen, Wasser, Licht) | Besonderheit / Quelle |
+|---|---|---|---|
+| Samt-Philodendron (kriechend) | `philodendron-gloriosum` | 8 T, ×0,9/1,7, 250 ml, 30 T, Leitung, indirekt | kriechendes Rhizom, breiter flacher Topf, nicht vergraben — RHS/UF-IFAS Aroiden, ASPCA |
+| Samt-Philodendron (kletternd) | `philodendron-micans` | 8 T, ×0,85/1,9, 220 ml, 30 T, Leitung, indirekt | obere 2–3 cm trocknen, Blätter nicht nass wischen — RHS/UF-IFAS, ASPCA |
+| Schwarzsamt-Alocasia | `alocasia-black-velvet` | 7 T, ×0,9/2,0, 150 ml, 30 T, gefiltert, indirekt | Juwel-Alocasia, sehr luftige Erde, kühle Trockenruhe — RHS/NC State Alocasia, ASPCA |
+| Samtanthurium | `anthurium-clarinervium` | 7 T, ×0,9/1,8, 180 ml, 30 T, gefiltert, indirekt | Epiphyt, Rinde/Perlite, >60 % LF — RHS/UF-IFAS Anthurium, ASPCA |
+| Silber-Pothos | `scindapsus-pictus` | 8 T, ×0,85/1,9, 200 ml, 30 T, Leitung, indirekt | kletternd/hängend, normale Luftfeuchte, Winter trockener — RHS/UF-IFAS, ASPCA |
+| Mini-Monstera | `rhaphidophora-tetrasperma` | 7 T, ×0,9/1,8, 250 ml, 21 T, Leitung, indirekt | Moosstab, gute Lichtmenge für Einschnitte — RHS/UF-IFAS Aroiden, ASPCA |
+| Gefiedertes Fensterblatt | `epipremnum-pinnatum` | 7 T, ×0,85/1,8, 250 ml, 30 T, Leitung, indirekt | Kletterhilfe, größere Blätter bei gutem Licht — RHS/UF-IFAS, ASPCA |
+| Lanzen-Korbmarante | `calathea-lancifolia` | 6 T, ×0,8/1,5, 200 ml, 30 T, destilliert, indirekt | nur destilliert/Regenwasser, >60 % LF — RHS/UF-IFAS Calathea |
+| Zebra-Korbmarante | `calathea-zebrina` | 6 T, ×0,8/1,5, 220 ml, 30 T, destilliert, indirekt | weiches Wasser, abends eingerollt normal — RHS/UF-IFAS Calathea |
+| Dreifarbige Stromanthe | `stromanthe-triostar` | 6 T, ×0,8/1,5, 200 ml, 30 T, destilliert, indirekt | hell für rosa Unterseiten, hohe LF — RHS/UF-IFAS Marantaceae |
+| Duft-Drachenbaum | `dracaena-fragrans` | 10 T, ×0,85/1,9, 300 ml, 30 T, destilliert, indirekt | fluoridempfindlich, obere 4–5 cm trocknen — RHS/UF-IFAS Dracaena |
+| Silber-Kolbenfaden | `aglaonema-silver-bay` | 9 T, ×0,85/1,8, 220 ml, 30 T, gefiltert, indirekt | toleriert Halbschatten, weiches Wasser — RHS/UF-IFAS Aglaonema, ASPCA |
+| Buntnessel | `coleus` | 4 T, ×0,85/1,7, 180 ml, 14 T, Leitung, hell | Triebspitzen/Blüten entfernen, gleichmäßig feucht — UF/IFAS/NC State, ASPCA |
+| Tupfenblatt | `hypoestes-phyllostachya` | 4 T, ×0,85/1,5, 150 ml, 30 T, Leitung, hell | regelmäßig einkneifen, sonst vergeilt — UF/IFAS/NC State, VPIS |
+| Leuchterblume | `ceropegia-woodii` | 14 T, ×0,82/1,9, 100 ml, 90 T, Leitung, hell | sukkulent, komplett abtrocknen, flacher Topf — RHS/NC State, VPIS |
+| Erbsenpflanze | `curio-rowleyanus` | 16 T, ×0,8/1,9, 100 ml, 90 T, Leitung, hell | Blätter speichern Wasser, nicht dauerhaft nass — RHS/NC State, ASPCA |
+| Luftpflanze | `tillandsia` | 3 T, ×0,8/1,5, 80 ml, 60 T, gefiltert, hell | wöchentlich 20–30 min tauchen, kopfüber abtropfen, keine Erde — UF/IFAS Bromelien |
+| Dendrobium-Orchidee | `dendrobium-nobile` | 7 T, ×0,85/1,4, 150 ml, 14 T, gefiltert, hell | Rinde, kühle trockene Winterruhe für Blüten — RHS/AOS-Dendrobium |
+| Gardenie | `gardenia-jasminoides` | 4 T, ×0,85/1,4, 250 ml, 21 T, gefiltert, hell | sauer, kalkempfindlich, kühle Nächte — RHS/UF-IFAS, ASPCA |
+| Kamelie | `camellia-japonica` | 5 T, ×0,85/1,4, 300 ml, 30 T, gefiltert, hell | sauer, kühle Winterruhe 5–12 °C — RHS/Missouri Botanical Garden, ASPCA |
+| Bougainvillea | `bougainvillea` | 5 T, ×0,8/1,8, 350 ml, 21 T, Leitung, direkt | volle Sonne, Trockenheit fördert Blüte — RHS/UF-IFAS, VPIS |
+| Fuchsie | `fuchsia` | 4 T, ×0,85/1,5, 200 ml, 14 T, Leitung, hell | kühler Halbschatten, Knospenabfall bei Hitze — RHS/UF-IFAS, VPIS |
+| Clivia | `clivia` | 7 T, ×0,85/1,6, 250 ml, 30 T, Leitung, indirekt | kühle trockene Winterruhe, blüht in engen Töpfen — RHS/NC State, ASPCA |
+| Zimmerazalee | `azalea` | 4 T, ×0,85/1,4, 200 ml, 21 T, gefiltert, hell | sauer, kalkempfindlich, nie ganz austrocknen — RHS/UF-IFAS, ASPCA |
+| Kaninchenohr-Kaktus | `opuntia-microdasys` | 21 T, ×0,6/1,6, 100 ml, 90 T, Leitung, direkt | komplett abtrocknen, Glochiden nicht berühren — RHS/NC State Kakteenguide |
+
+### 63 verbleibende Wachstumsform-Arten (Stufe B)
+
+- **Aroiden (3):** `anthurium-crystallinum`, `zantedeschia-aethiopica`,
+  `colocasia-esculenta`
+- **Blattschmuck/Calathea (6):** `ctenanthe-burle-marxii`,
+  `dracaena-reflexa`, `dracaena-sanderiana`, `dieffenbachia-amoena`,
+  `homalomena-rubescens`, `pilea-cadierei`
 - **Farne (7):** `pellaea-rotundifolia`, `polypodium-vulgare`,
   `asplenium-bulbiferum`, `cyrtomium-falcatum`, `blechnum-gibbum`,
   `microsorum-diversifolium`, `didymochlaena-truncatula`
 - **Palmen (8):** `chamaerops-humilis`, `trachycarpus-fortunei`,
   `washingtonia-filifera`, `phoenix-canariensis`, `livistona-chinensis`,
   `rhapis-excelsa`, `butia-capitata`, `syagrus-romanzoffiana`
-- **Orchideen (6):** `dendrobium-nobile`, `cymbidium`, `oncidium`,
-  `cattleya`, `vanda`, `zygopetalum`
-- **Bromelien (6):** `guzmania`, `tillandsia`, `aechmea`, `neoregelia`,
-  `vriesea`, `cryptanthus`
-- **Sukkulenten/Kakteen (15):** `aeonium`, `pachyphytum-oviferum`,
-  `cotyledon-orbiculata`, `curio-rowleyanus`, `ceropegia-woodii`,
-  `dischidia-ruscifolia`, `euphorbia-milii`, `euphorbia-trigona`,
-  `hylocereus-undatus`, `opuntia-microdasys`, `mammillaria-elongata`,
+- **Orchideen (5):** `cymbidium`, `oncidium`, `cattleya`, `vanda`,
+  `zygopetalum`
+- **Bromelien (5):** `guzmania`, `aechmea`, `neoregelia`, `vriesea`,
+  `cryptanthus`
+- **Sukkulenten/Kakteen (12):** `aeonium`, `pachyphytum-oviferum`,
+  `cotyledon-orbiculata`, `dischidia-ruscifolia`, `euphorbia-milii`,
+  `euphorbia-trigona`, `hylocereus-undatus`, `mammillaria-elongata`,
   `echinopsis-chamaecereus`, `aloe-juvenna`, `sedum-adolphi`,
   `echeveria-pulvinata`
-- **Gehölze/Blühpflanzen (15):** `camellia-japonica`, `gardenia-jasminoides`,
-  `jasminum-sambac`, `bougainvillea`, `dipladenia`, `pelargonium`,
-  `fuchsia`, `petunia`, `hydrangea`, `azalea`, `clivia`, `sinningia`,
-  `rosa`, `oleander`, `schefflera-actinophylla`
+- **Gehölze/Blühpflanzen (9):** `jasminum-sambac`, `dipladenia`,
+  `pelargonium`, `petunia`, `hydrangea`, `sinningia`, `rosa`, `oleander`,
+  `schefflera-actinophylla`
 - **Kräuter/Garten (8):** `lavendel`, `echinacea-purpurea`, `calendula`,
   `aloysia-citrodora`, `cymbopogon-citratus`, `fragaria`, `olea-europaea`,
   `laurus-nobilis`
 
-Zusammen mit `ficus-microcarpa` (eigene Prosa, siehe oben) und den übrigen
-11 einzeln recherchierten Arten sind das 100 neue Einträge; die Gruppen oben
-enthalten zusammen 88 Wachstumsform-Arten.
+Zusammen mit den 12 einzeln recherchierten Arten aus rc39 und den 25 aus rc40
+sind das die 100 neuen Einträge (37 mit eigener Prosa, 63 mit
+Wachstumsform-Profil).
 
-- **FR/ES/ZH/TL-Übersetzungen (aufbauend):** Die 12 neu recherchierten Arten
+- **FR/ES/ZH/TL-Übersetzungen (aufbauend):** Die 37 neu recherchierten Arten
   haben auch in `species_{fr,es,zh,tl}.rs` eigene kurze Pflegehinweise und
-  Symptomtexte; die übrigen 88 nutzen die übersetzten Wachstumsform-Texte.
-  Für alle neuen Arten wurden außerdem der EN-Katalog, die FR/ES/ZH/TL-Namen,
+  Symptomtexte; die übrigen 63 nutzen die übersetzten Wachstumsform-Texte.
+  Für alle 100 neuen Arten wurden außerdem der EN-Katalog, die FR/ES/ZH/TL-Namen,
   die Wachstumsform-Zuordnung und die Winterhärte-Zeile ergänzt. Die
 Hardiness-Bänder folgen wie bisher RHS/USDA (tropische Zimmerpflanzen
 `Tender`, Kübel-/Mittelmeerarten `HalfHardy`, winterharte Gartenarten
