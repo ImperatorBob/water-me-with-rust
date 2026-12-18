@@ -26,7 +26,7 @@ fn parse_dt(value: &str) -> Result<DateTime<Utc>> {
 
 /// Deterministic UUID for migration-seeded events, so two synced devices that
 /// migrate the same plant create the same ids (no duplicate history entries).
-fn stable_uuid(parts: &[&str]) -> uuid::Uuid {
+pub(crate) fn stable_uuid(parts: &[&str]) -> uuid::Uuid {
     let mut hasher = Sha256::new();
     for part in parts {
         hasher.update(part.as_bytes());
@@ -209,6 +209,7 @@ impl Store {
                     event.created_at = now;
                     event.special_care_task_id = Some(task.id.clone());
                     event.special_care_kind = Some(task.kind);
+                    event.seeded = true;
                     self.add_event(&event)?;
                 }
             }
@@ -460,18 +461,17 @@ impl Store {
         Ok(out)
     }
 
-    /// Last `limit` real watering events of one plant (fertilizing and
-    /// special-care completions excluded), newest first. Used by the diary.
-    pub fn watering_events(&self, plant_id: PlantId, limit: usize) -> Result<Vec<WateringEvent>> {
+    /// All real watering events of one plant (fertilizing and special-care
+    /// completions excluded), newest first. Used by the diary, which filters
+    /// synthetic baseline seeds and keeps the latest five.
+    pub fn watering_events(&self, plant_id: PlantId) -> Result<Vec<WateringEvent>> {
         let mut stmt = self.conn.prepare(
             "SELECT data FROM events WHERE plant_id = ?1
                AND COALESCE(json_extract(data, '$.fertilized'), 0) = 0
                AND json_extract(data, '$.special_care_task_id') IS NULL
-             ORDER BY occurred_at DESC LIMIT ?2",
+             ORDER BY occurred_at DESC",
         )?;
-        let rows = stmt.query_map(params![plant_id.to_string(), limit as i64], |r| {
-            r.get::<_, String>(0)
-        })?;
+        let rows = stmt.query_map(params![plant_id.to_string()], |r| r.get::<_, String>(0))?;
         let mut out = Vec::new();
         for row in rows {
             out.push(serde_json::from_str(&row?)?);

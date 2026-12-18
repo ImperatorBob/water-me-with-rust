@@ -358,8 +358,45 @@ pub fn photos_for(plant: &Plant) -> Vec<DiaryPhotoView> {
     photos
 }
 
+/// Whether an event is only a synthetic cycle baseline (auto-seeded when
+/// adding a plant or by the schema-v5 migration) rather than a care action the
+/// user actually performed. New seeds carry the `seeded` flag; the fallbacks
+/// also recognize seeds stored by older builds before the flag existed.
+fn is_seeded_baseline(plant: &Plant, event: &WateringEvent) -> bool {
+    if event.seeded {
+        return true;
+    }
+    // Deterministic ids of the schema-v5 migration seeds.
+    if let Some(task_id) = event.special_care_task_id.as_deref() {
+        let seed_id =
+            crate::store::stable_uuid(&["special-care-seed", &plant.id.to_string(), task_id]);
+        if event.id == seed_id {
+            return true;
+        }
+    }
+    // Old `plant_add` seeds were written right after the plant row (within
+    // milliseconds) with no note. Real care actions happen later.
+    let created_delta = (event.created_at - plant.created_at).num_milliseconds();
+    if !(0..=2_000).contains(&created_delta) || !event.notes.trim().is_empty() {
+        return false;
+    }
+    if event.fertilized || event.is_watering() {
+        // Synthetic watering/fertilizing baselines start their cycle "now"
+        // at plant creation time (just before/at `created_at`). An explicitly
+        // entered past date from the add dialog is real history and stays.
+        let occurred_delta = (event.occurred_at - plant.created_at).num_milliseconds();
+        return (-2_000..=0).contains(&occurred_delta);
+    }
+    // Special-care catalogue seeds are always synthetic: the add dialog has
+    // no explicit "last done" date for those tasks, so they are dated at
+    // plant creation time or at the given initial watering date, never later.
+    // Real completions always occur after the plant was created.
+    (event.special_care_task_id.is_some() || event.special_care_kind.is_some())
+        && event.occurred_at <= plant.created_at
+}
+
 /// Diary timeline: all special-care completions, the last five real waterings
-/// and photo additions, newest first.
+/// and photo additions, newest first. Synthetic baseline seeds are excluded.
 pub fn entries_for(
     plant: &Plant,
     special_care_events: &[WateringEvent],
@@ -369,6 +406,9 @@ pub fn entries_for(
 ) -> Vec<DiaryEntry> {
     let mut entries = Vec::new();
     for event in special_care_events {
+        if is_seeded_baseline(plant, event) {
+            continue;
+        }
         let kind = special_care_kind_of(event);
         let task_name = task_name_for(plant, event, kind, language);
         entries.push(DiaryEntry {
@@ -381,7 +421,11 @@ pub fn entries_for(
             text: care_text(kind, &task_name, language),
         });
     }
-    for event in watering_events.iter().take(MAX_WATERING_ENTRIES) {
+    for event in watering_events
+        .iter()
+        .filter(|event| !is_seeded_baseline(plant, event))
+        .take(MAX_WATERING_ENTRIES)
+    {
         entries.push(DiaryEntry {
             id: event.id.to_string(),
             kind: "watering",
@@ -532,13 +576,18 @@ mod tests {
         let mut care = WateringEvent::new(plant.id, 0);
         care.special_care_task_id = Some("custom-1".to_string());
         care.special_care_kind = Some(SpecialCareKind::Custom);
+        care.occurred_at = plant.created_at + chrono::Duration::hours(2);
+        care.created_at = care.occurred_at;
         let mut fertilize = WateringEvent::new(plant.id, 0);
         fertilize.fertilized = true;
+        fertilize.occurred_at = plant.created_at + chrono::Duration::hours(3);
+        fertilize.created_at = fertilize.occurred_at;
 
         let waterings: Vec<WateringEvent> = (0..7)
             .map(|index| {
                 let mut event = WateringEvent::new(plant.id, 200 + index);
-                event.occurred_at = Utc::now() - chrono::Duration::days(i64::from(6 - index));
+                event.occurred_at = plant.created_at - chrono::Duration::days(i64::from(6 - index));
+                event.created_at = event.occurred_at + chrono::Duration::hours(1);
                 event
             })
             .collect();
@@ -561,5 +610,75 @@ mod tests {
             .iter()
             .any(|entry| entry.task_name.as_deref() == Some("Blätter drehen")));
         assert!(special.iter().any(|entry| entry.text.contains("Dünger")));
+    }
+
+    #[test]
+    fn synthetic_seed_events_are_excluded_from_the_diary() {
+        let now = Utc::now();
+        let mut plant = Plant::new("Ficus");
+        plant.created_at = now;
+        plant.special_care_tasks.push(SpecialCareTask::new(
+            "default:misting",
+            SpecialCareKind::Misting,
+            7,
+            Vec::new(),
+        ));
+        let task_id = plant.special_care_tasks[0].id.clone();
+
+        // Old plant_add seeds without the `seeded` flag: created right after
+        // the plant, no note, occurred at plant creation time.
+        let mut seed_watering = WateringEvent::new(plant.id, 300);
+        seed_watering.occurred_at = now - chrono::Duration::milliseconds(1);
+        seed_watering.created_at = now + chrono::Duration::milliseconds(5);
+        let mut seed_care = WateringEvent::new(plant.id, 0);
+        seed_care.special_care_task_id = Some(task_id.clone());
+        seed_care.special_care_kind = Some(SpecialCareKind::Misting);
+        seed_care.occurred_at = now - chrono::Duration::milliseconds(1);
+        seed_care.created_at = now + chrono::Duration::milliseconds(5);
+        let mut seed_fertilize = WateringEvent::new(plant.id, 0);
+        seed_fertilize.fertilized = true;
+        seed_fertilize.occurred_at = now - chrono::Duration::milliseconds(1);
+        seed_fertilize.created_at = now + chrono::Duration::milliseconds(5);
+
+        // Schema-v5 migration seed with its deterministic id and a later time.
+        let mut legacy_migration = WateringEvent::new(plant.id, 0);
+        legacy_migration.id =
+            crate::store::stable_uuid(&["special-care-seed", &plant.id.to_string(), &task_id]);
+        legacy_migration.special_care_task_id = Some(task_id.clone());
+        legacy_migration.special_care_kind = Some(SpecialCareKind::Misting);
+        legacy_migration.occurred_at = now + chrono::Duration::days(1);
+        legacy_migration.created_at = legacy_migration.occurred_at;
+
+        // Explicit "last watered" date from the add dialog (past date) is real.
+        let mut explicit_watering = WateringEvent::new(plant.id, 300);
+        explicit_watering.occurred_at = now - chrono::Duration::days(3);
+        explicit_watering.created_at = now + chrono::Duration::milliseconds(4);
+
+        // A real action later is visible.
+        let mut real_watering = WateringEvent::new(plant.id, 300);
+        real_watering.occurred_at = now + chrono::Duration::hours(4);
+        real_watering.created_at = real_watering.occurred_at;
+
+        let seed_watering_id = seed_watering.id.to_string();
+        let seed_care_id = seed_care.id.to_string();
+        let seed_fertilize_id = seed_fertilize.id.to_string();
+        let legacy_migration_id = legacy_migration.id.to_string();
+        let explicit_watering_id = explicit_watering.id.to_string();
+        let real_watering_id = real_watering.id.to_string();
+        let entries = entries_for(
+            &plant,
+            &[seed_care, legacy_migration, seed_fertilize],
+            &[seed_watering, explicit_watering, real_watering],
+            Language::De,
+            true,
+        );
+        assert_eq!(entries.len(), 2, "entries: {entries:?}");
+        assert!(entries.iter().all(|entry| entry.kind == "watering"));
+        assert!(entries.iter().any(|entry| entry.id == real_watering_id));
+        assert!(entries.iter().any(|entry| entry.id == explicit_watering_id));
+        assert!(!entries.iter().any(|entry| entry.id == seed_watering_id));
+        assert!(!entries.iter().any(|entry| entry.id == seed_care_id));
+        assert!(!entries.iter().any(|entry| entry.id == seed_fertilize_id));
+        assert!(!entries.iter().any(|entry| entry.id == legacy_migration_id));
     }
 }

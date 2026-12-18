@@ -621,6 +621,13 @@ pub struct WateringEvent {
     pub special_care_task_id: Option<String>,
     #[serde(default)]
     pub special_care_kind: Option<SpecialCareKind>,
+    /// `true` for synthetic baseline events that only anchor a care cycle
+    /// (seeded when adding a plant or by the schema-v5 migration, when no
+    /// explicit last-watering/last-fertilizing date was given). They keep the
+    /// scheduling math working but are not real care actions and therefore do
+    /// not appear in the plant diary.
+    #[serde(default)]
+    pub seeded: bool,
 }
 
 impl WateringEvent {
@@ -638,6 +645,7 @@ impl WateringEvent {
             created_at: now,
             special_care_task_id: None,
             special_care_kind: None,
+            seeded: false,
         }
     }
 

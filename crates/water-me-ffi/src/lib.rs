@@ -370,27 +370,35 @@ impl WaterMeApp {
 
         // Seed the initial watering event. Missing dates mean "just done":
         // the plant then starts its first cycle now instead of being overdue.
+        // A synthetic "now" seed is marked `seeded` so the diary does not
+        // pretend the plant was actually watered; an explicit user date is
+        // real history and stays visible.
         let mut watering = WateringEvent::new(plant.id, plant.schedule.amount_ml);
         watering.occurred_at = initial_watering.unwrap_or(now);
+        watering.seeded = initial_watering.is_none();
         store.add_event(&watering).map_err(err)?;
 
         // Seed the initial completion for every seeded special-care task at the
         // same start date, so a freshly added plant does not show all tasks as
-        // due immediately (append-only, like the watering seed).
+        // due immediately (append-only, like the watering seed). These are
+        // always synthetic baselines (the user did not perform them).
         for task in &plant.special_care_tasks {
             let mut completion = WateringEvent::new(plant.id, 0);
             completion.occurred_at = initial_watering.unwrap_or(now);
             completion.special_care_task_id = Some(task.id.clone());
             completion.special_care_kind = Some(task.kind);
+            completion.seeded = true;
             store.add_event(&completion).map_err(err)?;
         }
 
         // Seed the initial fertilizing event only when the plant actually has
-        // a fertilizing cycle (or the user supplied an explicit date).
+        // a fertilizing cycle (or the user supplied an explicit date). Only
+        // the explicit date is a real diary entry.
         if initial_fertilizing.is_some() || plant.fertilizer_interval_days.is_some() {
             let mut fertilizing = WateringEvent::new(plant.id, 0);
             fertilizing.fertilized = true;
             fertilizing.occurred_at = initial_fertilizing.unwrap_or(now);
+            fertilizing.seeded = initial_fertilizing.is_none();
             store.add_event(&fertilizing).map_err(err)?;
         }
         to_json(&plant)
@@ -1204,9 +1212,7 @@ impl WaterMeApp {
         let plant = self.one_plant_for(&store, &needle)?;
         let settings = store.settings().map_err(err)?;
         let special = store.special_care_events(plant.id).map_err(err)?;
-        let waterings = store
-            .watering_events(plant.id, diary::MAX_WATERING_ENTRIES)
-            .map_err(err)?;
+        let waterings = store.watering_events(plant.id).map_err(err)?;
         let view = diary::view(
             &plant,
             &special,
@@ -3433,9 +3439,30 @@ mod tests {
         assert_eq!(diary["photos"][0]["id"], "profile");
         assert_eq!(diary["photos"][0]["is_profile"], true);
         assert_eq!(diary["photos"][0]["path"], "/photos/profile.jpg");
+        // Adding a plant seeds watering/fertilizing/special-care baselines for
+        // the scheduling math; none of them are real diary events.
+        assert!(diary["entries"].as_array().unwrap().is_empty());
+
+        // Real care actions show up in the timeline with localized text.
+        app.water(id.clone(), None, None).unwrap();
+        app.fertilize(id.clone(), None).unwrap();
+        let task_id = created["special_care_tasks"][0]["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        app.special_care_complete(id.clone(), task_id, None)
+            .unwrap();
+        let diary: serde_json::Value =
+            serde_json::from_str(&app.plant_diary(id.clone()).unwrap()).unwrap();
         let entries = diary["entries"].as_array().unwrap();
         assert!(entries.iter().any(|entry| entry["kind"] == "watering"));
-        assert!(entries.iter().any(|entry| entry["kind"] == "special_care"));
+        assert!(
+            entries
+                .iter()
+                .filter(|entry| entry["kind"] == "special_care")
+                .count()
+                >= 2
+        );
         assert!(entries
             .iter()
             .all(|entry| !entry["text"].as_str().unwrap().trim().is_empty()));

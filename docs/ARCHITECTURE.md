@@ -122,7 +122,11 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 - **Pflanzentagebuch ist eine Ansicht plus lokale Fotoreferenzen.** Pflege-
   ereignisse bleiben die bestehenden append-only `WateringEvent`s; `diary.rs`
   erzeugt daraus (alle Special-Care-Ereignisse, letzte 5 echte Gießungen,
-  Foto-Hinzufügungen) lokalisierte Sätze aus Sicht der Pflanze. Zusätzliche
+  Foto-Hinzufügungen) lokalisierte Sätze aus Sicht der Pflanze. Synthetische
+  Basis-Ereignisse (`WateringEvent.seeded`, gesetzt von `plant_add` für
+  fehlende explizite Daten und von der v5-Migration) halten nur den Zyklus
+  am Laufen und werden im Tagebuch ausgeblendet; Alt-Seeds ohne Flag erkennt
+  der Kern an deterministischen IDs bzw. am Anlegezeitpunkt. Zusätzliche
   Fotos liegen als `Plant.diary_photos` (stabile ID, geräte-lokaler Pfad,
   `added_at`) neben dem bisherigen Profilfoto `Plant.photo_path`, das in der
   Galerie zuerst erscheint; max. 10 sichtbare Fotos pro Pflanze. Löschen

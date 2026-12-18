@@ -225,7 +225,12 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   src/diary.rs` baut `plant_diary(needle)` aus **allen** Special-Care-
   Ereignissen (inkl. Dünger) und den **letzten 5** echten Gießereignissen,
   dazu Foto-Einträge; die Sätze sind aus Sicht der Pflanze in DE/EN/FR/ES/
-  ZH/TL lokalisiert (UI-only → EN). Fotos liegen in `Plant.diary_photos`
+  ZH/TL lokalisiert (UI-only → EN). Synthetische Basis-Ereignisse
+  (`WateringEvent.seeded`), die beim Anlegen/Migrieren nur den Zyklusstart
+  markieren, erscheinen **nicht** im Tagebuch; alte Seeds ohne Flag werden
+  über deterministische v5-IDs bzw. den Anlegezeitpunkt erkannt, explizit
+  eingegebene „Zuletzt gegossen/gedüngt“-Daten bleiben sichtbar. Fotos liegen
+  in `Plant.diary_photos`
   (`id`, optionaler geräte-lokaler `path`, `added_at`) zusätzlich zum
   Profilfoto `Plant.photo_path`; das Profilfoto erscheint immer zuerst,
   maximal **10** sichtbare Fotos pro Pflanze. FFI: `configure_diary`,
