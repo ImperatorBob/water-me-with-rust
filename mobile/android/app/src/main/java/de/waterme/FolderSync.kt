@@ -129,7 +129,14 @@ class FolderSync(private val context: Context) {
         val report = if (existing.isBlank()) {
             JSONObject()
         } else {
-            val prepared = translateIncoming(existing, children)
+            val localPhotoPaths = runCatching {
+                val array = repo.plants(includeArchived = true)
+                (0 until array.length()).mapNotNull { index ->
+                    val plant = array.optJSONObject(index) ?: return@mapNotNull null
+                    plant.optString("id") to plant.optString("photo_path", "")
+                }.toMap()
+            }.getOrDefault(emptyMap())
+            val prepared = translateIncoming(existing, children, localPhotoPaths)
             photosDownloaded = prepared.second
             repo.backupImport(prepared.first)
         }
@@ -185,10 +192,17 @@ class FolderSync(private val context: Context) {
      * Resolve the bundle's relative photo names into local files (downloading
      * missing ones when photo sync is on). Device-local paths from another
      * phone are cleared so the UI does not try to decode a nonexistent file.
+     *
+     * The content-addressed export name is not the device-local file name:
+     * keep an existing local photo path when its content matches, and repair a
+     * dead local path by copying the synced content there. Otherwise every
+     * sync would report a same-timestamp conflict for every plant with a
+     * photo.
      */
     private fun translateIncoming(
         json: String,
         children: Map<String, Uri>,
+        localPhotoPaths: Map<String, String>,
     ): Pair<String, Int> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return json to 0
         val plants = root.optJSONArray("plants") ?: return json to 0
@@ -203,18 +217,44 @@ class FolderSync(private val context: Context) {
                 if (!File(raw).isFile) plant.put("photo_path", JSONObject.NULL)
                 continue
             }
-            val local = File(photoDir(), remoteName)
-            if (!local.isFile && download) {
-                val doc = children[remoteName]
-                if (doc != null && copyToLocal(doc, local)) downloaded++
+            val localPath = localPhotoPaths[plant.optString("id")].orEmpty()
+            val localFile = localPath.takeIf { it.isNotBlank() }?.let(::File)
+            if (
+                localFile != null && localFile.isFile &&
+                photoNameOf(localFile) == remoteName
+            ) {
+                plant.put("photo_path", localPath)
+                continue
             }
-            plant.put(
-                "photo_path",
-                if (local.isFile) local.absolutePath else JSONObject.NULL,
-            )
+            // Need the content-addressed local copy (download once).
+            val cached = File(photoDir(), remoteName)
+            if (!cached.isFile && download) {
+                val doc = children[remoteName]
+                if (doc != null && copyToLocal(doc, cached)) downloaded++
+            }
+            if (!cached.isFile) {
+                plant.put("photo_path", JSONObject.NULL)
+                continue
+            }
+            if (localFile != null && !localFile.isFile && copyFile(cached, localFile)) {
+                // Repair a dead device-local photo path.
+                plant.put("photo_path", localPath)
+            } else {
+                plant.put("photo_path", cached.absolutePath)
+            }
         }
         return root.toString() to downloaded
     }
+
+    private fun photoNameOf(file: File): String? =
+        runCatching { photoName(file.readBytes()) }.getOrNull()
+
+    private fun copyFile(source: File, dest: File): Boolean = runCatching {
+        dest.parentFile?.mkdirs()
+        source.inputStream().use { input ->
+            FileOutputStream(dest).use { out -> input.copyTo(out) }
+        }
+    }.isSuccess
 
     /**
      * Replace local photo paths with content-addressed names in the exported

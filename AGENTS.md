@@ -192,8 +192,12 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `water-me-photo-<sha256-16>.jpg`, die Datei liegt daneben im Sync-Ordner
   (bereits vorhandene Hashes werden nicht erneut hochgeladen); beim Import
   werden relative Namen unter `filesDir/photos/` aufgelöst (fehlende Fotos
-  herunterladen), nicht existierende geräte-lokale Pfade geleert. Das
-  manuelle Backup-JSON enthält weiterhin nur Pfade.
+  herunterladen), nicht existierende geräte-lokale Pfade geleert; ein
+  existierender lokaler Pfad mit gleichem Inhalt bleibt erhalten (sonst
+  Scheinkonflikt bei jedem Sync). `backup::import_bundle` meldet keinen
+  Konflikt für reine Ableitungen/geräte-lokale Felder (`schedule.interval_days`,
+  `photo_path`) oder v5-geseedete Standardaufgaben bei fehlenden Tasks im
+  Alt-Bundle. Das manuelle Backup-JSON enthält weiterhin nur Pfade.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig,
   SAF-Ordner falls verbunden, sonst No-op);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`

@@ -260,8 +260,14 @@ einen relativen, inhaltsadressierten Namen `water-me-photo-<sha256-16>.jpg`
 um und legt die Datei daneben im Sync-Ordner ab (vorhandene Hashes werden
 übersprungen). Der Import löst diese Namen wieder in lokale Dateien unter
 `filesDir/photos/` auf (fehlende Dateien werden heruntergeladen) und leert
-geräte-lokale Pfade, deren Datei lokal fehlt. Das manuelle Backup-JSON
-bleibt unverändert bei Pfaden ohne Bilddaten.
+geräte-lokale Pfade, deren Datei lokal fehlt. Ein vorhandener lokaler Pfad mit
+passendem Inhalt bleibt erhalten (sonst würde jeder Sync wegen des
+unterschiedlichen Dateinamens einen Scheinkonflikt mit gleichem Zeitstempel
+melden); ein toter lokaler Pfad wird aus der synchronisierten Datei repariert.
+Im Merge gelten außerdem `schedule.interval_days` (lokal abgeleitet),
+`photo_path` (geräte-lokal) und die von Schema v5 ohne `updated_at`-Änderung
+geseedeten Standardaufgaben als äquivalent. Das manuelle Backup-JSON bleibt
+unverändert bei Pfaden ohne Bilddaten.
 
 ## Mehrsprachigkeit
 

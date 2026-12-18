@@ -87,6 +87,39 @@ fn same<T: Serialize>(a: &T, b: &T) -> bool {
     serde_json::to_value(a).ok() == serde_json::to_value(b).ok()
 }
 
+/// Whether two plants with the same `updated_at` are equivalent for sync
+/// purposes even though their serialized form differs. A few fields are
+/// device-local or derived locally without bumping `updated_at`:
+///
+/// - `schedule.interval_days` is recomputed on every open (month/country
+///   change) by `refresh_schedules`;
+/// - `photo_path` is a device-local absolute path (the sync layer rewrites it
+///   to a content-addressed name on export and back on import);
+/// - schema v5 seeds catalogue special-care tasks without touching
+///   `updated_at`, so a pre-v5 sync file has the same timestamp but an empty
+///   task list.
+///
+/// Such differences are not user-edit conflicts; keeping the local row and
+/// exporting it on the next sync converges both devices.
+fn equivalent_at_same_timestamp(local: &Plant, remote: &Plant) -> bool {
+    if same(local, remote) {
+        return true;
+    }
+    let mut adjusted = remote.clone();
+    adjusted.schedule.interval_days = local.schedule.interval_days;
+    adjusted.photo_path = local.photo_path.clone();
+    if same(local, &adjusted) {
+        return true;
+    }
+    if remote.special_care_tasks.is_empty() && !local.special_care_tasks.is_empty() {
+        adjusted.special_care_tasks = local.special_care_tasks.clone();
+        if same(local, &adjusted) {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn export_bundle(store: &Store) -> Result<BackupBundle> {
     let settings = store.settings()?;
     Ok(BackupBundle {
@@ -148,7 +181,9 @@ pub fn import_bundle(store: &Store, bundle: &BackupBundle) -> Result<MergeReport
                 if remote.updated_at > local.updated_at {
                     store.upsert_plant(remote)?;
                     report.plants_updated += 1;
-                } else if remote.updated_at == local.updated_at && !same(remote, &local) {
+                } else if remote.updated_at == local.updated_at
+                    && !equivalent_at_same_timestamp(&local, remote)
+                {
                     report.conflicts.push(ConflictNote {
                         entity: "plant".to_string(),
                         id: remote.id.to_string(),
@@ -253,5 +288,56 @@ mod tests {
         bundle.schema_version = BACKUP_SCHEMA_VERSION;
         bundle.format = "something/else".to_string();
         assert!(bundle.validate().is_err());
+    }
+
+    #[test]
+    fn derived_and_device_local_differences_do_not_raise_conflicts() {
+        let local_store = Store::in_memory().unwrap();
+        let care = crate::catalog::find("monstera").unwrap();
+        let mut local = Plant::new("Monstera");
+        local.schedule.interval_days = 9;
+        local.photo_path = Some("/local/photos/plant-1.jpg".to_string());
+        local.special_care_tasks = crate::catalog::default_special_care_tasks(care);
+        local_store.upsert_plant(&local).unwrap();
+        let fixed_time = local.updated_at;
+
+        // A pre-v5 remote has no special-care tasks, an older derived
+        // interval and a content-addressed photo name, all with the same
+        // updated_at.
+        let remote_store = Store::in_memory().unwrap();
+        let mut remote = local.clone();
+        remote.updated_at = fixed_time;
+        remote.special_care_tasks.clear();
+        remote.schedule.interval_days = 7;
+        remote.photo_path = Some("water-me-photo-0123456789abcdef.jpg".to_string());
+        remote_store.upsert_plant(&remote).unwrap();
+        let mut bundle = export_bundle(&remote_store).unwrap();
+        let first = import_bundle(&local_store, &bundle).unwrap();
+        assert!(first.conflicts.is_empty());
+        let kept = local_store.plant(local.id).unwrap().unwrap();
+        assert_eq!(
+            kept.special_care_tasks.len(),
+            local.special_care_tasks.len()
+        );
+        assert_eq!(
+            kept.photo_path.as_deref(),
+            Some("/local/photos/plant-1.jpg")
+        );
+
+        // Re-importing the same remote stays quiet.
+        let second = import_bundle(&local_store, &bundle).unwrap();
+        assert!(second.conflicts.is_empty());
+        assert_eq!(second.plants_unchanged, 1);
+
+        // A real content difference at the same timestamp is still reported.
+        let mut conflicting = remote.clone();
+        conflicting.name = "Anderer Name".to_string();
+        bundle.plants = vec![conflicting];
+        let third = import_bundle(&local_store, &bundle).unwrap();
+        assert_eq!(third.conflicts.len(), 1);
+        assert_eq!(
+            local_store.plant(local.id).unwrap().unwrap().name,
+            "Monstera"
+        );
     }
 }

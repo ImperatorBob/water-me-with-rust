@@ -184,7 +184,12 @@ Sind alle vier gesetzt, erzeugt `app/build.gradle.kts` automatisch die
 
 `MergeReport.conflicts` wird nach einem Sync in der Compose-UI als Karte
 angezeigt und kann quittiert werden. Die Merge-Policy behält bei identischem
-Zeitstempel immer die lokale Version (kein stiller Datenverlust).
+Zeitstempel immer die lokale Version (kein stiller Datenverlust). Reine
+Ableitungen bzw. geräte-lokale Felder (`schedule.interval_days`, `photo_path`)
+und die von Schema v5 ohne `updated_at`-Änderung geseedeten
+Special-Care-Aufgaben lösen keinen Scheinkonflikt aus; der Sync löst den
+geänderten `photo_path` dabei auf den lokalen Dateinamen mit gleichem Inhalt
+auf.
 
 ## CI
 
