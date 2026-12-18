@@ -256,4 +256,13 @@
     <string name="batch_special_care_done">Speciale verzorging voltooid voor %1$d planten.</string>
     <string name="notification_special_care">Speciale verzorging: %1$s</string>
     <string name="widget_special_care_due">Speciale verzorging: %1$d open</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Symptoomgids</string>
+    <string name="guide_title">Symptoomgids</string>
+    <string name="guide_signs">Kenmerken</string>
+    <string name="guide_causes">Mogelijke oorzaken</string>
+    <string name="guide_actions">Directe maatregelen</string>
+    <string name="guide_prevention">Voorkomen</string>
+    <string name="guide_failed">Gids kon niet worden geladen.</string>
 </resources>

@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**231 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**238 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -205,6 +205,18 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   vom Netz. Bei App-Start `WaterMeApplication.ensureReminderScheduled`
   (`KEEP`), beim Ändern der Uhrzeit `rescheduleReminder`
   (`CANCEL_AND_REENQUEUE`).
+- Symptom-Ratgeber (#14): `crates/water-me-core/src/symptom/` liefert 16
+  häufige Hauspflanzen-Probleme (Gelbe Blätter, braune Spitzen, Welke,
+  Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse, Schildläuse,
+  Thripse, Blattläuse, Sonnenbrand, Überdüngung, Nährstoffmangel, lange
+  Triebe, Blattabfall, Knospenabfall) mit Erkennungsmerkmalen, Ursachen,
+  Sofortmaßnahmen und Vorbeugung plus Disclaimer („keine Ferndiagnose“).
+  Inhalte sind rein qualitativ, auf Deutsch kanonisch und in EN/FR/ES/ZH/TL
+  übersetzt; UI-only-Sprachen fallen auf Englisch zurück (Quellen in
+  `docs/PLANT_CARE_RESEARCH.md`). FFI: `symptom_guide` (folgt
+  `configure_language`). Android: `SymptomGuideDialog.kt`, erreichbar über
+  „Symptom-Ratgeber“ in `PlantDetailDialog.kt`, komplett offline; neue
+  Labels in allen 23 `values-*/strings.xml`.
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
   ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`

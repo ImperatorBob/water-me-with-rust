@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">%1$d bitki için özel bakım tamamlandı.</string>
     <string name="notification_special_care">Özel bakım: %1$s</string>
     <string name="widget_special_care_due">Özel bakım: %1$d açık</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Semptom rehberi</string>
+    <string name="guide_title">Semptom rehberi</string>
+    <string name="guide_signs">Belirtiler</string>
+    <string name="guide_causes">Olası nedenler</string>
+    <string name="guide_actions">Anında önlemler</string>
+    <string name="guide_prevention">Önleme</string>
+    <string name="guide_failed">Rehber yüklenemedi.</string>
 </resources>

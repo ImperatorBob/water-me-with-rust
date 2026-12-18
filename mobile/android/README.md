@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 231 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 238 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -25,7 +25,8 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Spezialpflege an/aus (nur Gießen vs. Zusatzaufgaben), Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
 | `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste als A4-PDF (`PdfDocument`/Canvas, Kartenlayout, Pagination, Kopf-/Fußzeile) aus Rust-Daten und formatiert Datumswerte |
 | `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze plus offene Spezialpflege-Aufgaben; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
-| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
+| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") plus Einstieg in den Symptom-Ratgeber |
+| `SymptomGuideDialog.kt` | Offline-Symptom-Ratgeber (#14): 16 Probleme aus `symptom_guide` (lokalisiert aus Rust), aufklappbar mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen und Vorbeugung plus Disclaimer |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge, Einstieg in die Aufgabenverwaltung |
 | `SpecialCareDialog.kt` | Fällige Spezialpflege-Aufgaben nacheinander: Anleitung, „Erledigt" oder „Später erinnern" (3 Tage) |
 | `SpecialCareTasksDialog.kt` | Aufgabenverwaltung pro Pflanze (Standard- und eigene Aufgaben anlegen, ändern, aktivieren/deaktivieren, entfernen) |
@@ -123,6 +124,20 @@ je Pflanze, die Detailansicht listet sie mit letzter/nächster Fälligkeit.
 Erledigungen sind append-only Events (`WateringEvent` mit
 `special_care_task_id`/`special_care_kind`) und zählen nicht als Gießen;
 Backup und SAF-Sync transportieren Aufgaben und Historie mit.
+
+## Symptom-Ratgeber
+
+In der Pflanzen-Detailansicht öffnet „Symptom-Ratgeber" `SymptomGuideDialog.kt`:
+eine rein offline verfügbare Liste von 16 häufigen Hauspflanzen-Problemen
+(Gelbe Blätter, braune Spitzen, Welke, Wurzelfäule/Staunässe, Spinnmilben,
+Trauermücken, Wollläuse, Schildläuse, Thripse, Blattläuse, Sonnenbrand,
+Überdüngung, Nährstoffmangel, lange Triebe, Blattabfall, Knospenabfall).
+Jeder Eintrag lässt sich aufklappen und zeigt Erkennungsmerkmale, mögliche
+Ursachen, Sofortmaßnahmen und Vorbeugung. Alle Texte und der Disclaimer
+(„keine Ferndiagnose") kommen lokalisiert aus Rust (`symptom_guide`); die App
+baut keine Diagnose- oder Pflegeformel nach. UI-only-Sprachen sehen den
+englischen Ratgeber, die Labels stammen aus `R.string.*` in allen 23
+Sprachen.
 
 ## Urlaubsmodus / Pflegepause und Pflanzensitter
 

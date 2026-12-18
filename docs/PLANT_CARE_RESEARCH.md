@@ -190,6 +190,36 @@ Pro Art sind hinterlegt (in `care_notes` / `health_signs`):
   wenig Licht. Einblatt: deutliches Hängen = akuter Durst. Bogenhanf: weiche,
   umknickende Blätter = Wurzelfäule.
 
+## Symptom-Ratgeber (#14)
+
+Der Ratgeber in `crates/water-me-core/src/symptom/` ist eine kuratierte
+Offline-Hilfe für 16 häufige Probleme: gelbe Blätter, braune Blattspitzen,
+Welke, Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse,
+Schildläuse, Thripse, Blattläuse, Sonnenbrand, Überdüngung, Nährstoffmangel,
+lange dünne Triebe, Blattabfall und Knospenabfall. Je Eintrag sind
+Erkennungsmerkmale, wahrscheinliche Ursachen, Sofortmaßnahmen und Vorbeugung
+hinterlegt; ein Disclaimer macht klar, dass es Anhaltspunkte und keine
+Ferndiagnose sind.
+
+**Quellen** (dieselben hortikulturellen Beratungsstellen wie oben, keine
+Foren): **RHS** „Leaf damage on houseplants" (`rhs.org.uk`), **Penn State
+Extension** „Pest and Disease Problems of Indoor Plants"
+(`extension.psu.edu`), **University of Minnesota Extension** „Managing insects
+on indoor plants" (`extension.umn.edu`) und **UF/IFAS Gardening Solutions**
+„Integrated Pest Management" sowie die Hauspflanzen-Profile
+(`gardeningsolutions.ifas.ufl.edu`); die Standort-, Gieß- und Düngethemen
+stützen sich auf die bereits für die Pflegeprofile ausgewerteten Quellen.
+
+**Bewusst qualitativ:** Der Ratgeber führt keine neuen Zahlenwerte
+(Gießintervalle, Dosierungen, Temperaturen) ein und keine Pflegeformel ein;
+er beschreibt Merkmale und Maßnahmen in Worten und verweist bei starkem oder
+unklarem Befall an Gärtnerei/Fachstelle. Die Texte sind auf Deutsch kanonisch
+(`de.rs`) und in EN (`en.rs`), FR (`fr.rs`), ES (`es.rs`), ZH (`zh.rs`) und TL
+(`tl.rs`) übersetzt; UI-only-Sprachen nutzen die englischen Texte. Tests in
+`symptom/mod.rs` prüfen 14–20 vollständige Einträge in allen sechs vollen
+Sprachen; `tests/display_text.rs` prüft die deutschen Texte auf korrekte
+Umlaute/ß.
+
 ## Land + Monat (Klima-Modell)
 
 Ohne GPS und ohne Wetter-API (die App bleibt lokal und ohne Konto):

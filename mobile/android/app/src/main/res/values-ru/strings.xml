@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">Особый уход выполнен для %1$d растений.</string>
     <string name="notification_special_care">Особый уход: %1$s</string>
     <string name="widget_special_care_due">Особый уход: %1$d открыто</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Справочник симптомов</string>
+    <string name="guide_title">Справочник симптомов</string>
+    <string name="guide_signs">Признаки</string>
+    <string name="guide_causes">Возможные причины</string>
+    <string name="guide_actions">Немедленные меры</string>
+    <string name="guide_prevention">Профилактика</string>
+    <string name="guide_failed">Не удалось загрузить справочник.</string>
 </resources>

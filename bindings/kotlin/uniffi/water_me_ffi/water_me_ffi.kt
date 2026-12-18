@@ -833,6 +833,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_stats(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_symptom_guide(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_sync(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_version(
@@ -965,6 +967,8 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_species_suggest(`ptr`: Long,`query`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_stats(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_symptom_guide(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_sync(`ptr`: Long,`provider`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1245,6 +1249,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_stats() and 0xFFFF) != 12147) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_symptom_guide() and 0xFFFF) != 32887) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_sync() and 0xFFFF) != 38371) {
@@ -1948,6 +1955,13 @@ public interface WaterMeAppInterface {
     fun `speciesSuggest`(`query`: kotlin.String): kotlin.String
     
     fun `stats`(): kotlin.String
+    
+    /**
+     * Offline symptom guide for common houseplant problems (#14). The guide
+     * is localized with `configure_language` (UI-only languages fall back to
+     * English) and always carries a disclaimer that it is not a diagnosis.
+     */
+    fun `symptomGuide`(): kotlin.String
     
     /**
      * Full two-way sync. `token` is the OAuth access token supplied by the
@@ -2986,6 +3000,25 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     callWithHandle {
     uniffiRustCallWithError(WaterMeException) { _status ->
     UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_stats(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Offline symptom guide for common houseplant problems (#14). The guide
+     * is localized with `configure_language` (UI-only languages fall back to
+     * English) and always carries a disclaimer that it is not a diagnosis.
+     */
+    @Throws(WaterMeException::class)override fun `symptomGuide`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_symptom_guide(
         it,
         _status)
 }

@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">Đã chăm sóc đặc biệt cho %1$d cây.</string>
     <string name="notification_special_care">Chăm sóc đặc biệt: %1$s</string>
     <string name="widget_special_care_due">Chăm sóc đặc biệt: %1$d đang mở</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Cẩm nang triệu chứng</string>
+    <string name="guide_title">Cẩm nang triệu chứng</string>
+    <string name="guide_signs">Dấu hiệu nhận biết</string>
+    <string name="guide_causes">Nguyên nhân có thể</string>
+    <string name="guide_actions">Biện pháp ngay</string>
+    <string name="guide_prevention">Phòng ngừa</string>
+    <string name="guide_failed">Không thể tải cẩm nang.</string>
 </resources>

@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">Speciální péče dokončena u %1$d rostlin.</string>
     <string name="notification_special_care">Speciální péče: %1$s</string>
     <string name="widget_special_care_due">Speciální péče: %1$d otevřených</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Průvodce příznaky</string>
+    <string name="guide_title">Průvodce příznaky</string>
+    <string name="guide_signs">Příznaky</string>
+    <string name="guide_causes">Možné příčiny</string>
+    <string name="guide_actions">Okamžitá opatření</string>
+    <string name="guide_prevention">Prevence</string>
+    <string name="guide_failed">Průvodce se nepodařilo načíst.</string>
 </resources>

@@ -85,6 +85,26 @@ fn german_special_care_texts_use_proper_umlauts() {
 }
 
 #[test]
+fn german_symptom_guide_uses_proper_umlauts() {
+    for entry in water_me_core::symptom::guide(Language::De).entries {
+        let mut text = entry.title.to_string();
+        for bullet in entry
+            .signs
+            .iter()
+            .chain(entry.causes)
+            .chain(entry.actions)
+            .chain(entry.prevention)
+        {
+            text.push(' ');
+            text.push_str(bullet);
+        }
+        assert_no_transliterations(&format!("symptom/{}", entry.id), &text);
+    }
+    let disclaimer = water_me_core::symptom::disclaimer(Language::De);
+    assert_no_transliterations("symptom/disclaimer", disclaimer);
+}
+
+#[test]
 fn german_android_strings_use_proper_umlauts() {
     let xml = read("values");
     assert_no_transliterations("values/strings.xml", &xml);

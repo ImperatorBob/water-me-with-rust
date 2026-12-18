@@ -127,6 +127,7 @@ fun PlantListScreen(
     var conflicts by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAdd by remember { mutableStateOf(false) }
     var detailPlant by remember { mutableStateOf<JSONObject?>(null) }
+    var guideOpen by remember { mutableStateOf(false) }
     var editPlant by remember { mutableStateOf<JSONObject?>(null) }
     var snoozeTarget by remember { mutableStateOf<JSONObject?>(null) }
     var sortMode by remember { mutableStateOf(SortMode.Default) }
@@ -1230,6 +1231,14 @@ fun PlantListScreen(
                 detailPlant = null
                 editPlant = plant
             },
+            onOpenGuide = { guideOpen = true },
+        )
+    }
+
+    if (guideOpen) {
+        SymptomGuideDialog(
+            repo = repo,
+            onDismiss = { guideOpen = false },
         )
     }
 

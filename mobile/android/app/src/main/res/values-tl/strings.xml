@@ -256,4 +256,13 @@
     <string name="batch_special_care_done">Natapos ang espesyal na pag-aalaga para sa %1$d halaman.</string>
     <string name="notification_special_care">Espesyal na pag-aalaga: %1$s</string>
     <string name="widget_special_care_due">Espesyal na pag-aalaga: %1$d bukas</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Gabay sa sintomas</string>
+    <string name="guide_title">Gabay sa sintomas</string>
+    <string name="guide_signs">Mga palatandaan</string>
+    <string name="guide_causes">Mga posibleng sanhi</string>
+    <string name="guide_actions">Agarang aksyon</string>
+    <string name="guide_prevention">Pag-iwas</string>
+    <string name="guide_failed">Hindi ma-load ang gabay.</string>
 </resources>

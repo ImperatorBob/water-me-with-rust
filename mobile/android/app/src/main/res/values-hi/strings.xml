@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">%1$d पौधों की विशेष देखभाल पूरी हुई।</string>
     <string name="notification_special_care">विशेष देखभाल: %1$s</string>
     <string name="widget_special_care_due">विशेष देखभाल: %1$d बाकी</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">लक्षण गाइड</string>
+    <string name="guide_title">लक्षण गाइड</string>
+    <string name="guide_signs">पहचान के संकेत</string>
+    <string name="guide_causes">संभावित कारण</string>
+    <string name="guide_actions">तुरंत उपाय</string>
+    <string name="guide_prevention">रोकथाम</string>
+    <string name="guide_failed">गाइड लोड नहीं हो सका।</string>
 </resources>

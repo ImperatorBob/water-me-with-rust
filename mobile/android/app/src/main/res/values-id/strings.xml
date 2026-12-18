@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">Perawatan khusus selesai untuk %1$d tanaman.</string>
     <string name="notification_special_care">Perawatan khusus: %1$s</string>
     <string name="widget_special_care_due">Perawatan khusus: %1$d terbuka</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Panduan gejala</string>
+    <string name="guide_title">Panduan gejala</string>
+    <string name="guide_signs">Tanda pengenalan</string>
+    <string name="guide_causes">Kemungkinan penyebab</string>
+    <string name="guide_actions">Tindakan segera</string>
+    <string name="guide_prevention">Pencegahan</string>
+    <string name="guide_failed">Panduan tidak dapat dimuat.</string>
 </resources>

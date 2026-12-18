@@ -256,4 +256,13 @@
     <string name="batch_special_care_done">Soins spéciaux effectués pour %1$d plantes.</string>
     <string name="notification_special_care">Soins spéciaux : %1$s</string>
     <string name="widget_special_care_due">Soins spéciaux : %1$d à faire</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Guide des symptômes</string>
+    <string name="guide_title">Guide des symptômes</string>
+    <string name="guide_signs">Signes</string>
+    <string name="guide_causes">Causes possibles</string>
+    <string name="guide_actions">Mesures immédiates</string>
+    <string name="guide_prevention">Prévention</string>
+    <string name="guide_failed">Impossible de charger le guide.</string>
 </resources>

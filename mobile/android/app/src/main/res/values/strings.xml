@@ -259,4 +259,13 @@
     <string name="batch_special_care_done">Spezialpflege für %1$d Pflanzen erledigt.</string>
     <string name="notification_special_care">Spezialpflege: %1$s</string>
     <string name="widget_special_care_due">Spezialpflege: %1$d offen</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Symptom-Ratgeber</string>
+    <string name="guide_title">Symptom-Ratgeber</string>
+    <string name="guide_signs">Erkennungsmerkmale</string>
+    <string name="guide_causes">Mögliche Ursachen</string>
+    <string name="guide_actions">Sofortmaßnahmen</string>
+    <string name="guide_prevention">Vorbeugen</string>
+    <string name="guide_failed">Ratgeber konnte nicht geladen werden.</string>
 </resources>

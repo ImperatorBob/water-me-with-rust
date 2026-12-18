@@ -22,6 +22,7 @@ use water_me_core::model::{
     WateringSchedule, FERTILIZE_TASK_ID,
 };
 use water_me_core::store::Store;
+use water_me_core::symptom;
 use water_me_core::sync::SyncEngine;
 use water_me_core::warnings;
 use water_me_http::UreqTransport;
@@ -492,6 +493,13 @@ impl WaterMeApp {
             "supported": Language::SUPPORTED,
             "ui_only": Language::UI_ONLY,
         }))
+    }
+
+    /// Offline symptom guide for common houseplant problems (#14). The guide
+    /// is localized with `configure_language` (UI-only languages fall back to
+    /// English) and always carries a disclaimer that it is not a diagnosis.
+    pub fn symptom_guide(&self) -> FfiResult<String> {
+        to_json(&symptom::guide(self.lang()?))
     }
 
     /// Store the device country (ISO 3166-1 alpha-2) and immediately
@@ -3292,5 +3300,36 @@ mod tests {
             .unwrap()
             .iter()
             .any(|kind| kind["kind"] == "custom" && kind["name"] == "Custom task"));
+    }
+
+    #[test]
+    fn symptom_guide_is_localized_over_ffi() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let german: serde_json::Value =
+            serde_json::from_str(&app.symptom_guide().unwrap()).unwrap();
+        let entries = german["entries"].as_array().unwrap();
+        assert_eq!(entries.len(), 16);
+        assert_eq!(entries[0]["id"], "yellow_leaves");
+        assert!(entries[0]["title"].as_str().unwrap().contains("Gelbe"));
+        assert!(!german["disclaimer"].as_str().unwrap().is_empty());
+
+        app.configure_language("en".into()).unwrap();
+        let english: serde_json::Value =
+            serde_json::from_str(&app.symptom_guide().unwrap()).unwrap();
+        assert_eq!(english["entries"][0]["title"], "Yellow leaves");
+        assert_ne!(
+            german["entries"][0]["title"],
+            english["entries"][0]["title"]
+        );
+
+        app.configure_language("fr".into()).unwrap();
+        let french: serde_json::Value =
+            serde_json::from_str(&app.symptom_guide().unwrap()).unwrap();
+        assert_eq!(french["entries"][0]["title"], "Feuilles jaunes");
+
+        app.configure_language("it".into()).unwrap();
+        let italian: serde_json::Value =
+            serde_json::from_str(&app.symptom_guide().unwrap()).unwrap();
+        assert_eq!(italian, english, "UI-only languages use the English guide");
     }
 }

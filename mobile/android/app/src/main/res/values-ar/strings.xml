@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">تمت العناية الخاصة لـ %1$d نباتات.</string>
     <string name="notification_special_care">عناية خاصة: %1$s</string>
     <string name="widget_special_care_due">عناية خاصة: %1$d مفتوحة</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">دليل الأعراض</string>
+    <string name="guide_title">دليل الأعراض</string>
+    <string name="guide_signs">علامات التعرف</string>
+    <string name="guide_causes">الأسباب المحتملة</string>
+    <string name="guide_actions">إجراءات فورية</string>
+    <string name="guide_prevention">الوقاية</string>
+    <string name="guide_failed">تعذر تحميل الدليل.</string>
 </resources>

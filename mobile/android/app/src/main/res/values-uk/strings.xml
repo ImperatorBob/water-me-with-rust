@@ -246,4 +246,13 @@
     <string name="batch_special_care_done">Особливий догляд виконано для %1$d рослин.</string>
     <string name="notification_special_care">Особливий догляд: %1$s</string>
     <string name="widget_special_care_due">Особливий догляд: %1$d відкрито</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Довідник симптомів</string>
+    <string name="guide_title">Довідник симптомів</string>
+    <string name="guide_signs">Ознаки</string>
+    <string name="guide_causes">Можливі причини</string>
+    <string name="guide_actions">Негайні заходи</string>
+    <string name="guide_prevention">Профілактика</string>
+    <string name="guide_failed">Не вдалося завантажити довідник.</string>
 </resources>

@@ -256,4 +256,13 @@
     <string name="batch_special_care_done">已完成 %1$d 株植物的特殊护理。</string>
     <string name="notification_special_care">特殊护理：%1$s</string>
     <string name="widget_special_care_due">特殊护理：%1$d 项待办</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">症状指南</string>
+    <string name="guide_title">症状指南</string>
+    <string name="guide_signs">识别特征</string>
+    <string name="guide_causes">可能原因</string>
+    <string name="guide_actions">立即措施</string>
+    <string name="guide_prevention">预防</string>
+    <string name="guide_failed">无法加载指南。</string>
 </resources>

@@ -37,6 +37,7 @@ fun PlantDetailDialog(
     lastDates: JSONObject?,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
+    onOpenGuide: () -> Unit,
 ) {
     val name = plant.optString("name")
     val species = plant.optString("species_display").takeIf { it.isNotBlank() }
@@ -146,6 +147,12 @@ fun PlantDetailDialog(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+                }
+                TextButton(
+                    onClick = onOpenGuide,
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    Text(stringResource(R.string.detail_open_guide))
                 }
             }
         },

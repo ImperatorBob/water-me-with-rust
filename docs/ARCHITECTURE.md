@@ -36,6 +36,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Special-Care-Typen, Seed-Artenkatalog | serde, chrono, uuid |
 | `catalog` | 101 Pflegeprofile (26 einzeln recherchiert, 75 wachstumsform-abgeleitet), Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 101 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
 | `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD) | rusqlite (bundled) |
+| `symptom` | Offline-Symptom-Ratgeber: 16 Probleme mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen, Vorbeugung und Disclaimer; DE kanonisch + EN/FR/ES/ZH/TL (UI-only: EN) | serde |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
 | `warnings` | Frost-Hinweise für ganzjährig draußen stehende Pflanzen (`FrostRisk`, `JuvenileRisk`, `ZoneMissing`) | — |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
@@ -98,6 +99,13 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
   Detailansicht (`PlantDetailDialog.kt`) ist rein lesend und öffnet den
   bestehenden Bearbeiten-Dialog; Zimmer-Vorschläge werden in Kotlin aus den
   vorhandenen Pflanzen abgeleitet.
+- **Symptom-Ratgeber ist kuratierte Offline-Hilfe, keine Diagnose.**
+  `crates/water-me-core/src/symptom/` hält 16 qualitative Einträge mit
+  stabilen IDs; nur Text ist lokalisiert (DE kanonisch, EN/FR/ES/ZH/TL,
+  UI-only → EN), es gibt keine neuen Pflegezahlen. `symptom_guide` liefert
+  den Ratgeber in der mit `configure_language` gesetzten Sprache; die App
+  rendert ihn in `SymptomGuideDialog.kt` (Einstieg aus der Detailansicht),
+  ohne Netzwerk und mit ausdrücklichem Disclaimer.
 - **Special Care ist eine Aufgabe, kein neuer Gießzyklus.** Düngen,
   Blätter abwischen, Besprühen, Drehen, Rückschnitt, Schädlingskontrolle,
   Umtopfen und eigene Aufgaben liegen als `SpecialCareTask` an der Pflanze. Erledigungen
@@ -312,7 +320,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 231 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 238 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -447,6 +455,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Einstellungen schalten zwischen „nur Gießen" und Zusatzaufgaben um.
       Kalender, Filter, Sammelaktion, Widget, Benachrichtigungen, Backup/Sync
       transportieren die Aufgaben und append-only Events.
+- [x] Symptom-Ratgeber (#14): 16 häufige Probleme offline in
+      `crates/water-me-core/src/symptom/` (Erkennungsmerkmale, Ursachen,
+      Sofortmaßnahmen, Vorbeugung, Disclaimer; DE + EN/FR/ES/ZH/TL),
+      FFI `symptom_guide`, `SymptomGuideDialog.kt` aus der Detailansicht.
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

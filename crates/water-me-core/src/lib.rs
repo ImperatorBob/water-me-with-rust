@@ -12,6 +12,7 @@ pub mod error;
 pub mod model;
 pub mod remote;
 pub mod store;
+pub mod symptom;
 pub mod sync;
 pub mod trend;
 pub mod warnings;

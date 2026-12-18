@@ -255,4 +255,13 @@
     <string name="batch_special_care_done">Särskild skötsel klar för %1$d växter.</string>
     <string name="notification_special_care">Särskild skötsel: %1$s</string>
     <string name="widget_special_care_due">Särskild skötsel: %1$d öppna</string>
+
+    <!-- Symptom guide (#14) -->
+    <string name="detail_open_guide">Symptomguide</string>
+    <string name="guide_title">Symptomguide</string>
+    <string name="guide_signs">Tecken</string>
+    <string name="guide_causes">Möjliga orsaker</string>
+    <string name="guide_actions">Omedelbara åtgärder</string>
+    <string name="guide_prevention">Förebyggande</string>
+    <string name="guide_failed">Guiden kunde inte laddas.</string>
 </resources>
