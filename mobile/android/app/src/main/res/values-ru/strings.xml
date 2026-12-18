@@ -361,4 +361,5 @@
     <string name="action_export_csv">Экспорт CSV</string>
     <string name="csv_export_ok">CSV экспортирован.</string>
     <string name="deep_link_plant_missing">Растение не найдено.</string>
+    <string name="sync_folder_photo_errors">Ошибки синхронизации фото: %1$s</string>
 </resources>

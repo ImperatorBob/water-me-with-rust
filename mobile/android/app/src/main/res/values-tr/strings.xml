@@ -361,4 +361,5 @@
     <string name="action_export_csv">CSV dışa aktar</string>
     <string name="csv_export_ok">CSV dışa aktarıldı.</string>
     <string name="deep_link_plant_missing">Bitki bulunamadı.</string>
+    <string name="sync_folder_photo_errors">Fotoğraf senkronizasyon hataları: %1$s</string>
 </resources>

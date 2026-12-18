@@ -361,4 +361,5 @@
     <string name="action_export_csv">CSVを書き出す</string>
     <string name="csv_export_ok">CSVを書き出しました。</string>
     <string name="deep_link_plant_missing">植物が見つかりません。</string>
+    <string name="sync_folder_photo_errors">写真同期エラー：%1$s</string>
 </resources>

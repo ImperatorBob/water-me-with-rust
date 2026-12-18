@@ -436,12 +436,20 @@ fun SettingsDialog(
                 } else {
                     ""
                 }
+                val photoErrorSuffix = if (result.photoErrors.isNotEmpty()) {
+                    " " + context.getString(
+                        R.string.sync_folder_photo_errors,
+                        result.photoErrors.joinToString("; "),
+                    )
+                } else {
+                    ""
+                }
                 syncFolderMessage = context.getString(
                     R.string.sync_folder_synced,
                     result.plantsAdded,
                     result.plantsUpdated,
                     result.eventsAdded,
-                ) + photoSuffix + conflictsSuffix
+                ) + photoSuffix + conflictsSuffix + photoErrorSuffix
                 onDataChanged()
             } catch (e: Exception) {
                 syncFolderMessage = context.getString(R.string.sync_error, e.message ?: "")

@@ -361,4 +361,5 @@
     <string name="action_export_csv">تصدير CSV</string>
     <string name="csv_export_ok">تم تصدير CSV.</string>
     <string name="deep_link_plant_missing">لم يتم العثور على النبتة.</string>
+    <string name="sync_folder_photo_errors">أخطاء مزامنة الصور: %1$s</string>
 </resources>

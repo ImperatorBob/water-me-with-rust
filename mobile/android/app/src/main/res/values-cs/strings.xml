@@ -361,4 +361,5 @@
     <string name="action_export_csv">Exportovat CSV</string>
     <string name="csv_export_ok">CSV exportováno.</string>
     <string name="deep_link_plant_missing">Rostlina nebyla nalezena.</string>
+    <string name="sync_folder_photo_errors">Chyby synchronizace fotek: %1$s</string>
 </resources>

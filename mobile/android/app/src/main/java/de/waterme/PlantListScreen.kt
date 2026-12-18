@@ -289,6 +289,14 @@ fun PlantListScreen(
                 conflicts = result.conflicts
                 val changed = result.plantsAdded + result.plantsUpdated +
                     result.eventsAdded > 0
+                val photoErrorSuffix = if (result.photoErrors.isNotEmpty()) {
+                    " " + context.getString(
+                        R.string.sync_folder_photo_errors,
+                        result.photoErrors.joinToString("; "),
+                    )
+                } else {
+                    ""
+                }
                 val text = if (result.conflicts.isEmpty()) {
                     val photosSuffix = if (
                         result.photosUploaded + result.photosDownloaded > 0
@@ -306,12 +314,16 @@ fun PlantListScreen(
                         result.plantsAdded,
                         result.plantsUpdated,
                         result.eventsAdded,
-                    ) + photosSuffix
+                    ) + photosSuffix + photoErrorSuffix
                 } else {
-                    context.getString(R.string.sync_conflicts, result.conflicts.size)
+                    context.getString(R.string.sync_conflicts, result.conflicts.size) +
+                        photoErrorSuffix
                 }
                 reload()
-                if (manual || changed || result.conflicts.isNotEmpty()) {
+                if (
+                    manual || changed || result.conflicts.isNotEmpty() ||
+                    result.photoErrors.isNotEmpty()
+                ) {
                     postSyncMessage(text)
                 } else {
                     message = text

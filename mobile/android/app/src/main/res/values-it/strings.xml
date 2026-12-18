@@ -371,4 +371,5 @@
     <string name="action_export_csv">Esporta CSV</string>
     <string name="csv_export_ok">CSV esportato.</string>
     <string name="deep_link_plant_missing">Pianta non trovata.</string>
+    <string name="sync_folder_photo_errors">Errori sincronizzazione foto: %1$s</string>
 </resources>

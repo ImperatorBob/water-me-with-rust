@@ -106,7 +106,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**336 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**337 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -276,6 +276,15 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Bearbeiten („Gießmenge übernehmen“ überschreibt `amount_ml`),
   `WateringAdviceDetails` in der Detailansicht; alte Pflanzen ohne Daten
   zeigen die Art-Standardmenge mit Hinweis.
+- SAF-Sync (`FolderSync.kt`): `isConfigured()` prüft die persistierte
+  Leseberechtigung (Android-Backup stellt SharedPreferences nach einer
+  Neuinstallation ohne SAF-Grant wieder her → Ordner muss neu gewählt werden);
+  Foto-Fehler beim Upload/Download werden gesammelt, geloggt und in der
+  Sync-Meldung (`sync_folder_photo_errors`) angezeigt; Upload versucht
+  `image/jpeg` mit Fallback `application/octet-stream`, Downloads werden per
+  Hash geprüft. `TokenStore` ist lazy/selbstheilend und von Backup/
+  Geräteübertragung ausgeschlossen; `CrashLog` schreibt unbehandelte
+  Ausnahmen nach `filesDir/last-crash.txt`.
 - Sammlung/Zusatzfelder, Statistik, CSV, Etiketten & QR (#20):
   `Settings.extra_fields_enabled` (geräte-lokal, `serde(default)` = **aus**,
   FFI `configure_extra_fields`, sichtbar in `stats`) blendet pro Pflanze
@@ -296,7 +305,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `de.waterme://plant/<id>`-Link die Detailansicht direkt in der App öffnet
   (Manifest-Intent-Filter + `MainActivity`/`PlantListScreen`).
   Android: `PlantExtraFields.kt`, `CollectionStatsDialog.kt`,
-  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (336 Keys).
+  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (337 Keys).
 - Tablet-/Landscape-Layout (#19, vom Nutzer als Kachelansicht präzisiert):
   `PlantListScreen` misst die Inhaltsbreite mit `BoxWithConstraints`; ab
   **600 dp** erscheint statt der Zeilenliste ein `LazyVerticalGrid` mit

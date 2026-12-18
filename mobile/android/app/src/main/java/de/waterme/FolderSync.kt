@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -19,6 +20,7 @@ data class FolderSyncResult(
     val conflicts: List<String>,
     val photosUploaded: Int = 0,
     val photosDownloaded: Int = 0,
+    val photoErrors: List<String> = emptyList(),
 )
 
 /**
@@ -47,6 +49,7 @@ class FolderSync(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
     private val resolver = context.contentResolver
+    private var sessionOnlyGrant = false
 
     private class Exported(val json: String, val uploaded: Int)
 
@@ -66,7 +69,21 @@ class FolderSync(private val context: Context) {
         ?.takeIf { it.isNotBlank() }
         ?.let(Uri::parse)
 
-    fun isConfigured(): Boolean = treeUri() != null
+    /**
+     * A stored URI is only usable while the persistable read permission is
+     * still granted. Android Auto Backup restores SharedPreferences on a
+     * fresh install without restoring persisted SAF permissions, so the old
+     * URI would otherwise look "connected" but fail on every sync. A
+     * session-only grant (provider that cannot persist) is tracked in memory
+     * for the current process only.
+     */
+    fun isConfigured(): Boolean {
+        val uri = treeUri() ?: return false
+        if (sessionOnlyGrant) return true
+        val permissions = runCatching { resolver.persistedUriPermissions }
+            .getOrElse { return false }
+        return permissions.any { it.uri == uri && it.isReadPermission }
+    }
 
     /** Whether plant photos are copied into the sync folder (default on). */
     fun photosEnabled(): Boolean =
@@ -80,21 +97,26 @@ class FolderSync(private val context: Context) {
     fun connect(uri: Uri) {
         val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or
             Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        var persisted = false
         try {
             resolver.takePersistableUriPermission(uri, readWrite)
+            persisted = true
         } catch (_: SecurityException) {
             // Some providers only grant read access persistently; the URI is
             // still kept so the user can pick a writable folder on error.
             try {
                 resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                persisted = true
             } catch (_: SecurityException) {
-                // Grant is session-only; sync will report the error.
+                // Grant is session-only; keep it for this process.
             }
         }
+        sessionOnlyGrant = !persisted
         prefs.edit().putString(MainActivity.KEY_SYNC_FOLDER_URI, uri.toString()).apply()
     }
 
     fun disconnect() {
+        sessionOnlyGrant = false
         treeUri()?.let { uri ->
             val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -138,6 +160,7 @@ class FolderSync(private val context: Context) {
         val fileUri = findOrCreateFile(tree, children)
         val existing = readText(fileUri)
         val remoteRefs = parseRemotePhotoRefs(existing)
+        val photoErrors = ArrayList<String>()
         var photosDownloaded = 0
         val report = if (existing.isBlank()) {
             JSONObject()
@@ -163,7 +186,12 @@ class FolderSync(private val context: Context) {
                     )
                 }.toMap()
             }.getOrDefault(emptyMap())
-            val prepared = translateIncoming(existing, children, localPhotoPaths)
+            val prepared = translateIncoming(
+                existing,
+                children,
+                localPhotoPaths,
+                photoErrors,
+            )
             photosDownloaded = prepared.second
             repo.backupImport(prepared.first)
         }
@@ -175,8 +203,10 @@ class FolderSync(private val context: Context) {
             children,
             remoteRefs,
             allowUpload = photosEnabled(),
+            errors = photoErrors,
         )
         writeText(fileUri, exported.json)
+        photoErrors.forEach { Log.w(TAG, "photo sync: $it") }
 
         val conflicts = report.optJSONArray("conflicts")?.let { array ->
             (0 until array.length()).map { index ->
@@ -192,6 +222,7 @@ class FolderSync(private val context: Context) {
             conflicts = conflicts,
             photosUploaded = exported.uploaded,
             photosDownloaded = photosDownloaded,
+            photoErrors = photoErrors.distinct(),
         )
     }
 
@@ -236,6 +267,7 @@ class FolderSync(private val context: Context) {
         json: String,
         children: Map<String, Uri>,
         localPhotoPaths: Map<String, LocalPhotoRefs>,
+        errors: MutableList<String>,
     ): Pair<String, Int> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return json to 0
         val plants = root.optJSONArray("plants") ?: return json to 0
@@ -246,7 +278,9 @@ class FolderSync(private val context: Context) {
             if (raw.isBlank()) return null
             val remoteName = remotePhotoName(raw)
             if (remoteName == null) {
-                return raw.takeIf { File(it).isFile }
+                if (File(raw).isFile) return raw
+                errors.add("remote photo path unavailable: $raw")
+                return null
             }
             // A relative content-addressed name is not a device-local path;
             // never try to copy into it or treat it as an absolute file.
@@ -261,9 +295,21 @@ class FolderSync(private val context: Context) {
             }
             // Need the content-addressed local copy (download once).
             val cached = File(photoDir(), remoteName)
+            if (cached.isFile && cached.length() == 0L) cached.delete()
             if (!cached.isFile && download) {
                 val doc = children[remoteName]
-                if (doc != null && copyToLocal(doc, cached)) downloaded++
+                if (doc == null) {
+                    errors.add("photo missing in sync folder: $remoteName")
+                } else if (copyToLocal(doc, cached)) {
+                    if (photoNameOf(cached) != remoteName) {
+                        cached.delete()
+                        errors.add("photo download corrupt: $remoteName")
+                    } else {
+                        downloaded++
+                    }
+                } else {
+                    errors.add("photo download failed: $remoteName")
+                }
             }
             if (!cached.isFile) {
                 // Keep the relative reference intact when photo download is
@@ -358,6 +404,7 @@ class FolderSync(private val context: Context) {
         children: MutableMap<String, Uri>,
         fallback: RemotePhotoRefs,
         allowUpload: Boolean,
+        errors: MutableList<String>,
     ): Exported {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return Exported(json, 0)
         val plants = root.optJSONArray("plants") ?: return Exported(json, 0)
@@ -373,14 +420,28 @@ class FolderSync(private val context: Context) {
             remotePhotoName(raw)?.let { return it }
             if (!allowUpload) return previous
             val file = File(raw)
-            if (!file.isFile) return previous
-            val bytes = runCatching { file.readBytes() }.getOrNull() ?: return previous
+            if (!file.isFile) {
+                errors.add("local photo file missing: $raw")
+                return previous
+            }
+            val bytes = runCatching { file.readBytes() }.getOrNull()
+            if (bytes == null) {
+                errors.add("could not read local photo: ${file.name}")
+                return previous
+            }
             val name = photoName(bytes)
             if (children.containsKey(name)) return name
-            val doc = runCatching { createFile(tree, PHOTO_MIME, name) }.getOrNull()
-                ?: return previous
-            val written = runCatching { writeBytes(doc, bytes) }.isSuccess
-            if (!written) {
+            var createError = ""
+            val doc = createPhotoFile(tree, name, errors).also { if (it == null) createError = "create failed" }
+            if (doc == null) {
+                errors.add("could not create photo in sync folder ($createError): $name")
+                return previous
+            }
+            val written = runCatching { writeBytes(doc, bytes) }
+            if (written.isFailure) {
+                errors.add(
+                    "could not write photo ${name}: ${written.exceptionOrNull()?.message ?: "unknown"}"
+                )
                 runCatching { DocumentsContract.deleteDocument(resolver, doc) }
                 return previous
             }
@@ -475,6 +536,29 @@ class FolderSync(private val context: Context) {
             ?: error("Could not create $name")
     }
 
+    /**
+     * Some SAF providers reject a creation with the specific image MIME type;
+     * fall back to a generic binary MIME (the `.jpg` extension still carries
+     * the image type in Drive) before giving up.
+     */
+    private fun createPhotoFile(
+        tree: Uri,
+        name: String,
+        errors: MutableList<String>,
+    ): Uri? {
+        val first = runCatching { createFile(tree, PHOTO_MIME, name) }
+        first.getOrNull()?.let { return it }
+        first.exceptionOrNull()?.let {
+            errors.add("create($PHOTO_MIME) failed: ${it.message ?: it.javaClass.simpleName}")
+        }
+        val second = runCatching { createFile(tree, PHOTO_FALLBACK_MIME, name) }
+        second.getOrNull()?.let { return it }
+        second.exceptionOrNull()?.let {
+            errors.add("create($PHOTO_FALLBACK_MIME) failed: ${it.message ?: it.javaClass.simpleName}")
+        }
+        return null
+    }
+
     private fun findOrCreateFile(tree: Uri, children: MutableMap<String, Uri>): Uri {
         children[FILE_NAME]?.let { return it }
         val created = runCatching { createFile(tree, "application/json", FILE_NAME) }.getOrNull()
@@ -508,10 +592,12 @@ class FolderSync(private val context: Context) {
     }
 
     companion object {
+        private const val TAG = "WaterMe"
         const val FILE_NAME = "water-me-sync.json"
         private const val PHOTO_PREFIX = "water-me-photo-"
         private const val PHOTO_SUFFIX = ".jpg"
         private const val PHOTO_MIME = "image/jpeg"
+        private const val PHOTO_FALLBACK_MIME = "application/octet-stream"
         private const val PHOTO_HASH_BYTES = 8
         private const val HEX_DIGITS = "0123456789abcdef"
     }

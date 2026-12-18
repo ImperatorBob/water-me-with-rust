@@ -361,4 +361,5 @@
     <string name="action_export_csv">Xuất CSV</string>
     <string name="csv_export_ok">Đã xuất CSV.</string>
     <string name="deep_link_plant_missing">Không tìm thấy cây.</string>
+    <string name="sync_folder_photo_errors">Lỗi đồng bộ ảnh: %1$s</string>
 </resources>

@@ -371,4 +371,5 @@
     <string name="action_export_csv">导出 CSV</string>
     <string name="csv_export_ok">CSV 已导出。</string>
     <string name="deep_link_plant_missing">找不到植物。</string>
+    <string name="sync_folder_photo_errors">照片同步错误：%1$s</string>
 </resources>

@@ -370,4 +370,5 @@
     <string name="action_export_csv">Exportera CSV</string>
     <string name="csv_export_ok">CSV exporterad.</string>
     <string name="deep_link_plant_missing">Växten hittades inte.</string>
+    <string name="sync_folder_photo_errors">Fotosynkroniseringsfel: %1$s</string>
 </resources>

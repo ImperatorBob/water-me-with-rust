@@ -361,4 +361,5 @@
     <string name="action_export_csv">CSV निर्यात करें</string>
     <string name="csv_export_ok">CSV निर्यात हुआ।</string>
     <string name="deep_link_plant_missing">पौधा नहीं मिला।</string>
+    <string name="sync_folder_photo_errors">फ़ोटो सिंक त्रुटियाँ: %1$s</string>
 </resources>

@@ -361,4 +361,5 @@
     <string name="action_export_csv">Ekspor CSV</string>
     <string name="csv_export_ok">CSV diekspor.</string>
     <string name="deep_link_plant_missing">Tanaman tidak ditemukan.</string>
+    <string name="sync_folder_photo_errors">Kesalahan sinkronisasi foto: %1$s</string>
 </resources>

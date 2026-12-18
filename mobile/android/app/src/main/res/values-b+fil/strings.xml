@@ -371,4 +371,5 @@
     <string name="action_export_csv">I-export ang CSV</string>
     <string name="csv_export_ok">Na-export ang CSV.</string>
     <string name="deep_link_plant_missing">Hindi mahanap ang halaman.</string>
+    <string name="sync_folder_photo_errors">Mga error sa photo sync: %1$s</string>
 </resources>
