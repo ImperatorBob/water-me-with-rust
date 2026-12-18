@@ -17,6 +17,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
 use water_me_core::catalog::{self, hardiness, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
+use water_me_core::diary;
 use water_me_core::model::{
     LightLevel, Plant, PlantLocation, Season, SpecialCareKind, SpeciesProfile, WateringEvent,
     WateringSchedule, FERTILIZE_TASK_ID,
@@ -1181,6 +1182,74 @@ impl WaterMeApp {
         }))
     }
 
+    // --- Plant diary (#15) -------------------------------------------------
+
+    /// Device-local switch for the plant diary (default off because photos
+    /// increase storage and sync bandwidth).
+    pub fn configure_diary(&self, enabled: bool) -> FfiResult<String> {
+        let store = self.lock()?;
+        let settings = store.set_diary_enabled(enabled).map_err(err)?;
+        to_json(&serde_json::json!({
+            "diary_enabled": settings.diary_enabled,
+        }))
+    }
+
+    /// Complete diary view of one plant: localized timeline entries written
+    /// from the plant's perspective (all Special Care completions + the last
+    /// five waterings + photo additions) and the photo gallery (profile photo
+    /// first, max. 10 photos).
+    pub fn plant_diary(&self, needle: String) -> FfiResult<String> {
+        let language = self.lang()?;
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let settings = store.settings().map_err(err)?;
+        let special = store.special_care_events(plant.id).map_err(err)?;
+        let waterings = store
+            .watering_events(plant.id, diary::MAX_WATERING_ENTRIES)
+            .map_err(err)?;
+        let view = diary::view(
+            &plant,
+            &special,
+            &waterings,
+            language,
+            settings.diary_enabled,
+        );
+        to_json(&view)
+    }
+
+    /// Add one diary photo (max. 10 visible photos per plant, profile photo
+    /// included). Returns the updated plant JSON.
+    pub fn plant_diary_add_photo(&self, needle: String, path: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store.add_diary_photo(plant.id, &path).map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Delete a diary photo. `photo_id = "profile"` deletes the current
+    /// profile photo; the app asks for confirmation before calling this.
+    pub fn plant_diary_remove_photo(&self, needle: String, photo_id: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store.remove_diary_photo(plant.id, &photo_id).map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Make one diary photo the plant's profile photo (the previous profile
+    /// photo is kept in the diary).
+    pub fn plant_diary_set_profile_photo(
+        &self,
+        needle: String,
+        photo_id: String,
+    ) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store
+            .set_diary_profile_photo(plant.id, &photo_id)
+            .map_err(err)?;
+        to_json(&plant)
+    }
+
     /// All currently due special-care tasks across active plants, sorted by
     /// due date. Empty in watering-only mode and during a care pause. Titles
     /// and instructions are localized by the Rust catalogue.
@@ -1572,6 +1641,7 @@ impl WaterMeApp {
             "fertilizer_due": store.fertilizer_due(now).map_err(err)?.len(),
             "special_care_enabled": settings.special_care_enabled,
             "special_care_due": store.special_care_due(now).map_err(err)?.len(),
+            "diary_enabled": settings.diary_enabled,
             "care_pause_until": care_pause.map(|d| d.to_string()),
             "country": settings.country,
             "usda_zone": settings.usda_zone,
@@ -3331,5 +3401,110 @@ mod tests {
         let italian: serde_json::Value =
             serde_json::from_str(&app.symptom_guide().unwrap()).unwrap();
         assert_eq!(italian, english, "UI-only languages use the English guide");
+    }
+
+    #[test]
+    fn plant_diary_lists_events_photos_and_enforces_limit() {
+        let app = WaterMeApp::in_memory().unwrap();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Ficus".into(),
+                species: Some("monstera".into()),
+                photo_path: Some("/photos/profile.jpg".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+
+        // Off by default, then enabled via the device-local switch.
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["diary_enabled"], false);
+        let configured: serde_json::Value =
+            serde_json::from_str(&app.configure_diary(true).unwrap()).unwrap();
+        assert_eq!(configured["diary_enabled"], true);
+
+        let diary: serde_json::Value =
+            serde_json::from_str(&app.plant_diary(id.clone()).unwrap()).unwrap();
+        assert_eq!(diary["enabled"], true);
+        assert_eq!(diary["photo_limit"], 10);
+        assert_eq!(diary["can_add_photo"], true);
+        assert_eq!(diary["photos"][0]["id"], "profile");
+        assert_eq!(diary["photos"][0]["is_profile"], true);
+        assert_eq!(diary["photos"][0]["path"], "/photos/profile.jpg");
+        let entries = diary["entries"].as_array().unwrap();
+        assert!(entries.iter().any(|entry| entry["kind"] == "watering"));
+        assert!(entries.iter().any(|entry| entry["kind"] == "special_care"));
+        assert!(entries
+            .iter()
+            .all(|entry| !entry["text"].as_str().unwrap().trim().is_empty()));
+
+        // Adding photos puts them in the gallery and in the timeline.
+        for index in 0..9 {
+            let updated: serde_json::Value = serde_json::from_str(
+                &app.plant_diary_add_photo(id.clone(), format!("/photos/d{index}.jpg"))
+                    .unwrap(),
+            )
+            .unwrap();
+            assert!(updated["diary_photos"].as_array().unwrap().len() == index + 1);
+        }
+        let full: serde_json::Value =
+            serde_json::from_str(&app.plant_diary(id.clone()).unwrap()).unwrap();
+        assert_eq!(full["photos"].as_array().unwrap().len(), 10);
+        assert_eq!(full["can_add_photo"], false);
+        assert!(full["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|entry| entry["kind"] == "photo"));
+        assert!(app
+            .plant_diary_add_photo(id.clone(), "/photos/overflow.jpg".into())
+            .is_err());
+
+        // Promote a diary photo: profile changes, old profile stays in diary.
+        let target_id = full["photos"][1]["id"].as_str().unwrap().to_string();
+        let promoted: serde_json::Value = serde_json::from_str(
+            &app.plant_diary_set_profile_photo(id.clone(), target_id.clone())
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(promoted["photo_path"], "/photos/d0.jpg");
+        let after_promote: serde_json::Value =
+            serde_json::from_str(&app.plant_diary(id.clone()).unwrap()).unwrap();
+        assert_eq!(after_promote["photos"][0]["id"], "profile");
+        assert_eq!(after_promote["photos"][0]["path"], "/photos/d0.jpg");
+        assert_eq!(after_promote["photos"][0]["is_profile"], true);
+        assert!(after_promote["photos"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|photo| photo["path"] == "/photos/profile.jpg"));
+        assert_eq!(after_promote["photos"].as_array().unwrap().len(), 10);
+
+        // Removing the current profile photo removes it completely.
+        let removed_profile: serde_json::Value = serde_json::from_str(
+            &app.plant_diary_remove_photo(id.clone(), "profile".into())
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(removed_profile["photo_path"].is_null());
+        let after_remove: serde_json::Value =
+            serde_json::from_str(&app.plant_diary(id.clone()).unwrap()).unwrap();
+        assert!(after_remove["photos"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|photo| !photo["id"].as_str().unwrap().is_empty()));
+
+        // Language switch localizes the timeline text.
+        app.configure_language("en".into()).unwrap();
+        let english: serde_json::Value =
+            serde_json::from_str(&app.plant_diary(id).unwrap()).unwrap();
+        assert!(english["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|entry| entry["text"].as_str().unwrap().contains("water")));
     }
 }

@@ -255,4 +255,22 @@
     <string name="guide_actions">Немедленные меры</string>
     <string name="guide_prevention">Профилактика</string>
     <string name="guide_failed">Не удалось загрузить справочник.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Дневник растения</string>
+    <string name="settings_diary_hint">Дневник растения по умолчанию отключён. С фотографиями он занимает больше места на устройстве и расходует больше места и трафика при синхронизации – особенно если у вас много растений.</string>
+    <string name="settings_diary_toggle">Включить дневник растения</string>
+    <string name="diary_title">Дневник растения</string>
+    <string name="diary_action">Открыть дневник</string>
+    <string name="diary_my_photos">Мои фото</string>
+    <string name="diary_no_entries">В дневнике пока нет записей.</string>
+    <string name="diary_no_photos">Пока нет фотографий.</string>
+    <string name="diary_add_photo">Добавить фото</string>
+    <string name="diary_set_profile_photo">Сделать фото профиля</string>
+    <string name="diary_profile_badge">Фото профиля</string>
+    <string name="diary_delete_profile_title">Удалить фото профиля?</string>
+    <string name="diary_delete_profile_message">Это текущее фото профиля растения. Если удалить его, растение будет показано без фото профиля.</string>
+    <string name="diary_note">Заметка: %1$s</string>
+    <string name="diary_photo_missing">Изображение недоступно</string>
+    <string name="diary_photo_limit">Не более %1$d фото на растение.</string>
 </resources>

@@ -111,6 +111,18 @@ fun EditPlantDialog(
     var pendingPhotoPath by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
 
+    // A photo referenced by the diary may not be deleted from disk when the
+    // profile photo changes; otherwise a diary entry would lose its image.
+    fun diaryReferences(path: String?): Boolean {
+        if (path.isNullOrBlank()) return false
+        val photos = plant.optJSONArray("diary_photos") ?: return false
+        for (index in 0 until photos.length()) {
+            val photo = photos.optJSONObject(index) ?: continue
+            if (!photo.isNull("path") && photo.optString("path", "") == path) return true
+        }
+        return false
+    }
+
     // A photo picked in this dialog but never saved must not stay orphaned.
     DisposableEffect(Unit) {
         onDispose {
@@ -137,7 +149,7 @@ fun EditPlantDialog(
                 }
                 File(captured).delete()
                 val previous = photoPath
-                if (previous != null && previous != originalPhoto) {
+                if (previous != null && previous != originalPhoto && !diaryReferences(previous)) {
                     runCatching { File(previous).delete() }
                 }
                 photoPath = savedPhoto.absolutePath
@@ -162,7 +174,7 @@ fun EditPlantDialog(
                     PhotoStore.saveFromUri(context, uri)
                 }
                 val previous = photoPath
-                if (previous != null && previous != originalPhoto) {
+                if (previous != null && previous != originalPhoto && !diaryReferences(previous)) {
                     runCatching { File(previous).delete() }
                 }
                 photoPath = savedPhoto.absolutePath
@@ -205,7 +217,7 @@ fun EditPlantDialog(
 
     fun removePhoto() {
         val previous = photoPath
-        if (previous != null && previous != originalPhoto) {
+        if (previous != null && previous != originalPhoto && !diaryReferences(previous)) {
             runCatching { File(previous).delete() }
         }
         photoPath = null
@@ -289,7 +301,9 @@ fun EditPlantDialog(
                     photoFocusY = focusY.toDouble(),
                 )
                 saved = true
-                if ((photoChanged || photoRemoved) && originalPhoto != null) {
+                if ((photoChanged || photoRemoved) && originalPhoto != null &&
+                    !diaryReferences(originalPhoto)
+                ) {
                     runCatching { File(originalPhoto).delete() }
                 }
                 if (lastWateredAt != null && lastWateredAt != originalWatered) {

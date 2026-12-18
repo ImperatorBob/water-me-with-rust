@@ -265,4 +265,22 @@
     <string name="guide_actions">Azioni immediate</string>
     <string name="guide_prevention">Prevenzione</string>
     <string name="guide_failed">Impossibile caricare la guida.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Diario della pianta</string>
+    <string name="settings_diary_hint">Il diario della pianta è disattivato per impostazione predefinita. Con le foto richiede più spazio locale e consuma più spazio e banda durante la sincronizzazione, soprattutto se curi molte piante.</string>
+    <string name="settings_diary_toggle">Attiva diario della pianta</string>
+    <string name="diary_title">Diario della pianta</string>
+    <string name="diary_action">Apri diario</string>
+    <string name="diary_my_photos">Le mie foto</string>
+    <string name="diary_no_entries">Ancora nessuna voce nel diario.</string>
+    <string name="diary_no_photos">Ancora nessuna foto.</string>
+    <string name="diary_add_photo">Aggiungi foto</string>
+    <string name="diary_set_profile_photo">Imposta come foto del profilo</string>
+    <string name="diary_profile_badge">Foto del profilo</string>
+    <string name="diary_delete_profile_title">Eliminare la foto del profilo?</string>
+    <string name="diary_delete_profile_message">Questa è la foto del profilo attuale della pianta. Se la elimini, la pianta verrà mostrata senza foto del profilo.</string>
+    <string name="diary_note">Nota: %1$s</string>
+    <string name="diary_photo_missing">Immagine non disponibile</string>
+    <string name="diary_photo_limit">Massimo %1$d foto per pianta.</string>
 </resources>

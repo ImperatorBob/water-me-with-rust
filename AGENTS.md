@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**238 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**254 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -196,8 +196,9 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   existierender lokaler Pfad mit gleichem Inhalt bleibt erhalten (sonst
   Scheinkonflikt bei jedem Sync). `backup::import_bundle` meldet keinen
   Konflikt für reine Ableitungen/geräte-lokale Felder (`schedule.interval_days`,
-  `photo_path`) oder v5-geseedete Standardaufgaben bei fehlenden Tasks im
-  Alt-Bundle. Das manuelle Backup-JSON enthält weiterhin nur Pfade.
+  `photo_path`, `diary_photos[].path`) oder v5-geseedete Standardaufgaben bei
+  fehlenden Tasks im Alt-Bundle. Das manuelle Backup-JSON enthält weiterhin
+  nur Pfade.
 - Benachrichtigungen: `SyncWorker` macht nur noch Sync (alle 6 h, Netz nötig,
   SAF-Ordner falls verbunden, sonst No-op);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`
@@ -217,6 +218,26 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `configure_language`). Android: `SymptomGuideDialog.kt`, erreichbar über
   „Symptom-Ratgeber“ in `PlantDetailDialog.kt`, komplett offline; neue
   Labels in allen 23 `values-*/strings.xml`.
+- Pflanzentagebuch (#15): `Settings.diary_enabled` (geräte-lokal,
+  `serde(default)` = **aus**, nicht im Backup) schaltet das Tagebuch-Symbol
+  📔 pro Pflanze in Liste und Detailansicht frei; die Option steht mit
+  Speicher-/Bandbreiten-Hinweis in den Einstellungen. `crates/water-me-core/
+  src/diary.rs` baut `plant_diary(needle)` aus **allen** Special-Care-
+  Ereignissen (inkl. Dünger) und den **letzten 5** echten Gießereignissen,
+  dazu Foto-Einträge; die Sätze sind aus Sicht der Pflanze in DE/EN/FR/ES/
+  ZH/TL lokalisiert (UI-only → EN). Fotos liegen in `Plant.diary_photos`
+  (`id`, optionaler geräte-lokaler `path`, `added_at`) zusätzlich zum
+  Profilfoto `Plant.photo_path`; das Profilfoto erscheint immer zuerst,
+  maximal **10** sichtbare Fotos pro Pflanze. FFI: `configure_diary`,
+  `plant_diary`, `plant_diary_add_photo`, `plant_diary_remove_photo`
+  (`"profile"` löscht das Profilfoto), `plant_diary_set_profile_photo`
+  (altes Profilfoto bleibt als Tagebuchfoto erhalten). `PlantDiaryDialog.kt`
+  zeigt Polaroid „Meine Fotos“, Galerie/Kamera über `PhotoStore`, Löschen
+  (Profilfoto nur nach Bestätigung), Profilfoto wählen und die Timeline.
+  SAF-Sync spiegelt `diary_photos[].path` genauso inhaltsadressiert wie
+  `photo_path`; `backup_import` behandelt abweichende lokale Fotopfade bei
+  gleichem `updated_at` als äquivalent (kein Scheinkonflikt), und Schema v6
+  bereinigt doppelte/leere Tagebuch-Foto-IDs ohne `updated_at`-Churn.
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
   ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`
@@ -246,7 +267,9 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Schema v4 füllt `light` aus der Art und berechnet Saisonfaktoren neu.
   Schema v5 legt Bestandspflanzen mit bekannter Art die recherchierten
   Special-Care-Aufgaben an und startet deren Zyklus (deterministische
-  ID-Formen, `updated_at` bleibt unangetastet).
+  ID-Formen, `updated_at` bleibt unangetastet). Schema v6 ergänzt
+  `Plant.diary_photos` (bestehendes Einzelfoto bleibt Profilfoto) und
+  bereinigt nur ungültige/doppelte Tagebuch-Foto-IDs.
   Land in der App als **Auswahlliste**, kein Freitext. Nach Änderungen
   `settingsEpoch` erhöhen, damit `PlantListScreen` die neu berechneten
   Intervalle neu lädt; Land-/USDA-Zonenwechsel erhöht zusätzlich

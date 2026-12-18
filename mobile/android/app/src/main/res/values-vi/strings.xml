@@ -255,4 +255,22 @@
     <string name="guide_actions">Biện pháp ngay</string>
     <string name="guide_prevention">Phòng ngừa</string>
     <string name="guide_failed">Không thể tải cẩm nang.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Nhật ký cây trồng</string>
+    <string name="settings_diary_hint">Nhật ký cây trồng mặc định tắt. Khi có ảnh, tính năng này cần thêm dung lượng lưu trữ trên thiết bị và tốn nhiều dung lượng cùng băng thông hơn khi đồng bộ – đặc biệt khi bạn chăm sóc nhiều cây.</string>
+    <string name="settings_diary_toggle">Bật nhật ký cây trồng</string>
+    <string name="diary_title">Nhật ký cây trồng</string>
+    <string name="diary_action">Mở nhật ký</string>
+    <string name="diary_my_photos">Ảnh của tôi</string>
+    <string name="diary_no_entries">Chưa có mục nào trong nhật ký.</string>
+    <string name="diary_no_photos">Chưa có ảnh.</string>
+    <string name="diary_add_photo">Thêm ảnh</string>
+    <string name="diary_set_profile_photo">Đặt làm ảnh đại diện</string>
+    <string name="diary_profile_badge">Ảnh đại diện</string>
+    <string name="diary_delete_profile_title">Xóa ảnh đại diện?</string>
+    <string name="diary_delete_profile_message">Đây là ảnh đại diện hiện tại của cây. Nếu xóa, cây sẽ hiển thị không có ảnh đại diện.</string>
+    <string name="diary_note">Ghi chú: %1$s</string>
+    <string name="diary_photo_missing">Hình ảnh không khả dụng</string>
+    <string name="diary_photo_limit">Tối đa %1$d ảnh mỗi cây.</string>
 </resources>

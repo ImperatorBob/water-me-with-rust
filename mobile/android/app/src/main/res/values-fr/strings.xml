@@ -265,4 +265,22 @@
     <string name="guide_actions">Mesures immédiates</string>
     <string name="guide_prevention">Prévention</string>
     <string name="guide_failed">Impossible de charger le guide.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Journal de la plante</string>
+    <string name="settings_diary_hint">Le journal de la plante est désactivé par défaut. Avec des photos, il utilise plus de stockage local et consomme davantage d\'espace et de bande passante lors de la synchronisation – surtout si vous entretenez beaucoup de plantes.</string>
+    <string name="settings_diary_toggle">Activer le journal de la plante</string>
+    <string name="diary_title">Journal de la plante</string>
+    <string name="diary_action">Ouvrir le journal</string>
+    <string name="diary_my_photos">Mes photos</string>
+    <string name="diary_no_entries">Aucune entrée dans le journal pour le moment.</string>
+    <string name="diary_no_photos">Aucune photo pour le moment.</string>
+    <string name="diary_add_photo">Ajouter une photo</string>
+    <string name="diary_set_profile_photo">Définir comme photo de profil</string>
+    <string name="diary_profile_badge">Photo de profil</string>
+    <string name="diary_delete_profile_title">Supprimer la photo de profil ?</string>
+    <string name="diary_delete_profile_message">Ceci est la photo de profil actuelle de la plante. Si vous la supprimez, la plante s\'affichera sans photo de profil.</string>
+    <string name="diary_note">Note : %1$s</string>
+    <string name="diary_photo_missing">Image indisponible</string>
+    <string name="diary_photo_limit">Jusqu\'à %1$d photos par plante.</string>
 </resources>

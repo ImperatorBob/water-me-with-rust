@@ -255,4 +255,22 @@
     <string name="guide_actions">Natychmiastowe działania</string>
     <string name="guide_prevention">Zapobieganie</string>
     <string name="guide_failed">Nie udało się wczytać poradnika.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Dziennik rośliny</string>
+    <string name="settings_diary_hint">Dziennik rośliny jest domyślnie wyłączony. Ze zdjęciami wymaga dodatkowego miejsca na urządzeniu i zużywa więcej miejsca oraz transferu podczas synchronizacji – zwłaszcza gdy pielęgnujesz wiele roślin.</string>
+    <string name="settings_diary_toggle">Włącz dziennik rośliny</string>
+    <string name="diary_title">Dziennik rośliny</string>
+    <string name="diary_action">Otwórz dziennik</string>
+    <string name="diary_my_photos">Moje zdjęcia</string>
+    <string name="diary_no_entries">Brak wpisów w dzienniku.</string>
+    <string name="diary_no_photos">Brak zdjęć.</string>
+    <string name="diary_add_photo">Dodaj zdjęcie</string>
+    <string name="diary_set_profile_photo">Ustaw jako zdjęcie profilowe</string>
+    <string name="diary_profile_badge">Zdjęcie profilowe</string>
+    <string name="diary_delete_profile_title">Usunąć zdjęcie profilowe?</string>
+    <string name="diary_delete_profile_message">To jest obecne zdjęcie profilowe rośliny. Po usunięciu roślina będzie wyświetlana bez zdjęcia profilowego.</string>
+    <string name="diary_note">Notatka: %1$s</string>
+    <string name="diary_photo_missing">Obraz niedostępny</string>
+    <string name="diary_photo_limit">Maksymalnie %1$d zdjęć na roślinę.</string>
 </resources>

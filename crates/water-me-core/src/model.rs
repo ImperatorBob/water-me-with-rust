@@ -14,6 +14,10 @@ fn default_true() -> bool {
     true
 }
 
+fn utc_now() -> DateTime<Utc> {
+    Utc::now()
+}
+
 fn seasonal_multiplier(factors: &[SeasonalFactor], season: Season) -> f64 {
     factors
         .iter()
@@ -467,6 +471,10 @@ pub struct Plant {
     pub photo_focus_x: f64,
     #[serde(default = "default_photo_focus")]
     pub photo_focus_y: f64,
+    /// Additional diary photos besides the profile photo (`photo_path`).
+    /// Paths stay device-local; backups and sync only carry the reference.
+    #[serde(default)]
+    pub diary_photos: Vec<DiaryPhoto>,
     pub acquired_on: Option<NaiveDate>,
     pub schedule: WateringSchedule,
     /// `None` = kein Duenge-Rhythmus hinterlegt.
@@ -526,6 +534,7 @@ impl Plant {
             photo_path: None,
             photo_focus_x: default_photo_focus(),
             photo_focus_y: default_photo_focus(),
+            diary_photos: Vec::new(),
             acquired_on: None,
             schedule: WateringSchedule::default(),
             fertilizer_interval_days: None,
@@ -637,6 +646,30 @@ impl WateringEvent {
     }
 }
 
+/// One extra photo in a plant's care diary. The profile photo remains
+/// `Plant::photo_path`; diary photos are ordered by `added_at` and carry a
+/// stable id so devices can resolve their own local files during sync.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiaryPhoto {
+    pub id: String,
+    /// Device-local path. `None` if a sync/backup reference could not be
+    /// resolved on this device (the entry stays visible as missing).
+    #[serde(default)]
+    pub path: Option<String>,
+    #[serde(default = "utc_now")]
+    pub added_at: DateTime<Utc>,
+}
+
+impl DiaryPhoto {
+    pub fn new(path: impl Into<String>) -> Self {
+        Self {
+            id: Uuid::new_v4().to_string(),
+            path: Some(path.into()),
+            added_at: Utc::now(),
+        }
+    }
+}
+
 /// A care preset. `builtin` entries ship with the app; users can add their own.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SpeciesProfile {
@@ -676,6 +709,11 @@ pub struct Settings {
     /// former standalone fertilizing button). Device-local.
     #[serde(default = "default_true")]
     pub special_care_enabled: bool,
+    /// `true` = show the plant diary icon and allow diary photos/entries.
+    /// Off by default because photos increase local storage and sync
+    /// bandwidth. Device-local (not part of portable backups).
+    #[serde(default)]
+    pub diary_enabled: bool,
     /// Legacy: die Klimatisierung war früher eine Haushalts-Einstellung und
     /// ist jetzt eine Eigenschaft der Pflanze (`Plant::air_conditioned`). Das
     /// Feld bleibt nur für Backup-Kompatibilität und wird nicht mehr benutzt.
@@ -695,6 +733,7 @@ impl Default for Settings {
             usda_zone: None,
             care_pause_until: None,
             special_care_enabled: true,
+            diary_enabled: false,
             air_conditioned: false,
         }
     }

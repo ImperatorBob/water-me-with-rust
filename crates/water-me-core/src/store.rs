@@ -1,7 +1,7 @@
 use crate::error::{Error, Result};
 use crate::model::{
-    builtin_species, DuePlant, DueSpecialCare, EventId, Plant, PlantId, Settings, SpecialCareKind,
-    SpecialCareTask, SpeciesProfile, WateringEvent, FERTILIZE_TASK_ID,
+    builtin_species, DiaryPhoto, DuePlant, DueSpecialCare, EventId, Plant, PlantId, Settings,
+    SpecialCareKind, SpecialCareTask, SpeciesProfile, WateringEvent, FERTILIZE_TASK_ID,
 };
 use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
@@ -10,7 +10,7 @@ use std::path::Path;
 
 /// Bump this whenever the SQL schema / plant shape changes and add an ordered
 /// migration in [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 5;
+pub const SCHEMA_VERSION: u32 = 6;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -213,6 +213,26 @@ impl Store {
                 }
             }
             self.set_meta("schema_version", "5")?;
+        }
+        if version < 6 {
+            // v6: the plant diary adds `Plant::diary_photos` (additional
+            // photos beside the existing profile `photo_path`). Old single
+            // photos stay the profile photo and are shown first in the diary,
+            // so nothing needs to be copied. Only malformed/duplicate diary
+            // entries from hand-edited backups are normalized here;
+            // `updated_at` stays untouched because this is data cleanup, not a
+            // user edit.
+            for mut plant in self.plants(true)? {
+                let before = plant.diary_photos.len();
+                let mut seen = std::collections::HashSet::new();
+                plant
+                    .diary_photos
+                    .retain(|photo| !photo.id.trim().is_empty() && seen.insert(photo.id.clone()));
+                if plant.diary_photos.len() != before {
+                    self.upsert_plant(&plant)?;
+                }
+            }
+            self.set_meta("schema_version", "6")?;
         }
         if version < SCHEMA_VERSION {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
@@ -433,6 +453,42 @@ impl Store {
             .conn
             .prepare("SELECT data FROM events ORDER BY occurred_at")?;
         let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(serde_json::from_str(&row?)?);
+        }
+        Ok(out)
+    }
+
+    /// Last `limit` real watering events of one plant (fertilizing and
+    /// special-care completions excluded), newest first. Used by the diary.
+    pub fn watering_events(&self, plant_id: PlantId, limit: usize) -> Result<Vec<WateringEvent>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT data FROM events WHERE plant_id = ?1
+               AND COALESCE(json_extract(data, '$.fertilized'), 0) = 0
+               AND json_extract(data, '$.special_care_task_id') IS NULL
+             ORDER BY occurred_at DESC LIMIT ?2",
+        )?;
+        let rows = stmt.query_map(params![plant_id.to_string(), limit as i64], |r| {
+            r.get::<_, String>(0)
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(serde_json::from_str(&row?)?);
+        }
+        Ok(out)
+    }
+
+    /// All special-care completion events of one plant (including the
+    /// virtual fertilizing task), newest first. Used by the diary.
+    pub fn special_care_events(&self, plant_id: PlantId) -> Result<Vec<WateringEvent>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT data FROM events WHERE plant_id = ?1
+               AND (COALESCE(json_extract(data, '$.fertilized'), 0) = 1
+                    OR json_extract(data, '$.special_care_task_id') IS NOT NULL)
+             ORDER BY occurred_at DESC",
+        )?;
+        let rows = stmt.query_map(params![plant_id.to_string()], |r| r.get::<_, String>(0))?;
         let mut out = Vec::new();
         for row in rows {
             out.push(serde_json::from_str(&row?)?);
@@ -790,6 +846,112 @@ impl Store {
         settings.special_care_enabled = enabled;
         self.set_settings(&settings)?;
         Ok(settings)
+    }
+
+    /// Device-local switch for the plant diary (#15). Default off because
+    /// diary photos add local storage and sync traffic.
+    pub fn set_diary_enabled(&self, enabled: bool) -> Result<Settings> {
+        let mut settings = self.settings()?;
+        settings.diary_enabled = enabled;
+        self.set_settings(&settings)?;
+        Ok(settings)
+    }
+
+    // --- Plant diary photos ----------------------------------------------
+
+    /// Add one diary photo (max. [`crate::diary::MAX_DIARY_PHOTOS`] visible
+    /// photos per plant, profile photo included). Returns the updated plant.
+    pub fn add_diary_photo(&self, plant_id: PlantId, path: &str) -> Result<Plant> {
+        let path = path.trim();
+        if path.is_empty() {
+            return Err(Error::Invalid("photo path must not be empty".into()));
+        }
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        if crate::diary::photos_for(&plant).len() >= crate::diary::MAX_DIARY_PHOTOS {
+            return Err(Error::Invalid(format!(
+                "diary photo limit of {} reached",
+                crate::diary::MAX_DIARY_PHOTOS
+            )));
+        }
+        plant.diary_photos.push(DiaryPhoto::new(path));
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Remove a diary photo. `"profile"` removes the current profile photo
+    /// (and any diary entry pointing at the same file); the UI asks for
+    /// confirmation first because this is the plant's card photo.
+    pub fn remove_diary_photo(&self, plant_id: PlantId, photo_id: &str) -> Result<Plant> {
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        if photo_id == crate::diary::PROFILE_PHOTO_ID {
+            let Some(removed_path) = plant.photo_path.take() else {
+                return Ok(plant);
+            };
+            plant
+                .diary_photos
+                .retain(|photo| photo.path.as_deref() != Some(removed_path.as_str()));
+        } else {
+            let before = plant.diary_photos.len();
+            plant.diary_photos.retain(|photo| photo.id != photo_id);
+            if plant.diary_photos.len() == before {
+                return Err(Error::NotFound(format!("diary photo {photo_id}")));
+            }
+        }
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Make one of the diary photos the plant's profile photo. The previous
+    /// profile photo is kept (as a diary photo if it was not already one), so
+    /// no photo is lost; the promoted photo stays in the diary list but is
+    /// hidden from the visible list while it is the profile photo.
+    pub fn set_diary_profile_photo(&self, plant_id: PlantId, photo_id: &str) -> Result<Plant> {
+        if photo_id == crate::diary::PROFILE_PHOTO_ID {
+            return self
+                .plant(plant_id)?
+                .ok_or_else(|| Error::NotFound(plant_id.to_string()));
+        }
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let target_path = plant
+            .diary_photos
+            .iter()
+            .find(|photo| photo.id == photo_id)
+            .and_then(|photo| photo.path.as_deref())
+            .map(str::trim)
+            .filter(|path| !path.is_empty())
+            .map(str::to_string)
+            .ok_or_else(|| Error::NotFound(format!("diary photo {photo_id}")))?;
+        if plant.photo_path.as_deref() == Some(target_path.as_str()) {
+            return Ok(plant);
+        }
+        if let Some(old_path) = plant
+            .photo_path
+            .take()
+            .filter(|path| !path.trim().is_empty())
+        {
+            let old_path = old_path.trim().to_string();
+            let already_stored = plant
+                .diary_photos
+                .iter()
+                .any(|photo| photo.path.as_deref() == Some(old_path.as_str()));
+            if !already_stored {
+                let mut previous = DiaryPhoto::new(old_path);
+                previous.added_at = plant.created_at;
+                plant.diary_photos.push(previous);
+            }
+        }
+        plant.photo_path = Some(target_path);
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
     }
 
     /// Plants whose next watering date has passed, sorted by due date.

@@ -255,4 +255,22 @@
     <string name="guide_actions">إجراءات فورية</string>
     <string name="guide_prevention">الوقاية</string>
     <string name="guide_failed">تعذر تحميل الدليل.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">دفتر يوميات النبات</string>
+    <string name="settings_diary_hint">دفتر يوميات النبات معطّل افتراضيًا. عند إضافة الصور، يحتاج إلى مساحة تخزين محلية إضافية ويستهلك مساحة أكبر وعرض نطاق أعلى عند المزامنة، خاصةً إذا كنت تعتني بنباتات كثيرة.</string>
+    <string name="settings_diary_toggle">تفعيل دفتر يوميات النبات</string>
+    <string name="diary_title">دفتر يوميات النبات</string>
+    <string name="diary_action">فتح اليوميات</string>
+    <string name="diary_my_photos">صوري</string>
+    <string name="diary_no_entries">لا توجد مدخلات في اليوميات بعد.</string>
+    <string name="diary_no_photos">لا توجد صور بعد.</string>
+    <string name="diary_add_photo">إضافة صورة</string>
+    <string name="diary_set_profile_photo">تعيين كصورة ملف شخصي</string>
+    <string name="diary_profile_badge">صورة الملف الشخصي</string>
+    <string name="diary_delete_profile_title">حذف صورة الملف الشخصي؟</string>
+    <string name="diary_delete_profile_message">هذه صورة الملف الشخصي الحالية للنبات. إذا حذفتها، سيظهر النبات بدون صورة ملف شخصي.</string>
+    <string name="diary_note">ملاحظة: %1$s</string>
+    <string name="diary_photo_missing">الصورة غير متوفرة</string>
+    <string name="diary_photo_limit">حتى %1$d صورة لكل نبات.</string>
 </resources>

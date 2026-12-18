@@ -255,4 +255,22 @@
     <string name="guide_actions">Anında önlemler</string>
     <string name="guide_prevention">Önleme</string>
     <string name="guide_failed">Rehber yüklenemedi.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Bitki günlüğü</string>
+    <string name="settings_diary_hint">Bitki günlüğü varsayılan olarak kapalıdır. Fotoğraflarla birlikte cihazda ek depolama alanına ihtiyaç duyar ve senkronizasyon sırasında daha fazla alan ve bant genişliği kullanır – özellikle çok sayıda bitkiye baktığınızda.</string>
+    <string name="settings_diary_toggle">Bitki günlüğünü etkinleştir</string>
+    <string name="diary_title">Bitki günlüğü</string>
+    <string name="diary_action">Günlüğü aç</string>
+    <string name="diary_my_photos">Fotoğraflarım</string>
+    <string name="diary_no_entries">Günlükte henüz kayıt yok.</string>
+    <string name="diary_no_photos">Henüz fotoğraf yok.</string>
+    <string name="diary_add_photo">Fotoğraf ekle</string>
+    <string name="diary_set_profile_photo">Profil fotoğrafı yap</string>
+    <string name="diary_profile_badge">Profil fotoğrafı</string>
+    <string name="diary_delete_profile_title">Profil fotoğrafı silinsin mi?</string>
+    <string name="diary_delete_profile_message">Bu, bitkinin mevcut profil fotoğrafıdır. Silerseniz bitki profil fotoğrafı olmadan gösterilir.</string>
+    <string name="diary_note">Not: %1$s</string>
+    <string name="diary_photo_missing">Görsel kullanılamıyor</string>
+    <string name="diary_photo_limit">Bitki başına en fazla %1$d fotoğraf.</string>
 </resources>

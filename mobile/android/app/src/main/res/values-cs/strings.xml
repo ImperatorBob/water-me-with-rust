@@ -255,4 +255,22 @@
     <string name="guide_actions">Okamžitá opatření</string>
     <string name="guide_prevention">Prevence</string>
     <string name="guide_failed">Průvodce se nepodařilo načíst.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Rostlinný deník</string>
+    <string name="settings_diary_hint">Rostlinný deník je ve výchozím nastavení vypnutý. S fotografiemi potřebuje více místa v zařízení a při synchronizaci spotřebovává více úložiště a dat – zvláště když se staráte o mnoho rostlin.</string>
+    <string name="settings_diary_toggle">Zapnout rostlinný deník</string>
+    <string name="diary_title">Rostlinný deník</string>
+    <string name="diary_action">Otevřít deník</string>
+    <string name="diary_my_photos">Moje fotky</string>
+    <string name="diary_no_entries">Zatím žádné zápisy v deníku.</string>
+    <string name="diary_no_photos">Zatím žádné fotografie.</string>
+    <string name="diary_add_photo">Přidat fotografii</string>
+    <string name="diary_set_profile_photo">Nastavit jako profilovou fotografii</string>
+    <string name="diary_profile_badge">Profilová fotografie</string>
+    <string name="diary_delete_profile_title">Smazat profilovou fotografii?</string>
+    <string name="diary_delete_profile_message">Toto je aktuální profilová fotografie rostliny. Pokud ji smažete, rostlina se zobrazí bez profilové fotografie.</string>
+    <string name="diary_note">Poznámka: %1$s</string>
+    <string name="diary_photo_missing">Obrázek není dostupný</string>
+    <string name="diary_photo_limit">Maximálně %1$d fotografií na rostlinu.</string>
 </resources>

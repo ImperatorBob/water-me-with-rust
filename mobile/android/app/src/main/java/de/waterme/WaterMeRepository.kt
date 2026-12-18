@@ -274,6 +274,28 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun fertilize(needle: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.fertilize(needle, null)) }
 
+    // --- Plant diary (#15) -------------------------------------------------
+
+    /** Device-local switch for the plant diary (default off). */
+    suspend fun configureDiary(enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureDiary(enabled)) }
+
+    /** Timeline entries from the plant's perspective plus its photo gallery. */
+    suspend fun plantDiary(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantDiary(needle)) }
+
+    /** Add one diary photo (compressed by PhotoStore before calling). */
+    suspend fun addDiaryPhoto(needle: String, path: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantDiaryAddPhoto(needle, path)) }
+
+    /** Delete a photo; `"profile"` deletes the current profile photo. */
+    suspend fun removeDiaryPhoto(needle: String, photoId: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantDiaryRemovePhoto(needle, photoId)) }
+
+    /** Promote one diary photo to be the plant's profile photo. */
+    suspend fun setDiaryProfilePhoto(needle: String, photoId: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.plantDiarySetProfilePhoto(needle, photoId)) }
+
     // --- Special Care ------------------------------------------------------
 
     /** Device switch: false = watering-only (Special Care never appears). */

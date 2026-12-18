@@ -755,6 +755,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_diary(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_language(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_air_conditioning(
@@ -782,6 +784,14 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_apply_trend(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_archive(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary_add_photo(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary_remove_photo(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary_set_profile_photo(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_dismiss_trend(
     ): Int
@@ -890,6 +900,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_climate(`ptr`: Long,`country`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_diary(`ptr`: Long,`enabled`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_language(`ptr`: Long,`language`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_plant_air_conditioning(`ptr`: Long,`needle`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: Pointer, 
@@ -917,6 +929,14 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_apply_trend(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_archive(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_diary(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_diary_add_photo(`ptr`: Long,`needle`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_diary_remove_photo(`ptr`: Long,`needle`: RustBuffer.ByValue,`photoId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_diary_set_profile_photo(`ptr`: Long,`needle`: RustBuffer.ByValue,`photoId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_dismiss_trend(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1134,6 +1154,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_climate() and 0xFFFF) != 37987) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_diary() and 0xFFFF) != 13320) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_language() and 0xFFFF) != 37117) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1174,6 +1197,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_archive() and 0xFFFF) != 64585) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary() and 0xFFFF) != 50042) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary_add_photo() and 0xFFFF) != 9420) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary_remove_photo() and 0xFFFF) != 58646) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_diary_set_profile_photo() and 0xFFFF) != 59460) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_plant_dismiss_trend() and 0xFFFF) != 27451) {
@@ -1716,6 +1751,12 @@ public interface WaterMeAppInterface {
     fun `configureClimate`(`country`: kotlin.String): kotlin.String
     
     /**
+     * Device-local switch for the plant diary (default off because photos
+     * increase storage and sync bandwidth).
+     */
+    fun `configureDiary`(`enabled`: kotlin.Boolean): kotlin.String
+    
+    /**
      * Set the UI language (BCP-47-ish: "de", "en-US", "fr", "es",
      * "zh-Hans", "fil", "pt-BR", "it", ...). Pure setter without DB I/O —
      * call once at app start. Unknown codes fall back to German, which is
@@ -1802,6 +1843,32 @@ public interface WaterMeAppInterface {
     fun `plantApplyTrend`(`needle`: kotlin.String): kotlin.String
     
     fun `plantArchive`(`needle`: kotlin.String): kotlin.String
+    
+    /**
+     * Complete diary view of one plant: localized timeline entries written
+     * from the plant's perspective (all Special Care completions + the last
+     * five waterings + photo additions) and the photo gallery (profile photo
+     * first, max. 10 photos).
+     */
+    fun `plantDiary`(`needle`: kotlin.String): kotlin.String
+    
+    /**
+     * Add one diary photo (max. 10 visible photos per plant, profile photo
+     * included). Returns the updated plant JSON.
+     */
+    fun `plantDiaryAddPhoto`(`needle`: kotlin.String, `path`: kotlin.String): kotlin.String
+    
+    /**
+     * Delete a diary photo. `photo_id = "profile"` deletes the current
+     * profile photo; the app asks for confirmation before calling this.
+     */
+    fun `plantDiaryRemovePhoto`(`needle`: kotlin.String, `photoId`: kotlin.String): kotlin.String
+    
+    /**
+     * Make one diary photo the plant's profile photo (the previous profile
+     * photo is kept in the diary).
+     */
+    fun `plantDiarySetProfilePhoto`(`needle`: kotlin.String, `photoId`: kotlin.String): kotlin.String
     
     /**
      * Decline the proposal for this exact value (a different suggestion
@@ -2238,6 +2305,25 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
+     * Device-local switch for the plant diary (default off because photos
+     * increase storage and sync bandwidth).
+     */
+    @Throws(WaterMeException::class)override fun `configureDiary`(`enabled`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_diary(
+        it,
+        
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Set the UI language (BCP-47-ish: "de", "en-US", "fr", "es",
      * "zh-Hans", "fil", "pt-BR", "it", ...). Pure setter without DB I/O —
      * call once at app start. Unknown codes fall back to German, which is
@@ -2505,6 +2591,87 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
         it,
         
         FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Complete diary view of one plant: localized timeline entries written
+     * from the plant's perspective (all Special Care completions + the last
+     * five waterings + photo additions) and the photo gallery (profile photo
+     * first, max. 10 photos).
+     */
+    @Throws(WaterMeException::class)override fun `plantDiary`(`needle`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_diary(
+        it,
+        
+        FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Add one diary photo (max. 10 visible photos per plant, profile photo
+     * included). Returns the updated plant JSON.
+     */
+    @Throws(WaterMeException::class)override fun `plantDiaryAddPhoto`(`needle`: kotlin.String, `path`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_diary_add_photo(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`path`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Delete a diary photo. `photo_id = "profile"` deletes the current
+     * profile photo; the app asks for confirmation before calling this.
+     */
+    @Throws(WaterMeException::class)override fun `plantDiaryRemovePhoto`(`needle`: kotlin.String, `photoId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_diary_remove_photo(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`photoId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Make one diary photo the plant's profile photo (the previous profile
+     * photo is kept in the diary).
+     */
+    @Throws(WaterMeException::class)override fun `plantDiarySetProfilePhoto`(`needle`: kotlin.String, `photoId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_plant_diary_set_profile_photo(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`photoId`),_status)
 }
     }
     )

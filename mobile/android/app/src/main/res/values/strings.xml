@@ -268,4 +268,22 @@
     <string name="guide_actions">Sofortmaßnahmen</string>
     <string name="guide_prevention">Vorbeugen</string>
     <string name="guide_failed">Ratgeber konnte nicht geladen werden.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Pflanzentagebuch</string>
+    <string name="settings_diary_hint">Das Pflanzentagebuch ist standardmäßig ausgeschaltet. Mit Fotos benötigt es zusätzlichen Speicher auf dem Gerät und verbraucht beim Synchronisieren mehr Speicherplatz und Bandbreite – besonders, wenn du viele Pflanzen pflegst.</string>
+    <string name="settings_diary_toggle">Pflanzentagebuch aktivieren</string>
+    <string name="diary_title">Pflanzentagebuch</string>
+    <string name="diary_action">Tagebuch öffnen</string>
+    <string name="diary_my_photos">Meine Fotos</string>
+    <string name="diary_no_entries">Noch keine Einträge im Tagebuch.</string>
+    <string name="diary_no_photos">Noch keine Fotos.</string>
+    <string name="diary_add_photo">Foto hinzufügen</string>
+    <string name="diary_set_profile_photo">Als Profilfoto</string>
+    <string name="diary_profile_badge">Profilfoto</string>
+    <string name="diary_delete_profile_title">Profilfoto löschen?</string>
+    <string name="diary_delete_profile_message">Dies ist das aktuelle Profilfoto der Pflanze. Wenn du es löschst, wird die Pflanze ohne Profilbild angezeigt.</string>
+    <string name="diary_note">Notiz: %1$s</string>
+    <string name="diary_photo_missing">Bild nicht verfügbar</string>
+    <string name="diary_photo_limit">Maximal %1$d Fotos pro Pflanze.</string>
 </resources>

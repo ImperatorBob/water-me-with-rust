@@ -121,12 +121,14 @@ fun SettingsDialog(
     var pauseMessage by remember { mutableStateOf("") }
     var sitterMessage by remember { mutableStateOf("") }
     var specialCareEnabled by remember { mutableStateOf(true) }
+    var diaryEnabled by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         try {
             val stats = repo.stats()
             country = stats.optString("country", "")
             specialCareEnabled = stats.optBoolean("special_care_enabled", true)
+            diaryEnabled = stats.optBoolean("diary_enabled", false)
             needsZone = stats.optBoolean("needs_zone", false)
             if (stats.has("usda_zone") && !stats.isNull("usda_zone")) {
                 usdaZone = stats.optInt("usda_zone")
@@ -177,6 +179,19 @@ fun SettingsDialog(
                 runCatching { DueNotifications.refresh(context, repo) }
             } catch (e: Exception) {
                 specialCareEnabled = !enabled
+                message = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
+
+    fun applyDiary(enabled: Boolean) {
+        diaryEnabled = enabled
+        scope.launch {
+            try {
+                repo.configureDiary(enabled)
+                onDataChanged()
+            } catch (e: Exception) {
+                diaryEnabled = !enabled
                 message = context.getString(R.string.error_generic, e.message ?: "")
             }
         }
@@ -645,6 +660,30 @@ fun SettingsDialog(
                     Switch(
                         checked = specialCareEnabled,
                         onCheckedChange = ::applySpecialCare,
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Plant diary (#15): off by default ----------------------
+                Text(
+                    stringResource(R.string.settings_diary_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_diary_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.settings_diary_toggle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = diaryEnabled,
+                        onCheckedChange = ::applyDiary,
                     )
                 }
 

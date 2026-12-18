@@ -38,6 +38,8 @@ fun PlantDetailDialog(
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
     onOpenGuide: () -> Unit,
+    diaryEnabled: Boolean = false,
+    onOpenDiary: () -> Unit = {},
 ) {
     val name = plant.optString("name")
     val species = plant.optString("species_display").takeIf { it.isNotBlank() }
@@ -146,6 +148,14 @@ fun PlantDetailDialog(
                             if (due.isNullOrBlank()) taskName else "$taskName · $due",
                             style = MaterialTheme.typography.bodyMedium,
                         )
+                    }
+                }
+                if (diaryEnabled) {
+                    TextButton(
+                        onClick = onOpenDiary,
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        Text(stringResource(R.string.diary_action))
                     }
                 }
                 TextButton(

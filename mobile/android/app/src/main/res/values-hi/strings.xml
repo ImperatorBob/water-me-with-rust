@@ -255,4 +255,22 @@
     <string name="guide_actions">तुरंत उपाय</string>
     <string name="guide_prevention">रोकथाम</string>
     <string name="guide_failed">गाइड लोड नहीं हो सका।</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">पौधे की डायरी</string>
+    <string name="settings_diary_hint">पौधे की डायरी डिफ़ॉल्ट रूप से बंद रहती है। फ़ोटो के साथ इसे डिवाइस पर अतिरिक्त संग्रहण चाहिए और सिंक करते समय अधिक जगह व बैंडविड्थ लगती है – खासकर जब आप कई पौधों की देखभाल करते हैं।</string>
+    <string name="settings_diary_toggle">पौधे की डायरी चालू करें</string>
+    <string name="diary_title">पौधे की डायरी</string>
+    <string name="diary_action">डायरी खोलें</string>
+    <string name="diary_my_photos">मेरी तस्वीरें</string>
+    <string name="diary_no_entries">डायरी में अभी कोई प्रविष्टि नहीं है।</string>
+    <string name="diary_no_photos">अभी कोई तस्वीर नहीं है।</string>
+    <string name="diary_add_photo">फ़ोटो जोड़ें</string>
+    <string name="diary_set_profile_photo">प्रोफ़ाइल फ़ोटो बनाएँ</string>
+    <string name="diary_profile_badge">प्रोफ़ाइल फ़ोटो</string>
+    <string name="diary_delete_profile_title">प्रोफ़ाइल फ़ोटो हटाएँ?</string>
+    <string name="diary_delete_profile_message">यह पौधे की वर्तमान प्रोफ़ाइल फ़ोटो है। इसे हटाने पर पौधा बिना प्रोफ़ाइल फ़ोटो के दिखाई देगा।</string>
+    <string name="diary_note">नोट: %1$s</string>
+    <string name="diary_photo_missing">तस्वीर उपलब्ध नहीं है</string>
+    <string name="diary_photo_limit">हर पौधे के लिए अधिकतम %1$d फ़ोटो।</string>
 </resources>

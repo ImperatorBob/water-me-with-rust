@@ -35,7 +35,8 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 |---|---|---|
 | `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Special-Care-Typen, Seed-Artenkatalog | serde, chrono, uuid |
 | `catalog` | 101 Pflegeprofile (26 einzeln recherchiert, 75 wachstumsform-abgeleitet), Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 101 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
-| `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD) | rusqlite (bundled) |
+| `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD), Tagebuch-Fotos (`add/remove/set_diary_profile_photo`) | rusqlite (bundled) |
+| `diary` | Pflanzentagebuch: Timeline aus allen Special-Care- und den letzten 5 Gießereignissen plus Foto-Einträgen, in der Sprache der Pflanze (DE/EN/FR/ES/ZH/TL, UI-only: EN), Fotoliste (Profilfoto zuerst, max. 10) | serde, chrono |
 | `symptom` | Offline-Symptom-Ratgeber: 16 Probleme mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen, Vorbeugung und Disclaimer; DE kanonisch + EN/FR/ES/ZH/TL (UI-only: EN) | serde |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
 | `warnings` | Frost-Hinweise für ganzjährig draußen stehende Pflanzen (`FrostRisk`, `JuvenileRisk`, `ZoneMissing`) | — |
@@ -118,10 +119,23 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
   Pflegepflicht; `Settings.special_care_enabled` erlaubt den reinen
   Gießmodus, ohne Daten zu löschen. Schema v5 verteilt die Vorlagen einmalig
   an Bestandspflanzen (deterministische IDs, `updated_at` bleibt unberührt).
+- **Pflanzentagebuch ist eine Ansicht plus lokale Fotoreferenzen.** Pflege-
+  ereignisse bleiben die bestehenden append-only `WateringEvent`s; `diary.rs`
+  erzeugt daraus (alle Special-Care-Ereignisse, letzte 5 echte Gießungen,
+  Foto-Hinzufügungen) lokalisierte Sätze aus Sicht der Pflanze. Zusätzliche
+  Fotos liegen als `Plant.diary_photos` (stabile ID, geräte-lokaler Pfad,
+  `added_at`) neben dem bisherigen Profilfoto `Plant.photo_path`, das in der
+  Galerie zuerst erscheint; max. 10 sichtbare Fotos pro Pflanze. Löschen
+  setzt `Plant::touch()` (LWW), das Profilfoto nur nach Bestätigung.
+  `Settings.diary_enabled` ist standardmäßig aus (Speicher-/Bandbreiten-
+  Hinweis in den Einstellungen) und bleibt wie alle Geräteeinstellungen aus
+  dem Backup heraus. `FolderSync.kt` behandelt `diary_photos[].path` wie
+  `photo_path` (inhaltsadressierte Namen im Sync-Ordner), damit Fotos nur
+  nach ausdrücklicher Synchronisation das Gerät verlassen.
 - **Geräteeinstellungen werden nie exportiert** (Geräte-ID, Backup-Pfad,
   Tokens, letzter Sync).
 
-## Datenbankschema (v5)
+## Datenbankschema (v6)
 
 ```
 meta(key PK, value)                  -- schema_version, sequence
@@ -143,10 +157,14 @@ aus der Art (vorher nie gesetzt), ergänzt `Plant.heated_in_winter` (Default
 stehende Pflanzen verlieren A/C und Heizung. v5 legt vorhandenen Pflanzen mit
 bekannter Art die Special-Care-Aufgaben aus dem Katalog an und startet ihren
 Zyklus mit deterministischen Seed-Events; Gieß-/Dünge-Daten bleiben
-unangetastet, `updated_at` bleibt unberührt.
-`Settings.care_pause_until` (Urlaubsmodus) und `Settings.special_care_enabled`
-(Spezialpflege an/aus) sind optionale bzw. `serde(default)`-JSON-Felder und
-bleiben wie alle Geräteeinstellungen aus dem Backup heraus.
+unangetastet, `updated_at` bleibt unberührt. v6 ergänzt
+`Plant.diary_photos` (zusätzliche Tagebuchfotos; das bisherige Einzelfoto
+bleibt als `photo_path` das Profilfoto und erscheint im Tagebuch zuerst) und
+bereinigt leere/doppelte Foto-IDs ohne `updated_at`-Änderung.
+`Settings.care_pause_until` (Urlaubsmodus), `Settings.special_care_enabled`
+(Spezialpflege an/aus) und `Settings.diary_enabled` (Pflanzentagebuch,
+Default `false`) sind `serde(default)`-JSON-Felder und bleiben wie alle
+Geräteeinstellungen aus dem Backup heraus.
 
 Bei Schemaänderungen: `store::SCHEMA_VERSION` erhöhen und in
 `Store::migrate` einen geordneten Migrationsschritt ergänzen.
@@ -273,8 +291,9 @@ passendem Inhalt bleibt erhalten (sonst würde jeder Sync wegen des
 unterschiedlichen Dateinamens einen Scheinkonflikt mit gleichem Zeitstempel
 melden); ein toter lokaler Pfad wird aus der synchronisierten Datei repariert.
 Im Merge gelten außerdem `schedule.interval_days` (lokal abgeleitet),
-`photo_path` (geräte-lokal) und die von Schema v5 ohne `updated_at`-Änderung
-geseedeten Standardaufgaben als äquivalent. Das manuelle Backup-JSON bleibt
+`photo_path` (geräte-lokal), `diary_photos[].path` (geräte-lokal) und die von
+Schema v5 ohne `updated_at`-Änderung geseedeten Standardaufgaben als
+äquivalent. Das manuelle Backup-JSON bleibt
 unverändert bei Pfaden ohne Bilddaten.
 
 ## Mehrsprachigkeit
@@ -320,7 +339,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 238 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 254 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -459,6 +478,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       `crates/water-me-core/src/symptom/` (Erkennungsmerkmale, Ursachen,
       Sofortmaßnahmen, Vorbeugung, Disclaimer; DE + EN/FR/ES/ZH/TL),
       FFI `symptom_guide`, `SymptomGuideDialog.kt` aus der Detailansicht.
+- [x] Pflanzentagebuch (#15): `Settings.diary_enabled` (Default aus,
+      Hinweis auf Speicher/Sync-Bandbreite), Tagebuch-Symbol pro Pflanze,
+      lokalisierte Timeline aus allen Special-Care- und letzten 5
+      Gießereignissen, Polaroid-Galerie mit max. 10 Fotos (Profilfoto zuerst),
+      Löschen mit Bestätigung fürs Profilfoto, Profilfoto wählen, Schema v6,
+      SAF-Sync der Tagebuchfotos, `PlantDiaryDialog.kt`.
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

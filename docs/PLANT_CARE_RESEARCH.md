@@ -593,6 +593,11 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   deterministisches Seed-Event (Start bei „jetzt", damit der Zyklus beginnt);
   Gießereignisse und `updated_at` bleiben unverändert. Eigene Aufgaben und
   bereits vorhandene Aufgaben werden nicht überschrieben.
+- **Schema v6**: `Plant.diary_photos` für zusätzliche Tagebuchfotos
+  (`id`, optionaler lokaler `path`, `added_at`); das alte Einzelfoto bleibt
+  als `photo_path` das Profilfoto und erscheint im Tagebuch zuerst. Die
+  Migration entfernt nur leere/doppelte Foto-IDs und lässt `updated_at`
+  unberührt.
 
 ## bewusste Entscheidungen
 

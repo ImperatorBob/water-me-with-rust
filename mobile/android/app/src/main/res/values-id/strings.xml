@@ -255,4 +255,22 @@
     <string name="guide_actions">Tindakan segera</string>
     <string name="guide_prevention">Pencegahan</string>
     <string name="guide_failed">Panduan tidak dapat dimuat.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Buku harian tanaman</string>
+    <string name="settings_diary_hint">Buku harian tanaman nonaktif secara default. Dengan foto, fitur ini membutuhkan penyimpanan lokal tambahan dan memakai lebih banyak ruang serta bandwidth saat sinkronisasi – terutama jika Anda merawat banyak tanaman.</string>
+    <string name="settings_diary_toggle">Aktifkan buku harian tanaman</string>
+    <string name="diary_title">Buku harian tanaman</string>
+    <string name="diary_action">Buka buku harian</string>
+    <string name="diary_my_photos">Foto saya</string>
+    <string name="diary_no_entries">Belum ada entri di buku harian.</string>
+    <string name="diary_no_photos">Belum ada foto.</string>
+    <string name="diary_add_photo">Tambah foto</string>
+    <string name="diary_set_profile_photo">Jadikan foto profil</string>
+    <string name="diary_profile_badge">Foto profil</string>
+    <string name="diary_delete_profile_title">Hapus foto profil?</string>
+    <string name="diary_delete_profile_message">Ini adalah foto profil tanaman saat ini. Jika dihapus, tanaman akan tampil tanpa foto profil.</string>
+    <string name="diary_note">Catatan: %1$s</string>
+    <string name="diary_photo_missing">Gambar tidak tersedia</string>
+    <string name="diary_photo_limit">Maksimal %1$d foto per tanaman.</string>
 </resources>

@@ -50,6 +50,12 @@ class FolderSync(private val context: Context) {
 
     private class Exported(val json: String, val uploaded: Int)
 
+    /** Local profile + diary photo paths of one plant, keyed by photo id. */
+    private data class LocalPhotoRefs(
+        val profile: String,
+        val diary: Map<String, String>,
+    )
+
     fun treeUri(): Uri? = prefs.getString(MainActivity.KEY_SYNC_FOLDER_URI, null)
         ?.takeIf { it.isNotBlank() }
         ?.let(Uri::parse)
@@ -133,7 +139,25 @@ class FolderSync(private val context: Context) {
                 val array = repo.plants(includeArchived = true)
                 (0 until array.length()).mapNotNull { index ->
                     val plant = array.optJSONObject(index) ?: return@mapNotNull null
-                    plant.optString("id") to plant.optString("photo_path", "")
+                    val diary = HashMap<String, String>()
+                    val photos = plant.optJSONArray("diary_photos")
+                    if (photos != null) {
+                        for (photoIndex in 0 until photos.length()) {
+                            val photo = photos.optJSONObject(photoIndex) ?: continue
+                            val path = if (photo.isNull("path")) {
+                                ""
+                            } else {
+                                photo.optString("path", "")
+                            }
+                            if (path.isNotBlank()) {
+                                diary[photo.optString("id")] = path
+                            }
+                        }
+                    }
+                    plant.optString("id") to LocalPhotoRefs(
+                        profile = plant.optString("photo_path", ""),
+                        diary = diary,
+                    )
                 }.toMap()
             }.getOrDefault(emptyMap())
             val prepared = translateIncoming(existing, children, localPhotoPaths)
@@ -202,29 +226,25 @@ class FolderSync(private val context: Context) {
     private fun translateIncoming(
         json: String,
         children: Map<String, Uri>,
-        localPhotoPaths: Map<String, String>,
+        localPhotoPaths: Map<String, LocalPhotoRefs>,
     ): Pair<String, Int> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return json to 0
         val plants = root.optJSONArray("plants") ?: return json to 0
         val download = photosEnabled()
         var downloaded = 0
-        for (index in 0 until plants.length()) {
-            val plant = plants.optJSONObject(index) ?: continue
-            val raw = plant.optString("photo_path", "")
-            if (raw.isBlank()) continue
+
+        fun resolve(raw: String, localPath: String): String? {
+            if (raw.isBlank()) return null
             val remoteName = remotePhotoName(raw)
             if (remoteName == null) {
-                if (!File(raw).isFile) plant.put("photo_path", JSONObject.NULL)
-                continue
+                return raw.takeIf { File(it).isFile }
             }
-            val localPath = localPhotoPaths[plant.optString("id")].orEmpty()
             val localFile = localPath.takeIf { it.isNotBlank() }?.let(::File)
             if (
                 localFile != null && localFile.isFile &&
                 photoNameOf(localFile) == remoteName
             ) {
-                plant.put("photo_path", localPath)
-                continue
+                return localPath
             }
             // Need the content-addressed local copy (download once).
             val cached = File(photoDir(), remoteName)
@@ -232,15 +252,47 @@ class FolderSync(private val context: Context) {
                 val doc = children[remoteName]
                 if (doc != null && copyToLocal(doc, cached)) downloaded++
             }
-            if (!cached.isFile) {
-                plant.put("photo_path", JSONObject.NULL)
-                continue
-            }
+            if (!cached.isFile) return null
             if (localFile != null && !localFile.isFile && copyFile(cached, localFile)) {
                 // Repair a dead device-local photo path.
-                plant.put("photo_path", localPath)
-            } else {
-                plant.put("photo_path", cached.absolutePath)
+                return localPath
+            }
+            return cached.absolutePath
+        }
+
+        for (index in 0 until plants.length()) {
+            val plant = plants.optJSONObject(index) ?: continue
+            val refs = localPhotoPaths[plant.optString("id")]
+            val raw = plant.optString("photo_path", "")
+            if (raw.isNotBlank()) {
+                val resolved = resolve(raw, refs?.profile.orEmpty())
+                if (resolved == null) {
+                    plant.put("photo_path", JSONObject.NULL)
+                } else {
+                    plant.put("photo_path", resolved)
+                }
+            }
+            val photos = plant.optJSONArray("diary_photos")
+            if (photos != null) {
+                for (photoIndex in 0 until photos.length()) {
+                    val photo = photos.optJSONObject(photoIndex) ?: continue
+                    val pathRaw = if (photo.isNull("path")) {
+                        ""
+                    } else {
+                        photo.optString("path", "")
+                    }
+                    if (pathRaw.isBlank()) {
+                        photo.put("path", JSONObject.NULL)
+                        continue
+                    }
+                    val localPath = refs?.diary?.get(photo.optString("id")).orEmpty()
+                    val resolved = resolve(pathRaw, localPath)
+                    if (resolved == null) {
+                        photo.put("path", JSONObject.NULL)
+                    } else {
+                        photo.put("path", resolved)
+                    }
+                }
             }
         }
         return root.toString() to downloaded
@@ -268,31 +320,55 @@ class FolderSync(private val context: Context) {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return Exported(json, 0)
         val plants = root.optJSONArray("plants") ?: return Exported(json, 0)
         var uploaded = 0
-        for (index in 0 until plants.length()) {
-            val plant = plants.optJSONObject(index) ?: continue
-            val raw = plant.optString("photo_path", "")
-            if (raw.isBlank()) continue
+
+        fun exportPhoto(raw: String): String? {
+            if (raw.isBlank()) return null
             val file = File(raw)
-            if (!file.isFile) {
-                plant.put("photo_path", JSONObject.NULL)
-                continue
-            }
-            val bytes = runCatching { file.readBytes() }.getOrNull() ?: continue
+            if (!file.isFile) return null
+            val bytes = runCatching { file.readBytes() }.getOrNull() ?: return null
             val name = photoName(bytes)
-            if (children.containsKey(name)) {
-                plant.put("photo_path", name)
-                continue
-            }
+            if (children.containsKey(name)) return name
             val doc = runCatching { createFile(tree, PHOTO_MIME, name) }.getOrNull()
-                ?: continue
+                ?: return null
             val written = runCatching { writeBytes(doc, bytes) }.isSuccess
             if (!written) {
                 runCatching { DocumentsContract.deleteDocument(resolver, doc) }
-                continue
+                return null
             }
             children[name] = doc
-            plant.put("photo_path", name)
             uploaded++
+            return name
+        }
+
+        for (index in 0 until plants.length()) {
+            val plant = plants.optJSONObject(index) ?: continue
+            val raw = plant.optString("photo_path", "")
+            if (raw.isNotBlank()) {
+                val name = exportPhoto(raw)
+                if (name == null) {
+                    plant.put("photo_path", JSONObject.NULL)
+                } else {
+                    plant.put("photo_path", name)
+                }
+            }
+            val photos = plant.optJSONArray("diary_photos")
+            if (photos != null) {
+                for (photoIndex in 0 until photos.length()) {
+                    val photo = photos.optJSONObject(photoIndex) ?: continue
+                    val photoRaw = if (photo.isNull("path")) {
+                        ""
+                    } else {
+                        photo.optString("path", "")
+                    }
+                    if (photoRaw.isBlank()) continue
+                    val name = exportPhoto(photoRaw)
+                    if (name == null) {
+                        photo.put("path", JSONObject.NULL)
+                    } else {
+                        photo.put("path", name)
+                    }
+                }
+            }
         }
         return Exported(root.toString(), uploaded)
     }

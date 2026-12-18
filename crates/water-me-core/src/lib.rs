@@ -8,6 +8,7 @@ pub mod backup;
 pub mod catalog;
 pub mod cloud;
 pub mod crypto;
+pub mod diary;
 pub mod error;
 pub mod model;
 pub mod remote;
@@ -19,9 +20,9 @@ pub mod warnings;
 
 pub use error::{Error, Result};
 pub use model::{
-    DuePlant, DueSpecialCare, EventId, EventSource, LightLevel, Plant, PlantId, PlantLocation,
-    Season, SeasonalFactor, Settings, SpecialCareKind, SpecialCareTask, SpeciesProfile, UnitSystem,
-    WateringEvent, WateringMethod, WateringSchedule,
+    DiaryPhoto, DuePlant, DueSpecialCare, EventId, EventSource, LightLevel, Plant, PlantId,
+    PlantLocation, Season, SeasonalFactor, Settings, SpecialCareKind, SpecialCareTask,
+    SpeciesProfile, UnitSystem, WateringEvent, WateringMethod, WateringSchedule,
 };
 pub use remote::{DropboxProvider, GoogleDriveProvider, OneDriveProvider};
 pub use store::Store;

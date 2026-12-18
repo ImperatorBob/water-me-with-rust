@@ -255,4 +255,22 @@
     <string name="guide_actions">Негайні заходи</string>
     <string name="guide_prevention">Профілактика</string>
     <string name="guide_failed">Не вдалося завантажити довідник.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Щоденник рослини</string>
+    <string name="settings_diary_hint">Щоденник рослини вимкнено за замовчуванням. З фотографіями він потребує більше локального сховища та використовує більше місця й трафіку під час синхронізації – особливо якщо ви доглядаєте багато рослин.</string>
+    <string name="settings_diary_toggle">Увімкнути щоденник рослини</string>
+    <string name="diary_title">Щоденник рослини</string>
+    <string name="diary_action">Відкрити щоденник</string>
+    <string name="diary_my_photos">Мої фото</string>
+    <string name="diary_no_entries">У щоденнику ще немає записів.</string>
+    <string name="diary_no_photos">Ще немає фотографій.</string>
+    <string name="diary_add_photo">Додати фото</string>
+    <string name="diary_set_profile_photo">Зробити фото профілю</string>
+    <string name="diary_profile_badge">Фото профілю</string>
+    <string name="diary_delete_profile_title">Видалити фото профілю?</string>
+    <string name="diary_delete_profile_message">Це поточне фото профілю рослини. Якщо видалити його, рослина відображатиметься без фото профілю.</string>
+    <string name="diary_note">Нотатка: %1$s</string>
+    <string name="diary_photo_missing">Зображення недоступне</string>
+    <string name="diary_photo_limit">Не більше %1$d фото на рослину.</string>
 </resources>

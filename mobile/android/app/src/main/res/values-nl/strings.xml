@@ -265,4 +265,22 @@
     <string name="guide_actions">Directe maatregelen</string>
     <string name="guide_prevention">Voorkomen</string>
     <string name="guide_failed">Gids kon niet worden geladen.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Plantendagboek</string>
+    <string name="settings_diary_hint">Het plantendagboek staat standaard uit. Met foto\'s gebruikt het extra opslagruimte op het apparaat en kost het meer ruimte en bandbreedte bij het synchroniseren – vooral als je veel planten verzorgt.</string>
+    <string name="settings_diary_toggle">Plantendagboek inschakelen</string>
+    <string name="diary_title">Plantendagboek</string>
+    <string name="diary_action">Dagboek openen</string>
+    <string name="diary_my_photos">Mijn foto\'s</string>
+    <string name="diary_no_entries">Nog geen dagboekitems.</string>
+    <string name="diary_no_photos">Nog geen foto\'s.</string>
+    <string name="diary_add_photo">Foto toevoegen</string>
+    <string name="diary_set_profile_photo">Als profielfoto instellen</string>
+    <string name="diary_profile_badge">Profielfoto</string>
+    <string name="diary_delete_profile_title">Profielfoto verwijderen?</string>
+    <string name="diary_delete_profile_message">Dit is de huidige profielfoto van de plant. Als je deze verwijdert, wordt de plant zonder profielfoto getoond.</string>
+    <string name="diary_note">Notitie: %1$s</string>
+    <string name="diary_photo_missing">Afbeelding niet beschikbaar</string>
+    <string name="diary_photo_limit">Maximaal %1$d foto\'s per plant.</string>
 </resources>

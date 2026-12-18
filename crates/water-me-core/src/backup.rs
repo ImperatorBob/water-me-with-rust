@@ -93,8 +93,9 @@ fn same<T: Serialize>(a: &T, b: &T) -> bool {
 ///
 /// - `schedule.interval_days` is recomputed on every open (month/country
 ///   change) by `refresh_schedules`;
-/// - `photo_path` is a device-local absolute path (the sync layer rewrites it
-///   to a content-addressed name on export and back on import);
+/// - `photo_path` and `diary_photos[].path` are device-local absolute paths
+///   (the sync layer rewrites them to content-addressed names on export and
+///   back on import);
 /// - schema v5 seeds catalogue special-care tasks without touching
 ///   `updated_at`, so a pre-v5 sync file has the same timestamp but an empty
 ///   task list.
@@ -108,6 +109,15 @@ fn equivalent_at_same_timestamp(local: &Plant, remote: &Plant) -> bool {
     let mut adjusted = remote.clone();
     adjusted.schedule.interval_days = local.schedule.interval_days;
     adjusted.photo_path = local.photo_path.clone();
+    for photo in &mut adjusted.diary_photos {
+        if let Some(local_photo) = local
+            .diary_photos
+            .iter()
+            .find(|candidate| candidate.id == photo.id)
+        {
+            photo.path = local_photo.path.clone();
+        }
+    }
     if same(local, &adjusted) {
         return true;
     }
@@ -297,12 +307,17 @@ mod tests {
         let mut local = Plant::new("Monstera");
         local.schedule.interval_days = 9;
         local.photo_path = Some("/local/photos/plant-1.jpg".to_string());
+        local.diary_photos.push(crate::model::DiaryPhoto {
+            id: "diary-1".to_string(),
+            path: Some("/local/photos/diary-1.jpg".to_string()),
+            added_at: local.updated_at,
+        });
         local.special_care_tasks = crate::catalog::default_special_care_tasks(care);
         local_store.upsert_plant(&local).unwrap();
         let fixed_time = local.updated_at;
 
         // A pre-v5 remote has no special-care tasks, an older derived
-        // interval and a content-addressed photo name, all with the same
+        // interval and content-addressed photo names, all with the same
         // updated_at.
         let remote_store = Store::in_memory().unwrap();
         let mut remote = local.clone();
@@ -310,6 +325,7 @@ mod tests {
         remote.special_care_tasks.clear();
         remote.schedule.interval_days = 7;
         remote.photo_path = Some("water-me-photo-0123456789abcdef.jpg".to_string());
+        remote.diary_photos[0].path = Some("water-me-photo-fedcba9876543210.jpg".to_string());
         remote_store.upsert_plant(&remote).unwrap();
         let mut bundle = export_bundle(&remote_store).unwrap();
         let first = import_bundle(&local_store, &bundle).unwrap();
@@ -322,6 +338,10 @@ mod tests {
         assert_eq!(
             kept.photo_path.as_deref(),
             Some("/local/photos/plant-1.jpg")
+        );
+        assert_eq!(
+            kept.diary_photos[0].path.as_deref(),
+            Some("/local/photos/diary-1.jpg")
         );
 
         // Re-importing the same remote stays quiet.
@@ -339,5 +359,27 @@ mod tests {
             local_store.plant(local.id).unwrap().unwrap().name,
             "Monstera"
         );
+    }
+
+    #[test]
+    fn legacy_backup_without_diary_photos_keeps_the_single_photo() {
+        let source = Store::in_memory().unwrap();
+        let mut plant = Plant::new("Legacy");
+        plant.photo_path = Some("/photos/old.jpg".to_string());
+        source.upsert_plant(&plant).unwrap();
+        let bundle = export_bundle(&source).unwrap();
+        let mut value = serde_json::to_value(&bundle).unwrap();
+        value["plants"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("diary_photos");
+        let legacy = BackupBundle::from_json(&value.to_string()).unwrap();
+
+        let target = Store::in_memory().unwrap();
+        let report = import_bundle(&target, &legacy).unwrap();
+        assert!(report.conflicts.is_empty());
+        let imported = target.plant(plant.id).unwrap().unwrap();
+        assert_eq!(imported.photo_path.as_deref(), Some("/photos/old.jpg"));
+        assert!(imported.diary_photos.is_empty());
     }
 }

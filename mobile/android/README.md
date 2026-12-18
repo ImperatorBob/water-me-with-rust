@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 238 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 254 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -22,10 +22,11 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link, First-Run-Onboarding |
 | `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Spezialpflege an/aus (nur Gießen vs. Zusatzaufgaben), Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Spezialpflege an/aus (nur Gießen vs. Zusatzaufgaben), Pflanzentagebuch an/aus (Default aus, mit Speicher-/Bandbreiten-Hinweis), Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
 | `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste als A4-PDF (`PdfDocument`/Canvas, Kartenlayout, Pagination, Kopf-/Fußzeile) aus Rust-Daten und formatiert Datumswerte |
 | `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze plus offene Spezialpflege-Aufgaben; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
-| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") plus Einstieg in den Symptom-Ratgeber |
+| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") plus Einstieg in den Symptom-Ratgeber und (bei aktivem Tagebuch) ins Pflanzentagebuch |
+| `PlantDiaryDialog.kt` | Pflanzentagebuch (#15): lokalisierte Timeline aus Rust (alle Special-Care- und letzten 5 Gießereignisse, Foto-Einträge) plus Polaroid „Meine Fotos" mit Foto-Galerie (Kamera/Galerie über `PhotoStore`, max. 10 Fotos, Profilfoto zuerst, Löschen mit Bestätigung fürs Profilfoto, anderes Foto als Profilfoto wählen) |
 | `SymptomGuideDialog.kt` | Offline-Symptom-Ratgeber (#14): 16 Probleme aus `symptom_guide` (lokalisiert aus Rust), aufklappbar mit Erkennungsmerkmalen, Ursachen, Sofortmaßnahmen und Vorbeugung plus Disclaimer |
 | `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge, Einstieg in die Aufgabenverwaltung |
 | `SpecialCareDialog.kt` | Fällige Spezialpflege-Aufgaben nacheinander: Anleitung, „Erledigt" oder „Später erinnern" (3 Tage) |
@@ -139,6 +140,27 @@ baut keine Diagnose- oder Pflegeformel nach. UI-only-Sprachen sehen den
 englischen Ratgeber, die Labels stammen aus `R.string.*` in allen 23
 Sprachen.
 
+## Pflanzentagebuch (#15)
+
+In den Einstellungen lässt sich das Pflanzentagebuch aktivieren; es ist
+standardmäßig **aus**, weil Fotos zusätzlichen lokalen Speicher und beim
+Synchronisieren mehr Speicherplatz und Bandbreite kosten. Der Schalter zeigt
+einen entsprechenden Hinweis. Danach trägt jede Pflanze ein kleines
+Tagebuch-Symbol 📔 (Liste und Detailansicht), das `PlantDiaryDialog.kt` öffnet.
+Der Rust-Kern (`diary.rs`, `plant_diary`) liefert die Timeline aus **allen**
+Special-Care-Ereignissen (inklusive Düngen) und den **letzten 5** echten
+Gießereignissen sowie Foto-Hinzufügungen, jeweils in der Ich-Perspektive der
+Pflanze (DE/EN/FR/ES/ZH/TL, UI-only → EN). Das Polaroid „Meine Fotos“ zeigt
+die Galerie: bis zu 10 Fotos pro Pflanze, das Profilfoto steht immer zuerst.
+Fotos kommen über Kamera oder Galerie (`PhotoStore`, max. 1600 px / JPEG 82),
+lassen sich löschen (beim aktuellen Profilfoto mit Bestätigungswarnung) oder
+als neues Profilfoto setzen (das alte Profilfoto bleibt als Tagebuchfoto).
+Bestehende Einzelfotos bleiben als Profilfoto erhalten (Schema v6 ergänzt
+`Plant.diary_photos`); im Backup/Sync stehen weiterhin nur Pfade, und der
+SAF-Sync spiegelt auch Tagebuchfotos inhaltsadressiert, wenn
+„Fotos mitsynchronisieren“ an ist. Fehlende Bilddateien werden ohne Absturz
+als „Bild nicht verfügbar“ angezeigt.
+
 ## Urlaubsmodus / Pflegepause und Pflanzensitter
 
 In den Einstellungen lässt sich eine Pflegepause bis zu einem Rückkehrdatum
@@ -200,11 +222,10 @@ Sind alle vier gesetzt, erzeugt `app/build.gradle.kts` automatisch die
 `MergeReport.conflicts` wird nach einem Sync in der Compose-UI als Karte
 angezeigt und kann quittiert werden. Die Merge-Policy behält bei identischem
 Zeitstempel immer die lokale Version (kein stiller Datenverlust). Reine
-Ableitungen bzw. geräte-lokale Felder (`schedule.interval_days`, `photo_path`)
-und die von Schema v5 ohne `updated_at`-Änderung geseedeten
-Special-Care-Aufgaben lösen keinen Scheinkonflikt aus; der Sync löst den
-geänderten `photo_path` dabei auf den lokalen Dateinamen mit gleichem Inhalt
-auf.
+Ableitungen bzw. geräte-lokale Felder (`schedule.interval_days`, `photo_path`,
+`diary_photos[].path`) und die von Schema v5 ohne `updated_at`-Änderung
+geseedeten Special-Care-Aufgaben lösen keinen Scheinkonflikt aus; der Sync löst
+geänderte Fotopfade dabei auf den lokalen Dateinamen mit gleichem Inhalt auf.
 
 ## CI
 

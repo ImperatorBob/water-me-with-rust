@@ -119,6 +119,8 @@ fun PlantListScreen(
     var dueIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var specialCareCount by remember { mutableStateOf(0) }
     var specialCareDue by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var diaryEnabled by remember { mutableStateOf(false) }
+    var diaryPlant by remember { mutableStateOf<JSONObject?>(null) }
     var specialCarePlantId by remember { mutableStateOf<String?>(null) }
     var specialCareBusy by remember { mutableStateOf(false) }
     var pauseUntil by remember { mutableStateOf("") }
@@ -196,6 +198,7 @@ fun PlantListScreen(
     val viewCalendarLabel = stringResource(R.string.view_calendar)
     val viewListLabel = stringResource(R.string.view_list)
     val selectionModeLabel = stringResource(R.string.selection_mode)
+    val diaryLabel = stringResource(R.string.diary_action)
 
     suspend fun reload() {
         try {
@@ -212,6 +215,7 @@ fun PlantListScreen(
             }
             dueIds = ids
             val stats = repo.stats()
+            diaryEnabled = stats.optBoolean("diary_enabled", false)
             pauseUntil = if (stats.has("care_pause_until") && !stats.isNull("care_pause_until")) {
                 stats.optString("care_pause_until").takeIf { it.isNotBlank() } ?: ""
             } else {
@@ -1085,11 +1089,25 @@ fun PlantListScreen(
                                 }
                             } else null,
                             headlineContent = {
-                                Text(
-                                    plant.getString("name"),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = textColor,
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        plant.getString("name"),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = textColor,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
+                                    if (diaryEnabled && !selectionMode) {
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            "📔",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier
+                                                .clickable { diaryPlant = plant }
+                                                .semantics { contentDescription = diaryLabel }
+                                                .padding(2.dp),
+                                        )
+                                    }
+                                }
                             },
                             supportingContent = {
                                 // Outdoor plants are marked so a glance at the
@@ -1226,12 +1244,31 @@ fun PlantListScreen(
         PlantDetailDialog(
             plant = plant,
             lastDates = schedule[plant.optString("id")],
+            diaryEnabled = diaryEnabled,
             onDismiss = { detailPlant = null },
             onEdit = {
                 detailPlant = null
                 editPlant = plant
             },
             onOpenGuide = { guideOpen = true },
+            onOpenDiary = {
+                detailPlant = null
+                diaryPlant = plant
+            },
+        )
+    }
+
+    diaryPlant?.let { plant ->
+        PlantDiaryDialog(
+            repo = repo,
+            needle = plant.optString("id"),
+            onDismiss = { diaryPlant = null },
+            onChanged = {
+                scope.launch {
+                    reload()
+                    scheduleAutoSync()
+                }
+            },
         )
     }
 
@@ -1354,7 +1391,7 @@ fun PlantListScreen(
 
     // Only ask while no other dialog is open.
     if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
-        specialCarePlantId == null
+        specialCarePlantId == null && diaryPlant == null
     ) {
         trendQueue.firstOrNull()?.let { proposal ->
             val plantId = proposal.optString("id")
@@ -1400,7 +1437,8 @@ fun PlantListScreen(
     // not survive the typical winter here (or only as an adult). Shown once
     // per session and never blocking — the plant stays exactly as it is.
     if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
-        specialCarePlantId == null && warnings.isNotEmpty() && !warningsAcknowledged
+        specialCarePlantId == null && diaryPlant == null && warnings.isNotEmpty() &&
+        !warningsAcknowledged
     ) {
         AlertDialog(
             onDismissRequest = { warningsAcknowledged = true },

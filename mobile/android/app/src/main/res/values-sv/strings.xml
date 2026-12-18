@@ -264,4 +264,22 @@
     <string name="guide_actions">Omedelbara åtgärder</string>
     <string name="guide_prevention">Förebyggande</string>
     <string name="guide_failed">Guiden kunde inte laddas.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Växtdagbok</string>
+    <string name="settings_diary_hint">Växtdagboken är avstängd som standard. Med foton kräver den extra lokalt lagringsutrymme och använder mer utrymme och bandbredd vid synkronisering – särskilt om du sköter många växter.</string>
+    <string name="settings_diary_toggle">Aktivera växtdagbok</string>
+    <string name="diary_title">Växtdagbok</string>
+    <string name="diary_action">Öppna dagbok</string>
+    <string name="diary_my_photos">Mina foton</string>
+    <string name="diary_no_entries">Inga dagboksposter än.</string>
+    <string name="diary_no_photos">Inga foton än.</string>
+    <string name="diary_add_photo">Lägg till foto</string>
+    <string name="diary_set_profile_photo">Använd som profilbild</string>
+    <string name="diary_profile_badge">Profilbild</string>
+    <string name="diary_delete_profile_title">Ta bort profilbild?</string>
+    <string name="diary_delete_profile_message">Detta är växtens nuvarande profilbild. Om du tar bort den visas växten utan profilbild.</string>
+    <string name="diary_note">Anteckning: %1$s</string>
+    <string name="diary_photo_missing">Bilden är inte tillgänglig</string>
+    <string name="diary_photo_limit">Högst %1$d foton per växt.</string>
 </resources>

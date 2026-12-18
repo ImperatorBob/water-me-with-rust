@@ -255,4 +255,22 @@
     <string name="guide_actions">すぐの対処</string>
     <string name="guide_prevention">予防</string>
     <string name="guide_failed">ガイドを読み込めませんでした。</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">植物の日記</string>
+    <string name="settings_diary_hint">植物の日記は既定ではオフです。写真を使うと端末の保存容量が増え、同期時にも容量と通信量を多く消費します。特にたくさんの植物を育てている場合は注意してください。</string>
+    <string name="settings_diary_toggle">植物の日記を有効にする</string>
+    <string name="diary_title">植物の日記</string>
+    <string name="diary_action">日記を開く</string>
+    <string name="diary_my_photos">私の写真</string>
+    <string name="diary_no_entries">日記の記録はまだありません。</string>
+    <string name="diary_no_photos">写真はまだありません。</string>
+    <string name="diary_add_photo">写真を追加</string>
+    <string name="diary_set_profile_photo">プロフィール写真にする</string>
+    <string name="diary_profile_badge">プロフィール写真</string>
+    <string name="diary_delete_profile_title">プロフィール写真を削除しますか？</string>
+    <string name="diary_delete_profile_message">これは植物の現在のプロフィール写真です。削除するとプロフィール写真なしで表示されます。</string>
+    <string name="diary_note">メモ：%1$s</string>
+    <string name="diary_photo_missing">画像を表示できません</string>
+    <string name="diary_photo_limit">1株あたり最大 %1$d 枚の写真。</string>
 </resources>

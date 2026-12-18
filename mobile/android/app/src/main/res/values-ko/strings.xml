@@ -255,4 +255,22 @@
     <string name="guide_actions">즉시 조치</string>
     <string name="guide_prevention">예방</string>
     <string name="guide_failed">가이드를 불러올 수 없습니다.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">식물 일기</string>
+    <string name="settings_diary_hint">식물 일기는 기본적으로 꺼져 있습니다. 사진을 사용하면 기기 저장 공간을 더 차지하고 동기화할 때 저장 공간과 대역폭을 더 많이 사용합니다. 특히 많은 식물을 돌볼 때 그렇습니다.</string>
+    <string name="settings_diary_toggle">식물 일기 활성화</string>
+    <string name="diary_title">식물 일기</string>
+    <string name="diary_action">일기 열기</string>
+    <string name="diary_my_photos">내 사진</string>
+    <string name="diary_no_entries">아직 일기 항목이 없습니다.</string>
+    <string name="diary_no_photos">아직 사진이 없습니다.</string>
+    <string name="diary_add_photo">사진 추가</string>
+    <string name="diary_set_profile_photo">프로필 사진으로 설정</string>
+    <string name="diary_profile_badge">프로필 사진</string>
+    <string name="diary_delete_profile_title">프로필 사진을 삭제할까요?</string>
+    <string name="diary_delete_profile_message">식물의 현재 프로필 사진입니다. 삭제하면 프로필 사진 없이 표시됩니다.</string>
+    <string name="diary_note">메모: %1$s</string>
+    <string name="diary_photo_missing">이미지를 사용할 수 없습니다</string>
+    <string name="diary_photo_limit">식물당 최대 %1$d장의 사진.</string>
 </resources>

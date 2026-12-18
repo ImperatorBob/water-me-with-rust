@@ -267,4 +267,22 @@
     <string name="guide_actions">Immediate actions</string>
     <string name="guide_prevention">Prevention</string>
     <string name="guide_failed">Could not load the guide.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Plant diary</string>
+    <string name="settings_diary_hint">The plant diary is off by default. With photos it needs extra local storage and uses more space and bandwidth when syncing – especially if you care for many plants.</string>
+    <string name="settings_diary_toggle">Enable plant diary</string>
+    <string name="diary_title">Plant diary</string>
+    <string name="diary_action">Open diary</string>
+    <string name="diary_my_photos">My photos</string>
+    <string name="diary_no_entries">No diary entries yet.</string>
+    <string name="diary_no_photos">No photos yet.</string>
+    <string name="diary_add_photo">Add photo</string>
+    <string name="diary_set_profile_photo">Set as profile photo</string>
+    <string name="diary_profile_badge">Profile photo</string>
+    <string name="diary_delete_profile_title">Delete profile photo?</string>
+    <string name="diary_delete_profile_message">This is the plant\'s current profile photo. If you delete it, the plant will be shown without a profile picture.</string>
+    <string name="diary_note">Note: %1$s</string>
+    <string name="diary_photo_missing">Image not available</string>
+    <string name="diary_photo_limit">Up to %1$d photos per plant.</string>
 </resources>

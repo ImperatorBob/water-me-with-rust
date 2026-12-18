@@ -265,4 +265,22 @@
     <string name="guide_actions">Agarang aksyon</string>
     <string name="guide_prevention">Pag-iwas</string>
     <string name="guide_failed">Hindi ma-load ang gabay.</string>
+
+    <!-- Plant diary (#15) -->
+    <string name="settings_diary_title">Talaarawan ng halaman</string>
+    <string name="settings_diary_hint">Naka-off bilang default ang talaarawan ng halaman. Sa mga larawan, nangangailangan ito ng dagdag na lokal na storage at gumagamit ng mas maraming espasyo at bandwidth sa pag-sync – lalo na kung marami kang inaalagaang halaman.</string>
+    <string name="settings_diary_toggle">I-enable ang talaarawan ng halaman</string>
+    <string name="diary_title">Talaarawan ng halaman</string>
+    <string name="diary_action">Buksan ang talaarawan</string>
+    <string name="diary_my_photos">Aking mga larawan</string>
+    <string name="diary_no_entries">Wala pang entry sa talaarawan.</string>
+    <string name="diary_no_photos">Wala pang larawan.</string>
+    <string name="diary_add_photo">Magdagdag ng larawan</string>
+    <string name="diary_set_profile_photo">Gamitin bilang larawan ng profile</string>
+    <string name="diary_profile_badge">Larawan ng profile</string>
+    <string name="diary_delete_profile_title">Tanggalin ang larawan ng profile?</string>
+    <string name="diary_delete_profile_message">Ito ang kasalukuyang larawan ng profile ng halaman. Kapag tinanggal mo ito, ipapakita ang halaman nang walang larawan ng profile.</string>
+    <string name="diary_note">Tala: %1$s</string>
+    <string name="diary_photo_missing">Hindi available ang larawan</string>
+    <string name="diary_photo_limit">Hanggang %1$d larawan bawat halaman.</string>
 </resources>
