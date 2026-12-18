@@ -35,7 +35,8 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `SpecialCareTasksDialog.kt` | Aufgabenverwaltung pro Pflanze (Standard- und eigene Aufgaben anlegen, ändern, aktivieren/deaktivieren, entfernen) |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
 | `TrendDialog.kt` | „Gießintervall anpassen?": zeigt beobachteten Rhythmus und neues Intervall (Zahlen kommen aus Rust) |
-| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Spezialpflege, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Spezialpflege" (mit Badge), Sync, Einstellungen |
+| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Spezialpflege, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Spezialpflege" (mit Badge), Sync, Einstellungen; ab 600 dp Inhaltsbreite adaptive Kachelansicht (#19) |
+| `PlantTile.kt` | Kachel für die Tablet-/Landscape-Ansicht (#19): Foto-Header mit Name/Zimmer/Standort, Auswahlmodus, Tagebuch-Symbol, kompakte Aktionen Gießen/Später/Spezialpflege mit Badge |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Zimmer-Vorschläge, Foto-Wahl (Kamera/Galerie) + ziehbare Vorschau, Topf/Substrat + Gießmengen-Empfehlung, „Licht messen" mit Übernahme, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
@@ -193,6 +194,18 @@ nach Sync (`SyncWorker`/Auto-Sync), beim App-Start/Resume, durch
 `ReminderWorker` sowie periodisch durch den Launcher (`updatePeriodMillis`,
 min. 30 min). Die Texte folgen der In-App-Sprache, die Farben dem Hell/Dunkel-
 Theme.
+
+## Tablet- und Landscape-Kachelansicht (#19)
+
+Die Pflanzenliste misst die verfügbare Inhaltsbreite mit `BoxWithConstraints`.
+Ab **600 dp** (Tablets, Foldables, breite Landscape-Fenster) erscheint statt
+der Zeilenliste ein `LazyVerticalGrid` mit `GridCells.Adaptive(260.dp)` –
+mehrere Pflanzenkacheln nebeneinander (`PlantTile.kt` mit Foto-Header,
+Auswahlmodus, Tagebuch-Symbol sowie Gießen/⏰/Spezialpflege). Auf schmalen
+Geräten bleibt die bisherige `LazyColumn` unverändert; die Detailansicht
+bleibt bewusst ein Dialog (keine Side-Panel-Aufteilung). `MainActivity`
+führt `configChanges` für Orientierung/Größenänderung, damit laufende
+Eingaben und Dialogzustände beim Drehen oder Resize erhalten bleiben.
 
 ## Topf, Substrat und Gießempfehlung (#17)
 

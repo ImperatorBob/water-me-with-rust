@@ -515,6 +515,12 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Gießereignissen, Polaroid-Galerie mit max. 10 Fotos (Profilfoto zuerst),
       Löschen mit Bestätigung fürs Profilfoto, Profilfoto wählen, Schema v6,
       SAF-Sync der Tagebuchfotos, `PlantDiaryDialog.kt`.
+- [x] Tablet-/Landscape-Kachelansicht (#19, angepasst): ab 600 dp
+      Inhaltsbreite `LazyVerticalGrid` mit adaptiven Kacheln (`PlantTile.kt`,
+      Foto-Header, Auswahl, Tagebuch, Gießen/⏰/Spezialpflege) statt der
+      Zeilenliste; Smartphones behalten das bisherige Layout, Detail bleibt
+      Dialog (keine Side-Panel-Aufteilung). `configChanges` für Rotation/
+      Größenänderung erhält Eingaben und Dialogzustände.
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

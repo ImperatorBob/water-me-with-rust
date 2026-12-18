@@ -7,10 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -1024,6 +1028,58 @@ fun PlantListScreen(
                     }
                 }
             } else {
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val wideLayout = maxWidth >= 600.dp
+                if (wideLayout) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 260.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(
+                            count = displayPlants.size,
+                            key = { index -> displayPlants[index].getString("id") },
+                        ) { index ->
+                            val plant = displayPlants[index]
+                            val plantId = plant.getString("id")
+                            val overdue = isOverdue(plant)
+                            val plantDue = plantId in dueIds
+                            val scCount = schedule[plantId]
+                                ?.optInt("special_care_due_count", 0) ?: 0
+                            PlantTile(
+                                plant = plant,
+                                scheduleEntry = schedule[plantId]
+                                    ?: plant.optJSONObject("schedule"),
+                                overdue = overdue,
+                                plantDue = plantDue,
+                                specialCareCount = scCount,
+                                selectionMode = selectionMode,
+                                selected = plantId in selectedIds,
+                                diaryEnabled = diaryEnabled,
+                                onOpen = { detailPlant = plant },
+                                onToggleSelection = { toggleSelection(plantId) },
+                                onWater = {
+                                    scope.launch {
+                                        try {
+                                            repo.water(plantId)
+                                            reload()
+                                            scheduleAutoSync()
+                                        } catch (e: Exception) {
+                                            message = context.getString(
+                                                R.string.error_generic, e.message ?: ""
+                                            )
+                                        }
+                                    }
+                                },
+                                onSnooze = { snoozeTarget = plant },
+                                onSpecialCare = { specialCarePlantId = plantId },
+                                onOpenDiary = { diaryPlant = plant },
+                            )
+                        }
+                    }
+                } else {
             LazyColumn {
                 items(displayPlants, key = { it.getString("id") }) { plant ->
                     val plantSchedule = plant.optJSONObject("schedule")
@@ -1219,6 +1275,8 @@ fun PlantListScreen(
                         )
                     }
                 }
+            }
+            }
             }
             }
         }

@@ -276,6 +276,17 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   Bearbeiten („Gießmenge übernehmen“ überschreibt `amount_ml`),
   `WateringAdviceDetails` in der Detailansicht; alte Pflanzen ohne Daten
   zeigen die Art-Standardmenge mit Hinweis.
+- Tablet-/Landscape-Layout (#19, vom Nutzer als Kachelansicht präzisiert):
+  `PlantListScreen` misst die Inhaltsbreite mit `BoxWithConstraints`; ab
+  **600 dp** erscheint statt der Zeilenliste ein `LazyVerticalGrid` mit
+  `GridCells.Adaptive(260.dp)` (2 Spalten auf Tablet/breitem Landscape, mehr
+  auf sehr breiten Fenstern) und `PlantTile.kt` (Foto-Header, Auswahlmodus,
+  Tagebuch-Symbol, Gießen/⏰/Spezialpflege kompakt). Unter 600 dp bleibt die
+  bisherige `LazyColumn` unverändert; die Detailansicht bleibt ein Dialog
+  (keine Side-Panel-Aufteilung). `MainActivity` deklariert
+  `configChanges` für Orientierung/Größenänderung, damit laufende Eingaben
+  und Dialogzustände beim Drehen/Resize erhalten bleiben. Keine neuen
+  Abhängigkeiten oder Strings.
 - Deutsche **Anzeigetexte** (Katalog + `values/strings.xml`) immer mit
   ä/ö/ü/ß — nie `giessen`/`Staunaesse`/`Fruehjahr`/`ae`. Keys/Identifier
   bleiben ASCII. `tests/display_text.rs` + `fixtures/german-transliterations.txt`
