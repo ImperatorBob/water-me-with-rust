@@ -56,6 +56,12 @@ class FolderSync(private val context: Context) {
         val diary: Map<String, String>,
     )
 
+    /** Relative photo references from the existing shared sync file. */
+    private data class RemotePhotoRefs(
+        val profile: Map<String, String>,
+        val diary: Map<String, String>,
+    )
+
     fun treeUri(): Uri? = prefs.getString(MainActivity.KEY_SYNC_FOLDER_URI, null)
         ?.takeIf { it.isNotBlank() }
         ?.let(Uri::parse)
@@ -131,6 +137,7 @@ class FolderSync(private val context: Context) {
         val children = listChildren(tree)
         val fileUri = findOrCreateFile(tree, children)
         val existing = readText(fileUri)
+        val remoteRefs = parseRemotePhotoRefs(existing)
         var photosDownloaded = 0
         val report = if (existing.isBlank()) {
             JSONObject()
@@ -144,18 +151,14 @@ class FolderSync(private val context: Context) {
                     if (photos != null) {
                         for (photoIndex in 0 until photos.length()) {
                             val photo = photos.optJSONObject(photoIndex) ?: continue
-                            val path = if (photo.isNull("path")) {
-                                ""
-                            } else {
-                                photo.optString("path", "")
-                            }
+                            val path = photo.optNullableString("path")
                             if (path.isNotBlank()) {
                                 diary[photo.optString("id")] = path
                             }
                         }
                     }
                     plant.optString("id") to LocalPhotoRefs(
-                        profile = plant.optString("photo_path", ""),
+                        profile = plant.optNullableString("photo_path"),
                         diary = diary,
                     )
                 }.toMap()
@@ -166,11 +169,13 @@ class FolderSync(private val context: Context) {
         }
 
         val exportJson = repo.backupExport()
-        val exported = if (photosEnabled()) {
-            exportPhotos(exportJson, tree, children)
-        } else {
-            Exported(exportJson, 0)
-        }
+        val exported = exportPhotos(
+            exportJson,
+            tree,
+            children,
+            remoteRefs,
+            allowUpload = photosEnabled(),
+        )
         writeText(fileUri, exported.json)
 
         val conflicts = report.optJSONArray("conflicts")?.let { array ->
@@ -193,6 +198,10 @@ class FolderSync(private val context: Context) {
     // --- Photos -----------------------------------------------------------
 
     private fun photoDir(): File = File(context.filesDir, "photos").apply { mkdirs() }
+
+    /** Read a nullable JSON string as "" instead of Android's "null" text. */
+    private fun JSONObject.optNullableString(key: String): String =
+        if (!has(key) || isNull(key)) "" else optString(key, "")
 
     /** Relative content-addressed photo names never contain a path separator. */
     private fun remotePhotoName(path: String): String? =
@@ -239,7 +248,11 @@ class FolderSync(private val context: Context) {
             if (remoteName == null) {
                 return raw.takeIf { File(it).isFile }
             }
-            val localFile = localPath.takeIf { it.isNotBlank() }?.let(::File)
+            // A relative content-addressed name is not a device-local path;
+            // never try to copy into it or treat it as an absolute file.
+            val localFile = localPath
+                .takeIf { it.isNotBlank() && remotePhotoName(it) == null }
+                ?.let(::File)
             if (
                 localFile != null && localFile.isFile &&
                 photoNameOf(localFile) == remoteName
@@ -252,7 +265,12 @@ class FolderSync(private val context: Context) {
                 val doc = children[remoteName]
                 if (doc != null && copyToLocal(doc, cached)) downloaded++
             }
-            if (!cached.isFile) return null
+            if (!cached.isFile) {
+                // Keep the relative reference intact when photo download is
+                // disabled or the file is not in the folder yet. Erasing it
+                // would wipe the photo path from the shared bundle.
+                return raw
+            }
             if (localFile != null && !localFile.isFile && copyFile(cached, localFile)) {
                 // Repair a dead device-local photo path.
                 return localPath
@@ -263,7 +281,7 @@ class FolderSync(private val context: Context) {
         for (index in 0 until plants.length()) {
             val plant = plants.optJSONObject(index) ?: continue
             val refs = localPhotoPaths[plant.optString("id")]
-            val raw = plant.optString("photo_path", "")
+            val raw = plant.optNullableString("photo_path")
             if (raw.isNotBlank()) {
                 val resolved = resolve(raw, refs?.profile.orEmpty())
                 if (resolved == null) {
@@ -276,11 +294,7 @@ class FolderSync(private val context: Context) {
             if (photos != null) {
                 for (photoIndex in 0 until photos.length()) {
                     val photo = photos.optJSONObject(photoIndex) ?: continue
-                    val pathRaw = if (photo.isNull("path")) {
-                        ""
-                    } else {
-                        photo.optString("path", "")
-                    }
+                    val pathRaw = photo.optNullableString("path")
                     if (pathRaw.isBlank()) {
                         photo.put("path", JSONObject.NULL)
                         continue
@@ -308,32 +322,67 @@ class FolderSync(private val context: Context) {
         }
     }.isSuccess
 
+    private fun parseRemotePhotoRefs(json: String): RemotePhotoRefs {
+        val profile = HashMap<String, String>()
+        val diary = HashMap<String, String>()
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return RemotePhotoRefs(
+            profile, diary
+        )
+        val plants = root.optJSONArray("plants") ?: return RemotePhotoRefs(profile, diary)
+        for (index in 0 until plants.length()) {
+            val plant = plants.optJSONObject(index) ?: continue
+            val plantId = plant.optString("id")
+            val rawProfile = plant.optNullableString("photo_path")
+            remotePhotoName(rawProfile)?.let { profile[plantId] = it }
+            val photos = plant.optJSONArray("diary_photos") ?: continue
+            for (photoIndex in 0 until photos.length()) {
+                val photo = photos.optJSONObject(photoIndex) ?: continue
+                val raw = photo.optNullableString("path")
+                remotePhotoName(raw)?.let {
+                    diary["$plantId/${photo.optString("id")}"] = it
+                }
+            }
+        }
+        return RemotePhotoRefs(profile, diary)
+    }
+
     /**
      * Replace local photo paths with content-addressed names in the exported
-     * bundle and copy any photo not yet present in the sync folder.
+     * bundle and copy any photo not yet present in the sync folder. When
+     * photo upload is disabled or a local file is missing, keep an existing
+     * relative reference from the shared file instead of erasing it.
      */
     private fun exportPhotos(
         json: String,
         tree: Uri,
         children: MutableMap<String, Uri>,
+        fallback: RemotePhotoRefs,
+        allowUpload: Boolean,
     ): Exported {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return Exported(json, 0)
         val plants = root.optJSONArray("plants") ?: return Exported(json, 0)
         var uploaded = 0
 
-        fun exportPhoto(raw: String): String? {
+        fun exportPhoto(raw: String, previous: String?): String? {
+            // Empty means the user removed the photo; never resurrect a
+            // previous remote reference in that case.
             if (raw.isBlank()) return null
+            // Already a relative content-addressed name (e.g. photo sync was
+            // off on this device during import, or the file is not local):
+            // keep the reference instead of erasing it from the shared file.
+            remotePhotoName(raw)?.let { return it }
+            if (!allowUpload) return previous
             val file = File(raw)
-            if (!file.isFile) return null
-            val bytes = runCatching { file.readBytes() }.getOrNull() ?: return null
+            if (!file.isFile) return previous
+            val bytes = runCatching { file.readBytes() }.getOrNull() ?: return previous
             val name = photoName(bytes)
             if (children.containsKey(name)) return name
             val doc = runCatching { createFile(tree, PHOTO_MIME, name) }.getOrNull()
-                ?: return null
+                ?: return previous
             val written = runCatching { writeBytes(doc, bytes) }.isSuccess
             if (!written) {
                 runCatching { DocumentsContract.deleteDocument(resolver, doc) }
-                return null
+                return previous
             }
             children[name] = doc
             uploaded++
@@ -342,26 +391,21 @@ class FolderSync(private val context: Context) {
 
         for (index in 0 until plants.length()) {
             val plant = plants.optJSONObject(index) ?: continue
-            val raw = plant.optString("photo_path", "")
-            if (raw.isNotBlank()) {
-                val name = exportPhoto(raw)
-                if (name == null) {
-                    plant.put("photo_path", JSONObject.NULL)
-                } else {
-                    plant.put("photo_path", name)
-                }
+            val plantId = plant.optString("id")
+            val raw = plant.optNullableString("photo_path")
+            val name = exportPhoto(raw, fallback.profile[plantId])
+            if (name == null) {
+                plant.put("photo_path", JSONObject.NULL)
+            } else {
+                plant.put("photo_path", name)
             }
             val photos = plant.optJSONArray("diary_photos")
             if (photos != null) {
                 for (photoIndex in 0 until photos.length()) {
                     val photo = photos.optJSONObject(photoIndex) ?: continue
-                    val photoRaw = if (photo.isNull("path")) {
-                        ""
-                    } else {
-                        photo.optString("path", "")
-                    }
-                    if (photoRaw.isBlank()) continue
-                    val name = exportPhoto(photoRaw)
+                    val photoId = photo.optString("id")
+                    val photoRaw = photo.optNullableString("path")
+                    val name = exportPhoto(photoRaw, fallback.diary["$plantId/$photoId"])
                     if (name == null) {
                         photo.put("path", JSONObject.NULL)
                     } else {

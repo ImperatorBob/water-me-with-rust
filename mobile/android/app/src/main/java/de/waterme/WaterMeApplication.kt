@@ -18,6 +18,7 @@ class WaterMeApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         createNotificationChannel()
 
         val constraints = Constraints.Builder()

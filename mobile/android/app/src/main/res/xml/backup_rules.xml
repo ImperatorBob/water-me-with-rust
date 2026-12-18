@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Never restore encrypted OAuth token preferences onto a new install:
+         the Android Keystore key is not backed up, so the restored file
+         cannot be decrypted. -->
+    <exclude domain="sharedpref" path="water_me_tokens.xml" />
+</full-backup-content>

@@ -141,7 +141,7 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 - **Geräteeinstellungen werden nie exportiert** (Geräte-ID, Backup-Pfad,
   Tokens, letzter Sync).
 
-## Datenbankschema (v7)
+## Datenbankschema (v8)
 
 ```
 meta(key PK, value)                  -- schema_version, sequence
@@ -169,7 +169,12 @@ bleibt als `photo_path` das Profilfoto und erscheint im Tagebuch zuerst) und
 bereinigt leere/doppelte Foto-IDs ohne `updated_at`-Änderung. v7 ergänzt
 optionale Topfdaten (`pot_height_cm`, `pot_material`, `drainage`,
 `substrate`; bestehendes `pot_size_cm` bleibt der Durchmesser) und
-normalisiert ungültige Legacy-Durchmesser ohne `updated_at`-Änderung.
+normalisiert ungültige Legacy-Durchmesser ohne `updated_at`-Änderung. v8
+repariert fehlende Seed-Baseline-Events für Katalog-Special-Care-Aufgaben
+(`default:*`) und konfigurierte Düngezyklen (`repair_missing_care_baselines`,
+deterministische IDs, `seeded = true`); sonst zeigen Pflanzen mit
+importierten Aufgaben ohne Events sofort alle Aufgaben als fällig. Der
+gleiche Repair läuft nach jedem `import_bundle`.
 `Settings.care_pause_until` (Urlaubsmodus), `Settings.special_care_enabled`
 (Spezialpflege an/aus), `Settings.diary_enabled` (Pflanzentagebuch,
 Default `false`) und `Settings.extra_fields_enabled` (Zusatzfelder/Statistik,
@@ -306,8 +311,12 @@ melden); ein toter lokaler Pfad wird aus der synchronisierten Datei repariert.
 Im Merge gelten außerdem `schedule.interval_days` (lokal abgeleitet),
 `photo_path` (geräte-lokal), `diary_photos[].path` (geräte-lokal) und die von
 Schema v5 ohne `updated_at`-Änderung geseedeten Standardaufgaben als
-äquivalent. Das manuelle Backup-JSON bleibt
-unverändert bei Pfaden ohne Bilddaten.
+äquivalent. Bei gleichem `updated_at` übernimmt `import_bundle` den bereits
+für dieses Gerät aufgelösten Fotopfad aus dem eingehenden Bundle, wenn der
+lokale Pfad fehlt oder tot ist; ein gültiger lokaler Pfad bleibt erhalten.
+So werden heruntergeladene Fotos auch nach einem früheren Import mit
+veralteten/fehlenden Pfaden sichtbar, ohne einen Konflikt zu melden. Das
+manuelle Backup-JSON bleibt unverändert bei Pfaden ohne Bilddaten.
 
 ## Mehrsprachigkeit
 

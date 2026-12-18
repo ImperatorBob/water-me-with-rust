@@ -341,8 +341,19 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `Plant.diary_photos` (bestehendes Einzelfoto bleibt Profilfoto) und
   bereinigt nur ungültige/doppelte Tagebuch-Foto-IDs. Schema v7 ergänzt
   optionale Topfdaten (`pot_height_cm`, `pot_material`, `drainage`,
-  `substrate`), normalisiert Legacy-`pot_size_cm` auf 3–100 cm und lässt
-  `updated_at` unangetastet.
+  `substrate`), normalisiert Legacy-`pot_size_cm` auf 3-100 cm und lässt
+  `updated_at` unangetastet. Schema v8 repariert fehlende Seed-Baseline-Events
+  für Katalog-Special-Care-Aufgaben (`default:*`) und konfigurierte
+  Düngezyklen (`repair_missing_care_baselines`, deterministische IDs,
+  `seeded = true`, `updated_at` unangetastet), damit ein Sync/Import ohne
+  Events nicht bei jeder Pflanze sofort alle Aufgaben fällig zeigt; derselbe
+  Repair läuft nach jedem `import_bundle`. Beim Merge mit gleichem
+  `updated_at` übernimmt `backup::import_bundle` zusätzlich einen nutzbaren
+  gerätelokalen Fotopfad aus dem bereits übersetzten eingehenden Bundle, wenn
+  der lokale Pfad fehlt/ tot ist (heruntergeladene Fotos werden sichtbar,
+  ohne Sync-Churn oder Konflikte). `FolderSync` erhält relative
+  Foto-Referenzen auch bei deaktiviertem Foto-Sync oder fehlender Datei und
+  löscht sie nicht aus der geteilten JSON.
   Land in der App als **Auswahlliste**, kein Freitext. Nach Änderungen
   `settingsEpoch` erhöhen, damit `PlantListScreen` die neu berechneten
   Intervalle neu lädt; Land-/USDA-Zonenwechsel erhöht zusätzlich

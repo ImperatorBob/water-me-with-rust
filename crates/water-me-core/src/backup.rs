@@ -3,6 +3,7 @@ use crate::model::{Plant, SpeciesProfile, WateringEvent};
 use crate::store::Store;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 
 pub const BACKUP_FORMAT: &str = "water-me/backup";
 /// Bump only for breaking changes; `validate` rejects bundles from newer
@@ -130,6 +131,42 @@ fn equivalent_at_same_timestamp(local: &Plant, remote: &Plant) -> bool {
     false
 }
 
+fn path_is_file(path: Option<&str>) -> bool {
+    path.map(str::trim)
+        .filter(|path| !path.is_empty())
+        .is_some_and(|path| Path::new(path).is_file())
+}
+
+/// Adopt device-local photo references from the incoming resolved bundle when
+/// the local plant has no usable file for them (e.g. after a sync from a
+/// device whose absolute paths did not exist here, or a previous sync/import
+/// that cleared the path). The incoming bundle was already translated by the
+/// sync layer, so its paths are valid on this device when they point to an
+/// existing file. A valid local path always wins to avoid sync churn.
+fn adopt_incoming_photo_paths(local: &Plant, remote: &Plant) -> Option<Plant> {
+    let mut updated = local.clone();
+    let mut changed = false;
+    if !path_is_file(updated.photo_path.as_deref()) && path_is_file(remote.photo_path.as_deref()) {
+        updated.photo_path = remote.photo_path.clone();
+        changed = true;
+    }
+    for remote_photo in &remote.diary_photos {
+        let Some(local_photo) = updated
+            .diary_photos
+            .iter_mut()
+            .find(|photo| photo.id == remote_photo.id)
+        else {
+            continue;
+        };
+        if !path_is_file(local_photo.path.as_deref()) && path_is_file(remote_photo.path.as_deref())
+        {
+            local_photo.path = remote_photo.path.clone();
+            changed = true;
+        }
+    }
+    changed.then_some(updated)
+}
+
 pub fn export_bundle(store: &Store) -> Result<BackupBundle> {
     let settings = store.settings()?;
     Ok(BackupBundle {
@@ -201,6 +238,14 @@ pub fn import_bundle(store: &Store, bundle: &BackupBundle) -> Result<MergeReport
                     });
                     report.plants_unchanged += 1;
                 } else {
+                    // Same timestamp and equivalent content: still adopt a
+                    // usable device-local photo path from the resolved
+                    // incoming bundle when the local reference is missing or
+                    // dead. Without this, downloaded photos would sit in the
+                    // cache while the plant keeps pointing at nothing.
+                    if let Some(updated) = adopt_incoming_photo_paths(&local, remote) {
+                        store.upsert_plant(&updated)?;
+                    }
                     report.plants_unchanged += 1;
                 }
             }
@@ -215,6 +260,13 @@ pub fn import_bundle(store: &Store, bundle: &BackupBundle) -> Result<MergeReport
             report.events_added += 1;
         }
     }
+
+    // A bundle that carries Special Care definitions (or a fertilizing
+    // interval) but lacks the matching seeded baseline events would make
+    // every task appear due immediately on this device. Repair deterministic
+    // baselines once the bundle's events are merged; the operation is
+    // idempotent and never touches `updated_at`.
+    store.repair_missing_care_baselines(Utc::now())?;
 
     Ok(report)
 }
@@ -359,6 +411,65 @@ mod tests {
             local_store.plant(local.id).unwrap().unwrap().name,
             "Monstera"
         );
+    }
+
+    #[test]
+    fn same_timestamp_import_adopts_downloaded_photo_paths() {
+        let dir = std::env::temp_dir().join(format!("water-me-photo-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let profile_file = dir.join("cached-profile.jpg");
+        let diary_file = dir.join("cached-diary.jpg");
+        std::fs::write(&profile_file, b"profile-bytes").unwrap();
+        std::fs::write(&diary_file, b"diary-bytes").unwrap();
+
+        let local_store = Store::in_memory().unwrap();
+        let mut local = Plant::new("Monstera");
+        local.photo_path = Some("/dead/husband/plant.jpg".to_string());
+        local.diary_photos.push(crate::model::DiaryPhoto {
+            id: "diary-1".to_string(),
+            path: Some("/dead/husband/diary.jpg".to_string()),
+            added_at: local.updated_at,
+        });
+        local_store.upsert_plant(&local).unwrap();
+
+        let remote_store = Store::in_memory().unwrap();
+        let mut remote = local.clone();
+        remote.photo_path = Some(profile_file.to_string_lossy().to_string());
+        remote.diary_photos[0].path = Some(diary_file.to_string_lossy().to_string());
+        remote_store.upsert_plant(&remote).unwrap();
+
+        let bundle = export_bundle(&remote_store).unwrap();
+        let report = import_bundle(&local_store, &bundle).unwrap();
+        assert!(report.conflicts.is_empty());
+        let merged = local_store.plant(local.id).unwrap().unwrap();
+        assert_eq!(
+            merged.photo_path.as_deref(),
+            Some(profile_file.to_string_lossy().as_ref())
+        );
+        assert_eq!(
+            merged.diary_photos[0].path.as_deref(),
+            Some(diary_file.to_string_lossy().as_ref())
+        );
+        assert_eq!(merged.updated_at, local.updated_at);
+
+        // A valid local photo path is never replaced by a missing incoming one.
+        let mut missing_remote = remote.clone();
+        missing_remote.photo_path = None;
+        missing_remote.diary_photos[0].path = None;
+        let other_store = Store::in_memory().unwrap();
+        other_store.upsert_plant(&missing_remote).unwrap();
+        let bundle = export_bundle(&other_store).unwrap();
+        import_bundle(&local_store, &bundle).unwrap();
+        let kept = local_store.plant(local.id).unwrap().unwrap();
+        assert_eq!(
+            kept.photo_path.as_deref(),
+            Some(profile_file.to_string_lossy().as_ref())
+        );
+        assert_eq!(
+            kept.diary_photos[0].path.as_deref(),
+            Some(diary_file.to_string_lossy().as_ref())
+        );
+        std::fs::remove_dir_all(dir).ok();
     }
 
     #[test]

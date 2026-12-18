@@ -10,7 +10,7 @@ use std::path::Path;
 
 /// Bump this whenever the SQL schema / plant shape changes and add an ordered
 /// migration in [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 7;
+pub const SCHEMA_VERSION: u32 = 8;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -252,6 +252,16 @@ impl Store {
                 }
             }
             self.set_meta("schema_version", "7")?;
+        }
+        if version < 8 {
+            // v8: repair missing baseline events for catalogue Special Care
+            // tasks and configured fertilizing cycles. Older sync files or
+            // imports could carry the task definitions (plant JSON) without
+            // their seeded completion events, which made every single plant
+            // show the Special Care button immediately. Deterministic seed
+            // ids keep devices convergent; `updated_at` stays untouched.
+            self.repair_missing_care_baselines(Utc::now())?;
+            self.set_meta("schema_version", "8")?;
         }
         if version < SCHEMA_VERSION {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
@@ -864,6 +874,54 @@ impl Store {
         settings.special_care_enabled = enabled;
         self.set_settings(&settings)?;
         Ok(settings)
+    }
+
+    /// Ensure every plant with catalogue default Special Care tasks (or a
+    /// configured fertilizing cycle) has at least one baseline completion
+    /// event for it. Missing baselines would otherwise make every task due
+    /// immediately. Seeded events are synthetic (`seeded = true`), carry
+    /// deterministic UUIDs so repeated runs and synced devices converge, and
+    /// never touch `updated_at`. Returns the number of inserted events.
+    pub fn repair_missing_care_baselines(&self, now: DateTime<Utc>) -> Result<usize> {
+        let mut added = 0usize;
+        for plant in self.plants(true)? {
+            if plant.fertilizer_interval_days.is_some() && self.last_fertilized(plant.id)?.is_none()
+            {
+                let seed_id = stable_uuid(&["fertilize-seed", &plant.id.to_string()]);
+                if !self.event_exists(seed_id)? {
+                    let mut event = WateringEvent::new(plant.id, 0);
+                    event.id = seed_id;
+                    event.occurred_at = now;
+                    event.created_at = now;
+                    event.fertilized = true;
+                    event.seeded = true;
+                    self.add_event(&event)?;
+                    added += 1;
+                }
+            }
+            for task in &plant.special_care_tasks {
+                if task.kind == SpecialCareKind::Fertilize || !task.id.starts_with("default:") {
+                    continue;
+                }
+                if self.last_special_care_done(plant.id, &task.id)?.is_some() {
+                    continue;
+                }
+                let seed_id = stable_uuid(&["special-care-seed", &plant.id.to_string(), &task.id]);
+                if self.event_exists(seed_id)? {
+                    continue;
+                }
+                let mut event = WateringEvent::new(plant.id, 0);
+                event.id = seed_id;
+                event.occurred_at = now;
+                event.created_at = now;
+                event.special_care_task_id = Some(task.id.clone());
+                event.special_care_kind = Some(task.kind);
+                event.seeded = true;
+                self.add_event(&event)?;
+                added += 1;
+            }
+        }
+        Ok(added)
     }
 
     /// Device-local switch for the plant diary (#15). Default off because
@@ -1990,6 +2048,61 @@ mod tests {
                 reopened.events(Some(p.id), 100).unwrap().len(),
                 p.special_care_tasks.len()
             );
+        }
+        std::fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn migration_v8_repairs_missing_special_care_baselines() {
+        use chrono::TimeZone;
+        let path = std::env::temp_dir().join(format!("water-me-v8-{}.db", uuid::Uuid::new_v4()));
+        let fixed_updated = Utc.with_ymd_and_hms(2025, 5, 1, 8, 0, 0).unwrap();
+        let care = crate::catalog::find("monstera").unwrap();
+        {
+            let store = Store::open(&path).unwrap();
+            let mut legacy = plant("Monstera", 7);
+            legacy.updated_at = fixed_updated;
+            legacy.special_care_tasks = crate::catalog::default_special_care_tasks(care);
+            legacy
+                .special_care_tasks
+                .push(crate::model::SpecialCareTask::new(
+                    "custom-1",
+                    SpecialCareKind::Custom,
+                    14,
+                    Vec::new(),
+                ));
+            legacy.fertilizer_interval_days = Some(14);
+            store.upsert_plant(&legacy).unwrap();
+            // Simulate a v7 database whose plant JSON has tasks but no seeded
+            // completion events (as after a broken sync/import).
+            store.set_meta("schema_version", "7").unwrap();
+        }
+        {
+            let reopened = Store::open(&path).unwrap();
+            assert_eq!(reopened.schema_version(), SCHEMA_VERSION);
+            let p = reopened.plants(false).unwrap().remove(0);
+            assert_eq!(p.updated_at, fixed_updated);
+            let events = reopened.events(Some(p.id), 100).unwrap();
+            let default_tasks = p
+                .special_care_tasks
+                .iter()
+                .filter(|task| task.id.starts_with("default:"))
+                .count();
+            assert_eq!(events.len(), default_tasks + 1);
+            assert!(events.iter().all(|event| event.seeded));
+            assert!(events.iter().any(|event| event.fertilized));
+            assert!(events
+                .iter()
+                .all(|event| event.special_care_task_id.as_deref() != Some("custom-1")));
+            // Idempotent: the repair adds nothing on a second run.
+            assert_eq!(
+                reopened.repair_missing_care_baselines(Utc::now()).unwrap(),
+                0
+            );
+            let now = Utc::now();
+            let due = reopened.special_care_due(now).unwrap();
+            assert_eq!(due.len(), 1);
+            assert_eq!(due[0].task_id, "custom-1");
         }
         std::fs::remove_file(path).ok();
     }

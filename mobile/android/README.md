@@ -97,8 +97,15 @@ inhaltsadressierte Name `water-me-photo-<sha256-16>.jpg`; die Datei liegt
 daneben im selben Ordner. Bereits vorhandene Fotos werden nicht erneut
 hochgeladen. Beim Import werden die Namen zurück in lokale Dateien unter
 `filesDir/photos/` aufgelöst (fehlende Fotos werden heruntergeladen);
-geräte-lokale Pfade ohne Datei werden geleert. Das manuelle Backup-JSON
-enthält weiterhin nur Pfade, keine Bilddateien.
+geräte-lokale Pfade ohne Datei werden repariert oder übernommen. Relative
+Referenzen bleiben auch bei deaktiviertem Foto-Sync oder fehlender Datei
+erhalten und werden nicht aus der geteilten JSON gelöscht. Der Kern-Merge
+übernimmt bei gleichem `updated_at` einen nutzbaren aufgelösten Fotopfad,
+wenn der lokale Pfad fehlt oder tot ist. Das manuelle Backup-JSON
+enthält weiterhin nur Pfade, keine Bilddateien. Schema v8 repariert
+außerdem fehlende Special-Care-/Dünge-Baseline-Events (z. B. nach
+unvollständigem Sync), damit nicht bei jeder Pflanze sofort der
+Spezialpflege-Button erscheint.
 
 ## Pflegekalender und Sammelaktionen
 
