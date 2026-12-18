@@ -5,7 +5,7 @@
          or the WATER_ME_GOOGLE_CLIENT_ID environment variable. -->
 
     <!-- Plant list -->
-    <string name="title_due">Water: %1$d\nFeed: %2$d</string>
+    <string name="title_due">Water: %1$d\nSpecial Care: %2$d</string>
     <string name="action_add_plant">+ Plant</string>
     <string name="action_connect">Connect</string>
     <string name="action_sync">Sync</string>
@@ -234,4 +234,28 @@
     <string name="settings_sync_photos">Sync photos</string>
     <string name="settings_sync_photos_hint">Copy plant photos into the sync folder as well (max. 1600 px, JPEG). Photos that were already transferred are not uploaded again.</string>
     <string name="sync_folder_photos">%1$d photos uploaded, %2$d downloaded.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Special Care</string>
+    <string name="special_care_due_label">Due: %1$s</string>
+    <string name="special_care_done">Done</string>
+    <string name="special_care_snooze">Remind later</string>
+    <string name="special_care_tasks">Special Care tasks</string>
+    <string name="special_care_manage_tasks">Manage tasks</string>
+    <string name="special_care_add_task">Add task</string>
+    <string name="special_care_interval_days">Every %1$d days</string>
+    <string name="special_care_next_due">Next due: %1$s</string>
+    <string name="special_care_last_done">Last done: %1$s</string>
+    <string name="special_care_task_name">Task name</string>
+    <string name="special_care_task_instructions">Instructions (optional)</string>
+    <string name="special_care_task_kind">Task type</string>
+    <string name="special_care_active">Active</string>
+    <string name="special_care_none">No special care tasks configured.</string>
+    <string name="special_care_remaining">%1$d tasks still due</string>
+    <string name="error_interval_required">Please enter an interval of at least 1 day.</string>
+    <string name="settings_special_care_hint">Reminds you of extra tasks such as wiping leaves, misting, rotating, pruning and pest checks. When off, the app only shows watering.</string>
+    <string name="settings_special_care_toggle">Show additional tasks</string>
+    <string name="batch_special_care_done">Special care completed for %1$d plants.</string>
+    <string name="notification_special_care">Special Care: %1$s</string>
+    <string name="widget_special_care_due">Special Care: %1$d open</string>
 </resources>

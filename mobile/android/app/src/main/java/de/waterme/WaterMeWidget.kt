@@ -83,6 +83,7 @@ class WaterMeWidget : AppWidgetProvider() {
             val due: List<String> = emptyList(),
             val nextName: String? = null,
             val nextDueAt: String? = null,
+            val specialCareDue: Int = 0,
         )
 
         private suspend fun updateWidgets(
@@ -109,10 +110,11 @@ class WaterMeWidget : AppWidgetProvider() {
                         ?.optString("name")
                         ?.takeIf { it.isNotBlank() }
                 }
+                val specialCount = runCatching { repo.specialCareDue().length() }.getOrDefault(0)
                 if (dueNames.isNotEmpty()) {
-                    WidgetState(due = dueNames)
+                    WidgetState(due = dueNames, specialCareDue = specialCount)
                 } else {
-                    nextPlant(repo)
+                    nextPlant(repo, specialCount)
                 }
             } finally {
                 repo.close()
@@ -120,7 +122,10 @@ class WaterMeWidget : AppWidgetProvider() {
         }
 
         /** Earliest upcoming due date when nothing is due right now. */
-        private suspend fun nextPlant(repo: WaterMeRepository): WidgetState {
+        private suspend fun nextPlant(
+            repo: WaterMeRepository,
+            specialCareDue: Int = 0,
+        ): WidgetState {
             val schedule = repo.plantSchedule()
             val plants = repo.plants()
             val names = HashMap<String, String>()
@@ -146,6 +151,7 @@ class WaterMeWidget : AppWidgetProvider() {
             return WidgetState(
                 nextName = bestId?.let { names[it] }?.takeIf { it.isNotBlank() },
                 nextDueAt = bestAt,
+                specialCareDue = specialCareDue,
             )
         }
 
@@ -167,7 +173,13 @@ class WaterMeWidget : AppWidgetProvider() {
                 line1 = state.due.getOrNull(0).orEmpty()
                 line2 = state.due.getOrNull(1).orEmpty()
                 line3 = state.due.getOrNull(2).orEmpty()
-                subtitle = ""
+                subtitle = if (state.specialCareDue > 0) {
+                    localized.getString(
+                        R.string.widget_special_care_due, state.specialCareDue
+                    )
+                } else {
+                    ""
+                }
                 more = if (state.due.size > 3) {
                     localized.getString(R.string.widget_more, state.due.size - 3)
                 } else {
@@ -178,16 +190,29 @@ class WaterMeWidget : AppWidgetProvider() {
                 line1 = state.nextName
                 line2 = ""
                 line3 = ""
-                subtitle = formatDueDate(localized, state.nextDueAt)
+                val nextDue = formatDueDate(localized, state.nextDueAt)
                     ?.let { localized.getString(R.string.widget_next_due, it) }
-                    .orEmpty()
+                val special = if (state.specialCareDue > 0) {
+                    localized.getString(
+                        R.string.widget_special_care_due, state.specialCareDue
+                    )
+                } else {
+                    null
+                }
+                subtitle = listOfNotNull(nextDue, special).joinToString(" · ")
                 more = ""
             } else {
                 title = localized.getString(R.string.widget_title_empty)
                 line1 = ""
                 line2 = ""
                 line3 = ""
-                subtitle = ""
+                subtitle = if (state.specialCareDue > 0) {
+                    localized.getString(
+                        R.string.widget_special_care_due, state.specialCareDue
+                    )
+                } else {
+                    ""
+                }
                 more = localized.getString(R.string.widget_empty_hint)
             }
 

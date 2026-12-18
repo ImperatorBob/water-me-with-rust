@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">पानी दें: %1$d\nखाद दें: %2$d</string>
+    <string name="title_due">पानी दें: %1$d\nविशेष देखभाल: %2$d</string>
     <string name="action_add_plant">+ पौधा</string>
     <string name="action_connect">कनेक्ट करें</string>
     <string name="action_sync">सिंक करें</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">फ़ोटो सिंक करें</string>
     <string name="settings_sync_photos_hint">पौधों की फ़ोटो भी सिंक फ़ोल्डर में कॉपी करें (अधिकतम 1600 px, JPEG)। पहले भेजी गई फ़ोटो दोबारा अपलोड नहीं होतीं।</string>
     <string name="sync_folder_photos">%1$d फ़ोटो अपलोड हुईं, %2$d डाउनलोड हुईं।</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">विशेष देखभाल</string>
+    <string name="special_care_due_label">देय: %1$s</string>
+    <string name="special_care_done">हो गया</string>
+    <string name="special_care_snooze">बाद में याद दिलाएं</string>
+    <string name="special_care_tasks">विशेष देखभाल के कार्य</string>
+    <string name="special_care_manage_tasks">कार्य प्रबंधित करें</string>
+    <string name="special_care_add_task">कार्य जोड़ें</string>
+    <string name="special_care_interval_days">हर %1$d दिन</string>
+    <string name="special_care_next_due">अगली देय तिथि: %1$s</string>
+    <string name="special_care_last_done">आखिरी बार: %1$s</string>
+    <string name="special_care_task_name">कार्य का नाम</string>
+    <string name="special_care_task_instructions">निर्देश (वैकल्पिक)</string>
+    <string name="special_care_task_kind">कार्य का प्रकार</string>
+    <string name="special_care_active">सक्रिय</string>
+    <string name="special_care_none">कोई विशेष देखभाल कार्य सेट नहीं है।</string>
+    <string name="special_care_remaining">%1$d कार्य अभी बाकी हैं</string>
+    <string name="error_interval_required">कृपया कम से कम 1 दिन का अंतराल दर्ज करें।</string>
+    <string name="settings_special_care_hint">पत्तियां पोंछने, छिड़काव, घुमाने, छंटाई और कीट जांच जैसे अतिरिक्त कार्यों की याद दिलाता है। बंद होने पर ऐप केवल पानी देना दिखाता है।</string>
+    <string name="settings_special_care_toggle">अतिरिक्त कार्य दिखाएं</string>
+    <string name="batch_special_care_done">%1$d पौधों की विशेष देखभाल पूरी हुई।</string>
+    <string name="notification_special_care">विशेष देखभाल: %1$s</string>
+    <string name="widget_special_care_due">विशेष देखभाल: %1$d बाकी</string>
 </resources>

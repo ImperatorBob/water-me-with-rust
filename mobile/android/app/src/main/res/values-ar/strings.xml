@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">ري: %1$d\nتسميد: %2$d</string>
+    <string name="title_due">ري: %1$d\nعناية خاصة: %2$d</string>
     <string name="action_add_plant">+ نبات</string>
     <string name="action_connect">ربط</string>
     <string name="action_sync">مزامنة</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">مزامنة الصور</string>
     <string name="settings_sync_photos_hint">نسخ صور النباتات أيضًا إلى مجلد المزامنة (بحد أقصى 1600 بكسل، JPEG). لن تُرفع الصور التي تم نقلها مسبقًا مرة أخرى.</string>
     <string name="sync_folder_photos">تم رفع %1$d صورة وتنزيل %2$d.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">عناية خاصة</string>
+    <string name="special_care_due_label">الاستحقاق: %1$s</string>
+    <string name="special_care_done">تم</string>
+    <string name="special_care_snooze">تذكير لاحقًا</string>
+    <string name="special_care_tasks">مهام العناية الخاصة</string>
+    <string name="special_care_manage_tasks">إدارة المهام</string>
+    <string name="special_care_add_task">إضافة مهمة</string>
+    <string name="special_care_interval_days">كل %1$d أيام</string>
+    <string name="special_care_next_due">الاستحقاق التالي: %1$s</string>
+    <string name="special_care_last_done">آخر مرة: %1$s</string>
+    <string name="special_care_task_name">اسم المهمة</string>
+    <string name="special_care_task_instructions">التعليمات (اختياري)</string>
+    <string name="special_care_task_kind">نوع المهمة</string>
+    <string name="special_care_active">نشطة</string>
+    <string name="special_care_none">لا توجد مهام عناية خاصة مضبوطة.</string>
+    <string name="special_care_remaining">%1$d مهام لا تزال مستحقة</string>
+    <string name="error_interval_required">يرجى إدخال فاصل لا يقل عن يوم واحد.</string>
+    <string name="settings_special_care_hint">يذكّرك بمهام إضافية مثل مسح الأوراق والرش والتدوير والتقليم وفحص الآفات. عند الإيقاف يعرض التطبيق الري فقط.</string>
+    <string name="settings_special_care_toggle">إظهار المهام الإضافية</string>
+    <string name="batch_special_care_done">تمت العناية الخاصة لـ %1$d نباتات.</string>
+    <string name="notification_special_care">عناية خاصة: %1$s</string>
+    <string name="widget_special_care_due">عناية خاصة: %1$d مفتوحة</string>
 </resources>

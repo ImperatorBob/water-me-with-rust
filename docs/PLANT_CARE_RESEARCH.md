@@ -41,6 +41,16 @@ Für **Winterhärte / Frost** (Standort-Modell, siehe unten):
   weisen einheitlich darauf hin, dass Wurzeln im Topf deutlich früher
   durchfrieren; die App formuliert das als Hinweis, nicht als Verbot.
 
+Für **Special Care** (Aufgaben außer Gießen, siehe unten) zusätzlich dieselben
+hortikulturellen Quellen wie für die Pflegehinweise: **RHS** und **NYBG**
+(Hauspflanzen-Routinen: Blätter abwischen, Luftfeuchte/Besprühen bei
+tropischen Arten, Drehen für gleichmäßiges Licht, Rückschnitt, regelmäßige
+Schädlingskontrolle) sowie die bereits in `care_notes` hinterlegten Hinweise
+(z. B. Monstera/Gummibaum „Blätter abwischen", Calathea/Maranta hohe
+Luftfeuchte, Sukkulenten/Kakteen trocken und sonnig). Die Tasks sind
+**Erinnerungs-Vorschläge**, keine starren Pflichtintervalle; die Intervalle
+unten sind konservativ gewählt und pro Pflanze änderbar/deaktivierbar.
+
 Für die **Katalogerweiterung** zusätzlich: **NC State** (Dracaena, Syngonium,
 Schlumbergera), **Penn State Extension** (Ficus lyrata, Pilea, Holiday Cacti),
 **University of Maryland Extension** + **Missouri Botanical Garden** +
@@ -379,14 +389,90 @@ Termine (Gießintervall vs. `Plant.snoozed_until`). Echtes Gießen löscht den
 Snooze und startet den Zyklus normal neu; `refresh_schedules` lässt ihn
 unangetastet, damit ein Monats-/Landeswechsel die Verschiebung nicht aufhebt.
 
-Der **Düngen**-Button erscheint nur, wenn ein `fertilizer_interval_days`
-hinterlegt ist **und** die nächste Düngung höchstens
+Der frühere eigene **Düngen**-Button ist in der **Spezialpflege** aufgegangen
+(siehe nächster Abschnitt). Die Düngen-Aufgabe erscheint nur, wenn ein
+`fertilizer_interval_days` hinterlegt ist **und** die nächste Düngung höchstens
 `Store::FERTILIZER_LEAD_DAYS` (3 Tage) entfernt bzw. bereits überfällig ist —
 Düngen kommt selten vor, deshalb bleibt die Aktion im restlichen Zyklus
-ausgeblendet. Der `Düngen`-Zähler der Kopfzeile zählt genau diese Pflanzen,
-damit Anzeige und Aktion zusammenpassen. Wird **früher** gedüngt, trägt man
-das Datum im Bearbeiten-Dialog nach (append-only Event), wodurch sich der
+ausgeblendet. Der `Spezialpflege`-Zähler der Kopfzeile zählt genau die
+Pflanzen mit mindestens einer fälligen Aufgabe. Wird **früher** gedüngt, trägt
+man das Datum im Bearbeiten-Dialog nach (append-only Event), wodurch sich der
 Zyklus und damit auch das Fenster neu berechnen.
+
+### Special Care (Aufgaben außer Gießen)
+
+Statt eines eigenen Düngen-Buttons bündelt ein brauner
+**Spezialpflege**-Button alle nicht-wässernden Aufgaben: Düngen,
+Blätter abwischen (`leaf_cleaning`), Besprühen (`misting`), Drehen
+(`rotating`), Rückschnitt (`pruning`), Schädlingskontrolle (`pest_control`),
+Umtopfen (`repotting`) und frei definierbare eigene Aufgaben (`custom`). Jede Pflanze besitzt ihre
+Aufgaben in `Plant.special_care_tasks` (Id, Art, Name, Anleitung, Intervall,
+Saisonfaktoren, aktiv/inaktiv, task-eigenes Snooze-Datum). Erledigungen sind
+append-only `WateringEvent`s mit `special_care_task_id`/`special_care_kind`;
+`WateringEvent::is_watering()` schließt sie aus, damit Gieß- und Düngetakt
+unverändert bleiben. Düngen bleibt als stabile virtuelle Aufgabe
+`FERTILIZE_TASK_ID = "fertilize"` aus dem bestehenden Düngetakt erhalten
+(eigenes Snooze-Feld `Plant.fertilizer_snoozed_until`).
+
+**Standard-Aufgaben je Wachstumsform** (`catalog/special.rs`,
+`default_special_care_tasks`). Die Zahlen sind Erinnerungsintervalle in Tagen
+mit Sommer-/Winterfaktor (Frühling/Herbst = 1,0, wie beim Gießplan);
+Düngen ist nicht Teil der Vorlage, sondern kommt aus dem Düngetakt:
+
+| Wachstumsform | Aufgaben (Basis-Tage, Sommer-/Winterfaktor) |
+|---|---|
+| `Foliage` | Blätter abwischen 21 (1,0 / 1,5), Drehen 14 (1,0 / 1,0), Schädlingskontrolle 30 (0,85 / 1,15) |
+| `Aroid` | Blätter abwischen 14 (1,0 / 1,4), Besprühen 7 (1,0 / 0,7), Schädlingskontrolle 30 (0,85 / 1,15) |
+| `Succulent`, `Cactus` | Drehen 21 (1,0 / 1,0), Schädlingskontrolle 30 (0,85 / 1,15) |
+| `Carnivorous` | keine (destilliertes Wasser, nicht düngen, empfindliche Blätter) |
+| `Herb` | Rückschnitt 10 (0,8 / 1,4), Schädlingskontrolle 14 (0,85 / 1,15) |
+| `Vegetable` | Rückschnitt 14 (0,85 / 1,5), Schädlingskontrolle 7 (0,85 / 1,15) |
+| `Bulb` | Schädlingskontrolle 14 (0,85 / 1,15) |
+| `Citrus` | Blätter abwischen 21 (1,0 / 1,5), Schädlingskontrolle 14 (0,85 / 1,15), Rückschnitt 30 (0,85 / 1,5) |
+| `Fern` | Besprühen 3 (1,0 / 0,7), Rückschnitt 30 (0,85 / 1,5) |
+| `Palm` | Besprühen 14 (1,0 / 0,7), Schädlingskontrolle 14 (0,85 / 1,15) |
+| `Orchid` | Rückschnitt 14 (0,9 / 1,2), Schädlingskontrolle 30 (0,85 / 1,15) |
+| `Flowering` | Rückschnitt 14 (1,0 / 1,2), Drehen 14 (1,0 / 1,0) |
+| `Woody` | Blätter abwischen 14 (1,0 / 1,5), Schädlingskontrolle 30 (0,85 / 1,15) |
+
+Artspezifische Abweichungen aus den vorhandenen Pflegehinweisen:
+Bogenhanf Blätter abwischen 30 (1,0 / 1,5); Gummibaum/Geigenfeige/Feigenbaum
+Blätter abwischen 14 (1,0 / 1,5), Feigenbaum zusätzlich Schädlingskontrolle
+14; Dracaena Blätter abwischen 21 (1,0 / 1,5); Samt-Geldbaum und Hoya
+Schädlingskontrolle 14 (0,85 / 1,15, Hoya wegen der dichten Blattunterseiten);
+Tradescantia/Syngonium Rückschnitt 14 (0,85 / 1,4); Calathea/Maranta
+Besprühen 5 (1,0 / 0,7, hohe Luftfeuchte); Pilea Drehen 7 (1,0 / 1,0);
+Einblatt (Peace Lily) Besprühen 7 (1,0 / 0,7) ohne Drehen.
+
+Faktoren über 1,0 bedeuten **seltener** (weniger Wachstum bzw. mehr Ruhe), unter
+1,0 **häufiger**: Schädlingskontrolle und Rückschnitt im Sommer häufiger als im
+Winter, Blätter abwischen im Winter seltener; Besprühen im Winter häufiger
+(Heizungsluft), was dem etablierten Hinweis „im Winter auf Luftfeuchte achten"
+entspricht. Eigene Aufgaben starten ohne Saisonfaktoren und sind bis zur
+ersten Erledigung fällig; zusätzlich manuell angelegte eingebaute Aufgaben
+bekommen die Formationsfaktoren ihrer Art. **Umtopfen** ist als eigene
+Aufgabe manuell zuzufügen (nicht Teil der Standardvorlagen, weil der Bedarf
+von Topfgröße/Alter abhängt; die Pflegehinweise nennen bereits „alle 1–2 Jahre
+im Frühjahr" bzw. „alle 3–4 Jahre"): Default-Intervall 730 Tage ohne
+Saisonfaktor, Anleitung nennt Frühjahr, frisches drainierendes Substrat und
+kein Düngen für einige Wochen danach (wie in den Pflegehinweisen).
+
+**Lebenszyklus:** Beim Anlegen (`plant_add`) werden die Aufgaben der Art
+übernommen und je Aufgabe ein Seed-Event am initialen Gießdatum (bzw. jetzt)
+angelegt, damit nicht sofort alles fällig ist; die Schema-v5-Migration macht
+dasselbe einmalig für Bestandspflanzen (deterministische IDs
+`default:<kind>` und deterministische Seed-Event-IDs, `updated_at` bleibt
+unberührt). Eine Aufgabe gilt als fällig, wenn `letzte Erledigung +
+effektives Intervall` erreicht ist (nie erledigt = jetzt); ein Snooze
+verschiebt nur diese Aufgabe um 1–10 Tage ohne Event, Erledigen legt das
+append-only Event an und löscht das Snooze. `Store::special_care_due` liefert
+alle fälligen Aufgaben (Düngen im 3-Tage-Fenster) sortiert nach Datum/Pflanze;
+bei aktiver Pflegepause oder ausgeschalteter Spezialpflege
+(`Settings.special_care_enabled`, reiner Gießmodus) ist die Liste leer, die
+gespeicherten Aufgaben bleiben aber erhalten. Aufgaben-Update/-Entfernen
+rufen `Plant::touch()`; die Historie bleibt append-only, auch wenn eine
+Aufgabe später entfernt wird. Backup und SAF-Sync transportieren Aufgaben
+(LWW an der Pflanze) und Events mit.
 
 ### Adaptives Intervall
 
@@ -422,8 +508,9 @@ aus dem neuen letzten Datum (der „aktuelle Zyklus" passt sich an). Da die
 Events nach `occurred_at` ausgewertet werden, bestimmt das **späteste** Datum
 den Zyklus.
 
-Die Kopfzeile zeigt in allen Sprachen zwei Zeilen `Gießen: N` / `Düngen: N`
-(ohne App-Namen). Gießen ist **blau**, Düngen **bräunlich** eingefärbt.
+Die Kopfzeile zeigt in allen Sprachen zwei Zeilen `Gießen: N` /
+`Spezialpflege: N` (ohne App-Namen). Gießen ist **blau**, Spezialpflege
+(inklusive Düngen) **bräunlich** eingefärbt.
 
 ### Deutsche Anzeigetexte
 
@@ -471,6 +558,11 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   Pflanzen neu berechnet (Lichtfaktor + Heizung); `Plant.heated_in_winter`
   startet als `false`, ganzjährig draußen stehende Pflanzen verlieren A/C und
   Heizung (Invariante). `updated_at` bleibt unangetastet.
+- **Schema v5**: Bestandspflanzen mit bekannter Art erhalten die
+  Special-Care-Vorlagen aus `catalog/special.rs` und je Aufgabe ein
+  deterministisches Seed-Event (Start bei „jetzt", damit der Zyklus beginnt);
+  Gießereignisse und `updated_at` bleiben unverändert. Eigene Aufgaben und
+  bereits vorhandene Aufgaben werden nicht überschrieben.
 
 ## bewusste Entscheidungen
 
@@ -484,9 +576,10 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
 - **Detailansicht, Fotoausschnitt und Zimmer-Vorschläge (rc19).**
   - Antippen einer Pflanzenzeile öffnet eine **schreibgeschützte
     Detailansicht** (`PlantDetailDialog.kt`) mit schmalem Fotoband, Art,
-    Zimmer, Pflegehinweisen sowie zuletzt gegossen/gedüngt aus
-    `plant_schedule()`; „Bearbeiten" wechselt in den bestehenden
-    Bearbeiten-Dialog. Gießen/Düngen/Snooze bleiben direkt in der Zeile.
+    Zimmer, Pflegehinweisen, Special-Care-Aufgaben sowie zuletzt
+    gegossen/gedüngt aus `plant_schedule()`; „Bearbeiten" wechselt in den
+    bestehenden Bearbeiten-Dialog. Gießen/Snooze bleiben direkt in der Zeile,
+    die Spezialpflege öffnet ihren Aufgaben-Dialog.
   - Der **Kartenausschnitt** eines Fotos ist pro Pflanze als
     `Plant.photo_focus_x` / `photo_focus_y` (0..1, Default 0,5) gespeichert
     (`#[serde(default)]`, daher kein DB-Schema-Schritt und alte Backups bleiben
@@ -508,8 +601,11 @@ Anlegen **eingefrorenes** `interval_days`. Jetzt:
   erhalten.
 - **Alles überschreibbar**: Gießintervall, Menge, Düngeintervall und
   Pflegehinweise sind editierbare Felder; leere Felder → Katalogwert.
-- **Dünge-Erinnerung**: `fertilizer_interval_days` + `fertilize()`-Event;
-  `stats().fertilizer_due` zählt fällige Pflanzen.
+- **Spezialpflege statt separatem Düngen-Button**: Düngen ist eine virtuelle
+  Aufgabe (`fertilize`) im Special-Care-Bündel; alle Aufgaben sind
+  Erinnerungs-Vorschläge mit eigenen Saisonfaktoren, per Pflanze anpassbar
+  und im reinen Gießmodus komplett ausgeblendet. Die Historie bleibt als
+  append-only Events erhalten, auch wenn eine Aufgabe später entfernt wird.
 - **Standort statt „Zimmerpflanze"**: Drei Standorte (drinnen / saisonal /
   ganzjährig draußen) und A/C **pro Pflanze**, nicht global. Ein Balkon im
   Sommer und ein Fensterbrett im Winter sind derselbe Topf — deshalb

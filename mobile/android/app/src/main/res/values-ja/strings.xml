@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">水やり: %1$d\n施肥: %2$d</string>
+    <string name="title_due">水やり: %1$d\n特別ケア: %2$d</string>
     <string name="action_add_plant">+ 植物</string>
     <string name="action_connect">接続</string>
     <string name="action_sync">同期</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">写真を同期</string>
     <string name="settings_sync_photos_hint">植物の写真も同期フォルダーにコピーします（最大 1600 px、JPEG）。転送済みの写真は再アップロードされません。</string>
     <string name="sync_folder_photos">写真を %1$d 枚アップロード、%2$d 枚ダウンロードしました。</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">特別ケア</string>
+    <string name="special_care_due_label">期限：%1$s</string>
+    <string name="special_care_done">完了</string>
+    <string name="special_care_snooze">後で通知</string>
+    <string name="special_care_tasks">特別ケアのタスク</string>
+    <string name="special_care_manage_tasks">タスクを管理</string>
+    <string name="special_care_add_task">タスクを追加</string>
+    <string name="special_care_interval_days">%1$d 日ごと</string>
+    <string name="special_care_next_due">次回期限：%1$s</string>
+    <string name="special_care_last_done">前回：%1$s</string>
+    <string name="special_care_task_name">タスク名</string>
+    <string name="special_care_task_instructions">手順（任意）</string>
+    <string name="special_care_task_kind">タスクの種類</string>
+    <string name="special_care_active">有効</string>
+    <string name="special_care_none">特別ケアのタスクは設定されていません。</string>
+    <string name="special_care_remaining">残り %1$d 件の期限到来</string>
+    <string name="error_interval_required">1 日以上の間隔を入力してください。</string>
+    <string name="settings_special_care_hint">葉の拭き取り、霧吹き、向きの変更、剪定、害虫チェックなどの追加タスクを通知します。オフにすると水やりのみ表示します。</string>
+    <string name="settings_special_care_toggle">追加タスクを表示</string>
+    <string name="batch_special_care_done">%1$d 鉢の特別ケアが完了しました。</string>
+    <string name="notification_special_care">特別ケア：%1$s</string>
+    <string name="widget_special_care_due">特別ケア：%1$d 件</string>
 </resources>

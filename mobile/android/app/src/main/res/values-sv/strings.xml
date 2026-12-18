@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Vattna: %1$d\nGödsla: %2$d</string>
+    <string name="title_due">Vattna: %1$d\nSärskild skötsel: %2$d</string>
     <string name="action_add_plant">+ Växt</string>
     <string name="action_connect">Anslut</string>
     <string name="action_sync">Synkronisera</string>
@@ -231,4 +231,28 @@
     <string name="settings_sync_photos">Synkronisera foton</string>
     <string name="settings_sync_photos_hint">Kopiera även växtfoton till synkmappen (max 1600 px, JPEG). Foton som redan överförts laddas inte upp igen.</string>
     <string name="sync_folder_photos">%1$d foton uppladdade, %2$d nedladdade.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Särskild skötsel</string>
+    <string name="special_care_due_label">Förfaller: %1$s</string>
+    <string name="special_care_done">Klart</string>
+    <string name="special_care_snooze">Påminn senare</string>
+    <string name="special_care_tasks">Uppgifter för särskild skötsel</string>
+    <string name="special_care_manage_tasks">Hantera uppgifter</string>
+    <string name="special_care_add_task">Lägg till uppgift</string>
+    <string name="special_care_interval_days">Var %1$d:e dag</string>
+    <string name="special_care_next_due">Nästa förfallodatum: %1$s</string>
+    <string name="special_care_last_done">Senast gjord: %1$s</string>
+    <string name="special_care_task_name">Uppgiftens namn</string>
+    <string name="special_care_task_instructions">Instruktioner (valfritt)</string>
+    <string name="special_care_task_kind">Uppgiftstyp</string>
+    <string name="special_care_active">Aktiv</string>
+    <string name="special_care_none">Inga uppgifter för särskild skötsel inställda.</string>
+    <string name="special_care_remaining">%1$d uppgifter kvar att göra</string>
+    <string name="error_interval_required">Ange ett intervall på minst 1 dag.</string>
+    <string name="settings_special_care_hint">Påminner om extra uppgifter som att torka blad, duscha, vrida, beskära och kontrollera skadedjur. När det är av visar appen bara vattning.</string>
+    <string name="settings_special_care_toggle">Visa extra uppgifter</string>
+    <string name="batch_special_care_done">Särskild skötsel klar för %1$d växter.</string>
+    <string name="notification_special_care">Särskild skötsel: %1$s</string>
+    <string name="widget_special_care_due">Särskild skötsel: %1$d öppna</string>
 </resources>

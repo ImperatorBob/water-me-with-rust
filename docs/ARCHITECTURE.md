@@ -33,9 +33,9 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
 
 | Modul | Verantwortung | Abhängigkeiten |
 |---|---|---|
-| `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Seed-Artenkatalog | serde, chrono, uuid |
-| `catalog` | 101 Pflegeprofile (26 einzeln recherchiert, 75 wachstumsform-abgeleitet), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 101 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
-| `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung) | rusqlite (bundled) |
+| `model` | Domänentypen, Gießplan-/Fälligkeitslogik, Special-Care-Typen, Seed-Artenkatalog | serde, chrono, uuid |
+| `catalog` | 101 Pflegeprofile (26 einzeln recherchiert, 75 wachstumsform-abgeleitet), Special-Care-Aufgabenvorlagen (`special.rs`), Vorschläge, Klima (Land/Monat/Hemisphäre/`PlantClimate` aus **Standort**, **Licht** und **Winterheizung**), `hardiness.rs` (Winterhärte-Bänder für alle 101 Arten + Länder-/USDA-Zonen), `Language`/`localized()` + Übersetzungsschichten (`en.rs`, `tier2.rs`, `forms.rs`, `species_*.rs`) für 6 volle Sprachen + 16 UI-only | — |
+| `store` | SQLite-Persistenz, Suchen, Fälligkeitsliste, Settings, Pflanzenprofil (`set_plant_profile`: Standort, Licht, A/C, Heizung), Special Care (`special_care_due`, `complete_special_care`, `snooze_special_care`, Aufgaben-CRUD) | rusqlite (bundled) |
 | `trend` | Adaptives Intervall: Gießabstände mit dem Plan vergleichen, Vorschlag kaufmännisch runden, proportional auf die Basis umrechnen | — |
 | `warnings` | Frost-Hinweise für ganzjährig draußen stehende Pflanzen (`FrostRisk`, `JuvenileRisk`, `ZoneMissing`) | — |
 | `backup` | portables `BackupBundle`, Validierung, Merge-Policy | serde_json |
@@ -98,10 +98,22 @@ plattformspezifischen Abhängigkeiten**. Das hält die Bibliothek für Android
   Detailansicht (`PlantDetailDialog.kt`) ist rein lesend und öffnet den
   bestehenden Bearbeiten-Dialog; Zimmer-Vorschläge werden in Kotlin aus den
   vorhandenen Pflanzen abgeleitet.
+- **Special Care ist eine Aufgabe, kein neuer Gießzyklus.** Düngen,
+  Blätter abwischen, Besprühen, Drehen, Rückschnitt, Schädlingskontrolle,
+  Umtopfen und eigene Aufgaben liegen als `SpecialCareTask` an der Pflanze. Erledigungen
+  sind append-only `WateringEvent`s mit `special_care_task_id`/`special_care_kind`
+  (und `fertilized = false` für alles außer Düngen); `WateringEvent::is_watering()`
+  schließt sie aus, damit Gieß- und Düngetakt unverändert bleiben. Düngen
+  bleibt als virtuelle Aufgabe `"fertilize"` aus dem bestehenden Düngetakt
+  erhalten. Aufgaben-Intervalle sind Vorschlags-Erinnerungen mit eigenen
+  Saisonfaktoren (`Plant.special_care_tasks`, `catalog/special.rs`), keine
+  Pflegepflicht; `Settings.special_care_enabled` erlaubt den reinen
+  Gießmodus, ohne Daten zu löschen. Schema v5 verteilt die Vorlagen einmalig
+  an Bestandspflanzen (deterministische IDs, `updated_at` bleibt unberührt).
 - **Geräteeinstellungen werden nie exportiert** (Geräte-ID, Backup-Pfad,
   Tokens, letzter Sync).
 
-## Datenbankschema (v4)
+## Datenbankschema (v5)
 
 ```
 meta(key PK, value)                  -- schema_version, sequence
@@ -120,10 +132,13 @@ kopiert und bleibt danach als totes Legacy-Feld stehen, damit ältere Backups
 weiter durch `BackupBundle::validate` gehen. v4 füllt `Plant.light` einmalig
 aus der Art (vorher nie gesetzt), ergänzt `Plant.heated_in_winter` (Default
 `false`) und berechnet das gespeicherte Saisonprofil neu; ganzjährig draußen
-stehende Pflanzen verlieren A/C und Heizung. `updated_at` bleibt unberührt.
-`Settings.care_pause_until` (Urlaubsmodus) ist ein optionales JSON-Feld mit
-`serde(default)` und braucht daher keinen Schema-Schritt; es bleibt wie alle
-Geräteeinstellungen aus dem Backup heraus.
+stehende Pflanzen verlieren A/C und Heizung. v5 legt vorhandenen Pflanzen mit
+bekannter Art die Special-Care-Aufgaben aus dem Katalog an und startet ihren
+Zyklus mit deterministischen Seed-Events; Gieß-/Dünge-Daten bleiben
+unangetastet, `updated_at` bleibt unberührt.
+`Settings.care_pause_until` (Urlaubsmodus) und `Settings.special_care_enabled`
+(Spezialpflege an/aus) sind optionale bzw. `serde(default)`-JSON-Felder und
+bleiben wie alle Geräteeinstellungen aus dem Backup heraus.
 
 Bei Schemaänderungen: `store::SCHEMA_VERSION` erhöhen und in
 `Store::migrate` einen geordneten Migrationsschritt ergänzen.
@@ -274,7 +289,10 @@ bleiben unverändert; die CLI bleibt deutsch.
   Pflegehinweise und Symptome für die 26 recherchierten + 12 Sonderarten;
   `catalog/forms.rs` + `growth_form()` geben allen übrigen Keys lokale
   Wachstumsform-Texte. Fehlt ein etablierter Name, wird der botanische Name
-  verwendet (statt einen zu erfinden).
+  verwendet (statt einen zu erfinden). `catalog/special.rs` liefert
+  zusätzlich die lokalisierten Titel/Anleitungen der Special-Care-Aufgaben
+  (UI-only: Englisch), während Intervalle/Saisonfaktoren sprachunabhängig
+  im Kern bleiben.
 
 `WaterMeApp` hält die Sprache in einem eigenen `Mutex` (Default `de`).
 `configureLanguage(code)` ist ein reiner Setter ohne DB-I/O und wird von
@@ -288,7 +306,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 159 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 231 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -415,6 +433,14 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       danach Notification-/Widget-Refresh und einmaliger Sync bei
       verbundenem Ordner; `POST_NOTIFICATIONS` bleibt direkt bei der
       Einrichtung (nach dem Onboarding) abgefragt.
+- [x] Special Care: statt eines eigenen Düngen-Buttons bündelt ein
+      Spezialpflege-Button Düngen, Blätter abwischen, Besprühen, Drehen,
+      Rückschnitt, Schädlingskontrolle, Umtopfen und eigene Aufgaben mit Fälligkeit,
+      Snooze, Erledigt-Historie, Aufgabenverwaltung pro Pflanze und
+      Badge-Dialog; Schema v5 verteilt die Vorlagen an Bestandspflanzen.
+      Einstellungen schalten zwischen „nur Gießen" und Zusatzaufgaben um.
+      Kalender, Filter, Sammelaktion, Widget, Benachrichtigungen, Backup/Sync
+      transportieren die Aufgaben und append-only Events.
 - [ ] Katalog-Übersetzungen für die 16 UI-only-Sprachen (derzeit EN-Fallback),
       Topfgröße/Substrat, weitere Arten (Philodendron, Alocasia …)
 - [ ] Play-Store-Vorbereitung (Listing, Datenschutz, App-Bundle)

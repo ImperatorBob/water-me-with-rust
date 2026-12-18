@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Siram: %1$d\nBeri pupuk: %2$d</string>
+    <string name="title_due">Siram: %1$d\nPerawatan khusus: %2$d</string>
     <string name="action_add_plant">+ Tanaman</string>
     <string name="action_connect">Hubungkan</string>
     <string name="action_sync">Sinkron</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Sinkronkan foto</string>
     <string name="settings_sync_photos_hint">Salin juga foto tanaman ke folder sinkronisasi (maks. 1600 px, JPEG). Foto yang sudah ditransfer tidak diunggah ulang.</string>
     <string name="sync_folder_photos">%1$d foto diunggah, %2$d diunduh.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Perawatan khusus</string>
+    <string name="special_care_due_label">Jatuh tempo: %1$s</string>
+    <string name="special_care_done">Selesai</string>
+    <string name="special_care_snooze">Ingatkan nanti</string>
+    <string name="special_care_tasks">Tugas perawatan khusus</string>
+    <string name="special_care_manage_tasks">Kelola tugas</string>
+    <string name="special_care_add_task">Tambah tugas</string>
+    <string name="special_care_interval_days">Setiap %1$d hari</string>
+    <string name="special_care_next_due">Jatuh tempo berikutnya: %1$s</string>
+    <string name="special_care_last_done">Terakhir dilakukan: %1$s</string>
+    <string name="special_care_task_name">Nama tugas</string>
+    <string name="special_care_task_instructions">Petunjuk (opsional)</string>
+    <string name="special_care_task_kind">Jenis tugas</string>
+    <string name="special_care_active">Aktif</string>
+    <string name="special_care_none">Belum ada tugas perawatan khusus.</string>
+    <string name="special_care_remaining">Masih %1$d tugas jatuh tempo</string>
+    <string name="error_interval_required">Masukkan interval minimal 1 hari.</string>
+    <string name="settings_special_care_hint">Mengingatkan tugas tambahan seperti menyeka daun, menyemprot, memutar, memangkas, dan memeriksa hama. Jika nonaktif, aplikasi hanya menampilkan penyiraman.</string>
+    <string name="settings_special_care_toggle">Tampilkan tugas tambahan</string>
+    <string name="batch_special_care_done">Perawatan khusus selesai untuk %1$d tanaman.</string>
+    <string name="notification_special_care">Perawatan khusus: %1$s</string>
+    <string name="widget_special_care_due">Perawatan khusus: %1$d terbuka</string>
 </resources>

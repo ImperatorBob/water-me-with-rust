@@ -62,6 +62,29 @@ fn german_catalogue_uses_proper_umlauts() {
 }
 
 #[test]
+fn german_special_care_texts_use_proper_umlauts() {
+    use water_me_core::SpecialCareKind;
+    let kinds = [
+        SpecialCareKind::Fertilize,
+        SpecialCareKind::LeafCleaning,
+        SpecialCareKind::Misting,
+        SpecialCareKind::Rotating,
+        SpecialCareKind::Pruning,
+        SpecialCareKind::PestControl,
+        SpecialCareKind::Repotting,
+        SpecialCareKind::Custom,
+    ];
+    for kind in kinds {
+        let title = catalog::special_care_kind_title(kind, Language::De);
+        let instructions = catalog::special_care_instructions(kind, Language::De);
+        assert_no_transliterations(
+            &format!("catalog/special/{title}"),
+            &format!("{title} {instructions}"),
+        );
+    }
+}
+
+#[test]
 fn german_android_strings_use_proper_umlauts() {
     let xml = read("values");
     assert_no_transliterations("values/strings.xml", &xml);

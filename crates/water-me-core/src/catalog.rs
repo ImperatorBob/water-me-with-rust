@@ -16,11 +16,18 @@
 mod en;
 mod forms;
 pub mod hardiness;
+mod special;
 mod species_es;
 mod species_fr;
 mod species_tl;
 mod species_zh;
 mod tier2;
+
+pub use special::{
+    default_task_factors as default_task_seasonal_factors,
+    default_tasks as default_special_care_tasks, kind_instructions as special_care_instructions,
+    kind_title as special_care_kind_title,
+};
 
 use crate::model::{LightLevel, Plant, PlantLocation, Season, SeasonalFactor, WateringSchedule};
 use serde::{Deserialize, Serialize};

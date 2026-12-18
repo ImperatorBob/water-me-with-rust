@@ -71,7 +71,40 @@ object DueNotifications {
         if (!hasPermission(context)) return
 
         val due = repo.due()
-        if (due.length() == 0) return
+        // Extra care tasks are shown in the plant's notification while the
+        // watering reminder stays the primary notification (one per due plant).
+        // Plants with only a due special-care task still get a reminder (no
+        // watering quick action), so Special Care is never silent.
+        val duePlantIds = HashSet<String>()
+        for (i in 0 until due.length()) {
+            val plant = due.optJSONObject(i)?.optJSONObject("plant") ?: continue
+            val plantId = plant.optString("id")
+            if (plantId.isNotBlank()) duePlantIds.add(plantId)
+        }
+        data class SpecialCarePlant(
+            val name: String,
+            val room: String,
+            val tasks: MutableList<String> = ArrayList(),
+        )
+        val specialByPlant = LinkedHashMap<String, SpecialCarePlant>()
+        runCatching {
+            val care = repo.specialCareDue()
+            for (i in 0 until care.length()) {
+                val task = care.optJSONObject(i) ?: continue
+                val plantId = task.optString("plant_id")
+                val taskName = task.optString("name")
+                if (plantId.isBlank() || taskName.isBlank()) continue
+                val entry = specialByPlant.getOrPut(plantId) {
+                    SpecialCarePlant(
+                        name = task.optString("plant_name")
+                            .ifBlank { context.getString(R.string.app_name) },
+                        room = task.optString("room").trim(),
+                    )
+                }
+                if (entry.tasks.none { it == taskName }) entry.tasks.add(taskName)
+            }
+        }
+        if (due.length() == 0 && specialByPlant.isEmpty()) return
 
         val openApp = PendingIntent.getActivity(
             context,
@@ -92,6 +125,14 @@ object DueNotifications {
             val dueDate = formatDateValue(context, item.optString("due_at"))
             val parts = ArrayList<String>(2)
             if (room.isNotEmpty()) parts.add(room)
+            specialByPlant[plantId]?.tasks?.takeIf { it.isNotEmpty() }?.let { names ->
+                parts.add(
+                    context.getString(
+                        R.string.notification_special_care,
+                        names.joinToString(", "),
+                    )
+                )
+            }
             if (!dueDate.isNullOrBlank()) {
                 parts.add(context.getString(R.string.widget_next_due, dueDate))
             }
@@ -130,6 +171,39 @@ object DueNotifications {
                     context.getString(R.string.action_snooze),
                     snoozeIntent,
                 )
+                .build()
+            manager.notify(notificationId, notification)
+            postedIds.add(notificationId)
+        }
+
+        // Reminders for plants that only have a due special-care task.
+        for ((plantId, info) in specialByPlant) {
+            if (plantId in duePlantIds) continue
+            val parts = ArrayList<String>(2)
+            if (info.room.isNotEmpty()) parts.add(info.room)
+            parts.add(
+                context.getString(
+                    R.string.notification_special_care,
+                    info.tasks.joinToString(", "),
+                )
+            )
+            val text = parts.joinToString(" · ")
+            val hash = plantId.hashCode() and 0x0FFFFFFF
+            val notificationId = 100_000_000 + (hash % 100_000_000)
+            val notification = NotificationCompat.Builder(
+                context,
+                WaterMeApplication.CHANNEL_ID,
+            )
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(info.name)
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setGroup(GROUP_KEY)
+                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+                .setContentIntent(openApp)
                 .build()
             manager.notify(notificationId, notification)
             postedIds.add(notificationId)

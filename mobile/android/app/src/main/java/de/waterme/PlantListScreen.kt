@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -82,13 +84,15 @@ private const val AUTO_SYNC_DELAY_MS = 2_000L
 
 private enum class SortMode { Default, Due, IntervalShort, IntervalLong }
 private enum class ScreenMode { List, Calendar }
-private enum class CareKind { Water, Fertilize }
+private enum class CareKind { Water, SpecialCare }
 
 private data class CareTask(
     val plant: JSONObject,
     val kind: CareKind,
     val dueAt: Instant,
     val dueDate: LocalDate,
+    val taskId: String = "",
+    val taskName: String = "",
 )
 
 private data class AgendaGroup(
@@ -113,7 +117,10 @@ fun PlantListScreen(
     var schedule by remember { mutableStateOf<Map<String, JSONObject>>(emptyMap()) }
     var due by remember { mutableStateOf(0) }
     var dueIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var fertilizerDue by remember { mutableStateOf(0) }
+    var specialCareCount by remember { mutableStateOf(0) }
+    var specialCareDue by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var specialCarePlantId by remember { mutableStateOf<String?>(null) }
+    var specialCareBusy by remember { mutableStateOf(false) }
     var pauseUntil by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var syncing by remember { mutableStateOf(false) }
@@ -180,6 +187,7 @@ fun PlantListScreen(
     val filterDue = stringResource(R.string.filter_due)
     val searchPlants = stringResource(R.string.search_plants)
     val snoozeLabel = stringResource(R.string.action_snooze)
+    val specialCareLabel = stringResource(R.string.action_special_care)
     val sortDefault = stringResource(R.string.sort_default)
     val sortDue = stringResource(R.string.sort_due)
     val sortIntervalShort = stringResource(R.string.sort_interval_short)
@@ -203,12 +211,17 @@ fun PlantListScreen(
             }
             dueIds = ids
             val stats = repo.stats()
-            fertilizerDue = stats.optInt("fertilizer_due", 0)
             pauseUntil = if (stats.has("care_pause_until") && !stats.isNull("care_pause_until")) {
                 stats.optString("care_pause_until").takeIf { it.isNotBlank() } ?: ""
             } else {
                 ""
             }
+            val specialArray = repo.specialCareDue()
+            val specialList = (0 until specialArray.length()).mapNotNull {
+                specialArray.optJSONObject(it)
+            }
+            specialCareDue = specialList
+            specialCareCount = specialList.size
             val sched = repo.plantSchedule()
             val map = HashMap<String, JSONObject>()
             for (i in 0 until sched.length()) {
@@ -216,10 +229,6 @@ fun PlantListScreen(
                 map[entry.getString("id")] = entry
             }
             schedule = map
-            // Header count matches the buttons that are actually visible.
-            fertilizerDue = map.values.count {
-                it.optBoolean("fertilizer_due_soon", false)
-            }
             // Ask once per session whether the cycle should follow reality.
             if (!trendsFetched) {
                 val proposals = repo.trends()
@@ -343,14 +352,30 @@ fun PlantListScreen(
         scope.launch {
             try {
                 var done = 0
+                val dueSpecial = if (kind == CareKind.SpecialCare) {
+                    val array = repo.specialCareDue()
+                    (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+                } else {
+                    emptyList()
+                }
                 for (id in ids) {
-                    if (kind == CareKind.Water) repo.water(id) else repo.fertilize(id)
-                    done++
+                    if (kind == CareKind.Water) {
+                        repo.water(id)
+                        done++
+                    } else {
+                        val tasksForPlant = dueSpecial.filter {
+                            it.optString("plant_id") == id
+                        }
+                        if (tasksForPlant.isNotEmpty()) done++
+                        for (task in tasksForPlant) {
+                            repo.specialCareComplete(id, task.optString("task_id"))
+                        }
+                    }
                 }
                 repo.refreshSchedules()
                 message = context.getString(
                     if (kind == CareKind.Water) R.string.batch_water_done
-                    else R.string.batch_fertilize_done,
+                    else R.string.batch_special_care_done,
                     done,
                 )
                 selectionMode = false
@@ -372,7 +397,11 @@ fun PlantListScreen(
         batchBusy = true
         scope.launch {
             try {
-                if (task.kind == CareKind.Water) repo.water(id) else repo.fertilize(id)
+                if (task.kind == CareKind.Water) {
+                    repo.water(id)
+                } else {
+                    repo.specialCareComplete(id, task.taskId)
+                }
                 repo.refreshSchedules()
                 reload()
                 scheduleAutoSync()
@@ -482,16 +511,24 @@ fun PlantListScreen(
                 )
             }
         }
-        if ((taskFilter == null || taskFilter == CareKind.Fertilize) &&
-            plant.optInt("fertilizer_interval_days", 0) > 0
-        ) {
-            parseInstantValue(plantSchedule.optString("fertilizer_due_at"))?.let { instant ->
-                agendaTasks.add(
-                    CareTask(
-                        plant, CareKind.Fertilize, instant,
-                        instant.atZone(ZoneId.systemDefault()).toLocalDate(),
-                    )
-                )
+        if (taskFilter == null || taskFilter == CareKind.SpecialCare) {
+            val careTasks = plantSchedule.optJSONArray("special_care_tasks")
+            if (careTasks != null) {
+                for (index in 0 until careTasks.length()) {
+                    val task = careTasks.optJSONObject(index) ?: continue
+                    parseInstantValue(task.optString("next_due_at"))?.let { instant ->
+                        agendaTasks.add(
+                            CareTask(
+                                plant,
+                                CareKind.SpecialCare,
+                                instant,
+                                instant.atZone(ZoneId.systemDefault()).toLocalDate(),
+                                taskId = task.optString("task_id"),
+                                taskName = task.optString("name"),
+                            )
+                        )
+                    }
+                }
             }
         }
     }
@@ -537,7 +574,7 @@ fun PlantListScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(R.string.title_due, due, fertilizerDue),
+                        stringResource(R.string.title_due, due, specialCareCount),
                         maxLines = 2,
                         style = MaterialTheme.typography.titleSmall,
                     )
@@ -693,14 +730,14 @@ fun PlantListScreen(
                                 modifier = Modifier.weight(1f),
                             ) { Text(stringResource(R.string.action_water)) }
                             Button(
-                                onClick = { runBatch(CareKind.Fertilize) },
+                                onClick = { runBatch(CareKind.SpecialCare) },
                                 enabled = !batchBusy && selectedIds.isNotEmpty(),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = FertilizeBrown,
                                     contentColor = Color.White,
                                 ),
                                 modifier = Modifier.weight(1f),
-                            ) { Text(stringResource(R.string.action_fertilize)) }
+                            ) { Text(stringResource(R.string.action_special_care)) }
                         }
                     }
                 }
@@ -882,12 +919,13 @@ fun PlantListScreen(
                         label = { Text(stringResource(R.string.action_water)) },
                     )
                     FilterChip(
-                        selected = taskFilter == CareKind.Fertilize,
+                        selected = taskFilter == CareKind.SpecialCare,
                         onClick = {
                             taskFilter =
-                                if (taskFilter == CareKind.Fertilize) null else CareKind.Fertilize
+                                if (taskFilter == CareKind.SpecialCare) null
+                                else CareKind.SpecialCare
                         },
-                        label = { Text(stringResource(R.string.action_fertilize)) },
+                        label = { Text(stringResource(R.string.action_special_care)) },
                     )
                 }
                 if (agendaGroups.isEmpty()) {
@@ -913,15 +951,19 @@ fun PlantListScreen(
                             }
                             items(
                                 group.tasks,
-                                key = { "${group.key}-${it.plant.optString("id")}-${it.kind}" },
+                                key = {
+                                    "${group.key}-${it.plant.optString("id")}-${it.kind}-" +
+                                        it.taskId
+                                },
                             ) { task ->
                                 val plant = task.plant
                                 val id = plant.optString("id")
                                 val selected = id in selectedIds
-                                val taskLabel = stringResource(
-                                    if (task.kind == CareKind.Water) R.string.action_water
-                                    else R.string.action_fertilize
-                                )
+                                val taskLabel = if (task.kind == CareKind.Water) {
+                                    stringResource(R.string.action_water)
+                                } else {
+                                    task.taskName
+                                }
                                 val detail = buildString {
                                     append(taskLabel)
                                     val room = plant.optString("room", "").trim()
@@ -929,10 +971,7 @@ fun PlantListScreen(
                                     if (task.dueDate < todayDate) {
                                         val dueText = formatDateValue(
                                             context,
-                                            schedule[id]?.optString(
-                                                if (task.kind == CareKind.Water) "due_at"
-                                                else "fertilizer_due_at"
-                                            ),
+                                            task.dueAt.toString(),
                                         )
                                         if (!dueText.isNullOrBlank()) {
                                             append(" · ").append(dueText)
@@ -1119,33 +1158,41 @@ fun PlantListScreen(
                                             ) { Text("⏰") }
                                         }
                                     }
-                                    // Fertilizing is rare: offer the action only
-                                    // within the 3-day window before its due date
-                                    // (or when overdue). Early fertilization is
-                                    // recorded via the edit dialog instead.
-                                    val feedSoon = schedule[plant.optString("id")]
-                                        ?.optBoolean("fertilizer_due_soon", false)
-                                        ?: false
-                                    if (feedSoon) {
+                                    // Special Care bundles fertilizing and the
+                                    // extra care tasks. The button appears only
+                                    // when at least one task is due (in
+                                    // watering-only mode the Rust schedule
+                                    // never reports any).
+                                    val plantId = plant.optString("id")
+                                    val scCount = schedule[plantId]
+                                        ?.optInt("special_care_due_count", 0) ?: 0
+                                    if (scCount > 0) {
+                                        Spacer(Modifier.height(4.dp))
                                         Button(
-                                            onClick = {
-                                                scope.launch {
-                                                    try {
-                                                        repo.fertilize(plant.getString("id"))
-                                                        reload()
-                                                        scheduleAutoSync()
-                                                    } catch (e: Exception) {
-                                                        message = context.getString(
-                                                            R.string.error_fertilize, e.message ?: ""
-                                                        )
-                                                    }
-                                                }
-                                            },
+                                            onClick = { specialCarePlantId = plantId },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = FertilizeBrown,
                                                 contentColor = Color.White,
                                             ),
-                                        ) { Text(stringResource(R.string.action_fertilize)) }
+                                            contentPadding = PaddingValues(
+                                                horizontal = 10.dp, vertical = 6.dp
+                                            ),
+                                        ) {
+                                            Text(specialCareLabel)
+                                            Spacer(Modifier.width(6.dp))
+                                            Box(
+                                                Modifier
+                                                    .size(20.dp)
+                                                    .background(Color.White, CircleShape),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Text(
+                                                    scCount.toString(),
+                                                    color = FertilizeBrown,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1200,7 +1247,79 @@ fun PlantListScreen(
                     scheduleAutoSync()
                 }
             },
+            onDataChanged = {
+                scope.launch {
+                    reload()
+                    scheduleAutoSync()
+                }
+            },
         )
+    }
+
+    // Close the task dialog once the plant has no due special-care task left;
+    // after "Erledigt" the next due task automatically becomes the first one.
+    LaunchedEffect(specialCareDue, specialCarePlantId) {
+        val id = specialCarePlantId ?: return@LaunchedEffect
+        if (specialCareDue.none { it.optString("plant_id") == id }) {
+            specialCarePlantId = null
+        }
+    }
+
+    specialCarePlantId?.let { id ->
+        val dueForPlant = specialCareDue.filter { it.optString("plant_id") == id }
+        if (dueForPlant.isNotEmpty()) {
+            val plantName = plants.firstOrNull { it.optString("id") == id }
+                ?.optString("name")
+                ?.takeIf { it.isNotBlank() }
+                ?: dueForPlant.first().optString("plant_name")
+            SpecialCareDialog(
+                plantName = plantName,
+                tasks = dueForPlant,
+                busy = specialCareBusy,
+                onDone = { task ->
+                    if (!specialCareBusy) {
+                        specialCareBusy = true
+                        scope.launch {
+                            try {
+                                repo.specialCareComplete(id, task.optString("task_id"))
+                                repo.refreshSchedules()
+                                reload()
+                                scheduleAutoSync()
+                            } catch (e: Exception) {
+                                message = context.getString(
+                                    R.string.error_generic, e.message ?: ""
+                                )
+                            } finally {
+                                specialCareBusy = false
+                            }
+                        }
+                    }
+                },
+                onSnooze = { task, days ->
+                    if (!specialCareBusy) {
+                        specialCareBusy = true
+                        scope.launch {
+                            try {
+                                repo.specialCareSnooze(
+                                    id, task.optString("task_id"), days
+                                )
+                                message = context.getString(R.string.snooze_done)
+                                specialCarePlantId = null
+                                reload()
+                                scheduleAutoSync()
+                            } catch (e: Exception) {
+                                message = context.getString(
+                                    R.string.error_generic, e.message ?: ""
+                                )
+                            } finally {
+                                specialCareBusy = false
+                            }
+                        }
+                    }
+                },
+                onDismiss = { specialCarePlantId = null },
+            )
+        }
     }
 
     snoozeTarget?.let { plant ->
@@ -1225,7 +1344,9 @@ fun PlantListScreen(
     }
 
     // Only ask while no other dialog is open.
-    if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null) {
+    if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
+        specialCarePlantId == null
+    ) {
         trendQueue.firstOrNull()?.let { proposal ->
             val plantId = proposal.optString("id")
             TrendDialog(
@@ -1270,7 +1391,7 @@ fun PlantListScreen(
     // not survive the typical winter here (or only as an adult). Shown once
     // per session and never blocking — the plant stays exactly as it is.
     if (!showAdd && detailPlant == null && editPlant == null && snoozeTarget == null &&
-        warnings.isNotEmpty() && !warningsAcknowledged
+        specialCarePlantId == null && warnings.isNotEmpty() && !warningsAcknowledged
     ) {
         AlertDialog(
             onDismissRequest = { warningsAcknowledged = true },

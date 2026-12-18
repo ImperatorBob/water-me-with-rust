@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 209 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 231 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -22,14 +22,16 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `MainActivity.kt` | Compose-Host, `configureLanguage`, In-App-Sprachwechsel (`attachBaseContext`), Theme-Modus, Deep-Link, First-Run-Onboarding |
 | `OnboardingScreen.kt` | Vierseitige Einführung mit eigenen Vektor-Illustrationen, „Überspringen"/„Weiter"/„Loslegen"; erneut aus den Einstellungen aufrufbar |
 | `Theme.kt` | Grünes Pflanzen-Theme mit Light/Dark-Scheme und eigener Typografie |
-| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
+| `SettingsDialog.kt` | Einstellungen: Sprache, Design, Land-Auswahl, USDA-Zone (nur US/CA/AU/CN/RU), Benachrichtigungszeit, Benachrichtigungen, Urlaubsmodus/Pflegepause, Spezialpflege an/aus (nur Gießen vs. Zusatzaufgaben), Pflanzensitter-Export, Startbildschirm-Widget, SAF-Sync-Ordner, Export/Import, Einführung, Version |
 | `PlantSitter.kt` | Baut die lokalisierte Pflanzensitter-Liste als A4-PDF (`PdfDocument`/Canvas, Kartenlayout, Pagination, Kopf-/Fußzeile) aus Rust-Daten und formatiert Datumswerte |
-| `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
-| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
-| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge |
+| `WaterMeWidget.kt` | Home-Screen-Widget (`AppWidgetProvider`/`RemoteViews`): zeigt fällige Pflanzen oder die nächste fällige Pflanze plus offene Spezialpflege-Aufgaben; Anheften aus den Einstellungen, Aktualisierung nach lokalen Änderungen/Sync/App-Start |
+| `PlantDetailDialog.kt` | Schreibgeschützte Detailansicht (Fotoband mit Ausschnitt, Art/Zimmer, Pflegehinweise, Spezialpflege-Aufgaben, letzte Gieß-/Dünge-Daten, „Bearbeiten") |
+| `EditPlantDialog.kt` | Bestehende Pflanze bearbeiten oder (soft) entfernen, Foto ändern/entfernen + ziehbarer Ausschnitt, Zimmer-Vorschläge, Einstieg in die Aufgabenverwaltung |
+| `SpecialCareDialog.kt` | Fällige Spezialpflege-Aufgaben nacheinander: Anleitung, „Erledigt" oder „Später erinnern" (3 Tage) |
+| `SpecialCareTasksDialog.kt` | Aufgabenverwaltung pro Pflanze (Standard- und eigene Aufgaben anlegen, ändern, aktivieren/deaktivieren, entfernen) |
 | `SnoozeDialog.kt` | „Später gießen": Fälligkeit um 1–10 Tage verschieben (Chips, ohne Gieß-Event) |
 | `TrendDialog.kt` | „Gießintervall anpassen?": zeigt beobachteten Rhythmus und neues Intervall (Zahlen kommen aus Rust) |
-| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Düngen, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Düngen", Sync, Einstellungen |
+| `PlantListScreen.kt` | Pflanzenliste mit Foto-Hintergründen (Ausschnitt aus `photo_focus_x/y`), Minimal-Kopfzeile (Lupe/Kalender/Mehrfachauswahl/Filter-Chip/Sortier-Pfeil), Pflegekalender (7/30 Tage, überfällig/heute, Aufgabenfilter), Sammel-Gießen/-Spezialpflege, FAB, Antippen → Detailansicht, „Gießen"/⏰/„Spezialpflege" (mit Badge), Sync, Einstellungen |
 | `AddPlantDialog.kt` | Vorschläge, Autofill, Zimmer-Vorschläge, Foto-Wahl (Kamera/Galerie) + ziehbare Vorschau, „Zuletzt gegossen", editierbare Werte |
 | `PhotoStore.kt` | Foto-Kompression: max. 1600 px, JPEG 82, EXIF-Drehung, Ablage in `filesDir/photos/` |
 | `PlantPhoto.kt` | Lädt Fotos als Kartenhintergrund/Vorschau (max. 480 px dekodiert), Ausschnitt-Fokus + ziehbare Vorschau (`PlantPhotoCropPreview`) |
@@ -45,7 +47,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `WaterMeApplication.kt` | Notification-Channel + WorkManager-Jobs (Sync 6 h, tägliche Erinnerung zur gewählten Uhrzeit) |
 | `SyncWorker.kt` | Hintergrund-Sync über den verbundenen SAF-Ordner (No-op ohne Ordner) |
 | `ReminderWorker.kt` | Tägliche Fälligkeits-Notification (lokale DB, unabhängig vom Netz) |
-| `DueNotifications.kt` | Baut je fällige Pflanze eine Notification mit Aktionen „Gegossen“/„Später gießen“, gruppiert unter einer Summary; merkt sich IDs zum Aufräumen |
+| `DueNotifications.kt` | Baut je fällige Pflanze eine Notification mit Aktionen „Gegossen“/„Später gießen“, gruppiert unter einer Summary, und ergänzt fällige Spezialpflege-Aufgaben (auch für Pflanzen ohne Gießbedarf); merkt sich IDs zum Aufräumen |
 | `NotificationActionReceiver.kt` | Führt die Notification-Aktionen im Hintergrund aus (Gießen bzw. 3 Tage Snooze), aktualisiert Notification/Widget und stößt bei verbundenem Ordner einen Sync an |
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Eingecheckter Gradle-Wrapper |
 
@@ -93,22 +95,41 @@ enthält weiterhin nur Pfade, keine Bilddateien.
 ## Pflegekalender und Sammelaktionen
 
 Die Kopfzeile schaltet per 📅 zwischen Pflanzenliste und Pflegekalender um.
-Der Kalender gruppiert Gieß- und Düngetermine aus `plant_schedule()` nach
-lokalem Tag („Überfällig“, „Heute · …“, weitere Tage), mit Umschaltung
-7/30 Tage sowie Filtern nach Zimmer (Filter-Chip) und Aufgabe
-(Alle/Gießen/Düngen). Ein Tipp auf einen Eintrag öffnet die Pflanze, „✓“
-markiert die Aufgabe direkt. Über ☐/☑ startet die Mehrfachauswahl (in Liste
-und Kalender); die Aktionsleiste wählt alle sichtbaren Pflanzen aus und
-markiert die Auswahl gesammelt als gegossen oder gedüngt (je Pflanze ein
-append-only Event, danach `refreshSchedules`, Widget-Update und gebündelter
-Auto-Sync).
+Der Kalender gruppiert Gießtermine und Spezialpflege-Aufgaben aus
+`plant_schedule()` nach lokalem Tag („Überfällig“, „Heute · …“, weitere
+Tage), mit Umschaltung 7/30 Tage sowie Filtern nach Zimmer (Filter-Chip) und
+Aufgabe (Alle/Gießen/Spezialpflege). Ein Tipp auf einen Eintrag öffnet die
+Pflanze, „✓“ markiert die Aufgabe direkt. Über ☐/☑ startet die
+Mehrfachauswahl (in Liste und Kalender); die Aktionsleiste wählt alle
+sichtbaren Pflanzen aus und markiert die Auswahl gesammelt als gegossen bzw.
+erledigt die fällige Spezialpflege (je Pflanze ein append-only Event pro
+Aufgabe, danach `refreshSchedules`, Widget-Update und gebündelter Auto-Sync).
+
+## Special Care
+
+Der braune **Spezialpflege**-Button ersetzt den früheren Düngen-Button und
+bündelt alle nicht-gießenden Aufgaben: Düngen (aus dem bestehenden
+Dünge-Intervall), Blätter abwischen, Besprühen, Drehen, Rückschnitt,
+Schädlingskontrolle, Umtopfen (manuell zuzufügen, Default 730 Tage) und frei
+definierbare eigene Aufgaben. Die Vorlagen kommen
+je nach Art/Wachstumsform aus `catalog/special.rs` (Schema v5 verteilt sie an
+bestehende Pflanzen) und sind in den Einstellungen über „Zusätzliche Aufgaben
+anzeigen" abschaltbar (reiner Gießmodus; gespeicherte Aufgaben bleiben
+erhalten). Ein Badge zeigt die Zahl fälliger Aufgaben; Antippen öffnet
+`SpecialCareDialog.kt` mit Anleitung, „Erledigt" und „Später erinnern"
+(3 Tage). Nach dem Erledigen rückt die nächste fällige Aufgabe nach.
+`SpecialCareTasksDialog.kt` (aus dem Bearbeiten-Dialog) verwaltet die Aufgaben
+je Pflanze, die Detailansicht listet sie mit letzter/nächster Fälligkeit.
+Erledigungen sind append-only Events (`WateringEvent` mit
+`special_care_task_id`/`special_care_kind`) und zählen nicht als Gießen;
+Backup und SAF-Sync transportieren Aufgaben und Historie mit.
 
 ## Urlaubsmodus / Pflegepause und Pflanzensitter
 
 In den Einstellungen lässt sich eine Pflegepause bis zu einem Rückkehrdatum
 planen (`configureCarePause`, gespeichert als `Settings.care_pause_until`,
 geräte-lokal und nicht im Backup). Solange der Tag vor dem Rückkehrdatum
-liegt, liefern `due()`/`fertilizer_due()` nichts, Erinnerungen bleiben still
+liegt, liefern `due()`/`fertilizer_due()`/`special_care_due()` nichts, Erinnerungen bleiben still
 und die Liste zeigt keine rote Fälligkeitsmarkierung; ein Banner in der Liste
 zeigt die aktive Pause und kann sie direkt beenden. `plant_schedule()` klemmt
 während der Pause alle Fälligkeiten auf den Rückkehrtag (Widget: „fällig am
@@ -126,7 +147,8 @@ anheften (Launcher-Unterstützung vorausgesetzt, sonst erscheint ein Hinweis
 auf das Startbildschirm-Menü). Es nutzt ausschließlich die Rust-Daten
 (`due()`/`plant_schedule()`) und zeigt die aktuell fälligen Pflanzen (bis zu
 drei Namen plus „+N weitere"), andernfalls die Pflanze mit der nächsten
-Fälligkeit inklusive Datum; ohne Pflanzen einen Hinweis. Ein Tipp öffnet die
+Fälligkeit inklusive Datum sowie offene Spezialpflege-Aufgaben als
+Untertitel; ohne Pflanzen einen Hinweis. Ein Tipp öffnet die
 App. Aktualisiert wird das Widget nach lokalen Änderungen (über `reload()`),
 nach Sync (`SyncWorker`/Auto-Sync), beim App-Start/Resume, durch
 `ReminderWorker` sowie periodisch durch den Launcher (`updatePeriodMillis`,
@@ -183,7 +205,7 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Release-Signing (opt-in) | ✅ konfiguriert |
 | Eigenes Foto direkt beim Hinzufügen (Kamera **oder** Galerie + FileProvider), komprimiert (max. 1600 px / JPEG 82) | ✅ |
 | Arten-Vorschläge, Autofill Gießen/Düngen/Pflegehinweise, Land + Monat | ✅ |
-| Dünge-Erinnerung (`fertilizer_due`, „Düngen"-Button) | ✅ |
+| Spezialpflege (`special_care_due`, Badge-Button, Aufgabenverwaltung, eigene Aufgaben) | ✅ |
 | Live-Sync der Rust-Provider mit gültigen Tokens (CLI/Desktop) | ⏳ benötigt eigene Credentials |
 | Umtopfen als Hinweis in den Pflegehinweisen | ✅ (kein eigenes Feature) |
 | Katalog auf 101 Arten erweitert (Samt-Geldbaum, Zebrakraut-Alias) | ✅ |
@@ -196,8 +218,8 @@ Rust-CI-Workflow bleibt getrennt in `ci.yml`.
 | Snooze-Button ⏰ bei Fälligkeit: Fälligkeit 1–10 Tage nach hinten, ohne zu gießen (`Plant.snoozed_until`) | ✅ |
 | Adaptiv: nach 3 Gießungen in dieselbe Richtung Pop-up „Intervall von 15 auf 11 Tage?", einmal pro Start | ✅ |
 | Benachrichtigungszeit in den Einstellungen wählbar (Default 09:00) | ✅ |
-| Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile | ✅ |
-| Düngen-Button nur 3 Tage vor Fälligkeit (`fertilizer_due_soon`) | ✅ |
+| Gieß-/Düngedaten im Bearbeiten-Dialog, blaue/braune Buttons, 2-zeilige Kopfzeile (`Gießen`/`Spezialpflege`) | ✅ |
+| Spezialpflege-Badge nur bei Fälligkeit, Dialog mit Erledigt/3-Tage-Snooze (`special_care_due`, `fertilizer_due_soon`) | ✅ |
 | „Fehlende Pflanzen oder Bugs melden" verlinkt auf GitHub Issues | ✅ |
 | Zurück/Abbrechen im Anlegen-Dialog fragt bei Eingaben nach (Foto wird mit verworfen) | ✅ |
 | Detailansicht beim Antippen, Zimmer-Vorschläge, Foto im Bearbeiten-Dialog ändern/entfernen, ziehbarer Fotoausschnitt (`photo_focus_x/y`) | ✅ |

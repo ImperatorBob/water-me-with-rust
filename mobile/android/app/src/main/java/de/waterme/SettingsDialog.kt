@@ -120,11 +120,13 @@ fun SettingsDialog(
     var pauseSaving by remember { mutableStateOf(false) }
     var pauseMessage by remember { mutableStateOf("") }
     var sitterMessage by remember { mutableStateOf("") }
+    var specialCareEnabled by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
         try {
             val stats = repo.stats()
             country = stats.optString("country", "")
+            specialCareEnabled = stats.optBoolean("special_care_enabled", true)
             needsZone = stats.optBoolean("needs_zone", false)
             if (stats.has("usda_zone") && !stats.isNull("usda_zone")) {
                 usdaZone = stats.optInt("usda_zone")
@@ -164,6 +166,21 @@ fun SettingsDialog(
         "water-me-sitter-" +
             SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) +
             ".pdf"
+
+    fun applySpecialCare(enabled: Boolean) {
+        specialCareEnabled = enabled
+        scope.launch {
+            try {
+                repo.configureSpecialCare(enabled)
+                WaterMeWidget.requestUpdate(context)
+                onDataChanged()
+                runCatching { DueNotifications.refresh(context, repo) }
+            } catch (e: Exception) {
+                specialCareEnabled = !enabled
+                message = context.getString(R.string.error_generic, e.message ?: "")
+            }
+        }
+    }
 
     fun applyPause(until: String?) {
         if (pauseSaving) return
@@ -605,6 +622,30 @@ fun SettingsDialog(
                 }
                 TextButton(onClick = ::openNotificationSettings) {
                     Text(stringResource(R.string.settings_notifications))
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // --- Special Care: watering-only vs. extra tasks ------------
+                Text(
+                    stringResource(R.string.action_special_care),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_special_care_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.settings_special_care_toggle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = specialCareEnabled,
+                        onCheckedChange = ::applySpecialCare,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))

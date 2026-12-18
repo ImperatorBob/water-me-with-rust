@@ -18,9 +18,9 @@ pub mod warnings;
 
 pub use error::{Error, Result};
 pub use model::{
-    DuePlant, EventId, EventSource, LightLevel, Plant, PlantId, PlantLocation, Season,
-    SeasonalFactor, Settings, SpeciesProfile, UnitSystem, WateringEvent, WateringMethod,
-    WateringSchedule,
+    DuePlant, DueSpecialCare, EventId, EventSource, LightLevel, Plant, PlantId, PlantLocation,
+    Season, SeasonalFactor, Settings, SpecialCareKind, SpecialCareTask, SpeciesProfile, UnitSystem,
+    WateringEvent, WateringMethod, WateringSchedule,
 };
 pub use remote::{DropboxProvider, GoogleDriveProvider, OneDriveProvider};
 pub use store::Store;

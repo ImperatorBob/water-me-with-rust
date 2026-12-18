@@ -5,7 +5,7 @@
          or the WATER_ME_GOOGLE_CLIENT_ID environment variable. -->
 
     <!-- Plant list -->
-    <string name="title_due">Gießen: %1$d\nDüngen: %2$d</string>
+    <string name="title_due">Gießen: %1$d\nSpezialpflege: %2$d</string>
     <string name="action_add_plant">+ Pflanze</string>
     <string name="action_connect">Verbinden</string>
     <string name="action_sync">Sync</string>
@@ -235,4 +235,28 @@
     <string name="settings_sync_photos">Fotos mitsynchronisieren</string>
     <string name="settings_sync_photos_hint">Pflanzenfotos zusätzlich in den Sync-Ordner kopieren (max. 1600 px, JPEG). Bereits übertragene Fotos werden nicht erneut hochgeladen.</string>
     <string name="sync_folder_photos">%1$d Fotos hochgeladen, %2$d geladen.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Spezialpflege</string>
+    <string name="special_care_due_label">Fällig: %1$s</string>
+    <string name="special_care_done">Erledigt</string>
+    <string name="special_care_snooze">Später erinnern</string>
+    <string name="special_care_tasks">Spezialpflege-Aufgaben</string>
+    <string name="special_care_manage_tasks">Aufgaben verwalten</string>
+    <string name="special_care_add_task">Aufgabe hinzufügen</string>
+    <string name="special_care_interval_days">Alle %1$d Tage</string>
+    <string name="special_care_next_due">Nächste Fälligkeit: %1$s</string>
+    <string name="special_care_last_done">Zuletzt erledigt: %1$s</string>
+    <string name="special_care_task_name">Name der Aufgabe</string>
+    <string name="special_care_task_instructions">Anleitung (optional)</string>
+    <string name="special_care_task_kind">Art der Aufgabe</string>
+    <string name="special_care_active">Aktiv</string>
+    <string name="special_care_none">Keine Spezialpflege-Aufgaben hinterlegt.</string>
+    <string name="special_care_remaining">Noch %1$d Aufgaben fällig</string>
+    <string name="error_interval_required">Bitte ein Intervall von mindestens 1 Tag eingeben.</string>
+    <string name="settings_special_care_hint">Zusätzliche Aufgaben wie Blätter abwischen, Besprühen, Drehen, Rückschnitt und Schädlingskontrolle erinnern. Ausgeschaltet zeigt die App nur das Gießen.</string>
+    <string name="settings_special_care_toggle">Zusätzliche Aufgaben anzeigen</string>
+    <string name="batch_special_care_done">Spezialpflege für %1$d Pflanzen erledigt.</string>
+    <string name="notification_special_care">Spezialpflege: %1$s</string>
+    <string name="widget_special_care_due">Spezialpflege: %1$d offen</string>
 </resources>

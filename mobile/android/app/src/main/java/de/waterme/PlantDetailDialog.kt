@@ -1,6 +1,7 @@
 package de.waterme
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -54,6 +56,9 @@ fun PlantDetailDialog(
 
     val noDate = stringResource(R.string.detail_no_date)
     val maxTextHeight = (LocalConfiguration.current.screenHeightDp * 0.58f).dp
+    val context = LocalContext.current
+    val careTasks = lastDates?.optJSONArray("special_care_tasks")
+    val careTasksEnabled = lastDates?.optBoolean("special_care_enabled", true) ?: true
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -126,6 +131,22 @@ fun PlantDetailDialog(
                     dateOf("last_fertilized_at") ?: noDate,
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (careTasksEnabled && careTasks != null && careTasks.length() > 0) {
+                    Text(
+                        stringResource(R.string.special_care_tasks),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    for (i in 0 until careTasks.length()) {
+                        val task = careTasks.optJSONObject(i) ?: continue
+                        val taskName = task.optString("name")
+                        val due = formatDateValue(context, task.optString("next_due_at"))
+                        Text(
+                            if (due.isNullOrBlank()) taskName else "$taskName · $due",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
             }
         },
         confirmButton = {

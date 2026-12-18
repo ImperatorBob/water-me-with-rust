@@ -12,12 +12,14 @@
 uniffi::setup_scaffolding!();
 
 use chrono::Datelike;
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
 use water_me_core::catalog::{self, hardiness, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
 use water_me_core::model::{
-    LightLevel, Plant, PlantLocation, Season, SpeciesProfile, WateringEvent, WateringSchedule,
+    LightLevel, Plant, PlantLocation, Season, SpecialCareKind, SpeciesProfile, WateringEvent,
+    WateringSchedule, FERTILIZE_TASK_ID,
 };
 use water_me_core::store::Store;
 use water_me_core::sync::SyncEngine;
@@ -193,6 +195,22 @@ impl WaterMeApp {
         )
         .map_err(err)
     }
+
+    fn task_title(kind: SpecialCareKind, custom_name: &str, language: Language) -> String {
+        if kind == SpecialCareKind::Custom && !custom_name.trim().is_empty() {
+            custom_name.trim().to_string()
+        } else {
+            catalog::special_care_kind_title(kind, language).to_string()
+        }
+    }
+
+    fn task_instructions(kind: SpecialCareKind, stored: &str, language: Language) -> String {
+        if !stored.trim().is_empty() {
+            stored.trim().to_string()
+        } else {
+            catalog::special_care_instructions(kind, language).to_string()
+        }
+    }
 }
 
 #[uniffi::export]
@@ -322,6 +340,10 @@ impl WaterMeApp {
                     // language switch does not rewrite existing plants.
                     plant.care_notes = text.care_notes.to_string();
                     plant.water_quality = care.water_quality;
+                    // Special Care defaults are seeded from the researched
+                    // species/growth-form rules; deterministic default ids
+                    // keep synced devices from creating duplicate tasks.
+                    plant.special_care_tasks = catalog::default_special_care_tasks(care);
                 }
                 None => plant.species_display = key,
             }
@@ -349,6 +371,17 @@ impl WaterMeApp {
         let mut watering = WateringEvent::new(plant.id, plant.schedule.amount_ml);
         watering.occurred_at = initial_watering.unwrap_or(now);
         store.add_event(&watering).map_err(err)?;
+
+        // Seed the initial completion for every seeded special-care task at the
+        // same start date, so a freshly added plant does not show all tasks as
+        // due immediately (append-only, like the watering seed).
+        for task in &plant.special_care_tasks {
+            let mut completion = WateringEvent::new(plant.id, 0);
+            completion.occurred_at = initial_watering.unwrap_or(now);
+            completion.special_care_task_id = Some(task.id.clone());
+            completion.special_care_kind = Some(task.kind);
+            store.add_event(&completion).map_err(err)?;
+        }
 
         // Seed the initial fertilizing event only when the plant actually has
         // a fertilizing cycle (or the user supplied an explicit date).
@@ -752,11 +785,21 @@ impl WaterMeApp {
     /// button only within `Store::FERTILIZER_LEAD_DAYS` before its due date —
     /// without duplicating the climate formula in Kotlin.
     pub fn plant_schedule(&self) -> FfiResult<String> {
+        let language = self.lang()?;
         let store = self.lock()?;
         let now = chrono::Utc::now();
         let settings = store.settings().map_err(err)?;
-        let country = settings.country.unwrap_or_default();
+        let country = settings.country.clone().unwrap_or_default();
+        let special_care_enabled = settings.special_care_enabled;
         let pause_until = store.active_care_pause(now).map_err(err)?;
+        let mut special_care_due_counts: HashMap<uuid::Uuid, usize> = HashMap::new();
+        for item in store.special_care_due(now).map_err(err)? {
+            *special_care_due_counts.entry(item.plant_id).or_insert(0) += 1;
+        }
+        let clamp_pause = |value: chrono::DateTime<chrono::Utc>| match pause_until {
+            Some(until) => value.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
+            None => value,
+        };
         let list: Vec<_> = store
             .plants(false)
             .map_err(err)?
@@ -777,34 +820,64 @@ impl WaterMeApp {
                 // During a care pause every due date is clamped to the return
                 // day, so the widget/UI show "due on <return date>" and all
                 // plants that became due during the absence bundle there.
-                let due_at = match pause_until {
-                    Some(until) => raw_due_at.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
-                    None => raw_due_at,
-                };
+                let due_at = clamp_pause(raw_due_at);
                 // Exact fertilizing due date for the agenda/calendar view;
                 // never fertilized -> due now. Clamped to the return day
                 // during a care pause just like the watering date.
-                let fertilizer_due_at = plant.fertilizer_interval_days.map(|feed_days| {
-                    let raw = last_fed
-                        .map(|t| t + chrono::Duration::days(i64::from(feed_days)))
-                        .unwrap_or(now);
-                    match pause_until {
-                        Some(until) => raw.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
-                        None => raw,
-                    }
-                });
+                let raw_fertilizer_due = plant.fertilizer_due_at(last_fed, now);
+                let fertilizer_due_at = raw_fertilizer_due.map(clamp_pause);
                 // Fertilizing is rare: only offer the action shortly before
                 // (or after) its due date.
-                let fertilizer_due_soon = if pause_until.is_some() {
+                let fertilizer_due_soon = if pause_until.is_some()
+                    || !special_care_enabled
+                    || plant
+                        .fertilizer_snoozed_until
+                        .is_some_and(|date| date > now.date_naive())
+                {
                     false
                 } else {
-                    match fertilizer_due_at {
+                    match raw_fertilizer_due {
                         Some(next) => {
                             next <= now + chrono::Duration::days(Store::FERTILIZER_LEAD_DAYS)
                         }
                         None => false,
                     }
                 };
+                // Special Care tasks for the calendar/agenda: the fertilizing
+                // task plus all enabled extra tasks with their next due date
+                // (localized titles come from Rust, no catalogue copy in Kotlin).
+                let mut care_tasks = Vec::new();
+                if special_care_enabled {
+                    if let Some(next) = fertilizer_due_at {
+                        care_tasks.push(serde_json::json!({
+                            "task_id": FERTILIZE_TASK_ID,
+                            "kind": SpecialCareKind::Fertilize.as_str(),
+                            "name": Self::task_title(SpecialCareKind::Fertilize, "", language),
+                            "next_due_at": next.to_rfc3339(),
+                            "enabled": true,
+                            "is_custom": false,
+                        }));
+                    }
+                    for task in plant
+                        .special_care_tasks
+                        .iter()
+                        .filter(|task| task.enabled && task.kind != SpecialCareKind::Fertilize)
+                    {
+                        let last_done = store
+                            .last_special_care_done(plant.id, &task.id)
+                            .ok()
+                            .flatten();
+                        let next = task.next_due_in(last_done, now, climate.hemisphere());
+                        care_tasks.push(serde_json::json!({
+                            "task_id": task.id,
+                            "kind": task.kind.as_str(),
+                            "name": Self::task_title(task.kind, &task.name, language),
+                            "next_due_at": clamp_pause(next).to_rfc3339(),
+                            "enabled": task.enabled,
+                            "is_custom": task.kind == SpecialCareKind::Custom,
+                        }));
+                    }
+                }
                 serde_json::json!({
                     "id": plant.id.to_string(),
                     "due_at": due_at.to_rfc3339(),
@@ -823,6 +896,9 @@ impl WaterMeApp {
                     "heated_in_winter": plant.heated_in_winter,
                     "effective_days": days,
                     "fertilizer_due_soon": fertilizer_due_soon,
+                    "special_care_enabled": special_care_enabled,
+                    "special_care_due_count": special_care_due_counts.get(&plant.id).copied().unwrap_or(0),
+                    "special_care_tasks": care_tasks,
                 })
             })
             .collect();
@@ -1065,15 +1141,283 @@ impl WaterMeApp {
         to_json(&plant)
     }
 
-    /// Record a fertilizing event (advances the fertilizer reminder).
+    /// Record a fertilizing event (advances the fertilizer reminder) and clear
+    /// a pending "remind me later" snooze for the fertilizing task.
     pub fn fertilize(&self, needle: String, notes: Option<String>) -> FfiResult<String> {
         let store = self.lock()?;
         let plant = self.one_plant_for(&store, &needle)?;
-        let mut event = WateringEvent::new(plant.id, 0);
-        event.fertilized = true;
-        event.notes = notes.unwrap_or_default();
-        store.add_event(&event).map_err(err)?;
+        let event = store
+            .complete_special_care(plant.id, FERTILIZE_TASK_ID, &notes.unwrap_or_default())
+            .map_err(err)?;
         to_json(&event)
+    }
+
+    // --- Special Care ------------------------------------------------------
+
+    /// Device-local switch: `false` = watering-only mode (Special Care never
+    /// appears, including the former standalone fertilizing button).
+    pub fn configure_special_care(&self, enabled: bool) -> FfiResult<String> {
+        let store = self.lock()?;
+        let settings = store.set_special_care_enabled(enabled).map_err(err)?;
+        let due = if settings.special_care_enabled {
+            store
+                .special_care_due(chrono::Utc::now())
+                .map_err(err)?
+                .len()
+        } else {
+            0
+        };
+        to_json(&serde_json::json!({
+            "special_care_enabled": settings.special_care_enabled,
+            "due": due,
+        }))
+    }
+
+    /// All currently due special-care tasks across active plants, sorted by
+    /// due date. Empty in watering-only mode and during a care pause. Titles
+    /// and instructions are localized by the Rust catalogue.
+    pub fn special_care_due(&self) -> FfiResult<String> {
+        let language = self.lang()?;
+        let store = self.lock()?;
+        let now = chrono::Utc::now();
+        let list: Vec<_> = store
+            .special_care_due(now)
+            .map_err(err)?
+            .into_iter()
+            .map(|item| {
+                serde_json::json!({
+                    "plant_id": item.plant_id.to_string(),
+                    "plant_name": item.plant_name,
+                    "room": item.room,
+                    "task_id": item.task_id,
+                    "kind": item.kind.as_str(),
+                    "name": Self::task_title(item.kind, &item.custom_name, language),
+                    "instructions": Self::task_instructions(item.kind, &item.stored_instructions, language),
+                    "custom_name": item.custom_name,
+                    "due_at": item.due_at.to_rfc3339(),
+                    "last_done_at": item.last_done_at.map(|t| t.to_rfc3339()),
+                    "days_overdue": item.days_overdue,
+                    "effective_days": item.effective_days,
+                    "snoozed_until": item.snoozed_until.map(|d| d.to_string()),
+                    "is_custom": item.kind == SpecialCareKind::Custom,
+                })
+            })
+            .collect();
+        to_json(&list)
+    }
+
+    /// Complete one care task: `task_id = "fertilize"` records the existing
+    /// fertilizing event, any other id records an append-only special-care
+    /// completion with `special_care_task_id`/`special_care_kind`.
+    pub fn special_care_complete(
+        &self,
+        needle: String,
+        task_id: String,
+        notes: Option<String>,
+    ) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let event = store
+            .complete_special_care(plant.id, &task_id, &notes.unwrap_or_default())
+            .map_err(err)?;
+        to_json(&event)
+    }
+
+    /// "Später erinnern": postpone one task by 1-10 days without recording it
+    /// as done.
+    pub fn special_care_snooze(
+        &self,
+        needle: String,
+        task_id: String,
+        days: u32,
+    ) -> FfiResult<String> {
+        if !(Store::SNOOZE_MIN_DAYS..=Store::SNOOZE_MAX_DAYS).contains(&days) {
+            return Err(WaterMeError::Generic {
+                detail: format!(
+                    "snooze days must be {}..={}, got {days}",
+                    Store::SNOOZE_MIN_DAYS,
+                    Store::SNOOZE_MAX_DAYS
+                ),
+            });
+        }
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store
+            .snooze_special_care(plant.id, &task_id, days, chrono::Utc::now())
+            .map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// All care tasks of one plant (including disabled ones and the
+    /// fertilizing cycle as `"fertilize"`), with localized titles/instructions
+    /// and Rust-computed due dates for the edit/task-management UI.
+    pub fn special_care_tasks(&self, needle: String) -> FfiResult<String> {
+        let language = self.lang()?;
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let now = chrono::Utc::now();
+        let settings = store.settings().map_err(err)?;
+        let pause_until = store.active_care_pause(now).map_err(err)?;
+        let climate = store.climate_for(&plant, now).map_err(err)?;
+        let hemisphere = climate.hemisphere();
+        let clamp_pause = |value: chrono::DateTime<chrono::Utc>| match pause_until {
+            Some(until) => value.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
+            None => value,
+        };
+        let mut tasks = Vec::new();
+        if let Some(interval) = plant.fertilizer_interval_days {
+            let last = store.last_fertilized(plant.id).map_err(err)?;
+            let raw_next = plant.fertilizer_due_at(last, now).unwrap_or(now);
+            let due = pause_until.is_none()
+                && raw_next <= now + chrono::Duration::days(Store::FERTILIZER_LEAD_DAYS);
+            tasks.push(serde_json::json!({
+                "task_id": FERTILIZE_TASK_ID,
+                "kind": SpecialCareKind::Fertilize.as_str(),
+                "name": Self::task_title(SpecialCareKind::Fertilize, "", language),
+                "instructions": Self::task_instructions(SpecialCareKind::Fertilize, "", language),
+                "custom_name": "",
+                "stored_name": "",
+                "stored_instructions": "",
+                "interval_days": interval,
+                "effective_days": interval,
+                "last_done_at": last.map(|t| t.to_rfc3339()),
+                "next_due_at": clamp_pause(raw_next).to_rfc3339(),
+                "due": due,
+                "days_overdue": if pause_until.is_some() {
+                    0
+                } else {
+                    (now - raw_next).num_days().max(0)
+                },
+                "enabled": true,
+                "builtin": true,
+                "is_custom": false,
+                "snoozed_until": plant.fertilizer_snoozed_until.map(|d| d.to_string()),
+            }));
+        }
+        for task in &plant.special_care_tasks {
+            let last = store
+                .last_special_care_done(plant.id, &task.id)
+                .map_err(err)?;
+            let raw_next = task.next_due_in(last, now, hemisphere);
+            let due = pause_until.is_none() && task.enabled && raw_next <= now;
+            tasks.push(serde_json::json!({
+                "task_id": task.id,
+                "kind": task.kind.as_str(),
+                "name": Self::task_title(task.kind, &task.name, language),
+                "instructions": Self::task_instructions(task.kind, &task.instructions, language),
+                "custom_name": task.name,
+                "stored_name": task.name,
+                "stored_instructions": task.instructions,
+                "interval_days": task.interval_days,
+                "effective_days": task.effective_interval_days_in(now.month(), hemisphere),
+                "last_done_at": last.map(|t| t.to_rfc3339()),
+                "next_due_at": clamp_pause(raw_next).to_rfc3339(),
+                "due": due,
+                "days_overdue": if pause_until.is_some() {
+                    0
+                } else {
+                    (now - raw_next).num_days().max(0)
+                },
+                "enabled": task.enabled,
+                "builtin": task.kind.is_builtin(),
+                "is_custom": task.kind == SpecialCareKind::Custom,
+                "snoozed_until": task.snoozed_until.map(|d| d.to_string()),
+            }));
+        }
+        to_json(&serde_json::json!({
+            "plant_id": plant.id.to_string(),
+            "name": plant.name,
+            "special_care_enabled": settings.special_care_enabled,
+            "tasks": tasks,
+        }))
+    }
+
+    /// Localized titles of the task kinds that can be added to a plant (all
+    /// built-in kinds plus `custom`), so the Android task editor never has to
+    /// hard-code UI text for them.
+    pub fn special_care_kinds(&self) -> FfiResult<String> {
+        let language = self.lang()?;
+        let kinds = [
+            SpecialCareKind::LeafCleaning,
+            SpecialCareKind::Misting,
+            SpecialCareKind::Rotating,
+            SpecialCareKind::Pruning,
+            SpecialCareKind::PestControl,
+            SpecialCareKind::Repotting,
+            SpecialCareKind::Custom,
+        ];
+        let list: Vec<_> = kinds
+            .into_iter()
+            .map(|kind| {
+                let default_interval_days = match kind {
+                    SpecialCareKind::Misting => 7,
+                    // Repotting is usually done every 1-3 years in spring.
+                    SpecialCareKind::Repotting => 730,
+                    _ => 14,
+                };
+                serde_json::json!({
+                    "kind": kind.as_str(),
+                    "name": catalog::special_care_kind_title(kind, language),
+                    "default_interval_days": default_interval_days,
+                })
+            })
+            .collect();
+        to_json(&list)
+    }
+
+    /// Add an extra built-in task or a custom task to a plant.
+    pub fn special_care_add_task(
+        &self,
+        needle: String,
+        name: String,
+        kind: String,
+        interval_days: u32,
+        instructions: String,
+    ) -> FfiResult<String> {
+        let kind = SpecialCareKind::parse(&kind).ok_or_else(|| WaterMeError::Generic {
+            detail: format!("unknown care task kind '{kind}'"),
+        })?;
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store
+            .add_special_care_task(plant.id, kind, &name, interval_days, &instructions)
+            .map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Update a task's interval/enabled state and custom name/instructions.
+    pub fn special_care_update_task(
+        &self,
+        needle: String,
+        task_id: String,
+        name: String,
+        interval_days: u32,
+        instructions: String,
+        enabled: bool,
+    ) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store
+            .update_special_care_task(
+                plant.id,
+                &task_id,
+                &name,
+                interval_days,
+                &instructions,
+                enabled,
+            )
+            .map_err(err)?;
+        to_json(&plant)
+    }
+
+    /// Remove one extra care task (append-only history events stay).
+    pub fn special_care_remove_task(&self, needle: String, task_id: String) -> FfiResult<String> {
+        let store = self.lock()?;
+        let plant = self.one_plant_for(&store, &needle)?;
+        let plant = store
+            .remove_special_care_task(plant.id, &task_id)
+            .map_err(err)?;
+        to_json(&plant)
     }
 
     pub fn due(&self) -> FfiResult<String> {
@@ -1218,6 +1562,8 @@ impl WaterMeApp {
             "species": store.species().map_err(err)?.len(),
             "due": store.due(now).map_err(err)?.len(),
             "fertilizer_due": store.fertilizer_due(now).map_err(err)?.len(),
+            "special_care_enabled": settings.special_care_enabled,
+            "special_care_due": store.special_care_due(now).map_err(err)?.len(),
             "care_pause_until": care_pause.map(|d| d.to_string()),
             "country": settings.country,
             "usda_zone": settings.usda_zone,
@@ -1799,7 +2145,7 @@ mod tests {
         let events = history.as_array().unwrap();
         let waterings: Vec<_> = events
             .iter()
-            .filter(|event| event["fertilized"] == false)
+            .filter(|event| event["fertilized"] == false && event["special_care_task_id"].is_null())
             .collect();
         let fertilizings: Vec<_> = events
             .iter()
@@ -2696,5 +3042,255 @@ mod tests {
         assert_eq!(ended["active"], false);
         let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
         assert_eq!(stats["due"], 1);
+    }
+
+    #[test]
+    fn special_care_is_localized_and_round_trips_over_ffi() {
+        let app = WaterMeApp::in_memory().unwrap();
+        app.configure_language("de".into()).unwrap();
+        let today = chrono::Utc::now()
+            .date_naive()
+            .format("%Y-%m-%d")
+            .to_string();
+        let created: serde_json::Value = serde_json::from_str(
+            &app.plant_add(NewPlant {
+                name: "Monstera".into(),
+                species: Some("monstera".into()),
+                room: Some("Wohnzimmer".into()),
+                fertilizer_interval_days: Some(14),
+                last_watered_at: Some(today.clone()),
+                last_fertilized_at: Some(today.clone()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let id = created["id"].as_str().unwrap().to_string();
+        let seeded_tasks = created["special_care_tasks"].as_array().unwrap().len();
+        assert!(seeded_tasks >= 2);
+
+        // Seeded tasks start their cycle at the initial date: nothing due now.
+        let due: serde_json::Value =
+            serde_json::from_str(&app.special_care_due().unwrap()).unwrap();
+        assert!(due.as_array().unwrap().is_empty());
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let entry = &schedule.as_array().unwrap()[0];
+        assert_eq!(entry["special_care_enabled"], true);
+        assert_eq!(entry["special_care_due_count"], 0);
+        let schedule_tasks = entry["special_care_tasks"].as_array().unwrap();
+        assert!(schedule_tasks
+            .iter()
+            .any(|task| task["kind"] == "fertilize"));
+        let names: Vec<&str> = schedule_tasks
+            .iter()
+            .filter_map(|task| task["name"].as_str())
+            .collect();
+        assert!(
+            names.contains(&"Blätter abwischen"),
+            "localized German titles: {names:?}"
+        );
+
+        // Kinds come localized as well.
+        let kinds: serde_json::Value =
+            serde_json::from_str(&app.special_care_kinds().unwrap()).unwrap();
+        let kinds = kinds.as_array().unwrap();
+        assert!(kinds
+            .iter()
+            .any(|kind| kind["kind"] == "custom" && kind["name"] == "Eigene Aufgabe"));
+        assert!(kinds.iter().any(|kind| kind["kind"] == "pest_control"));
+        assert!(kinds.iter().any(|kind| {
+            kind["kind"] == "repotting"
+                && kind["name"] == "Umtopfen"
+                && kind["default_interval_days"] == 730
+        }));
+
+        // Add a custom task: due immediately, visible in due/schedule/stats.
+        let added: serde_json::Value = serde_json::from_str(
+            &app.special_care_add_task(
+                id.clone(),
+                "Staub wischen".into(),
+                "custom".into(),
+                1,
+                "Regal abwischen".into(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let custom = added["special_care_tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|task| task["name"] == "Staub wischen")
+            .unwrap()
+            .clone();
+        let custom_id = custom["id"].as_str().unwrap().to_string();
+        let due: serde_json::Value =
+            serde_json::from_str(&app.special_care_due().unwrap()).unwrap();
+        let custom_due = due
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|task| task["task_id"] == custom_id.as_str())
+            .unwrap();
+        assert_eq!(custom_due["name"], "Staub wischen");
+        assert_eq!(custom_due["instructions"], "Regal abwischen");
+        assert_eq!(custom_due["is_custom"], true);
+        assert_eq!(custom_due["plant_name"], "Monstera");
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        assert_eq!(schedule.as_array().unwrap()[0]["special_care_due_count"], 1);
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["special_care_enabled"], true);
+        assert_eq!(stats["special_care_due"], 1);
+
+        // Task management returns stored name/instructions for editing.
+        let tasks: serde_json::Value =
+            serde_json::from_str(&app.special_care_tasks(id.clone()).unwrap()).unwrap();
+        assert_eq!(tasks["special_care_enabled"], true);
+        let task_entry = tasks["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|task| task["task_id"] == custom_id.as_str())
+            .unwrap();
+        assert_eq!(task_entry["stored_name"], "Staub wischen");
+        assert_eq!(task_entry["stored_instructions"], "Regal abwischen");
+        assert_eq!(task_entry["due"], true);
+
+        // Complete -> append-only event, not watering, due list clears.
+        let completed: serde_json::Value = serde_json::from_str(
+            &app.special_care_complete(id.clone(), custom_id.clone(), Some("erledigt".into()))
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(completed["special_care_task_id"], custom_id.as_str());
+        assert_eq!(completed["special_care_kind"], "custom");
+        assert_eq!(completed["fertilized"], false);
+        let due: serde_json::Value =
+            serde_json::from_str(&app.special_care_due().unwrap()).unwrap();
+        assert!(due.as_array().unwrap().is_empty());
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        assert_eq!(schedule.as_array().unwrap()[0]["special_care_due_count"], 0);
+        // Watering cycle stayed where it was (today's seed).
+        assert!(schedule.as_array().unwrap()[0]["last_watered_at"]
+            .as_str()
+            .unwrap()
+            .starts_with(&today));
+
+        // Snooze a due task by 3 days, then complete clears it.
+        let added: serde_json::Value = serde_json::from_str(
+            &app.special_care_add_task(id.clone(), "".into(), "misting".into(), 1, "".into())
+                .unwrap(),
+        )
+        .unwrap();
+        let mist = added["special_care_tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|task| {
+                task["kind"] == "misting" && task["id"].as_str() != Some("default:misting")
+            })
+            .unwrap()
+            .clone();
+        let mist_id = mist["id"].as_str().unwrap().to_string();
+        let due: serde_json::Value =
+            serde_json::from_str(&app.special_care_due().unwrap()).unwrap();
+        assert!(due
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|task| task["task_id"] == mist_id.as_str()));
+        app.special_care_snooze(id.clone(), mist_id.clone(), 3)
+            .unwrap();
+        let due: serde_json::Value =
+            serde_json::from_str(&app.special_care_due().unwrap()).unwrap();
+        assert!(due
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|task| task["task_id"] != mist_id.as_str()));
+        app.special_care_complete(id.clone(), mist_id.clone(), None)
+            .unwrap();
+        let tasks: serde_json::Value =
+            serde_json::from_str(&app.special_care_tasks(id.clone()).unwrap()).unwrap();
+        let mist_entry = tasks["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|task| task["task_id"] == mist_id.as_str())
+            .unwrap();
+        assert!(mist_entry["snoozed_until"].is_null());
+
+        // Update/remove custom task over FFI.
+        let updated: serde_json::Value = serde_json::from_str(
+            &app.special_care_update_task(
+                id.clone(),
+                custom_id.clone(),
+                "Staub putzen".into(),
+                5,
+                "Mit Tuch".into(),
+                false,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let custom = updated["special_care_tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|task| task["id"] == custom_id.as_str())
+            .unwrap();
+        assert_eq!(custom["name"], "Staub putzen");
+        assert_eq!(custom["enabled"], false);
+        assert_eq!(custom["interval_days"], 5);
+        app.special_care_remove_task(id.clone(), custom_id.clone())
+            .unwrap();
+
+        // Watering-only switch: Special Care disappears, data stays.
+        let off: serde_json::Value =
+            serde_json::from_str(&app.configure_special_care(false).unwrap()).unwrap();
+        assert_eq!(off["special_care_enabled"], false);
+        assert_eq!(off["due"], 0);
+        let due: serde_json::Value =
+            serde_json::from_str(&app.special_care_due().unwrap()).unwrap();
+        assert!(due.as_array().unwrap().is_empty());
+        let stats: serde_json::Value = serde_json::from_str(&app.stats().unwrap()).unwrap();
+        assert_eq!(stats["special_care_enabled"], false);
+        assert_eq!(stats["special_care_due"], 0);
+        assert_eq!(stats["fertilizer_due"], 0);
+        let schedule: serde_json::Value =
+            serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
+        let entry = &schedule.as_array().unwrap()[0];
+        assert_eq!(entry["special_care_due_count"], 0);
+        assert!(entry["special_care_tasks"].as_array().unwrap().is_empty());
+        let tasks: serde_json::Value =
+            serde_json::from_str(&app.special_care_tasks(id.clone()).unwrap()).unwrap();
+        assert_eq!(tasks["special_care_enabled"], false);
+        assert!(tasks["tasks"].as_array().unwrap().len() >= 2);
+
+        // Re-enable -> tasks return; localized texts follow the language.
+        app.configure_special_care(true).unwrap();
+        let tasks: serde_json::Value =
+            serde_json::from_str(&app.special_care_tasks(id.clone()).unwrap()).unwrap();
+        assert_eq!(tasks["special_care_enabled"], true);
+        assert!(tasks["tasks"].as_array().unwrap().len() >= 2);
+        app.configure_language("fr".into()).unwrap();
+        let kinds: serde_json::Value =
+            serde_json::from_str(&app.special_care_kinds().unwrap()).unwrap();
+        assert!(kinds
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|kind| kind["kind"] == "custom" && kind["name"] == "Tâche personnalisée"));
+        app.configure_language("it".into()).unwrap();
+        let kinds: serde_json::Value =
+            serde_json::from_str(&app.special_care_kinds().unwrap()).unwrap();
+        assert!(kinds
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|kind| kind["kind"] == "custom" && kind["name"] == "Custom task"));
     }
 }

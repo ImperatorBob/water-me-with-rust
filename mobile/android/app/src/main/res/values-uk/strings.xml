@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Полити: %1$d\nПідживити: %2$d</string>
+    <string name="title_due">Полити: %1$d\nОсобливий догляд: %2$d</string>
     <string name="action_add_plant">+ Рослина</string>
     <string name="action_connect">Підключити</string>
     <string name="action_sync">Синхронізувати</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Синхронізувати фото</string>
     <string name="settings_sync_photos_hint">Копіювати фотографії рослин до папки синхронізації (макс. 1600 px, JPEG). Уже передані фото повторно не завантажуються.</string>
     <string name="sync_folder_photos">Завантажено фото: %1$d, отримано: %2$d.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Особливий догляд</string>
+    <string name="special_care_due_label">Термін: %1$s</string>
+    <string name="special_care_done">Готово</string>
+    <string name="special_care_snooze">Нагадати пізніше</string>
+    <string name="special_care_tasks">Завдання особливого догляду</string>
+    <string name="special_care_manage_tasks">Керувати завданнями</string>
+    <string name="special_care_add_task">Додати завдання</string>
+    <string name="special_care_interval_days">Кожні %1$d дн.</string>
+    <string name="special_care_next_due">Наступний термін: %1$s</string>
+    <string name="special_care_last_done">Останній раз: %1$s</string>
+    <string name="special_care_task_name">Назва завдання</string>
+    <string name="special_care_task_instructions">Інструкція (необов\'язково)</string>
+    <string name="special_care_task_kind">Тип завдання</string>
+    <string name="special_care_active">Активне</string>
+    <string name="special_care_none">Завдання особливого догляду не налаштовані.</string>
+    <string name="special_care_remaining">Залишилося завдань: %1$d</string>
+    <string name="error_interval_required">Введіть інтервал щонайменше 1 день.</string>
+    <string name="settings_special_care_hint">Нагадує про додаткові завдання: протирання листя, обприскування, поворот, обрізання та перевірку шкідників. Якщо вимкнено, застосунок показує лише полив.</string>
+    <string name="settings_special_care_toggle">Показувати додаткові завдання</string>
+    <string name="batch_special_care_done">Особливий догляд виконано для %1$d рослин.</string>
+    <string name="notification_special_care">Особливий догляд: %1$s</string>
+    <string name="widget_special_care_due">Особливий догляд: %1$d відкрито</string>
 </resources>

@@ -765,6 +765,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_location(
     ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_special_care(
+    ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_configure_usda_zone(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_demo(
@@ -804,6 +806,22 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_plant_warnings(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_add_task(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_complete(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_due(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_kinds(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_remove_task(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_snooze(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_tasks(
+    ): Int
+    external fun uniffi_water_me_ffi_checksum_method_watermeapp_special_care_update_task(
     ): Int
     external fun uniffi_water_me_ffi_checksum_method_watermeapp_species_add(
     ): Int
@@ -880,6 +898,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_plant_location(`ptr`: Long,`needle`: RustBuffer.ByValue,`location`: RustBuffer.ByValue,`airConditioned`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_special_care(`ptr`: Long,`enabled`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_configure_usda_zone(`ptr`: Long,`zone`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_demo(`ptr`: Long,uniffi_out_err: Pointer, 
@@ -919,6 +939,22 @@ internal object UniffiLib {
     external fun uniffi_water_me_ffi_fn_method_watermeapp_plant_warnings(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_refresh_schedules(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_add_task(`ptr`: Long,`needle`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`intervalDays`: Int,`instructions`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_complete(`ptr`: Long,`needle`: RustBuffer.ByValue,`taskId`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_due(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_kinds(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_remove_task(`ptr`: Long,`needle`: RustBuffer.ByValue,`taskId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_snooze(`ptr`: Long,`needle`: RustBuffer.ByValue,`taskId`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_tasks(`ptr`: Long,`needle`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_water_me_ffi_fn_method_watermeapp_special_care_update_task(`ptr`: Long,`needle`: RustBuffer.ByValue,`taskId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`intervalDays`: Int,`instructions`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_water_me_ffi_fn_method_watermeapp_species_add(`ptr`: Long,`key`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`intervalDays`: Int,`amountMl`: Int,`notes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1109,6 +1145,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_plant_location() and 0xFFFF) != 62117) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_special_care() and 0xFFFF) != 21365) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_configure_usda_zone() and 0xFFFF) != 46501) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1118,7 +1157,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_due() and 0xFFFF) != 27986) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_fertilize() and 0xFFFF) != 50474) {
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_fertilize() and 0xFFFF) != 31264) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_history() and 0xFFFF) != 15105) {
@@ -1167,6 +1206,30 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_refresh_schedules() and 0xFFFF) != 7658) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_add_task() and 0xFFFF) != 52609) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_complete() and 0xFFFF) != 12276) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_due() and 0xFFFF) != 38144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_kinds() and 0xFFFF) != 37274) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_remove_task() and 0xFFFF) != 22580) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_snooze() and 0xFFFF) != 40242) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_tasks() and 0xFFFF) != 48252) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_special_care_update_task() and 0xFFFF) != 48132) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_water_me_ffi_checksum_method_watermeapp_species_add() and 0xFFFF) != 18587) {
@@ -1685,6 +1748,12 @@ public interface WaterMeAppInterface {
     fun `configurePlantLocation`(`needle`: kotlin.String, `location`: kotlin.String, `airConditioned`: kotlin.Boolean?): kotlin.String
     
     /**
+     * Device-local switch: `false` = watering-only mode (Special Care never
+     * appears, including the former standalone fertilizing button).
+     */
+    fun `configureSpecialCare`(`enabled`: kotlin.Boolean): kotlin.String
+    
+    /**
      * Store the USDA hardiness zone (3–12) for countries whose climate is too
      * varied for a single country value (US, CA, AU, CN, RU).
      */
@@ -1698,7 +1767,8 @@ public interface WaterMeAppInterface {
     fun `due`(): kotlin.String
     
     /**
-     * Record a fertilizing event (advances the fertilizer reminder).
+     * Record a fertilizing event (advances the fertilizer reminder) and clear
+     * a pending "remind me later" snooze for the fertilizing task.
      */
     fun `fertilize`(`needle`: kotlin.String, `notes`: kotlin.String?): kotlin.String
     
@@ -1807,6 +1877,55 @@ public interface WaterMeAppInterface {
      * Call this on app resume to cover month rollovers.
      */
     fun `refreshSchedules`(): kotlin.String
+    
+    /**
+     * Add an extra built-in task or a custom task to a plant.
+     */
+    fun `specialCareAddTask`(`needle`: kotlin.String, `name`: kotlin.String, `kind`: kotlin.String, `intervalDays`: kotlin.UInt, `instructions`: kotlin.String): kotlin.String
+    
+    /**
+     * Complete one care task: `task_id = "fertilize"` records the existing
+     * fertilizing event, any other id records an append-only special-care
+     * completion with `special_care_task_id`/`special_care_kind`.
+     */
+    fun `specialCareComplete`(`needle`: kotlin.String, `taskId`: kotlin.String, `notes`: kotlin.String?): kotlin.String
+    
+    /**
+     * All currently due special-care tasks across active plants, sorted by
+     * due date. Empty in watering-only mode and during a care pause. Titles
+     * and instructions are localized by the Rust catalogue.
+     */
+    fun `specialCareDue`(): kotlin.String
+    
+    /**
+     * Localized titles of the task kinds that can be added to a plant (all
+     * built-in kinds plus `custom`), so the Android task editor never has to
+     * hard-code UI text for them.
+     */
+    fun `specialCareKinds`(): kotlin.String
+    
+    /**
+     * Remove one extra care task (append-only history events stay).
+     */
+    fun `specialCareRemoveTask`(`needle`: kotlin.String, `taskId`: kotlin.String): kotlin.String
+    
+    /**
+     * "Später erinnern": postpone one task by 1-10 days without recording it
+     * as done.
+     */
+    fun `specialCareSnooze`(`needle`: kotlin.String, `taskId`: kotlin.String, `days`: kotlin.UInt): kotlin.String
+    
+    /**
+     * All care tasks of one plant (including disabled ones and the
+     * fertilizing cycle as `"fertilize"`), with localized titles/instructions
+     * and Rust-computed due dates for the edit/task-management UI.
+     */
+    fun `specialCareTasks`(`needle`: kotlin.String): kotlin.String
+    
+    /**
+     * Update a task's interval/enabled state and custom name/instructions.
+     */
+    fun `specialCareUpdateTask`(`needle`: kotlin.String, `taskId`: kotlin.String, `name`: kotlin.String, `intervalDays`: kotlin.UInt, `instructions`: kotlin.String, `enabled`: kotlin.Boolean): kotlin.String
     
     fun `speciesAdd`(`key`: kotlin.String, `name`: kotlin.String, `intervalDays`: kotlin.UInt, `amountMl`: kotlin.UInt, `notes`: kotlin.String?): kotlin.String
     
@@ -2214,6 +2333,25 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
+     * Device-local switch: `false` = watering-only mode (Special Care never
+     * appears, including the former standalone fertilizing button).
+     */
+    @Throws(WaterMeException::class)override fun `configureSpecialCare`(`enabled`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_configure_special_care(
+        it,
+        
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Store the USDA hardiness zone (3–12) for countries whose climate is too
      * varied for a single country value (US, CA, AU, CN, RU).
      */
@@ -2264,7 +2402,8 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
 
     
     /**
-     * Record a fertilizing event (advances the fertilizer reminder).
+     * Record a fertilizing event (advances the fertilizer reminder) and clear
+     * a pending "remind me later" snooze for the fertilizing task.
      */
     @Throws(WaterMeException::class)override fun `fertilize`(`needle`: kotlin.String, `notes`: kotlin.String?): kotlin.String {
             return FfiConverterString.lift(
@@ -2590,6 +2729,171 @@ open class WaterMeApp: Disposable, AutoCloseable, WaterMeAppInterface
     UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_refresh_schedules(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Add an extra built-in task or a custom task to a plant.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareAddTask`(`needle`: kotlin.String, `name`: kotlin.String, `kind`: kotlin.String, `intervalDays`: kotlin.UInt, `instructions`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_add_task(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`kind`),
+        FfiConverterUInt.lower(`intervalDays`),
+        FfiConverterString.lower(`instructions`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Complete one care task: `task_id = "fertilize"` records the existing
+     * fertilizing event, any other id records an append-only special-care
+     * completion with `special_care_task_id`/`special_care_kind`.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareComplete`(`needle`: kotlin.String, `taskId`: kotlin.String, `notes`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_complete(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`taskId`),
+        FfiConverterOptionalString.lower(`notes`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * All currently due special-care tasks across active plants, sorted by
+     * due date. Empty in watering-only mode and during a care pause. Titles
+     * and instructions are localized by the Rust catalogue.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareDue`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_due(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Localized titles of the task kinds that can be added to a plant (all
+     * built-in kinds plus `custom`), so the Android task editor never has to
+     * hard-code UI text for them.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareKinds`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_kinds(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Remove one extra care task (append-only history events stay).
+     */
+    @Throws(WaterMeException::class)override fun `specialCareRemoveTask`(`needle`: kotlin.String, `taskId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_remove_task(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`taskId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * "Später erinnern": postpone one task by 1-10 days without recording it
+     * as done.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareSnooze`(`needle`: kotlin.String, `taskId`: kotlin.String, `days`: kotlin.UInt): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_snooze(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`taskId`),
+        FfiConverterUInt.lower(`days`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * All care tasks of one plant (including disabled ones and the
+     * fertilizing cycle as `"fertilize"`), with localized titles/instructions
+     * and Rust-computed due dates for the edit/task-management UI.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareTasks`(`needle`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_tasks(
+        it,
+        
+        FfiConverterString.lower(`needle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Update a task's interval/enabled state and custom name/instructions.
+     */
+    @Throws(WaterMeException::class)override fun `specialCareUpdateTask`(`needle`: kotlin.String, `taskId`: kotlin.String, `name`: kotlin.String, `intervalDays`: kotlin.UInt, `instructions`: kotlin.String, `enabled`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(WaterMeException) { _status ->
+    UniffiLib.uniffi_water_me_ffi_fn_method_watermeapp_special_care_update_task(
+        it,
+        
+        FfiConverterString.lower(`needle`),
+        FfiConverterString.lower(`taskId`),
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`intervalDays`),
+        FfiConverterString.lower(`instructions`),
+        FfiConverterBoolean.lower(`enabled`),_status)
 }
     }
     )

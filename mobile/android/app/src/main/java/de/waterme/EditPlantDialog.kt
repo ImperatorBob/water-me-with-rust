@@ -59,9 +59,11 @@ fun EditPlantDialog(
     rooms: List<String> = emptyList(),
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
+    onDataChanged: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showCareTasks by remember { mutableStateOf(false) }
     // Use the UUID as needle: `find_plant` accepts it, and it stays stable
     // even when the user renames the plant in this dialog.
     val needle = plant.optString("id")
@@ -551,6 +553,10 @@ fun EditPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
+                TextButton(
+                    onClick = { showCareTasks = true },
+                    modifier = Modifier.padding(top = 2.dp),
+                ) { Text(stringResource(R.string.special_care_manage_tasks)) }
                 OutlinedTextField(
                     value = careNotes,
                     onValueChange = { careNotes = it },
@@ -637,4 +643,14 @@ fun EditPlantDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+
+    if (showCareTasks) {
+        SpecialCareTasksDialog(
+            repo = repo,
+            needle = needle,
+            plantName = name.ifBlank { plant.optString("name") },
+            onDismiss = { showCareTasks = false },
+            onChanged = onDataChanged,
+        )
+    }
 }

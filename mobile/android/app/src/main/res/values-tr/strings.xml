@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Sula: %1$d\nGübrele: %2$d</string>
+    <string name="title_due">Sula: %1$d\nÖzel bakım: %2$d</string>
     <string name="action_add_plant">+ Bitki</string>
     <string name="action_connect">Bağlan</string>
     <string name="action_sync">Eşitle</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Fotoğrafları eşitle</string>
     <string name="settings_sync_photos_hint">Bitki fotoğraflarını da eşitleme klasörüne kopyala (en fazla 1600 px, JPEG). Daha önce aktarılan fotoğraflar yeniden yüklenmez.</string>
     <string name="sync_folder_photos">%1$d fotoğraf yüklendi, %2$d indirildi.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Özel bakım</string>
+    <string name="special_care_due_label">Vade: %1$s</string>
+    <string name="special_care_done">Tamamlandı</string>
+    <string name="special_care_snooze">Sonra hatırlat</string>
+    <string name="special_care_tasks">Özel bakım görevleri</string>
+    <string name="special_care_manage_tasks">Görevleri yönet</string>
+    <string name="special_care_add_task">Görev ekle</string>
+    <string name="special_care_interval_days">Her %1$d günde bir</string>
+    <string name="special_care_next_due">Sonraki vade: %1$s</string>
+    <string name="special_care_last_done">Son yapılan: %1$s</string>
+    <string name="special_care_task_name">Görev adı</string>
+    <string name="special_care_task_instructions">Talimatlar (isteğe bağlı)</string>
+    <string name="special_care_task_kind">Görev türü</string>
+    <string name="special_care_active">Etkin</string>
+    <string name="special_care_none">Ayarlanmış özel bakım görevi yok.</string>
+    <string name="special_care_remaining">%1$d görev daha bekliyor</string>
+    <string name="error_interval_required">En az 1 günlük bir aralık girin.</string>
+    <string name="settings_special_care_hint">Yaprak silme, püskürtme, döndürme, budama ve zararlı kontrolü gibi ek görevleri hatırlatır. Kapalıyken uygulama yalnızca sulamayı gösterir.</string>
+    <string name="settings_special_care_toggle">Ek görevleri göster</string>
+    <string name="batch_special_care_done">%1$d bitki için özel bakım tamamlandı.</string>
+    <string name="notification_special_care">Özel bakım: %1$s</string>
+    <string name="widget_special_care_due">Özel bakım: %1$d açık</string>
 </resources>

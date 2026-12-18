@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- 植物列表 -->
-    <string name="title_due">浇水: %1$d\n施肥: %2$d</string>
+    <string name="title_due">浇水: %1$d\n特殊护理: %2$d</string>
     <string name="action_add_plant">+ 添加植物</string>
     <string name="action_connect">连接</string>
     <string name="action_sync">同步</string>
@@ -232,4 +232,28 @@
     <string name="settings_sync_photos">同步照片</string>
     <string name="settings_sync_photos_hint">同时将植物照片复制到同步文件夹（最长边 1600 像素，JPEG）。已传输的照片不会重复上传。</string>
     <string name="sync_folder_photos">已上传 %1$d 张照片，已下载 %2$d 张。</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">特殊护理</string>
+    <string name="special_care_due_label">到期：%1$s</string>
+    <string name="special_care_done">已完成</string>
+    <string name="special_care_snooze">稍后提醒</string>
+    <string name="special_care_tasks">特殊护理任务</string>
+    <string name="special_care_manage_tasks">管理任务</string>
+    <string name="special_care_add_task">添加任务</string>
+    <string name="special_care_interval_days">每 %1$d 天</string>
+    <string name="special_care_next_due">下次到期：%1$s</string>
+    <string name="special_care_last_done">上次完成：%1$s</string>
+    <string name="special_care_task_name">任务名称</string>
+    <string name="special_care_task_instructions">说明（可选）</string>
+    <string name="special_care_task_kind">任务类型</string>
+    <string name="special_care_active">启用</string>
+    <string name="special_care_none">尚未设置特殊护理任务。</string>
+    <string name="special_care_remaining">还有 %1$d 项任务到期</string>
+    <string name="error_interval_required">请输入至少 1 天的间隔。</string>
+    <string name="settings_special_care_hint">提醒额外任务，如擦拭叶片、喷水、转动花盆、修剪和病虫害检查。关闭后应用只显示浇水。</string>
+    <string name="settings_special_care_toggle">显示额外任务</string>
+    <string name="batch_special_care_done">已完成 %1$d 株植物的特殊护理。</string>
+    <string name="notification_special_care">特殊护理：%1$s</string>
+    <string name="widget_special_care_due">特殊护理：%1$d 项待办</string>
 </resources>

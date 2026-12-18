@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Arroser: %1$d\nFertiliser: %2$d</string>
+    <string name="title_due">Arroser: %1$d\nSoins spéciaux: %2$d</string>
     <string name="action_add_plant">+ Plante</string>
     <string name="action_connect">Connecter</string>
     <string name="action_sync">Sync</string>
@@ -232,4 +232,28 @@
     <string name="settings_sync_photos">Synchroniser les photos</string>
     <string name="settings_sync_photos_hint">Copier aussi les photos des plantes dans le dossier de synchronisation (max. 1600 px, JPEG). Les photos déjà transférées ne sont pas renvoyées.</string>
     <string name="sync_folder_photos">%1$d photos envoyées, %2$d téléchargées.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Soins spéciaux</string>
+    <string name="special_care_due_label">Échéance : %1$s</string>
+    <string name="special_care_done">Terminé</string>
+    <string name="special_care_snooze">Me rappeler plus tard</string>
+    <string name="special_care_tasks">Tâches de soins spéciaux</string>
+    <string name="special_care_manage_tasks">Gérer les tâches</string>
+    <string name="special_care_add_task">Ajouter une tâche</string>
+    <string name="special_care_interval_days">Tous les %1$d jours</string>
+    <string name="special_care_next_due">Prochaine échéance : %1$s</string>
+    <string name="special_care_last_done">Dernière fois : %1$s</string>
+    <string name="special_care_task_name">Nom de la tâche</string>
+    <string name="special_care_task_instructions">Instructions (facultatif)</string>
+    <string name="special_care_task_kind">Type de tâche</string>
+    <string name="special_care_active">Actif</string>
+    <string name="special_care_none">Aucune tâche de soins spéciaux configurée.</string>
+    <string name="special_care_remaining">%1$d tâches encore à faire</string>
+    <string name="error_interval_required">Veuillez saisir un intervalle d\'au moins 1 jour.</string>
+    <string name="settings_special_care_hint">Rappelle des tâches supplémentaires comme essuyer les feuilles, brumiser, faire pivoter, tailler et contrôler les parasites. Désactivé, l\'application affiche uniquement l\'arrosage.</string>
+    <string name="settings_special_care_toggle">Afficher les tâches supplémentaires</string>
+    <string name="batch_special_care_done">Soins spéciaux effectués pour %1$d plantes.</string>
+    <string name="notification_special_care">Soins spéciaux : %1$s</string>
+    <string name="widget_special_care_due">Soins spéciaux : %1$d à faire</string>
 </resources>

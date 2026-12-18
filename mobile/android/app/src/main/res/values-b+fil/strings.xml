@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Listahan ng halaman -->
-    <string name="title_due">Diligin: %1$d\nPatabaan: %2$d</string>
+    <string name="title_due">Diligin: %1$d\nEspesyal na pag-aalaga: %2$d</string>
     <string name="action_add_plant">+ Halaman</string>
     <string name="action_connect">Ikonekta</string>
     <string name="action_sync">I-sync</string>
@@ -232,4 +232,28 @@
     <string name="settings_sync_photos">I-sync ang mga larawan</string>
     <string name="settings_sync_photos_hint">Kopyahin din ang mga larawan ng halaman sa sync folder (max. 1600 px, JPEG). Hindi na muling ia-upload ang mga nailipat nang larawan.</string>
     <string name="sync_folder_photos">%1$d larawan ang na-upload, %2$d ang na-download.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Espesyal na pag-aalaga</string>
+    <string name="special_care_due_label">Takdang oras: %1$s</string>
+    <string name="special_care_done">Tapos na</string>
+    <string name="special_care_snooze">Paalalahanan mamaya</string>
+    <string name="special_care_tasks">Mga gawain sa espesyal na pag-aalaga</string>
+    <string name="special_care_manage_tasks">Pamahalaan ang mga gawain</string>
+    <string name="special_care_add_task">Magdagdag ng gawain</string>
+    <string name="special_care_interval_days">Bawat %1$d araw</string>
+    <string name="special_care_next_due">Susunod na takdang oras: %1$s</string>
+    <string name="special_care_last_done">Huling ginawa: %1$s</string>
+    <string name="special_care_task_name">Pangalan ng gawain</string>
+    <string name="special_care_task_instructions">Tagubilin (opsyonal)</string>
+    <string name="special_care_task_kind">Uri ng gawain</string>
+    <string name="special_care_active">Aktibo</string>
+    <string name="special_care_none">Walang nakatakdang gawain sa espesyal na pag-aalaga.</string>
+    <string name="special_care_remaining">May %1$d pang gawaing nakatakda</string>
+    <string name="error_interval_required">Maglagay ng agwat na hindi bababa sa 1 araw.</string>
+    <string name="settings_special_care_hint">Nagpapaalala ng karagdagang gawain tulad ng pagpupunas ng dahon, pag-spray, pag-ikot, pagpupungos at pagsusuri ng peste. Kapag naka-off, pagdidilig lang ang ipinapakita ng app.</string>
+    <string name="settings_special_care_toggle">Ipakita ang karagdagang gawain</string>
+    <string name="batch_special_care_done">Natapos ang espesyal na pag-aalaga para sa %1$d halaman.</string>
+    <string name="notification_special_care">Espesyal na pag-aalaga: %1$s</string>
+    <string name="widget_special_care_due">Espesyal na pag-aalaga: %1$d bukas</string>
 </resources>

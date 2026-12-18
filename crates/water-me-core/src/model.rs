@@ -5,6 +5,203 @@ use uuid::Uuid;
 pub type PlantId = Uuid;
 pub type EventId = Uuid;
 
+/// Stable task id used by the scheduling API for the existing fertilizing
+/// cycle (which stays configured via `Plant::fertilizer_interval_days` so the
+/// watering/fertilizing model does not change).
+pub const FERTILIZE_TASK_ID: &str = "fertilize";
+
+fn default_true() -> bool {
+    true
+}
+
+fn seasonal_multiplier(factors: &[SeasonalFactor], season: Season) -> f64 {
+    factors
+        .iter()
+        .find(|f| f.season == season)
+        .map(|f| f.interval_multiplier)
+        .unwrap_or(1.0)
+}
+
+fn effective_interval_days(
+    base: u32,
+    factors: &[SeasonalFactor],
+    month: u32,
+    hemisphere: crate::catalog::Hemisphere,
+) -> u32 {
+    let season = Season::for_month_in(month, hemisphere);
+    (base as f64 * seasonal_multiplier(factors, season))
+        .round()
+        .max(1.0) as u32
+}
+
+/// Non-watering care tasks bundled under the "Special Care" button. The
+/// existing fertilizing cycle is represented as `Fertilize` but remains stored
+/// in `Plant::fertilizer_interval_days` + `fertilized` events.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SpecialCareKind {
+    Fertilize,
+    LeafCleaning,
+    Misting,
+    Rotating,
+    Pruning,
+    PestControl,
+    Repotting,
+    Custom,
+}
+
+impl SpecialCareKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Fertilize => "fertilize",
+            Self::LeafCleaning => "leaf_cleaning",
+            Self::Misting => "misting",
+            Self::Rotating => "rotating",
+            Self::Pruning => "pruning",
+            Self::PestControl => "pest_control",
+            Self::Repotting => "repotting",
+            Self::Custom => "custom",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "fertilize" | "fertilise" | "duengen" | "düngen" | "fertilizing" => {
+                Some(Self::Fertilize)
+            }
+            "leaf_cleaning" | "leaf-cleaning" | "leaves" | "blaetter_abwischen" => {
+                Some(Self::LeafCleaning)
+            }
+            "misting" | "mist" | "spray" | "bespruehen" | "besprühen" => Some(Self::Misting),
+            "rotating" | "rotate" | "drehen" => Some(Self::Rotating),
+            "pruning" | "prune" | "trim" | "schneiden" | "rueckschnitt" | "rückschnitt" => {
+                Some(Self::Pruning)
+            }
+            "pest_control" | "pest-control" | "pests" | "schaedlinge" | "schädlinge" => {
+                Some(Self::PestControl)
+            }
+            "repotting" | "repot" | "umtopfen" => Some(Self::Repotting),
+            "custom" | "eigene" => Some(Self::Custom),
+            _ => None,
+        }
+    }
+
+    pub fn is_builtin(self) -> bool {
+        !matches!(self, Self::Custom)
+    }
+}
+
+/// One recurring care task attached to a plant. The plant owns the definition
+/// (so it travels with the plant's LWW row in backups/sync); completions are
+/// append-only `WateringEvent`s. Built-in tasks seeded from the catalogue use
+/// deterministic ids (`default:<kind>`) so devices migrating the same plant do
+/// not create duplicate tasks.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpecialCareTask {
+    pub id: String,
+    pub kind: SpecialCareKind,
+    /// User-visible name; required for `Custom`, ignored for built-ins (their
+    /// title is localized by kind at display time).
+    #[serde(default)]
+    pub name: String,
+    #[serde(default = "default_care_interval")]
+    pub interval_days: u32,
+    /// Optional custom instructions. Empty means "use the localized catalogue
+    /// default for the kind".
+    #[serde(default)]
+    pub instructions: String,
+    #[serde(default)]
+    pub seasonal_factors: Vec<SeasonalFactor>,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    /// "Später erinnern" moves only this task's due date; no completion event.
+    #[serde(default)]
+    pub snoozed_until: Option<NaiveDate>,
+}
+
+fn default_care_interval() -> u32 {
+    14
+}
+
+impl SpecialCareTask {
+    pub fn new(
+        id: impl Into<String>,
+        kind: SpecialCareKind,
+        interval_days: u32,
+        seasonal_factors: Vec<SeasonalFactor>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            kind,
+            name: String::new(),
+            interval_days: interval_days.max(1),
+            instructions: String::new(),
+            seasonal_factors,
+            enabled: true,
+            snoozed_until: None,
+        }
+    }
+
+    pub fn default_id(kind: SpecialCareKind) -> String {
+        format!("default:{}", kind.as_str())
+    }
+
+    pub fn effective_interval_days_in(
+        &self,
+        month: u32,
+        hemisphere: crate::catalog::Hemisphere,
+    ) -> u32 {
+        effective_interval_days(
+            self.interval_days,
+            &self.seasonal_factors,
+            month,
+            hemisphere,
+        )
+    }
+
+    pub fn effective_interval_days(&self, month: u32) -> u32 {
+        self.effective_interval_days_in(month, crate::catalog::Hemisphere::North)
+    }
+
+    /// Next due date: last completion plus effective interval, never earlier
+    /// than a task-level snooze. Never done = due now.
+    pub fn next_due_in(
+        &self,
+        last_done: Option<DateTime<Utc>>,
+        now: DateTime<Utc>,
+        hemisphere: crate::catalog::Hemisphere,
+    ) -> DateTime<Utc> {
+        let interval = self.effective_interval_days_in(now.month(), hemisphere);
+        let base = last_done
+            .map(|t| t + Duration::days(i64::from(interval)))
+            .unwrap_or(now);
+        match self.snoozed_until {
+            Some(date) => base.max(date.and_time(chrono::NaiveTime::MIN).and_utc()),
+            None => base,
+        }
+    }
+}
+
+/// A special-care task whose due date has arrived (or is within the
+/// fertilizing lead window). Returned by the store; the FFI adds localized
+/// titles/instructions.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DueSpecialCare {
+    pub plant_id: PlantId,
+    pub plant_name: String,
+    pub room: String,
+    pub species_key: Option<String>,
+    pub task_id: String,
+    pub kind: SpecialCareKind,
+    pub custom_name: String,
+    pub stored_instructions: String,
+    pub due_at: DateTime<Utc>,
+    pub last_done_at: Option<DateTime<Utc>>,
+    pub days_overdue: i64,
+    pub effective_days: u32,
+    pub snoozed_until: Option<NaiveDate>,
+}
+
 /// Licht am Standort. Drinnen beschreibt es nur, was die Art braucht; draußen
 /// entscheidet es mit, wie schnell der Topf austrocknet (Sonne = mehr
 /// Verdunstung, Schatten = weniger). Deshalb gibt es kein zweites Feld
@@ -124,12 +321,7 @@ impl WateringSchedule {
         hemisphere: crate::catalog::Hemisphere,
     ) -> u32 {
         let season = Season::for_month_in(month, hemisphere);
-        let factor = self
-            .seasonal_factors
-            .iter()
-            .find(|f| f.season == season)
-            .map(|f| f.interval_multiplier)
-            .unwrap_or(1.0);
+        let factor = seasonal_multiplier(&self.seasonal_factors, season);
         (self.interval_days as f64 * factor).round().max(1.0) as u32
     }
 
@@ -280,6 +472,15 @@ pub struct Plant {
     /// `None` = kein Duenge-Rhythmus hinterlegt.
     #[serde(default)]
     pub fertilizer_interval_days: Option<u32>,
+    /// "Später erinnern" for the fertilizing task; like `snoozed_until` for
+    /// watering it only moves the date and never records a fertilization.
+    #[serde(default)]
+    pub fertilizer_snoozed_until: Option<NaiveDate>,
+    /// Non-watering, non-fertilizing care tasks (leaf cleaning, misting,
+    /// rotating, pruning, pest checks, user-defined custom tasks). Seeded from
+    /// the catalogue for new and migrated plants; user-overridable.
+    #[serde(default)]
+    pub special_care_tasks: Vec<SpecialCareTask>,
     /// Vorausgefuellte Pflegehinweise (aus dem Arten-Katalog, editierbar).
     #[serde(default)]
     pub care_notes: String,
@@ -328,6 +529,8 @@ impl Plant {
             acquired_on: None,
             schedule: WateringSchedule::default(),
             fertilizer_interval_days: None,
+            fertilizer_snoozed_until: None,
+            special_care_tasks: Vec::new(),
             care_notes: String::new(),
             water_quality: crate::catalog::WaterQuality::default(),
             snoozed_until: None,
@@ -368,9 +571,32 @@ impl Plant {
             None => base,
         }
     }
+
+    /// Next fertilizing date from the existing `fertilizer_interval_days`
+    /// cycle, respecting an explicit "remind me later" snooze. `None` when no
+    /// fertilizing cycle is configured.
+    pub fn fertilizer_due_at(
+        &self,
+        last_fertilized: Option<DateTime<Utc>>,
+        now: DateTime<Utc>,
+    ) -> Option<DateTime<Utc>> {
+        self.fertilizer_interval_days.map(|days| {
+            let base = last_fertilized
+                .map(|t| t + Duration::days(i64::from(days)))
+                .unwrap_or(now);
+            match self.fertilizer_snoozed_until {
+                Some(date) => base.max(date.and_time(chrono::NaiveTime::MIN).and_utc()),
+                None => base,
+            }
+        })
+    }
 }
 
 /// Append-only history record. Events are de-duplicated by `id` during merge.
+/// A special-care completion is also such an event: `fertilized` stays false
+/// and `special_care_task_id`/`special_care_kind` identify the task, so
+/// watering/fertilizing logic keeps working unchanged (and excludes these
+/// events wherever it looks for waterings).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WateringEvent {
     pub id: EventId,
@@ -382,6 +608,10 @@ pub struct WateringEvent {
     pub notes: String,
     pub source: EventSource,
     pub created_at: DateTime<Utc>,
+    #[serde(default)]
+    pub special_care_task_id: Option<String>,
+    #[serde(default)]
+    pub special_care_kind: Option<SpecialCareKind>,
 }
 
 impl WateringEvent {
@@ -397,7 +627,13 @@ impl WateringEvent {
             notes: String::new(),
             source: EventSource::Manual,
             created_at: now,
+            special_care_task_id: None,
+            special_care_kind: None,
         }
+    }
+
+    pub fn is_watering(&self) -> bool {
+        !self.fertilized && self.special_care_task_id.is_none()
     }
 }
 
@@ -435,6 +671,11 @@ pub struct Settings {
     /// Device-local, therefore not part of the portable backup bundle.
     #[serde(default)]
     pub care_pause_until: Option<NaiveDate>,
+    /// `true` = show the Special Care button and the extra care tasks;
+    /// `false` = watering-only mode (Special Care never appears, including the
+    /// former standalone fertilizing button). Device-local.
+    #[serde(default = "default_true")]
+    pub special_care_enabled: bool,
     /// Legacy: die Klimatisierung war früher eine Haushalts-Einstellung und
     /// ist jetzt eine Eigenschaft der Pflanze (`Plant::air_conditioned`). Das
     /// Feld bleibt nur für Backup-Kompatibilität und wird nicht mehr benutzt.
@@ -453,6 +694,7 @@ impl Default for Settings {
             country: None,
             usda_zone: None,
             care_pause_until: None,
+            special_care_enabled: true,
             air_conditioned: false,
         }
     }

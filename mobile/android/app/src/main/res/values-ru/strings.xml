@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Полить: %1$d\nПодкормить: %2$d</string>
+    <string name="title_due">Полить: %1$d\nОсобый уход: %2$d</string>
     <string name="action_add_plant">+ Растение</string>
     <string name="action_connect">Подключить</string>
     <string name="action_sync">Синхронизировать</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Синхронизировать фото</string>
     <string name="settings_sync_photos_hint">Копировать фотографии растений в папку синхронизации (макс. 1600 px, JPEG). Уже переданные фото повторно не загружаются.</string>
     <string name="sync_folder_photos">Загружено фото: %1$d, скачано: %2$d.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Особый уход</string>
+    <string name="special_care_due_label">Срок: %1$s</string>
+    <string name="special_care_done">Готово</string>
+    <string name="special_care_snooze">Напомнить позже</string>
+    <string name="special_care_tasks">Задачи особого ухода</string>
+    <string name="special_care_manage_tasks">Управлять задачами</string>
+    <string name="special_care_add_task">Добавить задачу</string>
+    <string name="special_care_interval_days">Каждые %1$d дн.</string>
+    <string name="special_care_next_due">Следующий срок: %1$s</string>
+    <string name="special_care_last_done">Последний раз: %1$s</string>
+    <string name="special_care_task_name">Название задачи</string>
+    <string name="special_care_task_instructions">Инструкция (необязательно)</string>
+    <string name="special_care_task_kind">Тип задачи</string>
+    <string name="special_care_active">Активна</string>
+    <string name="special_care_none">Задачи особого ухода не настроены.</string>
+    <string name="special_care_remaining">Осталось задач: %1$d</string>
+    <string name="error_interval_required">Введите интервал не менее 1 дня.</string>
+    <string name="settings_special_care_hint">Напоминает о дополнительных задачах: протирание листьев, опрыскивание, поворот, обрезка и проверка вредителей. Если выключено, приложение показывает только полив.</string>
+    <string name="settings_special_care_toggle">Показывать дополнительные задачи</string>
+    <string name="batch_special_care_done">Особый уход выполнен для %1$d растений.</string>
+    <string name="notification_special_care">Особый уход: %1$s</string>
+    <string name="widget_special_care_due">Особый уход: %1$d открыто</string>
 </resources>

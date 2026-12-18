@@ -201,6 +201,46 @@ mod tests {
     }
 
     #[test]
+    fn special_care_tasks_and_events_survive_backup_round_trip() {
+        let source = Store::in_memory().unwrap();
+        let care = crate::catalog::find("monstera").unwrap();
+        let mut p = Plant::new("Monstera");
+        p.special_care_tasks = crate::catalog::default_special_care_tasks(care);
+        p.fertilizer_snoozed_until = Some(chrono::NaiveDate::from_ymd_opt(2026, 1, 1).unwrap());
+        source.upsert_plant(&p).unwrap();
+        let task_id = p.special_care_tasks[0].id.clone();
+        let event = source
+            .complete_special_care(p.id, &task_id, "backup")
+            .unwrap();
+
+        let json = export_bundle(&source).unwrap().to_json().unwrap();
+        let target = Store::in_memory().unwrap();
+        let report = import_bundle(&target, &BackupBundle::from_json(&json).unwrap()).unwrap();
+        assert_eq!(report.plants_added, 1);
+        let imported = target.plant(p.id).unwrap().unwrap();
+        assert_eq!(
+            imported.special_care_tasks.len(),
+            p.special_care_tasks.len()
+        );
+        assert_eq!(
+            imported.special_care_tasks[0].kind,
+            p.special_care_tasks[0].kind
+        );
+        assert_eq!(
+            imported.fertilizer_snoozed_until,
+            p.fertilizer_snoozed_until
+        );
+        let events = target.events(Some(p.id), 100).unwrap();
+        assert!(events.iter().any(|item| {
+            item.id == event.id && item.special_care_task_id.as_deref() == Some(task_id.as_str())
+        }));
+
+        // Re-importing is idempotent.
+        let second = import_bundle(&target, &BackupBundle::from_json(&json).unwrap()).unwrap();
+        assert_eq!(second.events_duplicate, 1);
+    }
+
+    #[test]
     fn rejects_newer_schema_and_wrong_format() {
         let store = Store::in_memory().unwrap();
         let mut bundle = export_bundle(&store).unwrap();

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Podlej: %1$d\nNawieź: %2$d</string>
+    <string name="title_due">Podlej: %1$d\nSpecjalna pielęgnacja: %2$d</string>
     <string name="action_add_plant">+ Roślina</string>
     <string name="action_connect">Połącz</string>
     <string name="action_sync">Synchronizuj</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Synchronizuj zdjęcia</string>
     <string name="settings_sync_photos_hint">Kopiuj także zdjęcia roślin do folderu synchronizacji (maks. 1600 px, JPEG). Przesłane zdjęcia nie są ponownie wysyłane.</string>
     <string name="sync_folder_photos">Wysłano zdjęcia: %1$d, pobrano: %2$d.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Specjalna pielęgnacja</string>
+    <string name="special_care_due_label">Termin: %1$s</string>
+    <string name="special_care_done">Gotowe</string>
+    <string name="special_care_snooze">Przypomnij później</string>
+    <string name="special_care_tasks">Zadania specjalnej pielęgnacji</string>
+    <string name="special_care_manage_tasks">Zarządzaj zadaniami</string>
+    <string name="special_care_add_task">Dodaj zadanie</string>
+    <string name="special_care_interval_days">Co %1$d dni</string>
+    <string name="special_care_next_due">Następny termin: %1$s</string>
+    <string name="special_care_last_done">Ostatnio: %1$s</string>
+    <string name="special_care_task_name">Nazwa zadania</string>
+    <string name="special_care_task_instructions">Instrukcje (opcjonalnie)</string>
+    <string name="special_care_task_kind">Rodzaj zadania</string>
+    <string name="special_care_active">Aktywne</string>
+    <string name="special_care_none">Nie ustawiono zadań specjalnej pielęgnacji.</string>
+    <string name="special_care_remaining">Pozostało %1$d zadań</string>
+    <string name="error_interval_required">Wprowadź interwał co najmniej 1 dnia.</string>
+    <string name="settings_special_care_hint">Przypomina o dodatkowych zadaniach, takich jak przecieranie liści, zraszanie, obracanie, przycinanie i kontrola szkodników. Po wyłączeniu aplikacja pokazuje tylko podlewanie.</string>
+    <string name="settings_special_care_toggle">Pokaż dodatkowe zadania</string>
+    <string name="batch_special_care_done">Specjalna pielęgnacja zakończona dla %1$d roślin.</string>
+    <string name="notification_special_care">Specjalna pielęgnacja: %1$s</string>
+    <string name="widget_special_care_due">Specjalna pielęgnacja: %1$d otwartych</string>
 </resources>

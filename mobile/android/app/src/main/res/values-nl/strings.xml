@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Water geven: %1$d\nBemesten: %2$d</string>
+    <string name="title_due">Water geven: %1$d\nSpeciale verzorging: %2$d</string>
     <string name="action_add_plant">+ Plant</string>
     <string name="action_connect">Verbinden</string>
     <string name="action_sync">Synchroniseren</string>
@@ -232,4 +232,28 @@
     <string name="settings_sync_photos">Foto\'s synchroniseren</string>
     <string name="settings_sync_photos_hint">Kopieer ook de plantenfoto\'s naar de synchronisatiemap (max. 1600 px, JPEG). Foto\'s die al zijn overgedragen worden niet opnieuw geüpload.</string>
     <string name="sync_folder_photos">%1$d foto\'s geüpload, %2$d gedownload.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Speciale verzorging</string>
+    <string name="special_care_due_label">Vervaldatum: %1$s</string>
+    <string name="special_care_done">Klaar</string>
+    <string name="special_care_snooze">Later herinneren</string>
+    <string name="special_care_tasks">Speciale verzorgingstaken</string>
+    <string name="special_care_manage_tasks">Taken beheren</string>
+    <string name="special_care_add_task">Taak toevoegen</string>
+    <string name="special_care_interval_days">Elke %1$d dagen</string>
+    <string name="special_care_next_due">Volgende vervaldatum: %1$s</string>
+    <string name="special_care_last_done">Laatst gedaan: %1$s</string>
+    <string name="special_care_task_name">Naam van de taak</string>
+    <string name="special_care_task_instructions">Instructies (optioneel)</string>
+    <string name="special_care_task_kind">Type taak</string>
+    <string name="special_care_active">Actief</string>
+    <string name="special_care_none">Geen speciale verzorgingstaken ingesteld.</string>
+    <string name="special_care_remaining">Nog %1$d taken open</string>
+    <string name="error_interval_required">Voer een interval van minstens 1 dag in.</string>
+    <string name="settings_special_care_hint">Herinnert aan extra taken zoals bladeren afvegen, besproeien, draaien, snoeien en ongedierte controleren. Uitgeschakeld toont de app alleen water geven.</string>
+    <string name="settings_special_care_toggle">Extra taken tonen</string>
+    <string name="batch_special_care_done">Speciale verzorging voltooid voor %1$d planten.</string>
+    <string name="notification_special_care">Speciale verzorging: %1$s</string>
+    <string name="widget_special_care_due">Speciale verzorging: %1$d open</string>
 </resources>

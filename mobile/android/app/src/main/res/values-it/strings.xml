@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Annaffia: %1$d\nConcima: %2$d</string>
+    <string name="title_due">Annaffia: %1$d\nCura speciale: %2$d</string>
     <string name="action_add_plant">+ Pianta</string>
     <string name="action_connect">Connetti</string>
     <string name="action_sync">Sincronizza</string>
@@ -232,4 +232,28 @@
     <string name="settings_sync_photos">Sincronizza le foto</string>
     <string name="settings_sync_photos_hint">Copia anche le foto delle piante nella cartella di sincronizzazione (max 1600 px, JPEG). Le foto già trasferite non vengono caricate di nuovo.</string>
     <string name="sync_folder_photos">%1$d foto caricate, %2$d scaricate.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Cura speciale</string>
+    <string name="special_care_due_label">Scadenza: %1$s</string>
+    <string name="special_care_done">Fatto</string>
+    <string name="special_care_snooze">Ricorda più tardi</string>
+    <string name="special_care_tasks">Attività di cura speciale</string>
+    <string name="special_care_manage_tasks">Gestisci attività</string>
+    <string name="special_care_add_task">Aggiungi attività</string>
+    <string name="special_care_interval_days">Ogni %1$d giorni</string>
+    <string name="special_care_next_due">Prossima scadenza: %1$s</string>
+    <string name="special_care_last_done">Ultima volta: %1$s</string>
+    <string name="special_care_task_name">Nome dell\'attività</string>
+    <string name="special_care_task_instructions">Istruzioni (facoltative)</string>
+    <string name="special_care_task_kind">Tipo di attività</string>
+    <string name="special_care_active">Attiva</string>
+    <string name="special_care_none">Nessuna attività di cura speciale impostata.</string>
+    <string name="special_care_remaining">Ancora %1$d attività in scadenza</string>
+    <string name="error_interval_required">Inserisci un intervallo di almeno 1 giorno.</string>
+    <string name="settings_special_care_hint">Ricorda attività extra come pulire le foglie, nebulizzare, ruotare, potare e controllare i parassiti. Se disattivato, l\'app mostra solo l\'annaffiatura.</string>
+    <string name="settings_special_care_toggle">Mostra attività aggiuntive</string>
+    <string name="batch_special_care_done">Cura speciale completata per %1$d piante.</string>
+    <string name="notification_special_care">Cura speciale: %1$s</string>
+    <string name="widget_special_care_due">Cura speciale: %1$d aperte</string>
 </resources>

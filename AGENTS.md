@@ -101,7 +101,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**209 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**231 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -121,7 +121,8 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
 - Urlaubsmodus/Pflegepause: `Settings.care_pause_until` (Datum, geräte-lokal,
   nicht im Backup; `#[serde(default)]`), gesetzt über
   `configure_care_pause(until)` (`JJJJ-MM-TT` in der Zukunft oder `None`).
-  Aktiv solange `today < until`: `Store::due`/`fertilizer_due` liefern nichts,
+  Aktiv solange `today < until`: `Store::due`/`fertilizer_due`/`special_care_due`
+  liefern nichts,
   `plant_schedule` klemmt `due_at` auf den Rückkehrtag und setzt
   `days_overdue`/`fertilizer_due_soon` auf 0/false; am Rückkehrtag erscheinen
   alle fälligen Pflanzen gebündelt. Pflanzen werden dabei nicht verändert
@@ -135,18 +136,22 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   exportiert (keine zusätzliche Bibliothek nötig).
 - Pflegekalender + Sammelaktionen (`PlantListScreen.kt`): Kopfzeile schaltet
   per 📅 zwischen Liste und Kalender (7/30 Tage), Einträge kommen aus
-  `plant_schedule()` (`due_at` + neues `fertilizer_due_at`, lokal gruppiert
-  in Überfällig/Heute/Tage), Filter nach Zimmer (Filter-Chip) und Aufgabe
-  (Alle/Gießen/Düngen), „✓“ markiert einzeln. ☐/☑ startet die
-  Mehrfachauswahl (Liste + Kalender); Sammel-Gießen/-Düngen legt pro Pflanze
-  ein append-only Event an (Rust-FFI `water`/`fertilize`), danach
+  `plant_schedule()` (`due_at` + `fertilizer_due_at` sowie die Special-Care-
+  Aufgaben in `special_care_tasks`, lokal gruppiert in Überfällig/Heute/Tage),
+  Filter nach Zimmer (Filter-Chip) und Aufgabe (Alle/Gießen/Spezialpflege),
+  „✓“ markiert einzeln. ☐/☑ startet die Mehrfachauswahl (Liste + Kalender);
+  Sammel-Gießen legt pro Pflanze ein append-only Event an (`water`),
+  Sammel-Spezialpflege erledigt je Pflanze die fälligen Aufgaben
+  (`special_care_complete`, nacheinander je Aufgabe), danach
   `refreshSchedules()`, `reload()` (inkl. Widget-Update) und gebündelter
   `scheduleAutoSync()`. Datumsgrenzen über lokale Zeitzone, keine
   Klimaformel in Kotlin.
 - Benachrichtigungen mit Schnellaktionen (`DueNotifications.kt`,
   `NotificationActionReceiver.kt`): je fälliger Pflanze eine Notification
-  (Titel = Pflanzenname, Text = Zimmer · „fällig am …“, Small-Icon
-  `ic_launcher_monochrome`) plus Summary; Aktionen „Gegossen“ (`water`) und
+  (Titel = Pflanzenname, Text = Zimmer · „fällig am …“ plus ggf. fällige
+  Spezialpflege-Aufgaben, Small-Icon `ic_launcher_monochrome`) plus Summary;
+  Pflanzen mit ausschließlich fälliger Spezialpflege erhalten eine Erinnerung
+  ohne Gieß-Aktion; Aktionen „Gegossen“ (`water`) und
   „Später gießen“ (`snooze` 3 Tage, kein Gieß-Event). Der Receiver ist
   `exported="false"`, läuft mit `goAsync()` auf `Dispatchers.IO`, ruft
   danach `refreshSchedules()`, baut die Notifications neu (`DueNotifications.refresh`),
@@ -176,7 +181,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `water-me-sync.json` wird gelesen → `backup_import` (Merge/Event-Dedup) →
   `backup_export` zurückschreiben. Top-Bar-„Verbinden" öffnet den Picker,
   „Sync" gleicht sofort ab (Spinner + Snackbar); Auto-Sync läuft beim
-  App-Start/Resume, nach lokalen Änderungen (Gießen, Düngen, Anlegen,
+  App-Start/Resume, nach lokalen Änderungen (Gießen, Spezialpflege, Anlegen,
   Bearbeiten, Snooze, Trend, Einstellungen) gebündelt ~2 s später und still
   bei 0 Änderungen, plus `SyncWorker` alle 6 h. In den Einstellungen Ordner
   wählen/wechseln/trennen. Funktioniert mit jedem DocumentsProvider (Drive,
@@ -223,6 +228,9 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   ist nur noch der Indoor-ohne-A/C-Fall. Das alte globale
   `Settings.air_conditioned` ist totes Legacy (Schema v3 kopiert es einmal).
   Schema v4 füllt `light` aus der Art und berechnet Saisonfaktoren neu.
+  Schema v5 legt Bestandspflanzen mit bekannter Art die recherchierten
+  Special-Care-Aufgaben an und startet deren Zyklus (deterministische
+  ID-Formen, `updated_at` bleibt unangetastet).
   Land in der App als **Auswahlliste**, kein Freitext. Nach Änderungen
   `settingsEpoch` erhöhen, damit `PlantListScreen` die neu berechneten
   Intervalle neu lädt; Land-/USDA-Zonenwechsel erhöht zusätzlich
@@ -248,11 +256,49 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `plant_record_watering_at` korrigiert das letzte Gießdatum (append-only,
   `refresh_schedules` danach). `Store::last_watered`/`last_fertilized` ordnen
   nach Einfügezeit (`created_at`, `rowid`), damit eine rückdatierte Korrektur
-  auch gegen das beim Anlegen gesetzte „heute“-Event gewinnt. Düngen-Button **nur** bei
-  `fertilizer_due_soon = true` anzeigen (Fenster
-  `Store::FERTILIZER_LEAD_DAYS` = 3 Tage vor Fälligkeit oder überfällig); der
-  `Düngen`-Zähler der Kopfzeile zählt genau diese Pflanzen. Frühes Düngen
-  über den Bearbeiten-Dialog nachtragen.
+  auch gegen das beim Anlegen gesetzte „heute“-Event gewinnt.
+- **Special Care** (`crates/water-me-core/src/catalog/special.rs`,
+  `SpecialCareKind`/`SpecialCareTask` in `model.rs`): bündelt das Düngen mit
+  Blätter abwischen, Besprühen, Drehen, Rückschnitt, Schädlingskontrolle,
+  Umtopfen (manuell zuzufügen, Default 730 Tage) und frei definierbaren
+  `Custom`-Aufgaben. Die Default-Aufgaben je Art/
+  Wachstumsform (inkl. artspezifischer Abweichungen) kommen aus
+  `default_special_care_tasks`, sind deterministisch (`default:<kind>`) und
+  werden beim Anlegen sowie per Schema-v5-Migration für Bestandspflanzen
+  angelegt. Jede Aufgabe hat `id`, `kind`, `name`, `instructions`,
+  `interval_days`, `seasonal_factors`, `enabled`, `snoozed_until` — die
+  komplette Historie liegt append-only als `WateringEvent` mit
+  `special_care_task_id`/`special_care_kind`
+  (`WateringEvent::is_watering()` schließt Düngen und Special Care aus, der
+  Gieß-/Dünge-Zyklus bleibt unverändert). Düngen bleibt als stabile virtuelle
+  Aufgabe `FERTILIZE_TASK_ID = "fertilize"` aus `fertilizer_interval_days` +
+  `last_fertilized` erhalten; `Plant.fertilizer_snoozed_until` gehört dazu.
+  `Store::special_care_due(now)` liefert fällige Aufgaben (Fenster für
+  Düngen `FERTILIZER_LEAD_DAYS` = 3 Tage, eigene Snoozes verschieben die
+  Fälligkeit), `complete_special_care` legt das Event an und löscht den
+  Snooze, `snooze_special_care` verschiebt 1–10 Tage,
+  `add/update/remove_special_care_task` verwalten die Definitionen,
+  `set_special_care_enabled` schaltet den reinen Gießmodus um
+  (`Settings.special_care_enabled`, Default `true`, geräte-lokal, nicht im
+  Backup). FFI: `configure_special_care`, `special_care_due`,
+  `special_care_complete`, `special_care_snooze`, `special_care_tasks`,
+  `special_care_kinds`, `special_care_add_task`, `special_care_update_task`,
+  `special_care_remove_task` (`special_care_kinds` liefert zusätzlich
+  `default_interval_days`); `plant_schedule`/`stats` liefern
+  `special_care_enabled`/`special_care_due_count` bzw. `special_care_due`
+  und pro Pflanze `special_care_tasks`; `fertilize` läuft über
+  `complete_special_care`. Die UI zeigt statt eines eigenen Düngen-Buttons
+  einen **Spezialpflege**-Button (braun, `FertilizeBrown`) mit Badge der
+  fälligen Aufgaben; `SpecialCareDialog.kt` führt nacheinander durch die
+  Aufgaben (Erledigt/Snooze), `SpecialCareTasksDialog.kt` (aus dem
+  Bearbeiten-Dialog) verwaltet Aufgaben; Kalender, Filter, Sammelaktion,
+  Widget, Benachrichtigungen und Detailansicht zeigen Special Care mit. Bei
+  ausgeschalteter Spezialpflege ist der Zähler 0, `fertilizer_due_soon` false
+  und die Aufgaben bleiben gespeichert. `title_due` ist
+  `<action_water>: %1$d\n<action_special_care>: %2$d` (zwei Zeilen, Label
+  zuerst, kein „Water Me"); die Texte dafür in allen 23 Sprachen aus
+  `action_water`/`action_special_care` bilden. Gieß-Button blau
+  (`WaterBlue`), Spezialpflege-Button bräunlich (`FertilizeBrown`).
 - Snooze („Später gießen"): `plant_snooze(needle, tage)` verschiebt die
   Fälligkeit um **1–10** Tage (`Store::SNOOZE_MIN_DAYS`/`SNOOZE_MAX_DAYS`),
   **ohne** Gieß-Event — `Plant.snoozed_until` ist ein Datum, `due_at` ist
@@ -281,10 +327,10 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   kommt nicht wieder, ein anderer schon. Die App fragt **einmal pro Sitzung**
   (`trendQueue`), bietet die Vorschläge nacheinander an und zeigt im Dialog nur
   die Rust-Zahlen (keine Klimaformel in Kotlin).
-- Kopfzeile `title_due` ist immer `"<action_water>: %1$d\n<action_fertilize>: %2$d"`
+- Kopfzeile `title_due` ist immer `"<action_water>: %1$d\n<action_special_care>: %2$d"`
   (zwei Zeilen, Label zuerst, kein „Water Me"). Bei neuen Sprachen aus den
-  vorhandenen `action_water`/`action_fertilize`-Werten bilden. Gieß-Button
-  blau (`WaterBlue`), Dünge-Button bräunlich (`FertilizeBrown`).
+  vorhandenen `action_water`/`action_special_care`-Werten bilden. Gieß-Button
+  blau (`WaterBlue`), Spezialpflege-Button bräunlich (`FertilizeBrown`).
 - Listen-Kopfzeile minimalistisch halten (`PlantListScreen.kt`): permanent
   sichtbar sind nur **Lupe**, **aktueller Filter** und **Sortier-Pfeil**.
   Lupe klappt das Suchfeld aus (erneutes Tippen schließt und leert `query`),

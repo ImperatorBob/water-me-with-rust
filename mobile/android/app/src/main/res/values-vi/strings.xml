@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Tưới nước: %1$d\nBón phân: %2$d</string>
+    <string name="title_due">Tưới nước: %1$d\nChăm sóc đặc biệt: %2$d</string>
     <string name="action_add_plant">+ Cây</string>
     <string name="action_connect">Kết nối</string>
     <string name="action_sync">Đồng bộ</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Đồng bộ ảnh</string>
     <string name="settings_sync_photos_hint">Sao chép cả ảnh cây vào thư mục đồng bộ (tối đa 1600 px, JPEG). Ảnh đã truyền sẽ không được tải lên lại.</string>
     <string name="sync_folder_photos">Đã tải lên %1$d ảnh, tải xuống %2$d ảnh.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Chăm sóc đặc biệt</string>
+    <string name="special_care_due_label">Đến hạn: %1$s</string>
+    <string name="special_care_done">Hoàn tất</string>
+    <string name="special_care_snooze">Nhắc lại sau</string>
+    <string name="special_care_tasks">Việc chăm sóc đặc biệt</string>
+    <string name="special_care_manage_tasks">Quản lý công việc</string>
+    <string name="special_care_add_task">Thêm công việc</string>
+    <string name="special_care_interval_days">Mỗi %1$d ngày</string>
+    <string name="special_care_next_due">Lần đến hạn tiếp theo: %1$s</string>
+    <string name="special_care_last_done">Lần cuối: %1$s</string>
+    <string name="special_care_task_name">Tên công việc</string>
+    <string name="special_care_task_instructions">Hướng dẫn (tùy chọn)</string>
+    <string name="special_care_task_kind">Loại công việc</string>
+    <string name="special_care_active">Đang bật</string>
+    <string name="special_care_none">Chưa cài đặt công việc chăm sóc đặc biệt.</string>
+    <string name="special_care_remaining">Còn %1$d công việc đến hạn</string>
+    <string name="error_interval_required">Vui lòng nhập khoảng cách ít nhất 1 ngày.</string>
+    <string name="settings_special_care_hint">Nhắc các việc thêm như lau lá, phun sương, xoay chậu, tỉa cành và kiểm tra sâu bệnh. Khi tắt, ứng dụng chỉ hiển thị tưới nước.</string>
+    <string name="settings_special_care_toggle">Hiển thị công việc thêm</string>
+    <string name="batch_special_care_done">Đã chăm sóc đặc biệt cho %1$d cây.</string>
+    <string name="notification_special_care">Chăm sóc đặc biệt: %1$s</string>
+    <string name="widget_special_care_due">Chăm sóc đặc biệt: %1$d đang mở</string>
 </resources>

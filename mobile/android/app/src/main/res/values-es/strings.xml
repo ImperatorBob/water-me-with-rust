@@ -3,7 +3,7 @@
     <string name="app_name">Water Me</string>
 
     <!-- Plant list -->
-    <string name="title_due">Regar: %1$d\nAbonar: %2$d</string>
+    <string name="title_due">Regar: %1$d\nCuidados especiales: %2$d</string>
     <string name="action_add_plant">+ Planta</string>
     <string name="action_connect">Conectar</string>
     <string name="action_sync">Sync</string>
@@ -232,4 +232,28 @@
     <string name="settings_sync_photos">Sincronizar fotos</string>
     <string name="settings_sync_photos_hint">Copiar también las fotos de las plantas a la carpeta de sincronización (máx. 1600 px, JPEG). Las fotos ya transferidas no se vuelven a subir.</string>
     <string name="sync_folder_photos">%1$d fotos subidas, %2$d descargadas.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Cuidados especiales</string>
+    <string name="special_care_due_label">Vence: %1$s</string>
+    <string name="special_care_done">Hecho</string>
+    <string name="special_care_snooze">Recordar más tarde</string>
+    <string name="special_care_tasks">Tareas de cuidados especiales</string>
+    <string name="special_care_manage_tasks">Gestionar tareas</string>
+    <string name="special_care_add_task">Añadir tarea</string>
+    <string name="special_care_interval_days">Cada %1$d días</string>
+    <string name="special_care_next_due">Próximo vencimiento: %1$s</string>
+    <string name="special_care_last_done">Última vez: %1$s</string>
+    <string name="special_care_task_name">Nombre de la tarea</string>
+    <string name="special_care_task_instructions">Instrucciones (opcional)</string>
+    <string name="special_care_task_kind">Tipo de tarea</string>
+    <string name="special_care_active">Activa</string>
+    <string name="special_care_none">No hay tareas de cuidados especiales configuradas.</string>
+    <string name="special_care_remaining">Quedan %1$d tareas pendientes</string>
+    <string name="error_interval_required">Introduce un intervalo de al menos 1 día.</string>
+    <string name="settings_special_care_hint">Recuerda tareas adicionales como limpiar las hojas, pulverizar, girar, podar y revisar plagas. Si está desactivado, la app solo muestra el riego.</string>
+    <string name="settings_special_care_toggle">Mostrar tareas adicionales</string>
+    <string name="batch_special_care_done">Cuidados especiales realizados en %1$d plantas.</string>
+    <string name="notification_special_care">Cuidados especiales: %1$s</string>
+    <string name="widget_special_care_due">Cuidados especiales: %1$d pendientes</string>
 </resources>

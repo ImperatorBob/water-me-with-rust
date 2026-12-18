@@ -385,6 +385,9 @@ fn main() -> Result<()> {
                 if let Some(care) = plant.species_key.as_deref().and_then(catalog::find) {
                     let profile = catalog::PlantClimate::from_plant(&plant);
                     plant.schedule.seasonal_factors = catalog::seasonal_factors_for(care, profile);
+                    if plant.special_care_tasks.is_empty() {
+                        plant.special_care_tasks = catalog::default_special_care_tasks(care);
+                    }
                 }
                 if let Some(days) = a.interval_days {
                     plant.schedule.base_interval_days = Some(days);

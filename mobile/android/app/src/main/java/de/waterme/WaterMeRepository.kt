@@ -274,6 +274,65 @@ class WaterMeRepository(dbPath: String) : AutoCloseable {
     suspend fun fertilize(needle: String): JSONObject =
         withContext(Dispatchers.IO) { JSONObject(app.fertilize(needle, null)) }
 
+    // --- Special Care ------------------------------------------------------
+
+    /** Device switch: false = watering-only (Special Care never appears). */
+    suspend fun configureSpecialCare(enabled: Boolean): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.configureSpecialCare(enabled)) }
+
+    /** All currently due special-care tasks across active plants. */
+    suspend fun specialCareDue(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.specialCareDue()) }
+
+    suspend fun specialCareComplete(
+        needle: String,
+        taskId: String,
+        notes: String? = null,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(app.specialCareComplete(needle, taskId, notes))
+    }
+
+    suspend fun specialCareSnooze(needle: String, taskId: String, days: Int): JSONObject =
+        withContext(Dispatchers.IO) {
+            JSONObject(app.specialCareSnooze(needle, taskId, days.toUInt()))
+        }
+
+    suspend fun specialCareTasks(needle: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.specialCareTasks(needle)) }
+
+    suspend fun specialCareKinds(): JSONArray =
+        withContext(Dispatchers.IO) { JSONArray(app.specialCareKinds()) }
+
+    suspend fun specialCareAddTask(
+        needle: String,
+        name: String,
+        kind: String,
+        intervalDays: Int,
+        instructions: String,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(
+            app.specialCareAddTask(needle, name, kind, intervalDays.toUInt(), instructions)
+        )
+    }
+
+    suspend fun specialCareUpdateTask(
+        needle: String,
+        taskId: String,
+        name: String,
+        intervalDays: Int,
+        instructions: String,
+        enabled: Boolean,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        JSONObject(
+            app.specialCareUpdateTask(
+                needle, taskId, name, intervalDays.toUInt(), instructions, enabled
+            )
+        )
+    }
+
+    suspend fun specialCareRemoveTask(needle: String, taskId: String): JSONObject =
+        withContext(Dispatchers.IO) { JSONObject(app.specialCareRemoveTask(needle, taskId)) }
+
     /**
      * Postpone the next watering by 1-10 days without watering ("the soil is
      * still wet"). The Rust side rejects values outside that window.

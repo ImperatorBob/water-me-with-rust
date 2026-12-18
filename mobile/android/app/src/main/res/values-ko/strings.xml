@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">물주기: %1$d\n비료 주기: %2$d</string>
+    <string name="title_due">물주기: %1$d\n특별 관리: %2$d</string>
     <string name="action_add_plant">+ 식물</string>
     <string name="action_connect">연결</string>
     <string name="action_sync">동기화</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">사진 동기화</string>
     <string name="settings_sync_photos_hint">식물 사진도 동기화 폴더에 복사합니다(최대 1600px, JPEG). 이미 전송된 사진은 다시 업로드하지 않습니다.</string>
     <string name="sync_folder_photos">사진 %1$d장 업로드, %2$d장 다운로드했습니다.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">특별 관리</string>
+    <string name="special_care_due_label">기한: %1$s</string>
+    <string name="special_care_done">완료</string>
+    <string name="special_care_snooze">나중에 알림</string>
+    <string name="special_care_tasks">특별 관리 작업</string>
+    <string name="special_care_manage_tasks">작업 관리</string>
+    <string name="special_care_add_task">작업 추가</string>
+    <string name="special_care_interval_days">%1$d일마다</string>
+    <string name="special_care_next_due">다음 기한: %1$s</string>
+    <string name="special_care_last_done">마지막: %1$s</string>
+    <string name="special_care_task_name">작업 이름</string>
+    <string name="special_care_task_instructions">설명 (선택)</string>
+    <string name="special_care_task_kind">작업 유형</string>
+    <string name="special_care_active">활성</string>
+    <string name="special_care_none">설정된 특별 관리 작업이 없습니다.</string>
+    <string name="special_care_remaining">%1$d개 작업 기한 남음</string>
+    <string name="error_interval_required">1일 이상의 간격을 입력하세요.</string>
+    <string name="settings_special_care_hint">잎 닦기, 분무, 화분 돌리기, 가지치기, 해충 점검 같은 추가 작업을 알려줍니다. 끄면 물 주기만 표시합니다.</string>
+    <string name="settings_special_care_toggle">추가 작업 표시</string>
+    <string name="batch_special_care_done">%1$d개 식물의 특별 관리를 완료했습니다.</string>
+    <string name="notification_special_care">특별 관리: %1$s</string>
+    <string name="widget_special_care_due">특별 관리: %1$d개 남음</string>
 </resources>

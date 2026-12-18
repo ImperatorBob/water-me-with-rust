@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Water Me</string>
-    <string name="title_due">Zalít: %1$d\nPřihnojit: %2$d</string>
+    <string name="title_due">Zalít: %1$d\nSpeciální péče: %2$d</string>
     <string name="action_add_plant">+ Rostlina</string>
     <string name="action_connect">Připojit</string>
     <string name="action_sync">Synchronizovat</string>
@@ -222,4 +222,28 @@
     <string name="settings_sync_photos">Synchronizovat fotografie</string>
     <string name="settings_sync_photos_hint">Kopírovat také fotografie rostlin do složky synchronizace (max. 1600 px, JPEG). Již přenesené fotografie se znovu nenahrávají.</string>
     <string name="sync_folder_photos">Nahráno fotografií: %1$d, staženo: %2$d.</string>
+
+    <!-- Special Care tasks -->
+    <string name="action_special_care">Speciální péče</string>
+    <string name="special_care_due_label">Termín: %1$s</string>
+    <string name="special_care_done">Hotovo</string>
+    <string name="special_care_snooze">Připomenout později</string>
+    <string name="special_care_tasks">Úkoly speciální péče</string>
+    <string name="special_care_manage_tasks">Spravovat úkoly</string>
+    <string name="special_care_add_task">Přidat úkol</string>
+    <string name="special_care_interval_days">Každých %1$d dní</string>
+    <string name="special_care_next_due">Další termín: %1$s</string>
+    <string name="special_care_last_done">Naposledy: %1$s</string>
+    <string name="special_care_task_name">Název úkolu</string>
+    <string name="special_care_task_instructions">Pokyny (volitelné)</string>
+    <string name="special_care_task_kind">Typ úkolu</string>
+    <string name="special_care_active">Aktivní</string>
+    <string name="special_care_none">Nejsou nastaveny žádné úkoly speciální péče.</string>
+    <string name="special_care_remaining">Zbývá %1$d úkolů</string>
+    <string name="error_interval_required">Zadejte interval alespoň 1 den.</string>
+    <string name="settings_special_care_hint">Připomíná další úkoly, jako utírání listů, rosení, otáčení, prořezávání a kontrolu škůdců. Po vypnutí aplikace zobrazuje jen zálivku.</string>
+    <string name="settings_special_care_toggle">Zobrazovat další úkoly</string>
+    <string name="batch_special_care_done">Speciální péče dokončena u %1$d rostlin.</string>
+    <string name="notification_special_care">Speciální péče: %1$s</string>
+    <string name="widget_special_care_due">Speciální péče: %1$d otevřených</string>
 </resources>

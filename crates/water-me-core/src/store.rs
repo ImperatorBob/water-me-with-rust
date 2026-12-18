@@ -1,14 +1,16 @@
 use crate::error::{Error, Result};
 use crate::model::{
-    builtin_species, DuePlant, EventId, Plant, PlantId, Settings, SpeciesProfile, WateringEvent,
+    builtin_species, DuePlant, DueSpecialCare, EventId, Plant, PlantId, Settings, SpecialCareKind,
+    SpecialCareTask, SpeciesProfile, WateringEvent, FERTILIZE_TASK_ID,
 };
 use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
+use sha2::{Digest, Sha256};
 use std::path::Path;
 
 /// Bump this whenever the SQL schema / plant shape changes and add an ordered
 /// migration in [`Store::migrate`].
-pub const SCHEMA_VERSION: u32 = 4;
+pub const SCHEMA_VERSION: u32 = 5;
 
 /// SQLite-backed store. All methods take `&self` (rusqlite's `Connection`
 /// provides interior mutability), which keeps the core FFI-friendly.
@@ -20,6 +22,22 @@ fn parse_dt(value: &str) -> Result<DateTime<Utc>> {
     DateTime::parse_from_rfc3339(value)
         .map(|dt| dt.with_timezone(&Utc))
         .map_err(|e| Error::Backup(format!("invalid timestamp '{value}': {e}")))
+}
+
+/// Deterministic UUID for migration-seeded events, so two synced devices that
+/// migrate the same plant create the same ids (no duplicate history entries).
+fn stable_uuid(parts: &[&str]) -> uuid::Uuid {
+    let mut hasher = Sha256::new();
+    for part in parts {
+        hasher.update(part.as_bytes());
+        hasher.update([0]);
+    }
+    let digest = hasher.finalize();
+    let mut bytes = [0u8; 16];
+    bytes.copy_from_slice(&digest[..16]);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    uuid::Uuid::from_bytes(bytes)
 }
 
 impl Store {
@@ -158,6 +176,43 @@ impl Store {
                 self.upsert_plant(&plant)?;
             }
             self.set_meta("schema_version", "4")?;
+        }
+        if version < 5 {
+            // v5: seed researched Special Care tasks for existing plants with a
+            // known species and start their cycle now (deterministic task ids
+            // and seed event ids keep synced devices conflict-free). Existing
+            // watering/fertilizing data is untouched; `updated_at` stays
+            // untouched because the tasks are derived catalogue defaults.
+            let now = Utc::now();
+            for mut plant in self.plants(true)? {
+                if !plant.special_care_tasks.is_empty() {
+                    continue;
+                }
+                let Some(care) = plant.species_key.as_deref().and_then(crate::catalog::find) else {
+                    continue;
+                };
+                let tasks = crate::catalog::default_special_care_tasks(care);
+                if tasks.is_empty() {
+                    continue;
+                }
+                plant.special_care_tasks = tasks;
+                self.upsert_plant(&plant)?;
+                for task in &plant.special_care_tasks {
+                    let seed_id =
+                        stable_uuid(&["special-care-seed", &plant.id.to_string(), &task.id]);
+                    if self.event_exists(seed_id)? {
+                        continue;
+                    }
+                    let mut event = WateringEvent::new(plant.id, 0);
+                    event.id = seed_id;
+                    event.occurred_at = now;
+                    event.created_at = now;
+                    event.special_care_task_id = Some(task.id.clone());
+                    event.special_care_kind = Some(task.kind);
+                    self.add_event(&event)?;
+                }
+            }
+            self.set_meta("schema_version", "5")?;
         }
         if version < SCHEMA_VERSION {
             self.set_meta("schema_version", &SCHEMA_VERSION.to_string())?;
@@ -396,6 +451,7 @@ impl Store {
             .query_row(
                 "SELECT occurred_at FROM events WHERE plant_id = ?1
                     AND COALESCE(json_extract(data, '$.fertilized'), 0) = 0
+                    AND json_extract(data, '$.special_care_task_id') IS NULL
                   ORDER BY COALESCE(julianday(json_extract(data, '$.created_at')),
                                     julianday(occurred_at)) DESC,
                            rowid DESC,
@@ -428,6 +484,30 @@ impl Store {
         value.map(|v| parse_dt(&v)).transpose()
     }
 
+    /// Last completion of one special-care task. Ordered by insertion time so
+    /// an append-only correction wins over an earlier seeded event.
+    pub fn last_special_care_done(
+        &self,
+        plant_id: PlantId,
+        task_id: &str,
+    ) -> Result<Option<DateTime<Utc>>> {
+        let value: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT occurred_at FROM events WHERE plant_id = ?1
+                   AND json_extract(data, '$.special_care_task_id') = ?2
+                 ORDER BY COALESCE(julianday(json_extract(data, '$.created_at')),
+                                   julianday(occurred_at)) DESC,
+                          rowid DESC,
+                          occurred_at DESC
+                 LIMIT 1",
+                params![plant_id.to_string(), task_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        value.map(|v| parse_dt(&v)).transpose()
+    }
+
     /// How many days before its due date the "fertilize" action is offered.
     /// Fertilizing is rare, so the button stays hidden for the rest of the
     /// cycle; an early fertilization can be recorded in the edit dialog.
@@ -437,22 +517,279 @@ impl Store {
     /// During an active care pause nothing is reported as due; on the return
     /// day everything that fell due in the meantime shows up bundled.
     pub fn fertilizer_due(&self, now: DateTime<Utc>) -> Result<Vec<Plant>> {
+        if !self.settings()?.special_care_enabled {
+            return Ok(Vec::new());
+        }
         if self.active_care_pause(now)?.is_some() {
             return Ok(Vec::new());
         }
         let mut out = Vec::new();
         for plant in self.plants(false)? {
-            if let Some(days) = plant.fertilizer_interval_days {
-                let last = self.last_fertilized(plant.id)?;
-                let due = last
-                    .map(|t| t + Duration::days(i64::from(days)))
-                    .unwrap_or(now);
+            if plant.fertilizer_interval_days.is_none() {
+                continue;
+            }
+            let last = self.last_fertilized(plant.id)?;
+            if let Some(due) = plant.fertilizer_due_at(last, now) {
                 if due <= now {
                     out.push(plant);
                 }
             }
         }
         Ok(out)
+    }
+
+    /// All special-care tasks that are currently offered: the fertilizing
+    /// cycle within [`FERTILIZER_LEAD_DAYS`](Self::FERTILIZER_LEAD_DAYS) and
+    /// every enabled extra task whose due date has arrived. Empty in
+    /// watering-only mode and during an active care pause. Sorted by due date
+    /// (then plant name), so the UI can open the first task first.
+    pub fn special_care_due(&self, now: DateTime<Utc>) -> Result<Vec<DueSpecialCare>> {
+        if !self.settings()?.special_care_enabled {
+            return Ok(Vec::new());
+        }
+        if self.active_care_pause(now)?.is_some() {
+            return Ok(Vec::new());
+        }
+        let mut out = Vec::new();
+        for plant in self.plants(false)? {
+            let climate = self.climate_for(&plant, now)?;
+            let hemisphere = climate.hemisphere();
+            let last_fed = self.last_fertilized(plant.id)?;
+            // "Später erinnern" must actually postpone the reminder: while
+            // the snooze date is in the future the task stays hidden (the
+            // usual 3-day lead window would otherwise show it right away).
+            let fertilizer_snooze_active = plant
+                .fertilizer_snoozed_until
+                .is_some_and(|date| date > now.date_naive());
+            if let Some(due_at) = plant.fertilizer_due_at(last_fed, now) {
+                if !fertilizer_snooze_active
+                    && due_at <= now + Duration::days(Self::FERTILIZER_LEAD_DAYS)
+                {
+                    out.push(DueSpecialCare {
+                        plant_id: plant.id,
+                        plant_name: plant.name.clone(),
+                        room: plant.room.clone(),
+                        species_key: plant.species_key.clone(),
+                        task_id: FERTILIZE_TASK_ID.to_string(),
+                        kind: SpecialCareKind::Fertilize,
+                        custom_name: String::new(),
+                        stored_instructions: String::new(),
+                        due_at,
+                        last_done_at: last_fed,
+                        days_overdue: (now - due_at).num_days().max(0),
+                        effective_days: plant.fertilizer_interval_days.unwrap_or(0),
+                        snoozed_until: plant.fertilizer_snoozed_until,
+                    });
+                }
+            }
+            for task in &plant.special_care_tasks {
+                if !task.enabled || task.kind == SpecialCareKind::Fertilize {
+                    continue;
+                }
+                let last = self.last_special_care_done(plant.id, &task.id)?;
+                let due_at = task.next_due_in(last, now, hemisphere);
+                if due_at <= now {
+                    out.push(DueSpecialCare {
+                        plant_id: plant.id,
+                        plant_name: plant.name.clone(),
+                        room: plant.room.clone(),
+                        species_key: plant.species_key.clone(),
+                        task_id: task.id.clone(),
+                        kind: task.kind,
+                        custom_name: task.name.clone(),
+                        stored_instructions: task.instructions.clone(),
+                        due_at,
+                        last_done_at: last,
+                        days_overdue: (now - due_at).num_days().max(0),
+                        effective_days: task.effective_interval_days_in(now.month(), hemisphere),
+                        snoozed_until: task.snoozed_until,
+                    });
+                }
+            }
+        }
+        out.sort_by(|a, b| {
+            a.due_at
+                .cmp(&b.due_at)
+                .then_with(|| {
+                    a.plant_name
+                        .to_lowercase()
+                        .cmp(&b.plant_name.to_lowercase())
+                })
+                .then_with(|| a.task_id.cmp(&b.task_id))
+        });
+        Ok(out)
+    }
+
+    /// Record a special-care completion as an append-only event. `"fertilize"`
+    /// maps to the existing fertilizing event (`fertilized = true`); any other
+    /// id must belong to one of the plant's tasks. Clears that task's snooze.
+    pub fn complete_special_care(
+        &self,
+        plant_id: PlantId,
+        task_id: &str,
+        notes: &str,
+    ) -> Result<WateringEvent> {
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let mut event = WateringEvent::new(plant_id, 0);
+        event.notes = notes.to_string();
+        let was_snoozed = if task_id == FERTILIZE_TASK_ID {
+            event.fertilized = true;
+            plant.fertilizer_snoozed_until.take().is_some()
+        } else {
+            let task = plant
+                .special_care_tasks
+                .iter_mut()
+                .find(|task| task.id == task_id)
+                .ok_or_else(|| Error::NotFound(format!("care task {task_id}")))?;
+            event.special_care_task_id = Some(task.id.clone());
+            event.special_care_kind = Some(task.kind);
+            task.snoozed_until.take().is_some()
+        };
+        if was_snoozed {
+            plant.touch();
+            self.upsert_plant(&plant)?;
+        }
+        self.add_event(&event)?;
+        Ok(event)
+    }
+
+    /// Postpone one special-care task by `days` without recording it as done.
+    pub fn snooze_special_care(
+        &self,
+        plant_id: PlantId,
+        task_id: &str,
+        days: u32,
+        now: DateTime<Utc>,
+    ) -> Result<Plant> {
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let days = days.clamp(Self::SNOOZE_MIN_DAYS, Self::SNOOZE_MAX_DAYS) as i64;
+        let until = now.date_naive() + Duration::days(days);
+        if task_id == FERTILIZE_TASK_ID {
+            if plant.fertilizer_interval_days.is_none() {
+                return Err(Error::NotFound(format!("care task {task_id}")));
+            }
+            plant.fertilizer_snoozed_until = Some(until);
+        } else {
+            let task = plant
+                .special_care_tasks
+                .iter_mut()
+                .find(|task| task.id == task_id)
+                .ok_or_else(|| Error::NotFound(format!("care task {task_id}")))?;
+            task.snoozed_until = Some(until);
+        }
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Add a user-defined or extra built-in care task to a plant.
+    pub fn add_special_care_task(
+        &self,
+        plant_id: PlantId,
+        kind: SpecialCareKind,
+        name: &str,
+        interval_days: u32,
+        instructions: &str,
+    ) -> Result<Plant> {
+        if kind == SpecialCareKind::Fertilize {
+            return Err(Error::Invalid(
+                "fertilizing is configured via the plant's fertilizer interval".into(),
+            ));
+        }
+        if interval_days == 0 {
+            return Err(Error::Invalid("interval_days must be at least 1".into()));
+        }
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let id = uuid::Uuid::new_v4().to_string();
+        let mut task = SpecialCareTask::new(
+            id,
+            kind,
+            interval_days,
+            crate::catalog::default_task_seasonal_factors(kind),
+        );
+        if kind == SpecialCareKind::Custom {
+            if name.trim().is_empty() {
+                return Err(Error::Invalid("custom tasks need a name".into()));
+            }
+            task.name = name.trim().to_string();
+        }
+        task.instructions = instructions.trim().to_string();
+        plant.special_care_tasks.push(task);
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Update a task's interval, enabled state and (for custom tasks) name /
+    /// instructions. Built-in tasks keep their localized title; a non-empty
+    /// `instructions` overrides the catalogue default, an empty value resets it.
+    pub fn update_special_care_task(
+        &self,
+        plant_id: PlantId,
+        task_id: &str,
+        name: &str,
+        interval_days: u32,
+        instructions: &str,
+        enabled: bool,
+    ) -> Result<Plant> {
+        if interval_days == 0 {
+            return Err(Error::Invalid("interval_days must be at least 1".into()));
+        }
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let task = plant
+            .special_care_tasks
+            .iter_mut()
+            .find(|task| task.id == task_id)
+            .ok_or_else(|| Error::NotFound(format!("care task {task_id}")))?;
+        if task.kind == SpecialCareKind::Custom {
+            if name.trim().is_empty() {
+                return Err(Error::Invalid("custom tasks need a name".into()));
+            }
+            task.name = name.trim().to_string();
+            task.instructions = instructions.trim().to_string();
+        } else {
+            // Built-in tasks use the localized catalogue instructions; an
+            // explicit override is stored, and an empty value resets to the
+            // default text.
+            task.instructions = instructions.trim().to_string();
+        }
+        task.interval_days = interval_days;
+        task.enabled = enabled;
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Remove one extra care task from a plant (history events stay).
+    pub fn remove_special_care_task(&self, plant_id: PlantId, task_id: &str) -> Result<Plant> {
+        let mut plant = self
+            .plant(plant_id)?
+            .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
+        let before = plant.special_care_tasks.len();
+        plant.special_care_tasks.retain(|task| task.id != task_id);
+        if plant.special_care_tasks.len() == before {
+            return Err(Error::NotFound(format!("care task {task_id}")));
+        }
+        plant.touch();
+        self.upsert_plant(&plant)?;
+        Ok(plant)
+    }
+
+    /// Device-local switch: `false` = watering-only mode, Special Care never
+    /// appears (including fertilizing); existing task data stays intact.
+    pub fn set_special_care_enabled(&self, enabled: bool) -> Result<Settings> {
+        let mut settings = self.settings()?;
+        settings.special_care_enabled = enabled;
+        self.set_settings(&settings)?;
+        Ok(settings)
     }
 
     /// Plants whose next watering date has passed, sorted by due date.
@@ -531,7 +868,7 @@ impl Store {
         let events = self.events(Some(plant_id), 200)?;
         let mut days: Vec<i64> = events
             .iter()
-            .filter(|event| !event.fertilized)
+            .filter(|event| event.is_watering())
             .filter(|event| baseline.map_or(true, |since| event.occurred_at > since))
             .map(|event| event.occurred_at.timestamp().div_euclid(86_400))
             .collect();
@@ -1249,5 +1586,219 @@ mod tests {
         store.set_care_pause_until(Some(return_day)).unwrap();
         store.set_care_pause_until(None).unwrap();
         assert_eq!(store.due(now).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn special_care_cycles_complete_snooze_and_custom_tasks() {
+        let store = Store::in_memory().unwrap();
+        let care = crate::catalog::find("monstera").unwrap();
+        let mut p = plant("Monstera", 7);
+        p.species_key = Some("monstera".to_string());
+        p.schedule.base_interval_days = Some(7);
+        p.schedule.seasonal_factors = crate::catalog::full_seasonal_factors(care);
+        p.fertilizer_interval_days = Some(14);
+        p.special_care_tasks = crate::catalog::default_special_care_tasks(care);
+        assert!(!p.special_care_tasks.is_empty());
+        store.upsert_plant(&p).unwrap();
+
+        let now = Utc::now();
+        let mut water = WateringEvent::new(p.id, 250);
+        water.occurred_at = now - Duration::days(1);
+        store.add_event(&water).unwrap();
+        let mut feed = WateringEvent::new(p.id, 0);
+        feed.fertilized = true;
+        feed.occurred_at = now;
+        store.add_event(&feed).unwrap();
+
+        // Extra tasks were never done -> due; fertilizing is 14 days away.
+        let due = store.special_care_due(now).unwrap();
+        assert_eq!(due.len(), p.special_care_tasks.len());
+        assert!(due
+            .iter()
+            .all(|item| item.kind != SpecialCareKind::Fertilize));
+
+        // Completing a task records an append-only special-care event and
+        // does not disturb the watering/fertilizing cycles.
+        let first = due[0].clone();
+        let event = store
+            .complete_special_care(p.id, &first.task_id, "done")
+            .unwrap();
+        assert_eq!(
+            event.special_care_task_id.as_deref(),
+            Some(first.task_id.as_str())
+        );
+        assert_eq!(event.special_care_kind, Some(first.kind));
+        assert!(!event.fertilized);
+        assert!(!event.is_watering());
+        assert_eq!(store.last_watered(p.id).unwrap(), Some(water.occurred_at));
+        let due_after = store.special_care_due(now).unwrap();
+        assert_eq!(due_after.len(), due.len() - 1);
+        assert!(due_after.iter().all(|item| item.task_id != first.task_id));
+
+        // Snooze moves one task without completing it.
+        let second = due_after[0].clone();
+        store
+            .snooze_special_care(p.id, &second.task_id, 3, now)
+            .unwrap();
+        assert!(store
+            .special_care_due(now)
+            .unwrap()
+            .iter()
+            .all(|item| item.task_id != second.task_id));
+        assert!(store
+            .special_care_due(now + Duration::days(4))
+            .unwrap()
+            .iter()
+            .any(|item| item.task_id == second.task_id));
+        // Completing clears the snooze again.
+        store
+            .complete_special_care(p.id, &second.task_id, "")
+            .unwrap();
+        let plant_after = store.plant(p.id).unwrap().unwrap();
+        let task = plant_after
+            .special_care_tasks
+            .iter()
+            .find(|task| task.id == second.task_id)
+            .unwrap();
+        assert!(task.snoozed_until.is_none());
+
+        // Custom task add/update/disable/remove.
+        let updated = store
+            .add_special_care_task(
+                p.id,
+                SpecialCareKind::Custom,
+                "Staub wischen",
+                5,
+                "Regal abwischen",
+            )
+            .unwrap();
+        let custom = updated
+            .special_care_tasks
+            .iter()
+            .find(|task| task.kind == SpecialCareKind::Custom)
+            .unwrap()
+            .clone();
+        assert!(store
+            .special_care_due(now)
+            .unwrap()
+            .iter()
+            .any(|item| item.task_id == custom.id));
+        store
+            .update_special_care_task(p.id, &custom.id, "Blätter putzen", 9, "Mit Tuch", false)
+            .unwrap();
+        let updated = store.plant(p.id).unwrap().unwrap();
+        let custom = updated
+            .special_care_tasks
+            .iter()
+            .find(|task| task.id == custom.id)
+            .unwrap();
+        assert_eq!(custom.name, "Blätter putzen");
+        assert_eq!(custom.interval_days, 9);
+        assert!(!custom.enabled);
+        assert!(store
+            .special_care_due(now)
+            .unwrap()
+            .iter()
+            .all(|item| item.task_id != custom.id));
+        let removed = store.remove_special_care_task(p.id, &custom.id).unwrap();
+        assert!(removed
+            .special_care_tasks
+            .iter()
+            .all(|task| task.id != custom.id));
+        // History stays append-only after removing the definition.
+        assert!(store
+            .events(Some(p.id), 100)
+            .unwrap()
+            .iter()
+            .any(|event| event.special_care_task_id.as_deref() == Some(first.task_id.as_str())));
+
+        // A care pause hides all Special Care tasks without touching them.
+        store
+            .set_care_pause_until(Some(now.date_naive() + Duration::days(2)))
+            .unwrap();
+        assert!(store.special_care_due(now).unwrap().is_empty());
+        store.set_care_pause_until(None).unwrap();
+
+        // Watering-only switch hides every special-care task (and the
+        // fertilizing cycle) while keeping the stored tasks.
+        let mut hungry = plant("Hungrig", 7);
+        hungry.fertilizer_interval_days = Some(14);
+        store.upsert_plant(&hungry).unwrap();
+        assert_eq!(store.fertilizer_due(now).unwrap().len(), 1);
+        store.set_special_care_enabled(false).unwrap();
+        assert!(store.special_care_due(now).unwrap().is_empty());
+        assert!(store.fertilizer_due(now).unwrap().is_empty());
+        let stored = store.plant(p.id).unwrap().unwrap();
+        assert!(!stored.special_care_tasks.is_empty());
+        store.set_special_care_enabled(true).unwrap();
+
+        // The fertilizing cycle appears as the stable "fertilize" task and
+        // respects its own snooze.
+        let due = store.special_care_due(now).unwrap();
+        assert!(due
+            .iter()
+            .any(|item| item.plant_id == hungry.id && item.kind == SpecialCareKind::Fertilize));
+        store
+            .snooze_special_care(hungry.id, FERTILIZE_TASK_ID, 3, now)
+            .unwrap();
+        assert!(store.fertilizer_due(now).unwrap().is_empty());
+        assert!(store
+            .special_care_due(now)
+            .unwrap()
+            .iter()
+            .all(|item| !(item.plant_id == hungry.id && item.kind == SpecialCareKind::Fertilize)));
+        store
+            .complete_special_care(hungry.id, FERTILIZE_TASK_ID, "")
+            .unwrap();
+        let fed = store.plant(hungry.id).unwrap().unwrap();
+        assert!(fed.fertilizer_snoozed_until.is_none());
+        assert!(store.last_fertilized(hungry.id).unwrap().is_some());
+    }
+
+    #[test]
+    fn migration_v5_seeds_special_care_tasks_without_touching_plant() {
+        use chrono::TimeZone;
+        let path = std::env::temp_dir().join(format!("water-me-v5-{}.db", uuid::Uuid::new_v4()));
+        let fixed_updated = Utc.with_ymd_and_hms(2025, 5, 1, 8, 0, 0).unwrap();
+        {
+            let store = Store::open(&path).unwrap();
+            let mut legacy = plant("Bogenhanf", 21);
+            legacy.species_key = Some("sansevieria".to_string());
+            legacy.schedule.base_interval_days = Some(21);
+            legacy.updated_at = fixed_updated;
+            store.upsert_plant(&legacy).unwrap();
+            // Simulate a v4 database.
+            store.set_meta("schema_version", "4").unwrap();
+        }
+        {
+            let reopened = Store::open(&path).unwrap();
+            assert_eq!(reopened.schema_version(), SCHEMA_VERSION);
+            let p = reopened.plants(false).unwrap().remove(0);
+            assert_eq!(
+                p.updated_at, fixed_updated,
+                "seeding catalogue tasks is derived data, not a user edit"
+            );
+            assert!(!p.special_care_tasks.is_empty());
+            assert!(p
+                .special_care_tasks
+                .iter()
+                .all(|task| task.id.starts_with("default:")));
+            let events = reopened.events(Some(p.id), 100).unwrap();
+            assert_eq!(events.len(), p.special_care_tasks.len());
+            assert!(events
+                .iter()
+                .all(|event| event.special_care_task_id.is_some() && !event.is_watering()));
+            assert!(reopened.last_watered(p.id).unwrap().is_none());
+        }
+        {
+            // Reopening is idempotent: the v5 step does not run twice.
+            let reopened = Store::open(&path).unwrap();
+            let p = reopened.plants(false).unwrap().remove(0);
+            assert_eq!(
+                reopened.events(Some(p.id), 100).unwrap().len(),
+                p.special_care_tasks.len()
+            );
+        }
+        std::fs::remove_file(path).ok();
     }
 }
