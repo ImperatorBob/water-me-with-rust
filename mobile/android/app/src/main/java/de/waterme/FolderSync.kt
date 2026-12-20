@@ -160,12 +160,16 @@ class FolderSync(private val context: Context) {
         val fileUri = findOrCreateFile(tree, children)
         val existing = readText(fileUri)
         val remoteRefs = parseRemotePhotoRefs(existing)
+        val folderNames = children.keys.sorted().take(20).joinToString(",")
+        val localPhotos = photoDir().listFiles()
+            ?.count { it.isFile && it.name.endsWith(PHOTO_SUFFIX) } ?: 0
         EventLog.append(
             context,
             "sync",
             "start jsonBytes=${existing.length} folderFiles=${children.size} " +
                 "folderPhotos=${children.keys.count { remotePhotoName(it) != null }} " +
-                "photoSync=${photosEnabled()}",
+                "localPhotos=$localPhotos photoSync=${photosEnabled()} " +
+                "names=[$folderNames]",
         )
         val photoErrors = ArrayList<String>()
         var photosDownloaded = 0
@@ -439,14 +443,40 @@ class FolderSync(private val context: Context) {
         val plants = root.optJSONArray("plants") ?: return Exported(json, 0)
         var uploaded = 0
 
+        /** Create the content-addressed file in the folder; null on failure. */
+        fun upload(name: String, bytes: ByteArray): String? {
+            if (children.containsKey(name)) return name
+            val doc = createPhotoFile(tree, name, errors) ?: return null
+            val written = runCatching { writeBytes(doc, bytes) }
+            if (written.isFailure) {
+                errors.add(
+                    "could not write photo ${name}: ${written.exceptionOrNull()?.message ?: "unknown"}"
+                )
+                runCatching { DocumentsContract.deleteDocument(resolver, doc) }
+                return null
+            }
+            children[name] = doc
+            uploaded++
+            return name
+        }
+
         fun exportPhoto(raw: String, previous: String?): String? {
             // Empty means the user removed the photo; never resurrect a
             // previous remote reference in that case.
             if (raw.isBlank()) return null
             // Already a relative content-addressed name (e.g. photo sync was
             // off on this device during import, or the file is not local):
-            // keep the reference instead of erasing it from the shared file.
-            remotePhotoName(raw)?.let { return it }
+            // keep the reference. If the cached copy is still in files/photos
+            // but the sync folder lost the file, upload it again instead of
+            // leaving a dangling reference forever.
+            remotePhotoName(raw)?.let { name ->
+                if (!allowUpload || children.containsKey(name)) return name
+                val cached = File(photoDir(), name)
+                if (!cached.isFile || cached.length() == 0L) return name
+                val bytes = runCatching { cached.readBytes() }.getOrNull() ?: return name
+                if (photoName(bytes) != name) return name
+                return upload(name, bytes) ?: name
+            }
             if (!allowUpload) return previous
             val file = File(raw)
             if (!file.isFile) {
@@ -459,24 +489,7 @@ class FolderSync(private val context: Context) {
                 return previous
             }
             val name = photoName(bytes)
-            if (children.containsKey(name)) return name
-            var createError = ""
-            val doc = createPhotoFile(tree, name, errors).also { if (it == null) createError = "create failed" }
-            if (doc == null) {
-                errors.add("could not create photo in sync folder ($createError): $name")
-                return previous
-            }
-            val written = runCatching { writeBytes(doc, bytes) }
-            if (written.isFailure) {
-                errors.add(
-                    "could not write photo ${name}: ${written.exceptionOrNull()?.message ?: "unknown"}"
-                )
-                runCatching { DocumentsContract.deleteDocument(resolver, doc) }
-                return previous
-            }
-            children[name] = doc
-            uploaded++
-            return name
+            return upload(name, bytes) ?: previous
         }
 
         for (index in 0 until plants.length()) {

@@ -227,7 +227,9 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   4000 Zeichen gekürzt, dabei bleiben die **neuesten** Einträge erhalten) und
   kopiert den vollständigen Log in die Zwischenablage; „Log kopieren“ kopiert
   ihn ohne Browser. Jeder Sync loggt zusätzlich
-  `start jsonBytes=… folderFiles=… folderPhotos=…`.
+  `start jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… names=[…]`.
+  Gecachte Fotos mit relativer Referenz (`files/photos/water-me-photo-*.jpg`),
+  die im Sync-Ordner fehlen, werden beim Export erneut hochgeladen.
 - Symptom-Ratgeber (#14): `crates/water-me-core/src/symptom/` liefert 16
   häufige Hauspflanzen-Probleme (Gelbe Blätter, braune Spitzen, Welke,
   Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse, Schildläuse,
