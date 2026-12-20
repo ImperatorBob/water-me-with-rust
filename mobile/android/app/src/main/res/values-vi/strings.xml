@@ -362,4 +362,8 @@
     <string name="csv_export_ok">Đã xuất CSV.</string>
     <string name="deep_link_plant_missing">Không tìm thấy cây.</string>
     <string name="sync_folder_photo_errors">Lỗi đồng bộ ảnh: %1$s</string>
+    <string name="settings_notification_next">Nhắc nhở tiếp theo: %1$s</string>
+    <string name="settings_notification_test">Gửi thông báo thử</string>
+    <string name="settings_notification_test_sent">Đã gửi thông báo thử.</string>
+    <string name="settings_notification_blocked">Thông báo đang bị chặn cho ứng dụng này. Vui lòng cho phép trong cài đặt hệ thống.</string>
 </resources>

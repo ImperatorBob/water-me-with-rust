@@ -362,4 +362,8 @@
     <string name="csv_export_ok">CSV exportováno.</string>
     <string name="deep_link_plant_missing">Rostlina nebyla nalezena.</string>
     <string name="sync_folder_photo_errors">Chyby synchronizace fotek: %1$s</string>
+    <string name="settings_notification_next">Další připomenutí: %1$s</string>
+    <string name="settings_notification_test">Odeslat testovací oznámení</string>
+    <string name="settings_notification_test_sent">Testovací oznámení odesláno.</string>
+    <string name="settings_notification_blocked">Oznámení jsou pro tuto aplikaci zablokována. Povolte je v nastavení systému.</string>
 </resources>

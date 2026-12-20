@@ -1,6 +1,7 @@
 package de.waterme
 
 import android.Manifest
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -27,12 +28,47 @@ object DueNotifications {
     private const val SUMMARY_ID = 1001
     private const val PREFS_KEY = "active_notification_ids"
 
+    private const val TEST_ID = 9001
+
     private fun hasPermission(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * True when the system will suppress our notifications: either the
+     * Android 13+ runtime permission was denied, all app notifications were
+     * turned off, or the reminder channel itself was disabled by the user.
+     */
+    fun isBlocked(context: Context): Boolean {
+        if (!hasPermission(context)) return true
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = manager.getNotificationChannel(WaterMeApplication.CHANNEL_ID)
+            if (channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /** Post a test reminder so the user can verify notifications on this device. */
+    fun postTest(context: Context): Boolean {
+        if (isBlocked(context)) return false
+        val notification = NotificationCompat.Builder(context, WaterMeApplication.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(context.getString(R.string.notification_title))
+            .setContentText(context.getString(R.string.settings_notification_test_sent))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+        return runCatching {
+            NotificationManagerCompat.from(context).notify(TEST_ID, notification)
+        }.isSuccess
+    }
 
     private fun storedIds(context: Context): List<Int> {
         val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)

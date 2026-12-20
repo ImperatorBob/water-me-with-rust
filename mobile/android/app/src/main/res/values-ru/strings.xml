@@ -362,4 +362,8 @@
     <string name="csv_export_ok">CSV экспортирован.</string>
     <string name="deep_link_plant_missing">Растение не найдено.</string>
     <string name="sync_folder_photo_errors">Ошибки синхронизации фото: %1$s</string>
+    <string name="settings_notification_next">Следующее напоминание: %1$s</string>
+    <string name="settings_notification_test">Отправить тестовое уведомление</string>
+    <string name="settings_notification_test_sent">Тестовое уведомление отправлено.</string>
+    <string name="settings_notification_blocked">Уведомления заблокированы для этого приложения. Разрешите их в системных настройках.</string>
 </resources>

@@ -372,4 +372,8 @@
     <string name="csv_export_ok">Na-export ang CSV.</string>
     <string name="deep_link_plant_missing">Hindi mahanap ang halaman.</string>
     <string name="sync_folder_photo_errors">Mga error sa photo sync: %1$s</string>
+    <string name="settings_notification_next">Susunod na paalala: %1$s</string>
+    <string name="settings_notification_test">Magpadala ng test na notification</string>
+    <string name="settings_notification_test_sent">Naipadala ang test na notification.</string>
+    <string name="settings_notification_blocked">Naka-block ang mga notification para sa app na ito. Pahintulutan ito sa mga setting ng system.</string>
 </resources>

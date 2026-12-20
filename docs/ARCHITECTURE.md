@@ -362,7 +362,7 @@ Pflanze kopiert — ein späterer Sprachwechsel verändert Bestandspflanzen nich
 
 Android: `res/values/strings.xml` (DE, zugleich Fallback) sowie
 `values-{en,fr,es,zh,tl}/`, `values-b+fil/` (3-Buchstaben-Code benötigt die
-`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 337 UI-Texte.
+`b+`-Syntax) und 16 weitere `values-xx/` enthalten alle 341 UI-Texte.
 Beim ersten Start erscheint ein vierseitiges Onboarding
 (`OnboardingScreen.kt`) mit eigenen Vektor-Illustrationen; der Merker
 `KEY_ONBOARDING_DONE` liegt in den `SharedPreferences`, und in den
@@ -423,8 +423,11 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       `ACTION_VIEW` die GitHub-Issues-Seite des Repos (in allen 23 Sprachen)
 - [x] Filter-Chip „Nur fällige Pflanzen" (gleiche `due()`-Menge wie der
       Kopfzeilen-Zähler, kombinierbar mit dem Zimmer-Filter)
-- [x] Einstellbare Benachrichtigungszeit (Default 09:00, `ReminderWorker`
-      täglich, unabhängig vom Sync-Worker und ohne Netzpflicht)
+- [x] Einstellbare Benachrichtigungszeit (Default 09:00, `ReminderAlarm`
+      über `AlarmManager.setAndAllowWhileIdle` auch im Doze-Betrieb plus
+      `ReminderWorker` als Sicherheitsnetz, unabhängig vom Sync-Worker und
+      ohne Netzpflicht; Einstellungen mit Status, nächster Erinnerung und
+      Test-Benachrichtigung)
 - [x] Suche in der Pflanzenliste (Name, Zimmer, Art; kombinierbar mit
       Zimmer-Filter, „Nur fällige Pflanzen" und Sortierung)
 - [x] Minimalistische Listen-Kopfzeile: Lupe klappt das Suchfeld aus, nur der

@@ -372,4 +372,8 @@
     <string name="csv_export_ok">CSV 已导出。</string>
     <string name="deep_link_plant_missing">找不到植物。</string>
     <string name="sync_folder_photo_errors">照片同步错误：%1$s</string>
+    <string name="settings_notification_next">下次提醒：%1$s</string>
+    <string name="settings_notification_test">发送测试通知</string>
+    <string name="settings_notification_test_sent">测试通知已发送。</string>
+    <string name="settings_notification_blocked">此应用的通知已被阻止。请在系统设置中允许通知。</string>
 </resources>

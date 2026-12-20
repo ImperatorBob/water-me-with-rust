@@ -374,4 +374,8 @@
     <string name="csv_export_ok">CSV exported.</string>
     <string name="deep_link_plant_missing">Plant not found.</string>
     <string name="sync_folder_photo_errors">Photo sync errors: %1$s</string>
+    <string name="settings_notification_next">Next reminder: %1$s</string>
+    <string name="settings_notification_test">Send test notification</string>
+    <string name="settings_notification_test_sent">Test notification sent.</string>
+    <string name="settings_notification_blocked">Notifications are blocked for this app. Please allow them in the system settings.</string>
 </resources>

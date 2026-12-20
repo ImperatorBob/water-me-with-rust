@@ -114,6 +114,7 @@ fun SettingsDialog(
     var showLanguages by remember { mutableStateOf(false) }
     var showCountries by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var notificationMessage by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf("") }
     var widgetMessage by remember { mutableStateOf("") }
     var pauseUntil by remember { mutableStateOf<String?>(null) }
@@ -728,8 +729,47 @@ fun SettingsDialog(
                         )
                     }
                 }
-                TextButton(onClick = ::openNotificationSettings) {
-                    Text(stringResource(R.string.settings_notifications))
+                val notificationsBlocked = DueNotifications.isBlocked(context)
+                if (notificationsBlocked) {
+                    Text(
+                        stringResource(R.string.settings_notification_blocked),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                } else {
+                    val nextLabel = java.text.DateFormat.getDateTimeInstance(
+                        java.text.DateFormat.MEDIUM,
+                        java.text.DateFormat.SHORT,
+                        Locale.getDefault(),
+                    ).format(Date(ReminderAlarm.nextTriggerAt(notificationHour, notificationMinute)))
+                    Text(
+                        stringResource(R.string.settings_notification_next, nextLabel),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = ::openNotificationSettings) {
+                        Text(stringResource(R.string.settings_notifications))
+                    }
+                    TextButton(
+                        onClick = {
+                            notificationMessage = if (DueNotifications.postTest(context)) {
+                                context.getString(R.string.settings_notification_test_sent)
+                            } else {
+                                context.getString(R.string.settings_notification_blocked)
+                            }
+                        }
+                    ) {
+                        Text(stringResource(R.string.settings_notification_test))
+                    }
+                }
+                if (notificationMessage.isNotBlank()) {
+                    Text(
+                        notificationMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))

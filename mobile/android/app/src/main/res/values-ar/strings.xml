@@ -362,4 +362,8 @@
     <string name="csv_export_ok">تم تصدير CSV.</string>
     <string name="deep_link_plant_missing">لم يتم العثور على النبتة.</string>
     <string name="sync_folder_photo_errors">أخطاء مزامنة الصور: %1$s</string>
+    <string name="settings_notification_next">التذكير التالي: %1$s</string>
+    <string name="settings_notification_test">إرسال إشعار تجريبي</string>
+    <string name="settings_notification_test_sent">تم إرسال الإشعار التجريبي.</string>
+    <string name="settings_notification_blocked">الإشعارات محظورة لهذا التطبيق. يُرجى السماح بها في إعدادات النظام.</string>
 </resources>

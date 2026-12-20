@@ -362,4 +362,8 @@
     <string name="csv_export_ok">CSV dışa aktarıldı.</string>
     <string name="deep_link_plant_missing">Bitki bulunamadı.</string>
     <string name="sync_folder_photo_errors">Fotoğraf senkronizasyon hataları: %1$s</string>
+    <string name="settings_notification_next">Sonraki hatırlatma: %1$s</string>
+    <string name="settings_notification_test">Test bildirimi gönder</string>
+    <string name="settings_notification_test_sent">Test bildirimi gönderildi.</string>
+    <string name="settings_notification_blocked">Bu uygulama için bildirimler engellendi. Lütfen sistem ayarlarından izin verin.</string>
 </resources>

@@ -372,4 +372,8 @@
     <string name="csv_export_ok">CSV geëxporteerd.</string>
     <string name="deep_link_plant_missing">Plant niet gevonden.</string>
     <string name="sync_folder_photo_errors">Fotosynchronisatiefouten: %1$s</string>
+    <string name="settings_notification_next">Volgende herinnering: %1$s</string>
+    <string name="settings_notification_test">Testmelding verzenden</string>
+    <string name="settings_notification_test_sent">Testmelding verzonden.</string>
+    <string name="settings_notification_blocked">Meldingen zijn geblokkeerd voor deze app. Sta ze toe in de systeeminstellingen.</string>
 </resources>

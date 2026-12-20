@@ -71,13 +71,18 @@ class WaterMeApplication : Application() {
                 .build()
         }
 
-        /** Called on app start: keep an existing daily reminder schedule. */
+        /**
+         * Called on app start: keep an existing daily reminder schedule and
+         * arm the Doze-safe alarm. Both run the same idempotent refresh;
+         * whichever fires first posts the notifications.
+         */
         fun ensureReminderScheduled(context: Context, hour: Int, minute: Int) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 REMINDER_WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,
                 reminderRequest(hour, minute),
             )
+            ReminderAlarm.schedule(context, hour, minute)
         }
 
         /** Called when the user picked a new notification time. */
@@ -87,6 +92,7 @@ class WaterMeApplication : Application() {
                 ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
                 reminderRequest(hour, minute),
             )
+            ReminderAlarm.schedule(context, hour, minute)
         }
     }
 }

@@ -106,7 +106,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**337 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**341 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -210,7 +210,13 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   (`notify_hour`/`notify_minute`, Default `09:00`) gewählten Zeit unabhängig
   vom Netz. Bei App-Start `WaterMeApplication.ensureReminderScheduled`
   (`KEEP`), beim Ändern der Uhrzeit `rescheduleReminder`
-  (`CANCEL_AND_REENQUEUE`).
+  (`CANCEL_AND_REENQUEUE`). Zusätzlich plant `ReminderAlarm` einen
+  `AlarmManager.setAndAllowWhileIdle`-Alarm (feuert auch im Doze-Betrieb,
+  `ReminderAlarmReceiver` trägt sich selbst für den Folgetag neu ein und
+  stellt ihn nach Reboot/App-Update/Zeitänderung wieder her); WorkManager
+  bleibt als Sicherheitsnetz. Einstellungen zeigen Status
+  (`DueNotifications.isBlocked`: Permission/Kanal blockiert?) und
+  „Nächste Erinnerung“ plus „Test-Benachrichtigung senden“.
 - Symptom-Ratgeber (#14): `crates/water-me-core/src/symptom/` liefert 16
   häufige Hauspflanzen-Probleme (Gelbe Blätter, braune Spitzen, Welke,
   Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse, Schildläuse,
@@ -305,7 +311,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `de.waterme://plant/<id>`-Link die Detailansicht direkt in der App öffnet
   (Manifest-Intent-Filter + `MainActivity`/`PlantListScreen`).
   Android: `PlantExtraFields.kt`, `CollectionStatsDialog.kt`,
-  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (337 Keys).
+  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (341 Keys).
 - Tablet-/Landscape-Layout (#19, vom Nutzer als Kachelansicht präzisiert):
   `PlantListScreen` misst die Inhaltsbreite mit `BoxWithConstraints`; ab
   **600 dp** erscheint statt der Zeilenliste ein `LazyVerticalGrid` mit

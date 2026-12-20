@@ -362,4 +362,8 @@
     <string name="csv_export_ok">CSV wyeksportowany.</string>
     <string name="deep_link_plant_missing">Nie znaleziono rośliny.</string>
     <string name="sync_folder_photo_errors">Błędy synchronizacji zdjęć: %1$s</string>
+    <string name="settings_notification_next">Następne przypomnienie: %1$s</string>
+    <string name="settings_notification_test">Wyślij powiadomienie testowe</string>
+    <string name="settings_notification_test_sent">Wysłano powiadomienie testowe.</string>
+    <string name="settings_notification_blocked">Powiadomienia są zablokowane dla tej aplikacji. Zezwól na nie w ustawieniach systemowych.</string>
 </resources>

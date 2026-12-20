@@ -371,4 +371,8 @@
     <string name="csv_export_ok">CSV exportado.</string>
     <string name="deep_link_plant_missing">Planta não encontrada.</string>
     <string name="sync_folder_photo_errors">Erros de sincronização de fotos: %1$s</string>
+    <string name="settings_notification_next">Próximo lembrete: %1$s</string>
+    <string name="settings_notification_test">Enviar notificação de teste</string>
+    <string name="settings_notification_test_sent">Notificação de teste enviada.</string>
+    <string name="settings_notification_blocked">As notificações estão bloqueadas para esta aplicação. Permita-as nas definições do sistema.</string>
 </resources>

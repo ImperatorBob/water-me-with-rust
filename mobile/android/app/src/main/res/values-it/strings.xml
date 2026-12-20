@@ -372,4 +372,8 @@
     <string name="csv_export_ok">CSV esportato.</string>
     <string name="deep_link_plant_missing">Pianta non trovata.</string>
     <string name="sync_folder_photo_errors">Errori sincronizzazione foto: %1$s</string>
+    <string name="settings_notification_next">Prossimo promemoria: %1$s</string>
+    <string name="settings_notification_test">Invia notifica di prova</string>
+    <string name="settings_notification_test_sent">Notifica di prova inviata.</string>
+    <string name="settings_notification_blocked">Le notifiche sono bloccate per questa app. Consentile nelle impostazioni di sistema.</string>
 </resources>

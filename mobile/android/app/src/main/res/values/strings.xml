@@ -375,4 +375,8 @@
     <string name="csv_export_ok">CSV exportiert.</string>
     <string name="deep_link_plant_missing">Pflanze nicht gefunden.</string>
     <string name="sync_folder_photo_errors">Foto-Sync-Fehler: %1$s</string>
+    <string name="settings_notification_next">Nächste Erinnerung: %1$s</string>
+    <string name="settings_notification_test">Test-Benachrichtigung senden</string>
+    <string name="settings_notification_test_sent">Test-Benachrichtigung gesendet.</string>
+    <string name="settings_notification_blocked">Benachrichtigungen sind für diese App blockiert. Bitte in den Systemeinstellungen erlauben.</string>
 </resources>

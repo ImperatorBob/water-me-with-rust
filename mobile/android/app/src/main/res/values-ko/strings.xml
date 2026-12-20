@@ -362,4 +362,8 @@
     <string name="csv_export_ok">CSV를 내보냈습니다.</string>
     <string name="deep_link_plant_missing">식물을 찾을 수 없습니다.</string>
     <string name="sync_folder_photo_errors">사진 동기화 오류: %1$s</string>
+    <string name="settings_notification_next">다음 알림: %1$s</string>
+    <string name="settings_notification_test">테스트 알림 보내기</string>
+    <string name="settings_notification_test_sent">테스트 알림을 보냈습니다.</string>
+    <string name="settings_notification_blocked">이 앱의 알림이 차단되어 있습니다. 시스템 설정에서 허용해 주세요.</string>
 </resources>

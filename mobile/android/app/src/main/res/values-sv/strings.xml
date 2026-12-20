@@ -371,4 +371,8 @@
     <string name="csv_export_ok">CSV exporterad.</string>
     <string name="deep_link_plant_missing">Växten hittades inte.</string>
     <string name="sync_folder_photo_errors">Fotosynkroniseringsfel: %1$s</string>
+    <string name="settings_notification_next">Nästa påminnelse: %1$s</string>
+    <string name="settings_notification_test">Skicka testavisering</string>
+    <string name="settings_notification_test_sent">Testavisering skickad.</string>
+    <string name="settings_notification_blocked">Aviseringar är blockerade för den här appen. Tillåt dem i systeminställningarna.</string>
 </resources>

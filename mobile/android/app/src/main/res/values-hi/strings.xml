@@ -362,4 +362,8 @@
     <string name="csv_export_ok">CSV निर्यात हुआ।</string>
     <string name="deep_link_plant_missing">पौधा नहीं मिला।</string>
     <string name="sync_folder_photo_errors">फ़ोटो सिंक त्रुटियाँ: %1$s</string>
+    <string name="settings_notification_next">अगला रिमाइंडर: %1$s</string>
+    <string name="settings_notification_test">परीक्षण सूचना भेजें</string>
+    <string name="settings_notification_test_sent">परीक्षण सूचना भेजी गई।</string>
+    <string name="settings_notification_blocked">इस ऐप के लिए सूचनाएँ अवरुद्ध हैं। कृपया सिस्टम सेटिंग्स में अनुमति दें।</string>
 </resources>

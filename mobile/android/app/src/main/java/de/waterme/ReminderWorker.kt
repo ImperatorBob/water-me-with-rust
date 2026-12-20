@@ -15,6 +15,16 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             try {
                 DueNotifications.refresh(applicationContext, repo)
                 WaterMeWidget.requestUpdate(applicationContext)
+                // Heal the Doze-safe alarm if it was lost (reboot, force
+                // stop, OEM alarm cleanup). Does not change the user's time.
+                val prefs = applicationContext.getSharedPreferences(
+                    MainActivity.PREFS, Context.MODE_PRIVATE
+                )
+                ReminderAlarm.schedule(
+                    applicationContext,
+                    prefs.getInt(MainActivity.KEY_NOTIFY_HOUR, MainActivity.DEFAULT_NOTIFY_HOUR),
+                    prefs.getInt(MainActivity.KEY_NOTIFY_MINUTE, MainActivity.DEFAULT_NOTIFY_MINUTE),
+                )
                 Result.success()
             } finally {
                 repo.close()
