@@ -371,4 +371,5 @@
     <string name="report_copy_log">Kopiuj dziennik</string>
     <string name="report_log_copied">Dziennik skopiowany do schowka.</string>
     <string name="report_log_empty">Brak wpisów w dzienniku.</string>
+    <string name="report_log_truncated">… (starsze wpisy przycięte; pełny dziennik jest w schowku)</string>
 </resources>

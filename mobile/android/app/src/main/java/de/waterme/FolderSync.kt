@@ -160,6 +160,13 @@ class FolderSync(private val context: Context) {
         val fileUri = findOrCreateFile(tree, children)
         val existing = readText(fileUri)
         val remoteRefs = parseRemotePhotoRefs(existing)
+        EventLog.append(
+            context,
+            "sync",
+            "start jsonBytes=${existing.length} folderFiles=${children.size} " +
+                "folderPhotos=${children.keys.count { remotePhotoName(it) != null }} " +
+                "photoSync=${photosEnabled()}",
+        )
         val photoErrors = ArrayList<String>()
         var photosDownloaded = 0
         val report = if (existing.isBlank()) {
@@ -330,6 +337,10 @@ class FolderSync(private val context: Context) {
                 }
             }
             if (!cached.isFile) {
+                // A local file with different content still beats a dangling
+                // relative reference: the export can upload it again under a
+                // fresh hash instead of storing a non-file path in the plant.
+                if (localFile != null && localFile.isFile) return localPath
                 // Keep the relative reference intact when photo download is
                 // disabled or the file is not in the folder yet. Erasing it
                 // would wipe the photo path from the shared bundle.

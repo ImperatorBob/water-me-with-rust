@@ -381,4 +381,5 @@
     <string name="report_copy_log">复制日志</string>
     <string name="report_log_copied">日志已复制到剪贴板。</string>
     <string name="report_log_empty">暂无日志条目。</string>
+    <string name="report_log_truncated">……（较早的记录已截断；完整日志在剪贴板中）</string>
 </resources>

@@ -380,4 +380,5 @@
     <string name="report_copy_log">Copiar registro</string>
     <string name="report_log_copied">Registro copiado para a área de transferência.</string>
     <string name="report_log_empty">Ainda não há entradas de registro.</string>
+    <string name="report_log_truncated">… (entradas mais antigas cortadas; o registro completo está na área de transferência)</string>
 </resources>

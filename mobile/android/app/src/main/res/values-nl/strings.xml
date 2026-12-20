@@ -381,4 +381,5 @@
     <string name="report_copy_log">Log kopiëren</string>
     <string name="report_log_copied">Log naar klembord gekopieerd.</string>
     <string name="report_log_empty">Nog geen logboekvermeldingen.</string>
+    <string name="report_log_truncated">… (oudere regels ingekort; het volledige log staat op het klembord)</string>
 </resources>

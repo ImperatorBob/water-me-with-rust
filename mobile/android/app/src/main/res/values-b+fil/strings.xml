@@ -381,4 +381,5 @@
     <string name="report_copy_log">Kopyahin ang log</string>
     <string name="report_log_copied">Nakopya ang log sa clipboard.</string>
     <string name="report_log_empty">Wala pang tala sa log.</string>
+    <string name="report_log_truncated">… (pinutol ang mga lumang entry; nasa clipboard ang buong log)</string>
 </resources>

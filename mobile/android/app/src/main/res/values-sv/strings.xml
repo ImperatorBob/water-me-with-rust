@@ -380,4 +380,5 @@
     <string name="report_copy_log">Kopiera logg</string>
     <string name="report_log_copied">Loggen kopierad till urklipp.</string>
     <string name="report_log_empty">Inga loggposter ännu.</string>
+    <string name="report_log_truncated">… (äldre poster bortklippta; hela loggen finns i urklipp)</string>
 </resources>

@@ -381,4 +381,5 @@
     <string name="report_copy_log">Copier le journal</string>
     <string name="report_log_copied">Journal copié dans le presse-papiers.</string>
     <string name="report_log_empty">Aucune entrée de journal pour l’instant.</string>
+    <string name="report_log_truncated">… (entrées plus anciennes tronquées ; le journal complet est dans le presse-papiers)</string>
 </resources>

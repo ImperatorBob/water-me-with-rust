@@ -371,4 +371,5 @@
     <string name="report_copy_log">Копировать журнал</string>
     <string name="report_log_copied">Журнал скопирован в буфер обмена.</string>
     <string name="report_log_empty">Записей в журнале пока нет.</string>
+    <string name="report_log_truncated">… (старые записи обрезаны; полный журнал — в буфере обмена)</string>
 </resources>

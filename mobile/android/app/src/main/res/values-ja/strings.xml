@@ -371,4 +371,5 @@
     <string name="report_copy_log">ログをコピー</string>
     <string name="report_log_copied">ログをクリップボードにコピーしました。</string>
     <string name="report_log_empty">ログの記録はまだありません。</string>
+    <string name="report_log_truncated">…（古い記録は省略されました。完全なログはクリップボードにあります）</string>
 </resources>

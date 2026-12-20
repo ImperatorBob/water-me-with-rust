@@ -54,7 +54,7 @@ import java.util.Locale
 /** GitHub Issues for missing species and bug reports. */
 private const val ISSUES_URL = "https://github.com/ImperatorBob/water-me-with-rust/issues"
 private const val ISSUES_NEW_URL = "https://github.com/ImperatorBob/water-me-with-rust/issues/new"
-private const val ISSUE_LOG_MAX_CHARS = 3500
+private const val ISSUE_LOG_MAX_CHARS = 4000
 
 /** Every locale tag the app ships resources + catalogue support for. */
 val appLanguageTags = listOf(
@@ -536,7 +536,20 @@ fun SettingsDialog(
         }
         val text = EventLog.diagnostics(context, version)
         copyLogToClipboard(text)
-        val body = text.take(ISSUE_LOG_MAX_CHARS)
+        // Keep the newest entries when the URL body has to be shortened: the
+        // most recent sync errors are what matters for a bug report.
+        val body = if (text.length <= ISSUE_LOG_MAX_CHARS) {
+            text
+        } else {
+            val tail = text.takeLast(ISSUE_LOG_MAX_CHARS)
+            val lineStart = tail.indexOf('\n')
+            val trimmed = if (lineStart >= 0 && lineStart < tail.length - 1) {
+                tail.substring(lineStart + 1)
+            } else {
+                tail
+            }
+            context.getString(R.string.report_log_truncated) + "\n" + trimmed
+        }
         val uri = Uri.parse(ISSUES_NEW_URL).buildUpon()
             .appendQueryParameter("body", body)
             .build()

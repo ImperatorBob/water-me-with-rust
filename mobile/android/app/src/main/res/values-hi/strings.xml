@@ -371,4 +371,5 @@
     <string name="report_copy_log">लॉग कॉपी करें</string>
     <string name="report_log_copied">लॉग क्लिपबोर्ड पर कॉपी किया गया।</string>
     <string name="report_log_empty">अभी तक कोई लॉग प्रविष्टि नहीं है।</string>
+    <string name="report_log_truncated">… (पुरानी प्रविष्टियाँ काटी गईं; पूरा लॉग क्लिपबोर्ड में है)</string>
 </resources>

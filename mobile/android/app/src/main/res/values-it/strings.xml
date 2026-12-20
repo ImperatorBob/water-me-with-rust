@@ -381,4 +381,5 @@
     <string name="report_copy_log">Copia registro</string>
     <string name="report_log_copied">Registro copiato negli appunti.</string>
     <string name="report_log_empty">Ancora nessuna voce di registro.</string>
+    <string name="report_log_truncated">… (voci meno recenti tagliate; il registro completo è negli appunti)</string>
 </resources>

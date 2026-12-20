@@ -371,4 +371,5 @@
     <string name="report_copy_log">로그 복사</string>
     <string name="report_log_copied">로그를 클립보드에 복사했습니다.</string>
     <string name="report_log_empty">아직 로그 항목이 없습니다.</string>
+    <string name="report_log_truncated">… (오래된 항목은 잘렸습니다. 전체 로그는 클립보드에 있습니다)</string>
 </resources>

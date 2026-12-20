@@ -371,4 +371,5 @@
     <string name="report_copy_log">Salin log</string>
     <string name="report_log_copied">Log disalin ke papan klip.</string>
     <string name="report_log_empty">Belum ada entri log.</string>
+    <string name="report_log_truncated">… (entri lama dipotong; log lengkap ada di papan klip)</string>
 </resources>
