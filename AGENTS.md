@@ -106,7 +106,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `cacheDir` danach löschen. Beide Launcher mit
   try/catch absichern. Die App deklariert **keine** `CAMERA`-Permission
   (sonst `SecurityException` bei `ACTION_IMAGE_CAPTURE`). UI-Texte immer über
-  `R.string.*`; neue Strings in **alle** `values-*/` legen (**341 Keys**).
+  `R.string.*`; neue Strings in **alle** `values-*/` legen (**346 Keys**).
   Beim ersten Start zeigt die App ein vierseitiges Onboarding
   (`OnboardingScreen.kt`, `KEY_ONBOARDING_DONE` in `SharedPreferences`) mit
   eigenen Vektor-Illustrationen (`res/drawable/onboarding_{1..4}.xml`); in
@@ -217,6 +217,15 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   bleibt als Sicherheitsnetz. Einstellungen zeigen Status
   (`DueNotifications.isBlocked`: Permission/Kanal blockiert?) und
   „Nächste Erinnerung“ plus „Test-Benachrichtigung senden“.
+- In-App-Ereignislog (`EventLog.kt`): Sync-/Foto-Fehler, Sync-Ergebnisse,
+  Backup-Importfehler, Abstürze und Erinnerungs-Alarme landen begrenzt
+  (max. 64 KB, danach letzte 32 KB) in `filesDir/waterme-log.txt`
+  (`adb shell run-as de.waterme cat files/waterme-log.txt`).
+  In den Einstellungen unter „Fehlende Pflanzen oder Bugs melden“:
+  „Bug mit Log melden“ öffnet ein neues GitHub-Issue mit vorbefülltem
+  Diagnose-Block (Version, Android/Gerät, Locale, Log, letzter Crash; auf
+  3500 Zeichen gekürzt) und kopiert den vollständigen Log in die
+  Zwischenablage; „Log kopieren“ kopiert ihn ohne Browser.
 - Symptom-Ratgeber (#14): `crates/water-me-core/src/symptom/` liefert 16
   häufige Hauspflanzen-Probleme (Gelbe Blätter, braune Spitzen, Welke,
   Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse, Schildläuse,
@@ -311,7 +320,7 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `de.waterme://plant/<id>`-Link die Detailansicht direkt in der App öffnet
   (Manifest-Intent-Filter + `MainActivity`/`PlantListScreen`).
   Android: `PlantExtraFields.kt`, `CollectionStatsDialog.kt`,
-  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (341 Keys).
+  `PlantLabels.kt`; neue Texte in allen 23 `values-*/strings.xml` (346 Keys).
 - Tablet-/Landscape-Layout (#19, vom Nutzer als Kachelansicht präzisiert):
   `PlantListScreen` misst die Inhaltsbreite mit `BoxWithConstraints`; ab
   **600 dp** erscheint statt der Zeilenliste ein `LazyVerticalGrid` mit

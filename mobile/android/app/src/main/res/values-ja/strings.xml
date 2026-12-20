@@ -366,4 +366,9 @@
     <string name="settings_notification_test">テスト通知を送信</string>
     <string name="settings_notification_test_sent">テスト通知を送信しました。</string>
     <string name="settings_notification_blocked">このアプリの通知はブロックされています。システム設定で許可してください。</string>
+    <string name="report_log_hint">アプリは同期エラー、クラッシュ、リマインダーのイベントをローカルに記録します。ログは共有した場合のみ端末から出ます。</string>
+    <string name="report_issue_with_log">ログ付きでバグを報告</string>
+    <string name="report_copy_log">ログをコピー</string>
+    <string name="report_log_copied">ログをクリップボードにコピーしました。</string>
+    <string name="report_log_empty">ログの記録はまだありません。</string>
 </resources>

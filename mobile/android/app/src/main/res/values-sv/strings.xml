@@ -375,4 +375,9 @@
     <string name="settings_notification_test">Skicka testavisering</string>
     <string name="settings_notification_test_sent">Testavisering skickad.</string>
     <string name="settings_notification_blocked">Aviseringar är blockerade för den här appen. Tillåt dem i systeminställningarna.</string>
+    <string name="report_log_hint">Appen loggar lokalt synkroniseringsfel, krascher och påminnelsehändelser. Loggen lämnar bara enheten när du delar den.</string>
+    <string name="report_issue_with_log">Rapportera bugg med logg</string>
+    <string name="report_copy_log">Kopiera logg</string>
+    <string name="report_log_copied">Loggen kopierad till urklipp.</string>
+    <string name="report_log_empty">Inga loggposter ännu.</string>
 </resources>

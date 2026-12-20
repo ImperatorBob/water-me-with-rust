@@ -215,14 +215,32 @@ class FolderSync(private val context: Context) {
                     item.optString("detail")
             }
         } ?: emptyList()
+        val errors = photoErrors.distinct()
+        errors.forEach { EventLog.append(context, "photo", it) }
+        val added = report.optInt("plants_added")
+        val updated = report.optInt("plants_updated")
+        val events = report.optInt("events_added")
+        if (
+            added + updated + events > 0 || exported.uploaded > 0 || photosDownloaded > 0 ||
+            conflicts.isNotEmpty() || errors.isNotEmpty()
+        ) {
+            EventLog.append(
+                context,
+                "sync",
+                "ok added=$added updated=$updated events=$events " +
+                    "photosUp=${exported.uploaded} photosDown=$photosDownloaded " +
+                    "conflicts=${conflicts.size} photoErrors=${errors.size} " +
+                    "photoSync=${photosEnabled()}",
+            )
+        }
         FolderSyncResult(
-            plantsAdded = report.optInt("plants_added"),
-            plantsUpdated = report.optInt("plants_updated"),
-            eventsAdded = report.optInt("events_added"),
+            plantsAdded = added,
+            plantsUpdated = updated,
+            eventsAdded = events,
             conflicts = conflicts,
             photosUploaded = exported.uploaded,
             photosDownloaded = photosDownloaded,
-            photoErrors = photoErrors.distinct(),
+            photoErrors = errors,
         )
     }
 

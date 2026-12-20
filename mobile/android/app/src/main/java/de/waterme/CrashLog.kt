@@ -26,6 +26,7 @@ object CrashLog {
                     append(Log.getStackTraceString(throwable))
                 }
                 File(app.filesDir, FILE_NAME).writeText(text)
+                EventLog.append(app, "crash", text)
             }
             previous?.uncaughtException(thread, throwable)
         }

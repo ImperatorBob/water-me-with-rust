@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Kirim notifikasi uji</string>
     <string name="settings_notification_test_sent">Notifikasi uji terkirim.</string>
     <string name="settings_notification_blocked">Notifikasi diblokir untuk aplikasi ini. Izinkan di pengaturan sistem.</string>
+    <string name="report_log_hint">Aplikasi mencatat error sinkronisasi, crash, dan peristiwa pengingat secara lokal. Log hanya keluar dari perangkat jika Anda membagikannya.</string>
+    <string name="report_issue_with_log">Laporkan bug dengan log</string>
+    <string name="report_copy_log">Salin log</string>
+    <string name="report_log_copied">Log disalin ke papan klip.</string>
+    <string name="report_log_empty">Belum ada entri log.</string>
 </resources>

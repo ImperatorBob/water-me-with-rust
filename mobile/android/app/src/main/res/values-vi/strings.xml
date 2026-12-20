@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Gửi thông báo thử</string>
     <string name="settings_notification_test_sent">Đã gửi thông báo thử.</string>
     <string name="settings_notification_blocked">Thông báo đang bị chặn cho ứng dụng này. Vui lòng cho phép trong cài đặt hệ thống.</string>
+    <string name="report_log_hint">Ứng dụng ghi cục bộ lỗi đồng bộ, sự cố và sự kiện nhắc nhở. Nhật ký chỉ rời thiết bị khi bạn chia sẻ.</string>
+    <string name="report_issue_with_log">Báo lỗi kèm nhật ký</string>
+    <string name="report_copy_log">Sao chép nhật ký</string>
+    <string name="report_log_copied">Đã sao chép nhật ký vào bảng nhớ tạm.</string>
+    <string name="report_log_empty">Chưa có mục nhật ký nào.</string>
 </resources>

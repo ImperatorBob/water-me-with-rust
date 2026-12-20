@@ -376,4 +376,9 @@
     <string name="settings_notification_test">Magpadala ng test na notification</string>
     <string name="settings_notification_test_sent">Naipadala ang test na notification.</string>
     <string name="settings_notification_blocked">Naka-block ang mga notification para sa app na ito. Pahintulutan ito sa mga setting ng system.</string>
+    <string name="report_log_hint">Lokal na itinatala ng app ang mga error sa sync, crash at kaganapan ng paalala. Lumalabas lang ang log sa device kapag ibinahagi mo ito.</string>
+    <string name="report_issue_with_log">Iulat ang bug kasama ang log</string>
+    <string name="report_copy_log">Kopyahin ang log</string>
+    <string name="report_log_copied">Nakopya ang log sa clipboard.</string>
+    <string name="report_log_empty">Wala pang tala sa log.</string>
 </resources>

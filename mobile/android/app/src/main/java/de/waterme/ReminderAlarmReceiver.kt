@@ -42,6 +42,11 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         }
                     } catch (e: Exception) {
                         Log.w(TAG, "reminder alarm failed: ${e.message}")
+                        EventLog.append(
+                            appContext,
+                            "reminder",
+                            "alarm failed: ${e.message ?: e.javaClass.simpleName}",
+                        )
                     } finally {
                         pending.finish()
                     }

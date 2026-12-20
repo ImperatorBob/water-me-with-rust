@@ -379,4 +379,9 @@
     <string name="settings_notification_test">Test-Benachrichtigung senden</string>
     <string name="settings_notification_test_sent">Test-Benachrichtigung gesendet.</string>
     <string name="settings_notification_blocked">Benachrichtigungen sind für diese App blockiert. Bitte in den Systemeinstellungen erlauben.</string>
+    <string name="report_log_hint">Die App protokolliert lokal Sync-Fehler, Abstürze und Erinnerungs-Ereignisse. Der Log verlässt das Gerät nur, wenn du ihn teilst.</string>
+    <string name="report_issue_with_log">Bug mit Log melden</string>
+    <string name="report_copy_log">Log kopieren</string>
+    <string name="report_log_copied">Log in die Zwischenablage kopiert.</string>
+    <string name="report_log_empty">Noch keine Log-Einträge vorhanden.</string>
 </resources>

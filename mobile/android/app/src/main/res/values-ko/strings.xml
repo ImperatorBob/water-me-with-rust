@@ -366,4 +366,9 @@
     <string name="settings_notification_test">테스트 알림 보내기</string>
     <string name="settings_notification_test_sent">테스트 알림을 보냈습니다.</string>
     <string name="settings_notification_blocked">이 앱의 알림이 차단되어 있습니다. 시스템 설정에서 허용해 주세요.</string>
+    <string name="report_log_hint">앱은 동기화 오류, 충돌, 알림 이벤트를 기기에 저장합니다. 로그는 공유할 때만 기기를 떠납니다.</string>
+    <string name="report_issue_with_log">로그와 함께 버그 신고</string>
+    <string name="report_copy_log">로그 복사</string>
+    <string name="report_log_copied">로그를 클립보드에 복사했습니다.</string>
+    <string name="report_log_empty">아직 로그 항목이 없습니다.</string>
 </resources>

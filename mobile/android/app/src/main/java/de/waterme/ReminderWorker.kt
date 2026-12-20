@@ -30,6 +30,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 repo.close()
             }
         } catch (e: Exception) {
+            EventLog.append(
+                applicationContext,
+                "reminder",
+                "worker failed: ${e.message ?: e.javaClass.simpleName}",
+            )
             Result.retry()
         }
     }

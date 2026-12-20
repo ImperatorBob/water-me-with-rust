@@ -13,7 +13,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` | Gradle 8.11.1, AGP 8.9.3, Kotlin 2.0.20, Compose |
 | `app/build.gradle.kts` | `compileSdk 36`, `targetSdk 36`, `minSdk 26`, Dependencies, `bindings/kotlin` als Source-Dir |
 | `app/src/main/AndroidManifest.xml` | `INTERNET`, `POST_NOTIFICATIONS`, OAuth-Deep-Link `de.waterme:/oauth2redirect` (optional) |
-| `app/src/main/res/values/strings.xml` | Alle 341 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
+| `app/src/main/res/values/strings.xml` | Alle 346 UI-Texte auf Deutsch (zugleich Fallback-Sprache) |
 | `app/src/main/res/values-{en,fr,es,zh,tl}/` | Alle UI-Texte auf Englisch, Französisch, Spanisch, Chinesisch, Tagalog (volle Sprachen) |
 | `app/src/main/res/values-b+fil/strings.xml` | Filipino-Alias (3-Buchstaben-Code braucht `b+`-Syntax) |
 | `app/src/main/res/values-{it,nl,pt,pt-rBR,sv,ru,pl,uk,cs,tr,ja,ko,ar,hi,id,vi}/` | 16 UI-only-Sprachen: UI übersetzt, Katalog auf Englisch |
@@ -56,6 +56,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `SyncWorker.kt` | Hintergrund-Sync über den verbundenen SAF-Ordner (No-op ohne Ordner) |
 | `ReminderWorker.kt` | Tägliche Fälligkeits-Notification als WorkManager-Sicherheitsnetz (lokale DB, unabhängig vom Netz) |
 | `ReminderAlarm.kt` / `ReminderAlarmReceiver.kt` | Doze-sicherer täglicher Alarm (`setAndAllowWhileIdle`, Selbst-Rearmierung, Wiederherstellung nach Reboot/Update/Zeitänderung) |
+| `EventLog.kt` | Lokales, größenbegrenztes Ereignislog (`filesDir/waterme-log.txt`) für Sync-/Foto-Fehler, Abstürze und Erinnerungen; Grundlage für „Bug mit Log melden“ / „Log kopieren“ |
 | `DueNotifications.kt` | Baut je fällige Pflanze eine Notification mit Aktionen „Gegossen“/„Später gießen“, gruppiert unter einer Summary, und ergänzt fällige Spezialpflege-Aufgaben (auch für Pflanzen ohne Gießbedarf); merkt sich IDs zum Aufräumen |
 | `NotificationActionReceiver.kt` | Führt die Notification-Aktionen im Hintergrund aus (Gießen bzw. 3 Tage Snooze), aktualisiert Notification/Widget und stößt bei verbundenem Ordner einen Sync an |
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Eingecheckter Gradle-Wrapper |

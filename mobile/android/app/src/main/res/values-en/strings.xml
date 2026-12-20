@@ -378,4 +378,9 @@
     <string name="settings_notification_test">Send test notification</string>
     <string name="settings_notification_test_sent">Test notification sent.</string>
     <string name="settings_notification_blocked">Notifications are blocked for this app. Please allow them in the system settings.</string>
+    <string name="report_log_hint">The app logs sync errors, crashes and reminder events locally. The log only leaves the device when you share it.</string>
+    <string name="report_issue_with_log">Report bug with log</string>
+    <string name="report_copy_log">Copy log</string>
+    <string name="report_log_copied">Log copied to clipboard.</string>
+    <string name="report_log_empty">No log entries yet.</string>
 </resources>

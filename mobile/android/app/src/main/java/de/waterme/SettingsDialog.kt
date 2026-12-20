@@ -2,6 +2,8 @@ package de.waterme
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -51,6 +53,8 @@ import java.util.Locale
 
 /** GitHub Issues for missing species and bug reports. */
 private const val ISSUES_URL = "https://github.com/ImperatorBob/water-me-with-rust/issues"
+private const val ISSUES_NEW_URL = "https://github.com/ImperatorBob/water-me-with-rust/issues/new"
+private const val ISSUE_LOG_MAX_CHARS = 3500
 
 /** Every locale tag the app ships resources + catalogue support for. */
 val appLanguageTags = listOf(
@@ -396,6 +400,11 @@ fun SettingsDialog(
                 }
                 onLocalDataChanged()
             } catch (e: Exception) {
+                EventLog.append(
+                    context,
+                    "backup",
+                    "import failed: ${e.message ?: e.javaClass.simpleName}",
+                )
                 backupMessage = context.getString(
                     R.string.backup_import_failed, e.message ?: ""
                 )
@@ -453,6 +462,7 @@ fun SettingsDialog(
                 ) + photoSuffix + conflictsSuffix + photoErrorSuffix
                 onDataChanged()
             } catch (e: Exception) {
+                EventLog.append(context, "sync", "failed: ${e.message ?: e.javaClass.simpleName}")
                 syncFolderMessage = context.getString(R.string.sync_error, e.message ?: "")
             } finally {
                 folderSyncing = false
@@ -485,6 +495,54 @@ fun SettingsDialog(
     fun openIssues() {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ISSUES_URL)))
+        } catch (e: Exception) {
+            message = context.getString(R.string.error_generic, e.message ?: "")
+        }
+    }
+
+    fun copyLogToClipboard(text: String): Boolean {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: return false
+        return runCatching {
+            clipboard.setPrimaryClip(ClipData.newPlainText("water-me-log", text))
+        }.isSuccess
+    }
+
+    /** Copy the local event log (plus device header) to the clipboard. */
+    fun copyLog() {
+        if (EventLog.read(context).isBlank()) {
+            message = context.getString(R.string.report_log_empty)
+            return
+        }
+        val text = EventLog.diagnostics(context, version)
+        message = if (copyLogToClipboard(text)) {
+            context.getString(R.string.report_log_copied)
+        } else {
+            context.getString(R.string.error_generic, "clipboard")
+        }
+    }
+
+    /**
+     * Open a new GitHub issue with the diagnostics prefilled into the body and
+     * also copy the full text to the clipboard (the URL body is capped to keep
+     * the link short; the clipboard keeps everything).
+     */
+    fun openIssueWithLog() {
+        val hasLog = EventLog.read(context).isNotBlank()
+        if (!hasLog) {
+            message = context.getString(R.string.report_log_empty)
+            openIssues()
+            return
+        }
+        val text = EventLog.diagnostics(context, version)
+        copyLogToClipboard(text)
+        val body = text.take(ISSUE_LOG_MAX_CHARS)
+        val uri = Uri.parse(ISSUES_NEW_URL).buildUpon()
+            .appendQueryParameter("body", body)
+            .build()
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            message = context.getString(R.string.report_log_copied)
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
         }
@@ -1158,10 +1216,24 @@ fun SettingsDialog(
                     onClick = onShowOnboarding,
                     modifier = Modifier.padding(top = 6.dp),
                 ) { Text(stringResource(R.string.settings_onboarding)) }
+                Text(
+                    stringResource(R.string.report_log_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
                 Button(
                     onClick = ::openIssues,
                     modifier = Modifier.padding(top = 4.dp),
                 ) { Text(stringResource(R.string.report_issue)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = ::openIssueWithLog) {
+                        Text(stringResource(R.string.report_issue_with_log))
+                    }
+                    TextButton(onClick = ::copyLog) {
+                        Text(stringResource(R.string.report_copy_log))
+                    }
+                }
                 if (message.isNotEmpty()) {
                     Text(
                         message,

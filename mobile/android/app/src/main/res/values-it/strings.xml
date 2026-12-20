@@ -376,4 +376,9 @@
     <string name="settings_notification_test">Invia notifica di prova</string>
     <string name="settings_notification_test_sent">Notifica di prova inviata.</string>
     <string name="settings_notification_blocked">Le notifiche sono bloccate per questa app. Consentile nelle impostazioni di sistema.</string>
+    <string name="report_log_hint">L’app registra localmente errori di sincronizzazione, arresti anomali ed eventi dei promemoria. Il registro lascia il dispositivo solo se lo condividi.</string>
+    <string name="report_issue_with_log">Segnala bug con il registro</string>
+    <string name="report_copy_log">Copia registro</string>
+    <string name="report_log_copied">Registro copiato negli appunti.</string>
+    <string name="report_log_empty">Ancora nessuna voce di registro.</string>
 </resources>

@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Wyślij powiadomienie testowe</string>
     <string name="settings_notification_test_sent">Wysłano powiadomienie testowe.</string>
     <string name="settings_notification_blocked">Powiadomienia są zablokowane dla tej aplikacji. Zezwól na nie w ustawieniach systemowych.</string>
+    <string name="report_log_hint">Aplikacja lokalnie zapisuje błędy synchronizacji, awarie i zdarzenia przypomnień. Dziennik opuszcza urządzenie tylko wtedy, gdy go udostępnisz.</string>
+    <string name="report_issue_with_log">Zgłoś błąd z dziennikiem</string>
+    <string name="report_copy_log">Kopiuj dziennik</string>
+    <string name="report_log_copied">Dziennik skopiowany do schowka.</string>
+    <string name="report_log_empty">Brak wpisów w dzienniku.</string>
 </resources>

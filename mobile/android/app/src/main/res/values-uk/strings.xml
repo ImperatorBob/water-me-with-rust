@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Надіслати тестове сповіщення</string>
     <string name="settings_notification_test_sent">Тестове сповіщення надіслано.</string>
     <string name="settings_notification_blocked">Сповіщення заблоковано для цього застосунку. Дозвольте їх у системних налаштуваннях.</string>
+    <string name="report_log_hint">Застосунок локально записує помилки синхронізації, збої та події нагадувань. Журнал залишає пристрій лише тоді, коли ви ним поділитеся.</string>
+    <string name="report_issue_with_log">Повідомити про помилку з журналом</string>
+    <string name="report_copy_log">Копіювати журнал</string>
+    <string name="report_log_copied">Журнал скопійовано в буфер обміну.</string>
+    <string name="report_log_empty">Записів у журналі ще немає.</string>
 </resources>

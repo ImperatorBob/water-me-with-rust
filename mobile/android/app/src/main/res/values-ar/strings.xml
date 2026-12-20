@@ -366,4 +366,9 @@
     <string name="settings_notification_test">إرسال إشعار تجريبي</string>
     <string name="settings_notification_test_sent">تم إرسال الإشعار التجريبي.</string>
     <string name="settings_notification_blocked">الإشعارات محظورة لهذا التطبيق. يُرجى السماح بها في إعدادات النظام.</string>
+    <string name="report_log_hint">يسجّل التطبيق أخطاء المزامنة والأعطال وأحداث التذكير محليًا. لا يغادر السجل الجهاز إلا عند مشاركته.</string>
+    <string name="report_issue_with_log">الإبلاغ عن خطأ مع السجل</string>
+    <string name="report_copy_log">نسخ السجل</string>
+    <string name="report_log_copied">تم نسخ السجل إلى الحافظة.</string>
+    <string name="report_log_empty">لا توجد إدخالات في السجل بعد.</string>
 </resources>

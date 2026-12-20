@@ -366,4 +366,9 @@
     <string name="settings_notification_test">परीक्षण सूचना भेजें</string>
     <string name="settings_notification_test_sent">परीक्षण सूचना भेजी गई।</string>
     <string name="settings_notification_blocked">इस ऐप के लिए सूचनाएँ अवरुद्ध हैं। कृपया सिस्टम सेटिंग्स में अनुमति दें।</string>
+    <string name="report_log_hint">ऐप सिंक त्रुटियों, क्रैश और रिमाइंडर घटनाओं को स्थानीय रूप से लॉग करता है। लॉग केवल तब डिवाइस छोड़ता है जब आप उसे साझा करते हैं।</string>
+    <string name="report_issue_with_log">लॉग के साथ बग रिपोर्ट करें</string>
+    <string name="report_copy_log">लॉग कॉपी करें</string>
+    <string name="report_log_copied">लॉग क्लिपबोर्ड पर कॉपी किया गया।</string>
+    <string name="report_log_empty">अभी तक कोई लॉग प्रविष्टि नहीं है।</string>
 </resources>

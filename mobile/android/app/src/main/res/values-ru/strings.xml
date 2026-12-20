@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Отправить тестовое уведомление</string>
     <string name="settings_notification_test_sent">Тестовое уведомление отправлено.</string>
     <string name="settings_notification_blocked">Уведомления заблокированы для этого приложения. Разрешите их в системных настройках.</string>
+    <string name="report_log_hint">Приложение локально записывает ошибки синхронизации, сбои и события напоминаний. Журнал покидает устройство только при отправке.</string>
+    <string name="report_issue_with_log">Сообщить об ошибке с журналом</string>
+    <string name="report_copy_log">Копировать журнал</string>
+    <string name="report_log_copied">Журнал скопирован в буфер обмена.</string>
+    <string name="report_log_empty">Записей в журнале пока нет.</string>
 </resources>

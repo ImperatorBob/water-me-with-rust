@@ -375,4 +375,9 @@
     <string name="settings_notification_test">Enviar notificação de teste</string>
     <string name="settings_notification_test_sent">Notificação de teste enviada.</string>
     <string name="settings_notification_blocked">As notificações estão bloqueadas para esta aplicação. Permita-as nas definições do sistema.</string>
+    <string name="report_log_hint">A aplicação registra localmente erros de sincronização, falhas e eventos de lembrete. O registo só sai do dispositivo se o partilhares.</string>
+    <string name="report_issue_with_log">Reportar erro com registo</string>
+    <string name="report_copy_log">Copiar registo</string>
+    <string name="report_log_copied">Registo copiado para a área de transferência.</string>
+    <string name="report_log_empty">Ainda não há entradas de registo.</string>
 </resources>

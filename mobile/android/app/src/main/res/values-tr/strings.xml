@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Test bildirimi gönder</string>
     <string name="settings_notification_test_sent">Test bildirimi gönderildi.</string>
     <string name="settings_notification_blocked">Bu uygulama için bildirimler engellendi. Lütfen sistem ayarlarından izin verin.</string>
+    <string name="report_log_hint">Uygulama senkronizasyon hatalarını, çökmeleri ve hatırlatma olaylarını yerel olarak kaydeder. Günlük yalnızca paylaştığınızda cihazdan çıkar.</string>
+    <string name="report_issue_with_log">Günlükle hata bildir</string>
+    <string name="report_copy_log">Günlüğü kopyala</string>
+    <string name="report_log_copied">Günlük panoya kopyalandı.</string>
+    <string name="report_log_empty">Henüz günlük kaydı yok.</string>
 </resources>

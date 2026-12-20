@@ -366,4 +366,9 @@
     <string name="settings_notification_test">Odeslat testovací oznámení</string>
     <string name="settings_notification_test_sent">Testovací oznámení odesláno.</string>
     <string name="settings_notification_blocked">Oznámení jsou pro tuto aplikaci zablokována. Povolte je v nastavení systému.</string>
+    <string name="report_log_hint">Aplikace lokálně zaznamenává chyby synchronizace, pády a události připomenutí. Protokol opustí zařízení jen tehdy, když ho sdílíte.</string>
+    <string name="report_issue_with_log">Nahlásit chybu s protokolem</string>
+    <string name="report_copy_log">Kopírovat protokol</string>
+    <string name="report_log_copied">Protokol zkopírován do schránky.</string>
+    <string name="report_log_empty">Zatím žádné záznamy v protokolu.</string>
 </resources>

@@ -72,15 +72,26 @@ object ReminderAlarm {
     private fun arm(context: Context, triggerAt: Long) {
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         val pending = pendingIntent(context)
-        val applied = runCatching {
+        val result = runCatching {
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
-        }.isSuccess
-        if (!applied) {
+        }
+        if (result.isFailure) {
             // Some OEM builds refuse wake-up alarms for background-restricted
-            // apps; keep the stored value so the next start can retry.
+            // apps; log it so bug reports can show why reminders stay silent.
+            EventLog.append(
+                context,
+                "reminder",
+                "alarm rejected: ${result.exceptionOrNull()?.message ?: "unknown"}",
+            )
             return
         }
         prefs(context).edit().putLong(PREFS_KEY_NEXT_AT, triggerAt).apply()
+        val formatted = java.text.DateFormat.getDateTimeInstance(
+            java.text.DateFormat.MEDIUM,
+            java.text.DateFormat.SHORT,
+            java.util.Locale.getDefault(),
+        ).format(java.util.Date(triggerAt))
+        EventLog.append(context, "reminder", "alarm scheduled for $formatted")
     }
 
     private fun pendingIntent(context: Context): PendingIntent {

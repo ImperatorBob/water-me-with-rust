@@ -334,6 +334,7 @@ fun PlantListScreen(
                 } else {
                     Log.w("WaterMe", "auto sync: ${e.message}")
                 }
+                EventLog.append(context, "sync", "failed: ${e.message ?: e.javaClass.simpleName}")
             } finally {
                 syncing = false
             }
