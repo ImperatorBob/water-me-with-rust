@@ -230,6 +230,11 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `start jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… names=[…]`.
   Gecachte Fotos mit relativer Referenz (`files/photos/water-me-photo-*.jpg`),
   die im Sync-Ordner fehlen, werden beim Export erneut hochgeladen.
+  Fehlt ein referenziertes Foto in der Provider-Listung, sucht
+  `searchPhotoDocument` es per `DocumentsContract.buildSearchDocumentsUri`
+  direkt beim Provider (Hash-Prüfung beim Download); die Provider-Authority
+  steht im Sync-Log. Grund: Samsungs Drive-Integration liefert eine veraltete/
+  gefilterte Ordnerliste, während die Drive-App die Dateien zeigt.
 - Symptom-Ratgeber (#14): `crates/water-me-core/src/symptom/` liefert 16
   häufige Hauspflanzen-Probleme (Gelbe Blätter, braune Spitzen, Welke,
   Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse, Schildläuse,

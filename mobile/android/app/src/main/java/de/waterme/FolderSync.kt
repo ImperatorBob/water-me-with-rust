@@ -169,7 +169,7 @@ class FolderSync(private val context: Context) {
             "start jsonBytes=${existing.length} folderFiles=${children.size} " +
                 "folderPhotos=${children.keys.count { remotePhotoName(it) != null }} " +
                 "localPhotos=$localPhotos photoSync=${photosEnabled()} " +
-                "names=[$folderNames]",
+                "authority=${tree.authority} names=[$folderNames]",
         )
         val photoErrors = ArrayList<String>()
         var photosDownloaded = 0
@@ -199,6 +199,7 @@ class FolderSync(private val context: Context) {
             }.getOrDefault(emptyMap())
             val prepared = translateIncoming(
                 existing,
+                tree,
                 children,
                 localPhotoPaths,
                 photoErrors,
@@ -294,7 +295,8 @@ class FolderSync(private val context: Context) {
      */
     private fun translateIncoming(
         json: String,
-        children: Map<String, Uri>,
+        tree: Uri,
+        children: MutableMap<String, Uri>,
         localPhotoPaths: Map<String, LocalPhotoRefs>,
         errors: MutableList<String>,
     ): Pair<String, Int> {
@@ -326,9 +328,29 @@ class FolderSync(private val context: Context) {
             val cached = File(photoDir(), remoteName)
             if (cached.isFile && cached.length() == 0L) cached.delete()
             if (!cached.isFile && download) {
-                val doc = children[remoteName]
+                var doc = children[remoteName]
                 if (doc == null) {
-                    errors.add("photo missing in sync folder: $remoteName")
+                    // Some SAF providers return a stale or filtered folder
+                    // listing (observed with Samsung's Drive integration):
+                    // the file is visible in the Drive app but absent from
+                    // the tree query. Search the provider directly by name;
+                    // the downloaded content is hash-checked below, so a
+                    // wrong result cannot corrupt the photo.
+                    doc = searchPhotoDocument(tree, remoteName)
+                    if (doc != null) {
+                        children[remoteName] = doc
+                        EventLog.append(
+                            context,
+                            "photo",
+                            "provider search found $remoteName (authority=${tree.authority})",
+                        )
+                    }
+                }
+                if (doc == null) {
+                    errors.add(
+                        "photo missing in sync folder: $remoteName " +
+                            "(authority=${tree.authority})"
+                    )
                 } else if (copyToLocal(doc, cached)) {
                     if (photoNameOf(cached) != remoteName) {
                         cached.delete()
@@ -569,6 +591,42 @@ class FolderSync(private val context: Context) {
             }
         }
         return children
+    }
+
+    /**
+     * Ask the provider itself for a document with this display name. Some
+     * SAF providers (Samsung's Drive integration was observed) return a
+     * stale or filtered tree listing while the file is present in Drive.
+     * The caller verifies the downloaded bytes against the content hash, so
+     * a wrong/foreign search hit cannot be used.
+     */
+    private fun searchPhotoDocument(tree: Uri, name: String): Uri? {
+        val authority = tree.authority ?: return null
+        val rootId = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull()
+            ?: return null
+        return runCatching {
+            val searchUri = DocumentsContract.buildSearchDocumentsUri(authority, rootId, name)
+            resolver.query(
+                searchUri,
+                arrayOf(
+                    DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                ),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    if (cursor.getString(1) == name) {
+                        return@use DocumentsContract.buildDocumentUriUsingTree(
+                            tree,
+                            cursor.getString(0),
+                        )
+                    }
+                }
+                null
+            }
+        }.getOrNull()
     }
 
     private fun createFile(tree: Uri, mime: String, name: String): Uri {
