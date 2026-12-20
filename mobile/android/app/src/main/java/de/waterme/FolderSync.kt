@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.util.Base64
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -50,6 +51,7 @@ class FolderSync(private val context: Context) {
     private val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
     private val resolver = context.contentResolver
     private var sessionOnlyGrant = false
+    private var searchErrorLogged = false
 
     private class Exported(val json: String, val uploaded: Int)
 
@@ -156,10 +158,13 @@ class FolderSync(private val context: Context) {
     /** Pull `water-me-sync.json`, merge it locally and write the merged state back. */
     suspend fun sync(repo: WaterMeRepository): FolderSyncResult = withContext(Dispatchers.IO) {
         val tree = treeUri() ?: error("No sync folder connected")
+        searchErrorLogged = false
         val children = listChildren(tree)
         val fileUri = findOrCreateFile(tree, children)
         val existing = readText(fileUri)
         val remoteRefs = parseRemotePhotoRefs(existing)
+        val incomingInline = parseInlinePhotos(existing)
+        val incomingInlineRequest = parseInlineRequest(existing)
         val folderNames = children.keys.sorted().take(20).joinToString(",")
         val localPhotos = photoDir().listFiles()
             ?.count { it.isFile && it.name.endsWith(PHOTO_SUFFIX) } ?: 0
@@ -169,9 +174,11 @@ class FolderSync(private val context: Context) {
             "start jsonBytes=${existing.length} folderFiles=${children.size} " +
                 "folderPhotos=${children.keys.count { remotePhotoName(it) != null }} " +
                 "localPhotos=$localPhotos photoSync=${photosEnabled()} " +
+                "inlinePhotos=${incomingInline.size} inlineRequest=$incomingInlineRequest " +
                 "authority=${tree.authority} names=[$folderNames]",
         )
         val photoErrors = ArrayList<String>()
+        val unresolved = LinkedHashSet<String>()
         var photosDownloaded = 0
         val report = if (existing.isBlank()) {
             JSONObject()
@@ -202,6 +209,8 @@ class FolderSync(private val context: Context) {
                 tree,
                 children,
                 localPhotoPaths,
+                incomingInline,
+                unresolved,
                 photoErrors,
             )
             photosDownloaded = prepared.second
@@ -215,8 +224,17 @@ class FolderSync(private val context: Context) {
             children,
             remoteRefs,
             allowUpload = photosEnabled(),
+            inlineRequested = incomingInlineRequest,
+            unresolved = unresolved,
             errors = photoErrors,
         )
+        if (unresolved.isNotEmpty() && !incomingInlineRequest) {
+            EventLog.append(
+                context,
+                "photo",
+                "requested inline photo transfer for ${unresolved.size} missing photos",
+            )
+        }
         writeText(fileUri, exported.json)
         photoErrors.forEach { Log.w(TAG, "photo sync: $it") }
 
@@ -298,6 +316,8 @@ class FolderSync(private val context: Context) {
         tree: Uri,
         children: MutableMap<String, Uri>,
         localPhotoPaths: Map<String, LocalPhotoRefs>,
+        inlinePhotos: Map<String, String>,
+        unresolved: MutableSet<String>,
         errors: MutableList<String>,
     ): Pair<String, Int> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return json to 0
@@ -347,19 +367,46 @@ class FolderSync(private val context: Context) {
                     }
                 }
                 if (doc == null) {
+                    // Last transport fallback: the shared JSON can carry
+                    // base64 photos when the provider hides the photo files
+                    // from the folder listing. The hash check keeps a wrong
+                    // or corrupt inline entry from being used.
+                    val inline = inlinePhotos[remoteName]
+                    if (inline != null) {
+                        val bytes = runCatching { Base64.decode(inline, Base64.DEFAULT) }
+                            .getOrNull()
+                        if (bytes != null && photoName(bytes) == remoteName) {
+                            cached.parentFile?.mkdirs()
+                            if (runCatching { cached.writeBytes(bytes) }.isSuccess) {
+                                downloaded++
+                                EventLog.append(
+                                    context,
+                                    "photo",
+                                    "inline photo restored: $remoteName",
+                                )
+                            }
+                        } else {
+                            errors.add("inline photo corrupt: $remoteName")
+                        }
+                    }
+                }
+                if (doc == null && !cached.isFile) {
                     errors.add(
                         "photo missing in sync folder: $remoteName " +
                             "(authority=${tree.authority})"
                     )
-                } else if (copyToLocal(doc, cached)) {
-                    if (photoNameOf(cached) != remoteName) {
-                        cached.delete()
-                        errors.add("photo download corrupt: $remoteName")
+                }
+                if (doc != null && !cached.isFile) {
+                    if (copyToLocal(doc, cached)) {
+                        if (photoNameOf(cached) != remoteName) {
+                            cached.delete()
+                            errors.add("photo download corrupt: $remoteName")
+                        } else {
+                            downloaded++
+                        }
                     } else {
-                        downloaded++
+                        errors.add("photo download failed: $remoteName")
                     }
-                } else {
-                    errors.add("photo download failed: $remoteName")
                 }
             }
             if (!cached.isFile) {
@@ -367,6 +414,9 @@ class FolderSync(private val context: Context) {
                 // relative reference: the export can upload it again under a
                 // fresh hash instead of storing a non-file path in the plant.
                 if (localFile != null && localFile.isFile) return localPath
+                // Ask devices that do have the photo to embed it in the next
+                // shared JSON update (the provider hid the photo files here).
+                if (download) unresolved.add(remoteName)
                 // Keep the relative reference intact when photo download is
                 // disabled or the file is not in the folder yet. Erasing it
                 // would wipe the photo path from the shared bundle.
@@ -423,6 +473,23 @@ class FolderSync(private val context: Context) {
         }
     }.isSuccess
 
+    /** Base64 photos embedded in the shared JSON as a transport fallback. */
+    private fun parseInlinePhotos(json: String): Map<String, String> {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyMap()
+        val inline = root.optJSONObject("inline_photos") ?: return emptyMap()
+        val result = HashMap<String, String>()
+        for (name in inline.keys()) {
+            if (remotePhotoName(name) == null) continue
+            val value = inline.optString(name, "")
+            if (value.isNotEmpty()) result[name] = value
+        }
+        return result
+    }
+
+    private fun parseInlineRequest(json: String): Boolean = runCatching {
+        JSONObject(json).optBoolean("photo_inline_request", false)
+    }.getOrDefault(false)
+
     private fun parseRemotePhotoRefs(json: String): RemotePhotoRefs {
         val profile = HashMap<String, String>()
         val diary = HashMap<String, String>()
@@ -459,11 +526,27 @@ class FolderSync(private val context: Context) {
         children: MutableMap<String, Uri>,
         fallback: RemotePhotoRefs,
         allowUpload: Boolean,
+        inlineRequested: Boolean,
+        unresolved: Set<String>,
         errors: MutableList<String>,
     ): Exported {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return Exported(json, 0)
         val plants = root.optJSONArray("plants") ?: return Exported(json, 0)
         var uploaded = 0
+        val referenced = LinkedHashSet<String>()
+        val embedded = LinkedHashMap<String, String>()
+
+        /**
+         * A provider that hides the photo files from its folder listing (or a
+         * second device that asked for them) gets the bytes embedded as base64
+         * in the shared JSON, which every device can read reliably.
+         */
+        fun embed(name: String, bytes: ByteArray) {
+            if (!inlineRequested) return
+            if (!embedded.containsKey(name)) {
+                embedded[name] = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            }
+        }
 
         /** Create the content-addressed file in the folder; null on failure. */
         fun upload(name: String, bytes: ByteArray): String? {
@@ -492,8 +575,14 @@ class FolderSync(private val context: Context) {
             // but the sync folder lost the file, upload it again instead of
             // leaving a dangling reference forever.
             remotePhotoName(raw)?.let { name ->
-                if (!allowUpload || children.containsKey(name)) return name
                 val cached = File(photoDir(), name)
+                if (inlineRequested && cached.isFile && cached.length() > 0L) {
+                    val cachedBytes = runCatching { cached.readBytes() }.getOrNull()
+                    if (cachedBytes != null && photoName(cachedBytes) == name) {
+                        embed(name, cachedBytes)
+                    }
+                }
+                if (!allowUpload || children.containsKey(name)) return name
                 if (!cached.isFile || cached.length() == 0L) return name
                 val bytes = runCatching { cached.readBytes() }.getOrNull() ?: return name
                 if (photoName(bytes) != name) return name
@@ -511,14 +600,23 @@ class FolderSync(private val context: Context) {
                 return previous
             }
             val name = photoName(bytes)
+            embed(name, bytes)
+            // The shared JSON already points at this exact content: no need
+            // to create the file again in a folder whose listing may hide it.
+            if (name == previous) return name
             return upload(name, bytes) ?: previous
+        }
+
+        fun record(name: String?): String? {
+            if (name != null) referenced.add(name)
+            return name
         }
 
         for (index in 0 until plants.length()) {
             val plant = plants.optJSONObject(index) ?: continue
             val plantId = plant.optString("id")
             val raw = plant.optNullableString("photo_path")
-            val name = exportPhoto(raw, fallback.profile[plantId])
+            val name = record(exportPhoto(raw, fallback.profile[plantId]))
             if (name == null) {
                 plant.put("photo_path", JSONObject.NULL)
             } else {
@@ -530,7 +628,7 @@ class FolderSync(private val context: Context) {
                     val photo = photos.optJSONObject(photoIndex) ?: continue
                     val photoId = photo.optString("id")
                     val photoRaw = photo.optNullableString("path")
-                    val name = exportPhoto(photoRaw, fallback.diary["$plantId/$photoId"])
+                    val name = record(exportPhoto(photoRaw, fallback.diary["$plantId/$photoId"]))
                     if (name == null) {
                         photo.put("path", JSONObject.NULL)
                     } else {
@@ -538,6 +636,15 @@ class FolderSync(private val context: Context) {
                     }
                 }
             }
+        }
+        if (inlineRequested) {
+            val allEmbedded = referenced.all { embedded.containsKey(it) }
+            if (embedded.isNotEmpty()) {
+                root.put("inline_photos", JSONObject(embedded as Map<*, *>))
+            }
+            root.put("photo_inline_request", !allEmbedded || unresolved.isNotEmpty())
+        } else if (unresolved.isNotEmpty()) {
+            root.put("photo_inline_request", true)
         }
         return Exported(root.toString(), uploaded)
     }
@@ -626,7 +733,18 @@ class FolderSync(private val context: Context) {
                 }
                 null
             }
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (!searchErrorLogged) {
+                searchErrorLogged = true
+                EventLog.append(
+                    context,
+                    "photo",
+                    "provider search failed (authority=$authority): " +
+                        (error.message ?: error.javaClass.simpleName),
+                )
+            }
+            null
+        }
     }
 
     private fun createFile(tree: Uri, mime: String, name: String): Uri {

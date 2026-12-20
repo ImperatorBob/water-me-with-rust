@@ -235,6 +235,14 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   direkt beim Provider (Hash-Prüfung beim Download); die Provider-Authority
   steht im Sync-Log. Grund: Samsungs Drive-Integration liefert eine veraltete/
   gefilterte Ordnerliste, während die Drive-App die Dateien zeigt.
+  Findet auch die Provider-Suche die Datei nicht, greift der Inline-Transport:
+  Gerät A schreibt `photo_inline_request: true` in `water-me-sync.json`,
+  Gerät B bettet die referenzierten Fotos als Base64 in `inline_photos`
+  derselben JSON ein (Hash-geprüft, nur solange die Anfrage aktiv ist) und
+  setzt die Anfrage danach zurück; das anfragende Gerät legt die Fotos in
+  `files/photos/` ab und liest sie danach lokal. Kein Upload, wenn der
+  Content-Hash schon als Referenz in der JSON steht (verhindert Duplikate bei
+  unvollständiger Ordnerliste).
 - Symptom-Ratgeber (#14): `crates/water-me-core/src/symptom/` liefert 16
   häufige Hauspflanzen-Probleme (Gelbe Blätter, braune Spitzen, Welke,
   Wurzelfäule/Staunässe, Spinnmilben, Trauermücken, Wollläuse, Schildläuse,
