@@ -285,7 +285,11 @@ oder einem beliebigen DocumentsProvider, merkt sich den persistierbaren
 Read/Write-Grant (`KEY_SYNC_FOLDER_URI`) und gleicht dort eine Datei
 `water-me-sync.json` ab. Ein Sync liest die Datei → `backup_import` (Merge,
 append-only Event-Deduplizierung, Konflikte werden gemeldet) → `backup_export`
-und schreibt den zusammengeführten Stand zurück. Top-Bar-„Verbinden" öffnet
+und schreibt den zusammengeführten Stand zurück. Syncs werden prozessweit
+serialisiert, `refresh_schedules` läuft nach dem Import, und unmittelbar vor
+dem Schreiben wird die Datei erneut gelesen: hat ein anderes Gerät während
+des Syncs geschrieben, wird erneut gemergt (bis zu 3 Versuche), damit ein
+älterer Stand keine fremden Gieß-Events überschreibt. Top-Bar-„Verbinden" öffnet
 den Picker, „Sync" gleicht sofort ab (Spinner, Snackbar mit Ergebnis), in den
 Einstellungen lässt sich der Ordner wechseln oder trennen. Zusätzlich pullt
 die App beim Start/Resume und synchronisiert nach lokalen Änderungen

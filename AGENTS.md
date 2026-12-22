@@ -227,7 +227,15 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   4000 Zeichen gekürzt, dabei bleiben die **neuesten** Einträge erhalten) und
   kopiert den vollständigen Log in die Zwischenablage; „Log kopieren“ kopiert
   ihn ohne Browser. Jeder Sync loggt zusätzlich
-  `start jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… names=[…]`.
+  `start attempt=… jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… inlinePhotos=… incomingEvents=… newestIncomingEvent=… names=[…]`,
+  `import attempt=… added=… updated=… events=… conflicts=…`,
+  `export attempt=… events=… newestEvent=… bytes=… readbackEvents=…` und
+  `done added=… events=… incomingEvents=… exportEvents=… readbackEvents=… newestIncoming=… newestExport=…`
+  (Diagnose für Gieß-Status-Sync). `FolderSync.sync` serialisiert alle Syncs
+  prozessweit (UI, SyncWorker), ruft nach dem Import `refreshSchedules` und
+  liest `water-me-sync.json` unmittelbar vor dem Schreiben erneut: hat ein
+  anderes Gerät währenddessen geschrieben, wird erneut gemergt (bis zu 3
+  Versuche), damit ein älterer Stand keine fremden Gieß-Events überschreibt.
   Gecachte Fotos mit relativer Referenz (`files/photos/water-me-photo-*.jpg`),
   die im Sync-Ordner fehlen, werden beim Export erneut hochgeladen.
   Fehlt ein referenziertes Foto in der Provider-Listung, sucht

@@ -7,6 +7,8 @@ import android.provider.DocumentsContract
 import android.util.Base64
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -157,118 +159,199 @@ class FolderSync(private val context: Context) {
 
     /** Pull `water-me-sync.json`, merge it locally and write the merged state back. */
     suspend fun sync(repo: WaterMeRepository): FolderSyncResult = withContext(Dispatchers.IO) {
+        // UI auto-sync, manual sync and the background SyncWorker can overlap;
+        // serialize them process-wide so an older read cannot overwrite a
+        // fresher merged export.
+        processMutex.withLock { syncLocked(repo) }
+    }
+
+    private suspend fun syncLocked(repo: WaterMeRepository): FolderSyncResult {
         val tree = treeUri() ?: error("No sync folder connected")
         searchErrorLogged = false
         val children = listChildren(tree)
         val fileUri = findOrCreateFile(tree, children)
-        val existing = readText(fileUri)
-        val remoteRefs = parseRemotePhotoRefs(existing)
-        val incomingInline = parseInlinePhotos(existing)
-        val incomingInlineRequest = parseInlineRequest(existing)
-        val folderNames = children.keys.sorted().take(20).joinToString(",")
-        val localPhotos = photoDir().listFiles()
-            ?.count { it.isFile && it.name.endsWith(PHOTO_SUFFIX) } ?: 0
+
+        val photoErrors = ArrayList<String>()
+        var photosDownloaded = 0
+        var uploadedTotal = 0
+        var addedTotal = 0
+        var updatedTotal = 0
+        var eventsTotal = 0
+        val conflictLines = LinkedHashMap<String, String>()
+        var incomingStats: Pair<Int, String> = 0 to "-"
+        var exportStats: Pair<Int, String> = 0 to "-"
+        var readbackStats: Pair<Int, String>? = null
+
+        try {
+            for (attempt in 1..MAX_SYNC_ATTEMPTS) {
+                val existing = readText(fileUri)
+                val remoteRefs = parseRemotePhotoRefs(existing)
+                val incomingInline = parseInlinePhotos(existing)
+                val incomingInlineRequest = parseInlineRequest(existing)
+                incomingStats = eventStats(existing)
+                val folderNames = children.keys.sorted().take(20).joinToString(",")
+                val localPhotos = photoDir().listFiles()
+                    ?.count { it.isFile && it.name.endsWith(PHOTO_SUFFIX) } ?: 0
+                EventLog.append(
+                    context,
+                    "sync",
+                    "start attempt=$attempt jsonBytes=${existing.length} " +
+                        "folderFiles=${children.size} " +
+                        "folderPhotos=${children.keys.count { remotePhotoName(it) != null }} " +
+                        "localPhotos=$localPhotos photoSync=${photosEnabled()} " +
+                        "inlinePhotos=${incomingInline.size} inlineRequest=$incomingInlineRequest " +
+                        "incomingEvents=${incomingStats.first} " +
+                        "newestIncomingEvent=${incomingStats.second} " +
+                        "authority=${tree.authority} names=[$folderNames]",
+                )
+                val unresolved = LinkedHashSet<String>()
+                val report = if (existing.isBlank()) {
+                    JSONObject()
+                } else {
+                    val localPhotoPaths = runCatching {
+                        val array = repo.plants(includeArchived = true)
+                        (0 until array.length()).mapNotNull { index ->
+                            val plant = array.optJSONObject(index) ?: return@mapNotNull null
+                            val diary = HashMap<String, String>()
+                            val photos = plant.optJSONArray("diary_photos")
+                            if (photos != null) {
+                                for (photoIndex in 0 until photos.length()) {
+                                    val photo = photos.optJSONObject(photoIndex) ?: continue
+                                    val path = photo.optNullableString("path")
+                                    if (path.isNotBlank()) {
+                                        diary[photo.optString("id")] = path
+                                    }
+                                }
+                            }
+                            plant.optString("id") to LocalPhotoRefs(
+                                profile = plant.optNullableString("photo_path"),
+                                diary = diary,
+                            )
+                        }.toMap()
+                    }.getOrDefault(emptyMap())
+                    val prepared = translateIncoming(
+                        existing,
+                        tree,
+                        children,
+                        localPhotoPaths,
+                        incomingInline,
+                        unresolved,
+                        photoErrors,
+                    )
+                    photosDownloaded += prepared.second
+                    repo.backupImport(prepared.first)
+                }
+                val added = report.optInt("plants_added")
+                val updated = report.optInt("plants_updated")
+                val events = report.optInt("events_added")
+                addedTotal += added
+                updatedTotal += updated
+                eventsTotal += events
+                val attemptConflicts = report.optJSONArray("conflicts")?.let { array ->
+                    (0 until array.length()).map { index ->
+                        val item = array.getJSONObject(index)
+                        "${item.optString("entity")} ${item.optString("id")}: " +
+                            item.optString("detail")
+                    }
+                } ?: emptyList()
+                attemptConflicts.forEach { conflictLines.putIfAbsent(it, it) }
+                EventLog.append(
+                    context,
+                    "sync",
+                    "import attempt=$attempt added=$added updated=$updated " +
+                        "events=$events conflicts=${attemptConflicts.size}",
+                )
+                runCatching { repo.refreshSchedules() }.onFailure { error ->
+                    EventLog.append(
+                        context,
+                        "sync",
+                        "refresh schedules failed: ${error.message ?: error.javaClass.simpleName}",
+                    )
+                }
+
+                val exportJson = repo.backupExport()
+                val exported = exportPhotos(
+                    exportJson,
+                    tree,
+                    children,
+                    remoteRefs,
+                    allowUpload = photosEnabled(),
+                    inlineRequested = incomingInlineRequest,
+                    unresolved = unresolved,
+                    errors = photoErrors,
+                )
+                uploadedTotal += exported.uploaded
+                exportStats = eventStats(exported.json)
+                if (unresolved.isNotEmpty() && !incomingInlineRequest) {
+                    EventLog.append(
+                        context,
+                        "photo",
+                        "requested inline photo transfer for ${unresolved.size} missing photos",
+                    )
+                }
+                // Another device may have written the shared file while we
+                // were importing and uploading photos. Writing our older
+                // snapshot back would silently drop its events (observed as
+                // waterings missing on the other phone), so re-read and merge
+                // again before overwriting.
+                val latest = runCatching { readText(fileUri) }.getOrNull()
+                if (latest != null && latest != existing && attempt < MAX_SYNC_ATTEMPTS) {
+                    EventLog.append(
+                        context,
+                        "sync",
+                        "remote changed during sync attempt=$attempt; re-merging",
+                    )
+                    continue
+                }
+                writeText(fileUri, exported.json)
+                readbackStats = runCatching { eventStats(readText(fileUri)) }.getOrNull()
+                EventLog.append(
+                    context,
+                    "sync",
+                    "export attempt=$attempt events=${exportStats.first} " +
+                        "newestEvent=${exportStats.second} bytes=${exported.json.length} " +
+                        "readbackEvents=${readbackStats?.first ?: "?"}",
+                )
+                break
+            }
+        } finally {
+            photoErrors.forEach { Log.w(TAG, "photo sync: $it") }
+        }
+
+        val conflicts = conflictLines.values.toList()
+        val errors = photoErrors.distinct()
+        errors.forEach { EventLog.append(context, "photo", it) }
+        // One compact summary line at the very end survives log trimming even
+        // when many photo-error lines were written during this sync.
         EventLog.append(
             context,
             "sync",
-            "start jsonBytes=${existing.length} folderFiles=${children.size} " +
-                "folderPhotos=${children.keys.count { remotePhotoName(it) != null }} " +
-                "localPhotos=$localPhotos photoSync=${photosEnabled()} " +
-                "inlinePhotos=${incomingInline.size} inlineRequest=$incomingInlineRequest " +
-                "authority=${tree.authority} names=[$folderNames]",
+            "done added=$addedTotal updated=$updatedTotal events=$eventsTotal " +
+                "incomingEvents=${incomingStats.first} exportEvents=${exportStats.first} " +
+                "readbackEvents=${readbackStats?.first ?: "?"} " +
+                "newestIncoming=${incomingStats.second} newestExport=${exportStats.second} " +
+                "photosUp=$uploadedTotal photosDown=$photosDownloaded " +
+                "conflicts=${conflicts.size} photoErrors=${errors.size}",
         )
-        val photoErrors = ArrayList<String>()
-        val unresolved = LinkedHashSet<String>()
-        var photosDownloaded = 0
-        val report = if (existing.isBlank()) {
-            JSONObject()
-        } else {
-            val localPhotoPaths = runCatching {
-                val array = repo.plants(includeArchived = true)
-                (0 until array.length()).mapNotNull { index ->
-                    val plant = array.optJSONObject(index) ?: return@mapNotNull null
-                    val diary = HashMap<String, String>()
-                    val photos = plant.optJSONArray("diary_photos")
-                    if (photos != null) {
-                        for (photoIndex in 0 until photos.length()) {
-                            val photo = photos.optJSONObject(photoIndex) ?: continue
-                            val path = photo.optNullableString("path")
-                            if (path.isNotBlank()) {
-                                diary[photo.optString("id")] = path
-                            }
-                        }
-                    }
-                    plant.optString("id") to LocalPhotoRefs(
-                        profile = plant.optNullableString("photo_path"),
-                        diary = diary,
-                    )
-                }.toMap()
-            }.getOrDefault(emptyMap())
-            val prepared = translateIncoming(
-                existing,
-                tree,
-                children,
-                localPhotoPaths,
-                incomingInline,
-                unresolved,
-                photoErrors,
-            )
-            photosDownloaded = prepared.second
-            repo.backupImport(prepared.first)
-        }
-
-        val exportJson = repo.backupExport()
-        val exported = exportPhotos(
-            exportJson,
-            tree,
-            children,
-            remoteRefs,
-            allowUpload = photosEnabled(),
-            inlineRequested = incomingInlineRequest,
-            unresolved = unresolved,
-            errors = photoErrors,
-        )
-        if (unresolved.isNotEmpty() && !incomingInlineRequest) {
-            EventLog.append(
-                context,
-                "photo",
-                "requested inline photo transfer for ${unresolved.size} missing photos",
-            )
-        }
-        writeText(fileUri, exported.json)
-        photoErrors.forEach { Log.w(TAG, "photo sync: $it") }
-
-        val conflicts = report.optJSONArray("conflicts")?.let { array ->
-            (0 until array.length()).map { index ->
-                val item = array.getJSONObject(index)
-                "${item.optString("entity")} ${item.optString("id")}: " +
-                    item.optString("detail")
-            }
-        } ?: emptyList()
-        val errors = photoErrors.distinct()
-        errors.forEach { EventLog.append(context, "photo", it) }
-        val added = report.optInt("plants_added")
-        val updated = report.optInt("plants_updated")
-        val events = report.optInt("events_added")
         if (
-            added + updated + events > 0 || exported.uploaded > 0 || photosDownloaded > 0 ||
-            conflicts.isNotEmpty() || errors.isNotEmpty()
+            addedTotal + updatedTotal + eventsTotal > 0 || uploadedTotal > 0 ||
+            photosDownloaded > 0 || conflicts.isNotEmpty() || errors.isNotEmpty()
         ) {
             EventLog.append(
                 context,
                 "sync",
-                "ok added=$added updated=$updated events=$events " +
-                    "photosUp=${exported.uploaded} photosDown=$photosDownloaded " +
+                "ok added=$addedTotal updated=$updatedTotal events=$eventsTotal " +
+                    "photosUp=$uploadedTotal photosDown=$photosDownloaded " +
                     "conflicts=${conflicts.size} photoErrors=${errors.size} " +
                     "photoSync=${photosEnabled()}",
             )
         }
-        FolderSyncResult(
-            plantsAdded = added,
-            plantsUpdated = updated,
-            eventsAdded = events,
+        return FolderSyncResult(
+            plantsAdded = addedTotal,
+            plantsUpdated = updatedTotal,
+            eventsAdded = eventsTotal,
             conflicts = conflicts,
-            photosUploaded = exported.uploaded,
+            photosUploaded = uploadedTotal,
             photosDownloaded = photosDownloaded,
             photoErrors = errors,
         )
@@ -489,6 +572,26 @@ class FolderSync(private val context: Context) {
     private fun parseInlineRequest(json: String): Boolean = runCatching {
         JSONObject(json).optBoolean("photo_inline_request", false)
     }.getOrDefault(false)
+
+    /**
+     * Number of events in a sync/backup bundle and a short label of the
+     * newest one (`<id8>@<occurred_at>`), for diagnosing watering sync.
+     */
+    private fun eventStats(json: String): Pair<Int, String> {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return 0 to "-"
+        val events = root.optJSONArray("events") ?: return 0 to "-"
+        var newestKey = ""
+        var newest = "-"
+        for (index in 0 until events.length()) {
+            val event = events.optJSONObject(index) ?: continue
+            val occurred = event.optString("occurred_at")
+            if (occurred > newestKey) {
+                newestKey = occurred
+                newest = "${event.optString("id").take(8)}@$occurred"
+            }
+        }
+        return events.length() to newest
+    }
 
     private fun parseRemotePhotoRefs(json: String): RemotePhotoRefs {
         val profile = HashMap<String, String>()
@@ -810,6 +913,8 @@ class FolderSync(private val context: Context) {
     }
 
     companion object {
+        /** Serializes syncs across UI, SyncWorker and other components. */
+        private val processMutex = Mutex()
         private const val TAG = "WaterMe"
         const val FILE_NAME = "water-me-sync.json"
         private const val PHOTO_PREFIX = "water-me-photo-"
@@ -818,5 +923,6 @@ class FolderSync(private val context: Context) {
         private const val PHOTO_FALLBACK_MIME = "application/octet-stream"
         private const val PHOTO_HASH_BYTES = 8
         private const val HEX_DIGITS = "0123456789abcdef"
+        private const val MAX_SYNC_ATTEMPTS = 3
     }
 }
