@@ -39,7 +39,7 @@ Der ursprüngliche Flutter-Stand liegt unverändert auf dem Branch
 | Export/Import der Pflanzen als JSON-Datei über die Einstellungen (Import führt zusammen) | ✅ |
 | Einträge bearbeiten / entfernen, Land als Auswahl statt Freitext | ✅ |
 | Standort pro Pflanze: drinnen / saisonal draußen / ganzjährig draußen, Licht- und Winterheizungs-Faktor, Klimatisierung pro Zimmer, Winterhärte-Hinweise (100 Arten, Länderband + USDA-Zone) | ✅ |
-| Cloud-Sync braucht keine OAuth-Client-ID mehr (SAF-Ordner, `water-me-sync.json`) | ✅ |
+| Cloud-Sync braucht keine OAuth-Client-ID mehr (SAF-Ordner, ein Snapshot `water-me-sync-<id>.json` pro Gerät) | ✅ |
 | Deutsche Umlaute/ß im Katalog + Guard-Test gegen `ae`-Umschreibungen | ✅ |
 | „Zuletzt gedüngt", überfällige Pflanzen rot, Düngen nur mit Intervall | ✅ |
 | Minimalistische Kopfzeile: Lupe klappt die Suche (Name/Zimmer/Art) aus, Filter-Chip zeigt nur den aktiven Zimmer-/Fällig-Filter, Sortier-Pfeil mit aufklappbaren Optionen (2. Tipp kehrt die Reihenfolge um) | ✅ |

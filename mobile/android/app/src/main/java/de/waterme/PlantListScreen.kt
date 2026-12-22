@@ -266,8 +266,9 @@ fun PlantListScreen(
         }
     }
 
-    // SAF folder sync: pull water-me-sync.json, merge it locally, write the
-    // merged bundle back. No OAuth client ID or account setup required.
+    // SAF folder sync: pull every snapshot (water-me-sync*.json), merge them
+    // locally, write our own snapshot back. No OAuth client ID or account
+    // setup required.
     // Manual sync shows a spinner and a Snackbar with the outcome. Auto sync
     // runs shortly after local changes (debounced), on app start/resume and
     // after settings changes; it stays quiet when nothing changed and only

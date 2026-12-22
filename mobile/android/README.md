@@ -49,7 +49,7 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `res/values/colors.xml`, `values-night/colors.xml`, `values-night/themes.xml` | Fenster-Hintergrund, Statusleiste und Widget-Farben (hell/dunkel) passend zum Theme |
 | `res/mipmap-anydpi-v26/ic_launcher*.xml`, `res/drawable/ic_launcher_{background,foreground,monochrome}.xml` | Adaptives App-Icon (Wassertropfen mit Blatt, eigenes Design, inkl. monochromer Variante für Themed Icons) |
 | `WaterMeRepository.kt` | Wrapper um die generierten UniFFI-Bindings (`Dispatchers.IO`) |
-| `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, `water-me-sync.json` lesen → `backup_import` → `backup_export` schreiben; optional Fotos (`water-me-photo-<hash>.jpg`) hoch-/herunterladen |
+| `FolderSync.kt` | SAF-Ordner-Sync: `OpenDocumentTree`, persistierbarer Grant, alle Snapshots (`water-me-sync-<id>.json` + altes `water-me-sync.json`) lesen → `backup_import` → `backup_export` in die eigene Datei schreiben; optional Fotos (`water-me-photo-<hash>.jpg`) hoch-/herunterladen |
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange (optional) |
 | `TokenStore.kt` | `EncryptedSharedPreferences` + Android Keystore (optional) |
 | `WaterMeApplication.kt` | Notification-Channel + WorkManager-Jobs (Sync 6 h, tägliche Erinnerung zur gewählten Uhrzeit) |
@@ -83,9 +83,13 @@ Es ist **keine OAuth-Client-ID** nötig. „Verbinden" in der Kopfzeile bzw.
 „Ordner wählen" in den Einstellungen öffnet den Android-Dateipicker
 (`ACTION_OPEN_DOCUMENT_TREE`). Der gewählte Ordner (Google Drive, OneDrive,
 Nextcloud, lokal …) wird samt persistierbarem Read/Write-Grant in
-`SharedPreferences` gemerkt. Die App liest dort `water-me-sync.json`, merged
-sie per `backup_import` in die lokale DB und schreibt den zusammengeführten
-Stand per `backup_export` zurück. „Sync" gleicht sofort ab (Spinner +
+`SharedPreferences` gemerkt. Jede Installation schreibt ihren eigenen Snapshot
+`water-me-sync-<id>.json` (Installations-ID in
+`noBackupFilesDir/sync-device-id`). Die App liest alle Snapshots im Ordner
+(inkl. des alten gemeinsamen `water-me-sync.json`), merged jede Datei per
+`backup_import` in die lokale DB und schreibt den zusammengeführten Stand per
+`backup_export` in die eigene Datei zurück (der alte gemeinsame Snapshot wird
+nur noch best-effort gespiegelt). „Sync" gleicht sofort ab (Spinner +
 Snackbar). Auto-Sync pullt beim Start/Resume und schreibt lokale Änderungen
 (Gießen, Düngen, Anlegen/Bearbeiten, Snooze, Trend, Einstellungen) gebündelt
 ~2 s später; `SyncWorker` erledigt dasselbe alle 6 h, solange ein Ordner

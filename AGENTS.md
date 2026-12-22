@@ -182,9 +182,17 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `autoSyncEpoch` für den Cloud-Push erhöhen.
 - Cloud-Sync auf Android läuft ohne OAuth-Client-ID über einen per
   `OpenDocumentTree` gewählten SAF-Ordner (`FolderSync.kt`,
-  `KEY_SYNC_FOLDER_URI`, persistierbarer Read/Write-Grant): eine Datei
-  `water-me-sync.json` wird gelesen → `backup_import` (Merge/Event-Dedup) →
-  `backup_export` zurückschreiben. Top-Bar-„Verbinden" öffnet den Picker,
+  `KEY_SYNC_FOLDER_URI`, persistierbarer Read/Write-Grant): **jede
+  Installation schreibt ihren eigenen Snapshot** `water-me-sync-<id>.json`
+  (stabile ID in `noBackupFilesDir/sync-device-id`, nicht im Android-Backup).
+  Ein Sync liest **alle** Snapshots im Ordner (inklusive des alten gemeinsam
+  genutzten `water-me-sync.json`), merged jede Datei per `backup_import`
+  (Event-Dedup, LWW) und schreibt `backup_export` nur in die eigene Datei
+  zurück; dadurch kann ein veralteter/concurrent Sync eines Geräts die
+  Gieß-Events des anderen nicht mehr überschreiben. Der alte gemeinsame
+  `water-me-sync.json` wird weiterhin gelesen und – nur wenn er sich während
+  des Syncs nicht geändert hat – best-effort als Spiegel für ältere Builds
+  mitgeschrieben. Top-Bar-„Verbinden" öffnet den Picker,
   „Sync" gleicht sofort ab (Spinner + Snackbar); Auto-Sync läuft beim
   App-Start/Resume, nach lokalen Änderungen (Gießen, Spezialpflege, Anlegen,
   Bearbeiten, Snooze, Trend, Einstellungen) gebündelt ~2 s später und still
@@ -227,26 +235,27 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   4000 Zeichen gekürzt, dabei bleiben die **neuesten** Einträge erhalten) und
   kopiert den vollständigen Log in die Zwischenablage; „Log kopieren“ kopiert
   ihn ohne Browser. Jeder Sync loggt zusätzlich
-  `start attempt=… jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… inlinePhotos=… incomingEvents=… newestIncomingEvent=… names=[…]`,
-  `import attempt=… added=… updated=… events=… conflicts=…`,
-  `export attempt=… events=… newestEvent=… bytes=… readbackEvents=…` und
-  `done added=… events=… incomingEvents=… exportEvents=… readbackEvents=… newestIncoming=… newestExport=…`
+  `start files=… read=… jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… localEvents=… localPlants=… inlinePhotos=… inlineRequest=… incomingEvents=… newestIncomingEvent=… own=… authority=… names=[…]`,
+  `import file=… added=… updated=… events=… conflicts=…`,
+  `import added=… updated=… events=… conflicts=…`,
+  `export file=… events=… newestEvent=… bytes=… readbackEvents=…` und
+  `done added=… updated=… events=… incomingFiles=… incomingEvents=… exportEvents=… readbackEvents=… newestIncoming=… newestExport=… photosUp=… photosDown=… conflicts=… photoErrors=…`
   (Diagnose für Gieß-Status-Sync). `FolderSync.sync` serialisiert alle Syncs
-  prozessweit (UI, SyncWorker), ruft nach dem Import `refreshSchedules` und
-  liest `water-me-sync.json` unmittelbar vor dem Schreiben erneut: hat ein
-  anderes Gerät währenddessen geschrieben, wird erneut gemergt (bis zu 3
-  Versuche), damit ein älterer Stand keine fremden Gieß-Events überschreibt.
+  prozessweit (UI, SyncWorker) und ruft nach dem Import `refreshSchedules`.
+  Jede Datei ist ein vollständiger Snapshot; Events werden über die
+  Event-IDs dedupliziert, Pflanzen LWW gemergt. Ein unlesbarer Snapshot wird
+  geloggt und übersprungen, statt den ganzen Sync abzubrechen.
   Gecachte Fotos mit relativer Referenz (`files/photos/water-me-photo-*.jpg`),
   die im Sync-Ordner fehlen, werden beim Export erneut hochgeladen.
   Fehlt ein referenziertes Foto in der Provider-Listung, sucht
-  `searchPhotoDocument` es per `DocumentsContract.buildSearchDocumentsUri`
+  `searchDocument` es per `DocumentsContract.buildSearchDocumentsUri`
   direkt beim Provider (Hash-Prüfung beim Download); die Provider-Authority
   steht im Sync-Log. Grund: Samsungs Drive-Integration liefert eine veraltete/
   gefilterte Ordnerliste, während die Drive-App die Dateien zeigt.
   Findet auch die Provider-Suche die Datei nicht, greift der Inline-Transport:
-  Gerät A schreibt `photo_inline_request: true` in `water-me-sync.json`,
+  Gerät A schreibt `photo_inline_request: true` in seinen Snapshot,
   Gerät B bettet die referenzierten Fotos als Base64 in `inline_photos`
-  derselben JSON ein (Hash-geprüft, nur solange die Anfrage aktiv ist) und
+  seines Snapshots ein (Hash-geprüft, nur solange die Anfrage aktiv ist) und
   setzt die Anfrage danach zurück; das anfragende Gerät legt die Fotos in
   `files/photos/` ab und liest sie danach lokal. Kein Upload, wenn der
   Content-Hash schon als Referenz in der JSON steht (verhindert Duplikate bei

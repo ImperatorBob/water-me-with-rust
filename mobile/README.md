@@ -51,11 +51,13 @@ Einstellungen „Ordner wählen") öffnet den Android-Ordner-Picker
 (`ACTION_OPEN_DOCUMENT_TREE`). Der Nutzer wählt einen Ordner in Google Drive,
 OneDrive, Nextcloud, lokal oder einem anderen DocumentsProvider; die App
 merkt sich den persistierbaren Read/Write-Grant in `SharedPreferences`
-(`KEY_SYNC_FOLDER_URI`). Im Ordner liegt eine Datei `water-me-sync.json`:
+(`KEY_SYNC_FOLDER_URI`). Jede Installation schreibt dort ihren eigenen
+Snapshot `water-me-sync-<id>.json` (ID in `noBackupFilesDir/sync-device-id`):
 
-1. vorhandene Datei lesen → `backup_import` (Merge, Event-Deduplizierung,
-   Konflikte werden gemeldet);
-2. `backup_export` schreiben → zusammengeführter Stand zurück in die Datei.
+1. alle vorhandenen Snapshots lesen (inkl. des alten `water-me-sync.json`) →
+   je Datei `backup_import` (Merge, Event-Deduplizierung, Konflikte werden
+   gemeldet);
+2. `backup_export` schreiben → zusammengeführter Stand in die eigene Datei.
 
 „Sync" in der Kopfzeile gleicht sofort ab. Zusätzlich zieht die App beim
 Start/Resume Änderungen und schiebt lokale Änderungen (Gießen, Düngen,

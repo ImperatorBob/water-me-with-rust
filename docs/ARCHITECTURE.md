@@ -282,14 +282,19 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 Die App braucht **keine OAuth-Client-ID**: `FolderSync.kt` wählt per
 `OpenDocumentTree` einen Ordner in Google Drive, OneDrive, Nextcloud, lokal
 oder einem beliebigen DocumentsProvider, merkt sich den persistierbaren
-Read/Write-Grant (`KEY_SYNC_FOLDER_URI`) und gleicht dort eine Datei
-`water-me-sync.json` ab. Ein Sync liest die Datei → `backup_import` (Merge,
-append-only Event-Deduplizierung, Konflikte werden gemeldet) → `backup_export`
-und schreibt den zusammengeführten Stand zurück. Syncs werden prozessweit
-serialisiert, `refresh_schedules` läuft nach dem Import, und unmittelbar vor
-dem Schreiben wird die Datei erneut gelesen: hat ein anderes Gerät während
-des Syncs geschrieben, wird erneut gemergt (bis zu 3 Versuche), damit ein
-älterer Stand keine fremden Gieß-Events überschreibt. Top-Bar-„Verbinden" öffnet
+Read/Write-Grant (`KEY_SYNC_FOLDER_URI`) und lässt dort **jede Installation
+ihren eigenen Snapshot** `water-me-sync-<id>.json` schreiben (stabile
+Installations-ID in `noBackupFilesDir/sync-device-id`). Ein Sync liest alle
+Snapshots im Ordner (inklusive des alten gemeinsamen `water-me-sync.json`),
+merged jede Datei per `backup_import` (Event-Deduplizierung über IDs,
+Last-Write-Wins für Pflanzen, Konflikte werden gemeldet) und schreibt
+`backup_export` nur in die eigene Datei zurück. Kein Gerät überschreibt mehr
+den Snapshot eines anderen; ein veralteter oder gleichzeitiger Sync kann
+fremde Gieß-Events nicht mehr verlieren. Syncs werden prozessweit
+serialisiert und `refresh_schedules` läuft nach dem Import. Der alte
+gemeinsame `water-me-sync.json` wird weiter gelesen und best-effort gespiegelt
+(nur wenn er sich während des Syncs nicht geändert hat), damit auch Geräte mit
+älteren Builds während des Updates weiter konvergieren. Top-Bar-„Verbinden" öffnet
 den Picker, „Sync" gleicht sofort ab (Spinner, Snackbar mit Ergebnis), in den
 Einstellungen lässt sich der Ordner wechseln oder trennen. Zusätzlich pullt
 die App beim Start/Resume und synchronisiert nach lokalen Änderungen
