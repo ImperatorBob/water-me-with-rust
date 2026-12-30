@@ -27,6 +27,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 repo.close()
             }
         } catch (e: Exception) {
+            EventLog.append(
+                applicationContext,
+                "sync",
+                "worker failed: ${e.message ?: e.javaClass.simpleName}",
+            )
             Result.retry()
         }
     }

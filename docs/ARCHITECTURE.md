@@ -282,19 +282,23 @@ Beispielprojekten unter `mobile/` konsumiert. Details: `mobile/README.md`.
 Die App braucht **keine OAuth-Client-ID**: `FolderSync.kt` wählt per
 `OpenDocumentTree` einen Ordner in Google Drive, OneDrive, Nextcloud, lokal
 oder einem beliebigen DocumentsProvider, merkt sich den persistierbaren
-Read/Write-Grant (`KEY_SYNC_FOLDER_URI`) und lässt dort **jede Installation
-ihren eigenen Snapshot** `water-me-sync-<id>.json` schreiben (stabile
-Installations-ID in `noBackupFilesDir/sync-device-id`). Ein Sync liest alle
-Snapshots im Ordner (inklusive des alten gemeinsamen `water-me-sync.json`),
-merged jede Datei per `backup_import` (Event-Deduplizierung über IDs,
+Read/Write-Grant (`KEY_SYNC_FOLDER_URI`). Ein Sync liest alle Snapshots im
+Ordner, merged jede Datei per `backup_import` (Event-Deduplizierung über IDs,
 Last-Write-Wins für Pflanzen, Konflikte werden gemeldet) und schreibt
-`backup_export` nur in die eigene Datei zurück. Kein Gerät überschreibt mehr
-den Snapshot eines anderen; ein veralteter oder gleichzeitiger Sync kann
-fremde Gieß-Events nicht mehr verlieren. Syncs werden prozessweit
-serialisiert und `refresh_schedules` läuft nach dem Import. Der alte
-gemeinsame `water-me-sync.json` wird weiter gelesen und best-effort gespiegelt
-(nur wenn er sich während des Syncs nicht geändert hat), damit auch Geräte mit
-älteren Builds während des Updates weiter konvergieren. Top-Bar-„Verbinden" öffnet
+`backup_export` auf zwei Wegen zurück (`SnapshotExchange.kt`):
+
+- **eigene Datei** `water-me-sync-<id>.json` (stabile Installations-ID in
+  `noBackupFilesDir/sync-device-id`), die kein anderes Gerät überschreibt;
+- **gemeinsame Datei** `water-me-sync.json`, die auch Geräte erreicht, deren
+  Provider die eigenen Dateien der anderen ausblendet (bei Google Drive
+  beobachtet). Sie wird nur geschrieben, wenn das Gerät etwas beiträgt, und
+  bei einer zwischenzeitlichen Änderung vorher erneut gemergt.
+
+Gleichnamige Dateien (auf Drive erlaubt) werden alle gemergt. Bekannte
+Dokument-IDs werden gemerkt, damit eine unvollständige Ordnerliste weder
+Daten verbirgt noch Duplikate erzeugt; meldet der Provider `EXTRA_LOADING`,
+wartet die App auf die frische Liste. Syncs werden prozessweit serialisiert
+und `refresh_schedules` läuft nach dem Import. Top-Bar-„Verbinden" öffnet
 den Picker, „Sync" gleicht sofort ab (Spinner, Snackbar mit Ergebnis), in den
 Einstellungen lässt sich der Ordner wechseln oder trennen. Zusätzlich pullt
 die App beim Start/Resume und synchronisiert nach lokalen Änderungen

@@ -46,7 +46,7 @@ Flutter-Stand liegt auf dem Branch `legacy/flutter`; `master` enthält nur Rust.
 - `.android-tools/` — **gitignorierte** projektlokale Android-Toolchain (JDK 17, SDK/NDK r27,
   Gradle 8.11.1, cargo-ndk). Nie einchecken. `scripts/setup-android.ps1` richtet sie ein,
   `scripts/android-env.ps1` lädt die Umgebung, `scripts/build-android.ps1` baut die `.so`.
-- `scripts/build-android-app.ps1` baut das Debug-APK; `.github/workflows/android.yml` ist ein manueller APK-Workflow.
+- `scripts/build-android-app.ps1` baut das Debug-APK; Sync-Tests: `gradle -p mobile/android :app:testDebugUnitTest`; `.github/workflows/android.yml` ist ein manueller APK-Workflow.
 
 ## Pflichtbefehle (vor Commit / nach Mehrfach-Änderungen)
 
@@ -182,17 +182,24 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   `autoSyncEpoch` für den Cloud-Push erhöhen.
 - Cloud-Sync auf Android läuft ohne OAuth-Client-ID über einen per
   `OpenDocumentTree` gewählten SAF-Ordner (`FolderSync.kt`,
-  `KEY_SYNC_FOLDER_URI`, persistierbarer Read/Write-Grant): **jede
-  Installation schreibt ihren eigenen Snapshot** `water-me-sync-<id>.json`
-  (stabile ID in `noBackupFilesDir/sync-device-id`, nicht im Android-Backup).
-  Ein Sync liest **alle** Snapshots im Ordner (inklusive des alten gemeinsam
-  genutzten `water-me-sync.json`), merged jede Datei per `backup_import`
-  (Event-Dedup, LWW) und schreibt `backup_export` nur in die eigene Datei
-  zurück; dadurch kann ein veralteter/concurrent Sync eines Geräts die
-  Gieß-Events des anderen nicht mehr überschreiben. Der alte gemeinsame
-  `water-me-sync.json` wird weiterhin gelesen und – nur wenn er sich während
-  des Syncs nicht geändert hat – best-effort als Spiegel für ältere Builds
-  mitgeschrieben. Top-Bar-„Verbinden" öffnet den Picker,
+  `KEY_SYNC_FOLDER_URI`, persistierbarer Read/Write-Grant). Welche Dateien
+  gelesen/geschrieben werden, entscheidet `SnapshotExchange.kt` (ohne
+  Android-Abhängigkeit, JVM-Tests in `app/src/test`,
+  `gradle :app:testDebugUnitTest`). **Zwei Wege gleichzeitig, beide nötig:**
+  eigene Datei `water-me-sync-<id>.json` (stabile ID in
+  `noBackupFilesDir/sync-device-id`, nicht im Android-Backup) **und**
+  gemeinsame Datei `water-me-sync.json`. Grund: Drives DocumentsProvider kann
+  Dateien ausblenden, die ein anderes Gerät angelegt hat (Issue #24); nur die
+  eigene Datei reicht deshalb nicht. Die gemeinsame Datei wird angelegt, wenn
+  sie fehlt, vor dem Schreiben erneut gelesen/gemergt und **nur geschrieben,
+  wenn das Gerät etwas beiträgt** (`SnapshotContent.addsTo`), damit ein
+  veralteter Stand nichts zurückdreht. Dateinamen sind auf Drive **nicht
+  eindeutig**: gleichnamige Dateien immer alle mergen, nie über
+  `Map<Name, Uri>` auf eine reduzieren. Einmal gesehene Dokument-IDs stehen in
+  `sync_known_docs` und bleiben erreichbar, wenn die Listung sie auslässt.
+  `listDocuments` wartet bei `EXTRA_LOADING` bis zu 10 s auf die frische
+  Listung. Nicht importierbare Snapshots werden nie überschrieben.
+  Top-Bar-„Verbinden" öffnet den Picker,
   „Sync" gleicht sofort ab (Spinner + Snackbar); Auto-Sync läuft beim
   App-Start/Resume, nach lokalen Änderungen (Gießen, Spezialpflege, Anlegen,
   Bearbeiten, Snooze, Trend, Einstellungen) gebündelt ~2 s später und still
@@ -235,11 +242,11 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   4000 Zeichen gekürzt, dabei bleiben die **neuesten** Einträge erhalten) und
   kopiert den vollständigen Log in die Zwischenablage; „Log kopieren“ kopiert
   ihn ohne Browser. Jeder Sync loggt zusätzlich
-  `start files=… read=… jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… localEvents=… localPlants=… inlinePhotos=… inlineRequest=… incomingEvents=… newestIncomingEvent=… own=… authority=… names=[…]`,
+  `start files=… read=… jsonBytes=… folderFiles=… folderPhotos=… localPhotos=… localEvents=… localPlants=… inlinePhotos=… wantedPhotos=… incomingEvents=… newestIncomingEvent=… own=… authority=… names=[…]`,
   `import file=… added=… updated=… events=… conflicts=…`,
-  `import added=… updated=… events=… conflicts=…`,
-  `export file=… events=… newestEvent=… bytes=… readbackEvents=…` und
-  `done added=… updated=… events=… incomingFiles=… incomingEvents=… exportEvents=… readbackEvents=… newestIncoming=… newestExport=… photosUp=… photosDown=… conflicts=… photoErrors=…`
+  `shared file written|up to date|not written …`, `export file=… bytes=…`,
+  ggf. `duplicate files name=… count=…` und
+  `done added=… updated=… events=… incomingFiles=… incomingEvents=… exportEvents=… newestIncoming=… newestExport=… photosUp=… photosDown=… conflicts=… photoErrors=…`
   (Diagnose für Gieß-Status-Sync). `FolderSync.sync` serialisiert alle Syncs
   prozessweit (UI, SyncWorker) und ruft nach dem Import `refreshSchedules`.
   Jede Datei ist ein vollständiger Snapshot; Events werden über die
@@ -253,10 +260,10 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   steht im Sync-Log. Grund: Samsungs Drive-Integration liefert eine veraltete/
   gefilterte Ordnerliste, während die Drive-App die Dateien zeigt.
   Findet auch die Provider-Suche die Datei nicht, greift der Inline-Transport:
-  Gerät A schreibt `photo_inline_request: true` in seinen Snapshot,
-  Gerät B bettet die referenzierten Fotos als Base64 in `inline_photos`
-  seines Snapshots ein (Hash-geprüft, nur solange die Anfrage aktiv ist) und
-  setzt die Anfrage danach zurück; das anfragende Gerät legt die Fotos in
+  Gerät A schreibt die fehlenden Fotonamen als `photo_inline_wanted` in seinen
+  Snapshot, Gerät B bettet genau diese Fotos als Base64 in `inline_photos`
+  ein (Hash-geprüft) und gibt unbeantwortete Wünsche weiter; das anfragende
+  Gerät legt die Fotos in
   `files/photos/` ab und liest sie danach lokal. Kein Upload, wenn der
   Content-Hash schon als Referenz in der JSON steht (verhindert Duplikate bei
   unvollständiger Ordnerliste).

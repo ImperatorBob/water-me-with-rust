@@ -109,4 +109,8 @@ dependencies {
     implementation("net.java.dev.jna:jna:5.17.0@aar")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // JVM unit tests (src/test); org.json is only a stub in android.jar.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

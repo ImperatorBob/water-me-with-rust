@@ -42,10 +42,9 @@ Source-Dir auf, damit die generierte Datei mitkompiliert wird.
 
 Auf Android ist der SAF-Ordner-Sync der Standardweg (siehe
 [`../android/README.md`](../android/README.md)): Der Ordner wird per
-`OpenDocumentTree` gewählt; jede Installation schreibt ihren eigenen Snapshot
-`water-me-sync-<id>.json` mit dem Ergebnis von `backupExport()`. Zum
-Abgleichen alle Snapshots im Ordner per `backupImport(...)` mergen und danach
-mit `backupExport()` die eigene Datei schreiben.
+`OpenDocumentTree` gewählt, alle Snapshots darin werden per
+`backupImport(...)` gemergt, danach schreibt `backupExport()` die eigene Datei
+`water-me-sync-<id>.json` und die gemeinsame `water-me-sync.json`.
 
 Optional bleibt der OAuth-Pfad verfügbar:
 

@@ -38,13 +38,13 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
           bash ./scripts/build-android.sh
 
-      - name: Build debug APK
+      - name: Test and build debug APK
         env:
           WATER_ME_GOOGLE_CLIENT_ID: ${{ secrets.WATER_ME_GOOGLE_CLIENT_ID }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > mobile/android/local.properties
           cd mobile/android
-          bash ./gradlew assembleDebug --no-daemon
+          bash ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v7
         with:
