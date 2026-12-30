@@ -15,6 +15,7 @@ use chrono::Datelike;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use water_me_core::backup::{self, BackupBundle};
+use water_me_core::calendar;
 use water_me_core::catalog::{self, hardiness, Climate, Language};
 use water_me_core::cloud::{self, CloudCredentials, CloudProvider, HttpTransport, ProviderKind};
 use water_me_core::collection;
@@ -829,7 +830,7 @@ impl WaterMeApp {
                         detail: format!("invalid care pause date '{value}': {e}"),
                     }
                 })?;
-                if date <= now.date_naive() {
+                if date <= calendar::local_date(now) {
                     return Err(WaterMeError::Generic {
                         detail: "care pause date must be in the future".to_string(),
                     });
@@ -974,7 +975,7 @@ impl WaterMeApp {
             *special_care_due_counts.entry(item.plant_id).or_insert(0) += 1;
         }
         let clamp_pause = |value: chrono::DateTime<chrono::Utc>| match pause_until {
-            Some(until) => value.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
+            Some(until) => value.max(calendar::start_of_day(until)),
             None => value,
         };
         let list: Vec<_> = store
@@ -1009,7 +1010,7 @@ impl WaterMeApp {
                     || !special_care_enabled
                     || plant
                         .fertilizer_snoozed_until
-                        .is_some_and(|date| date > now.date_naive())
+                        .is_some_and(|date| date > calendar::local_date(now))
                 {
                     false
                 } else {
@@ -1061,7 +1062,7 @@ impl WaterMeApp {
                     "days_overdue": if pause_until.is_some() {
                         0
                     } else {
-                        (now - due_at).num_days().max(0)
+                        calendar::days_overdue(due_at, now)
                     },
                     "last_watered_at": last.map(|t| t.to_rfc3339()),
                     "last_fertilized_at": last_fed.map(|t| t.to_rfc3339()),
@@ -1621,7 +1622,7 @@ impl WaterMeApp {
         let climate = store.climate_for(&plant, now).map_err(err)?;
         let hemisphere = climate.hemisphere();
         let clamp_pause = |value: chrono::DateTime<chrono::Utc>| match pause_until {
-            Some(until) => value.max(until.and_time(chrono::NaiveTime::MIN).and_utc()),
+            Some(until) => value.max(calendar::start_of_day(until)),
             None => value,
         };
         let mut tasks = Vec::new();
@@ -1646,7 +1647,7 @@ impl WaterMeApp {
                 "days_overdue": if pause_until.is_some() {
                     0
                 } else {
-                    (now - raw_next).num_days().max(0)
+                    calendar::days_overdue(raw_next, now)
                 },
                 "enabled": true,
                 "builtin": true,
@@ -1676,7 +1677,7 @@ impl WaterMeApp {
                 "days_overdue": if pause_until.is_some() {
                     0
                 } else {
-                    (now - raw_next).num_days().max(0)
+                    calendar::days_overdue(raw_next, now)
                 },
                 "enabled": task.enabled,
                 "builtin": task.kind.is_builtin(),
@@ -2515,7 +2516,7 @@ mod tests {
     #[test]
     fn initial_watering_event_starts_the_cycle() {
         let app = WaterMeApp::in_memory().unwrap();
-        let today = chrono::Utc::now().date_naive();
+        let today = calendar::local_date(chrono::Utc::now());
         let recent = (today - chrono::Duration::days(2))
             .format("%Y-%m-%d")
             .to_string();
@@ -2977,7 +2978,7 @@ mod tests {
     #[test]
     fn initial_fertilization_date_starts_its_own_cycle() {
         let app = WaterMeApp::in_memory().unwrap();
-        let today = chrono::Utc::now().date_naive();
+        let today = calendar::local_date(chrono::Utc::now());
         let recent = (today - chrono::Duration::days(1))
             .format("%Y-%m-%d")
             .to_string();
@@ -3119,7 +3120,7 @@ mod tests {
     #[test]
     fn fertilize_action_appears_only_close_to_due_date() {
         let app = WaterMeApp::in_memory().unwrap();
-        let today = chrono::Utc::now().date_naive();
+        let today = calendar::local_date(chrono::Utc::now());
         let almost_due = (today - chrono::Duration::days(12))
             .format("%Y-%m-%d")
             .to_string();
@@ -3167,7 +3168,7 @@ mod tests {
     #[test]
     fn snoozing_postpones_the_due_date_without_watering() {
         let app = WaterMeApp::in_memory().unwrap();
-        let today = chrono::Utc::now().date_naive();
+        let today = calendar::local_date(chrono::Utc::now());
         let old = (today - chrono::Duration::days(60))
             .format("%Y-%m-%d")
             .to_string();
@@ -3237,7 +3238,7 @@ mod tests {
         let id = created["id"].as_str().unwrap().to_string();
         let planned = created["schedule"]["interval_days"].as_u64().unwrap() as i64;
         // Three gaps, each three days later than the planned cycle.
-        let today = chrono::Utc::now().date_naive();
+        let today = calendar::local_date(chrono::Utc::now());
         for step in (0..4).rev() {
             let date = (today - chrono::Duration::days(step * (planned + 3)))
                 .format("%Y-%m-%d")
@@ -3304,7 +3305,7 @@ mod tests {
     #[test]
     fn correcting_last_dates_adapts_the_current_cycle() {
         let app = WaterMeApp::in_memory().unwrap();
-        let today_date = chrono::Utc::now().date_naive();
+        let today_date = calendar::local_date(chrono::Utc::now());
         let today = today_date.format("%Y-%m-%d").to_string();
         let past = (today_date - chrono::Duration::days(60))
             .format("%Y-%m-%d")
@@ -3415,7 +3416,8 @@ mod tests {
         assert!(app.configure_care_pause(Some("nope".into())).is_err());
         assert!(app.configure_care_pause(Some("2020-01-01".into())).is_err());
 
-        let until = (chrono::Utc::now().date_naive() + chrono::Duration::days(5)).to_string();
+        let until =
+            (calendar::local_date(chrono::Utc::now()) + chrono::Duration::days(5)).to_string();
         let result: serde_json::Value =
             serde_json::from_str(&app.configure_care_pause(Some(until.clone())).unwrap()).unwrap();
         assert_eq!(result["care_pause_until"], until);
@@ -3434,11 +3436,11 @@ mod tests {
         let schedule: serde_json::Value =
             serde_json::from_str(&app.plant_schedule().unwrap()).unwrap();
         let entry = &schedule.as_array().unwrap()[0];
-        assert!(entry["due_at"].as_str().unwrap().starts_with(&until));
-        assert!(entry["fertilizer_due_at"]
-            .as_str()
-            .unwrap()
-            .starts_with(&until));
+        for field in ["due_at", "fertilizer_due_at"] {
+            let at = chrono::DateTime::parse_from_rfc3339(entry[field].as_str().unwrap()).unwrap();
+            let day = calendar::local_date(at.with_timezone(&chrono::Utc));
+            assert_eq!(day.to_string(), until, "{field}");
+        }
         assert_eq!(entry["days_overdue"], 0);
         assert_eq!(entry["fertilizer_due_soon"], false);
 

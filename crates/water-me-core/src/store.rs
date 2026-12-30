@@ -1,3 +1,4 @@
+use crate::calendar;
 use crate::error::{Error, Result};
 use crate::model::{
     builtin_species, DiaryPhoto, DuePlant, DueSpecialCare, EventId, Plant, PlantId, Settings,
@@ -644,7 +645,7 @@ impl Store {
             // usual 3-day lead window would otherwise show it right away).
             let fertilizer_snooze_active = plant
                 .fertilizer_snoozed_until
-                .is_some_and(|date| date > now.date_naive());
+                .is_some_and(|date| date > calendar::local_date(now));
             if let Some(due_at) = plant.fertilizer_due_at(last_fed, now) {
                 if !fertilizer_snooze_active
                     && due_at <= now + Duration::days(Self::FERTILIZER_LEAD_DAYS)
@@ -660,7 +661,7 @@ impl Store {
                         stored_instructions: String::new(),
                         due_at,
                         last_done_at: last_fed,
-                        days_overdue: (now - due_at).num_days().max(0),
+                        days_overdue: calendar::days_overdue(due_at, now),
                         effective_days: plant.fertilizer_interval_days.unwrap_or(0),
                         snoozed_until: plant.fertilizer_snoozed_until,
                     });
@@ -684,7 +685,7 @@ impl Store {
                         stored_instructions: task.instructions.clone(),
                         due_at,
                         last_done_at: last,
-                        days_overdue: (now - due_at).num_days().max(0),
+                        days_overdue: calendar::days_overdue(due_at, now),
                         effective_days: task.effective_interval_days_in(now.month(), hemisphere),
                         snoozed_until: task.snoozed_until,
                     });
@@ -751,7 +752,7 @@ impl Store {
             .plant(plant_id)?
             .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
         let days = days.clamp(Self::SNOOZE_MIN_DAYS, Self::SNOOZE_MAX_DAYS) as i64;
-        let until = now.date_naive() + Duration::days(days);
+        let until = calendar::local_date(now) + Duration::days(days);
         if task_id == FERTILIZE_TASK_ID {
             if plant.fertilizer_interval_days.is_none() {
                 return Err(Error::NotFound(format!("care task {task_id}")));
@@ -1057,7 +1058,7 @@ impl Store {
             let due_at = plant.due_at(last, days, now);
             if due_at <= now {
                 out.push(DuePlant {
-                    days_overdue: (now - due_at).num_days().max(0),
+                    days_overdue: calendar::days_overdue(due_at, now),
                     plant,
                     last_watered_at: last,
                     due_at,
@@ -1082,7 +1083,7 @@ impl Store {
             .plant(plant_id)?
             .ok_or_else(|| Error::NotFound(plant_id.to_string()))?;
         let days = days.clamp(Self::SNOOZE_MIN_DAYS, Self::SNOOZE_MAX_DAYS) as i64;
-        plant.snoozed_until = Some(now.date_naive() + Duration::days(days));
+        plant.snoozed_until = Some(calendar::local_date(now) + Duration::days(days));
         plant.touch();
         self.upsert_plant(&plant)?;
         Ok(plant)
@@ -1225,7 +1226,7 @@ impl Store {
         Ok(self
             .settings()?
             .care_pause_until
-            .filter(|until| now.date_naive() < *until))
+            .filter(|until| calendar::local_date(now) < *until))
     }
 
     /// Climate context for the current device settings. Indoor, without air
@@ -1471,6 +1472,88 @@ mod tests {
         assert_eq!(store.due(Utc::now() + Duration::days(8)).unwrap().len(), 1);
     }
 
+    // Local calendar time, matching what the phone shows.
+    fn local(day: u32, hour: u32) -> DateTime<Utc> {
+        use chrono::TimeZone;
+        chrono::Local
+            .with_ymd_and_hms(2026, 7, day, hour, 0, 0)
+            .unwrap()
+            .with_timezone(&Utc)
+    }
+
+    #[test]
+    fn afternoon_watering_is_due_for_the_morning_reminder() {
+        let store = Store::in_memory().unwrap();
+        let p = plant("Basilikum", 3);
+        store.upsert_plant(&p).unwrap();
+        let mut event = WateringEvent::new(p.id, 200);
+        event.occurred_at = local(1, 15);
+        event.created_at = event.occurred_at;
+        store.add_event(&event).unwrap();
+
+        assert!(store.due(local(3, 23)).unwrap().is_empty());
+        // The reminder runs at 09:00, six hours before the watering time.
+        let due = store.due(local(4, 9)).unwrap();
+        assert_eq!(due.len(), 1, "due for the whole third day");
+        assert_eq!(due[0].days_overdue, 0);
+        // Not overdue on the due day itself, no matter how late it is.
+        assert_eq!(store.due(local(4, 23)).unwrap()[0].days_overdue, 0);
+        assert_eq!(store.due(local(5, 1)).unwrap()[0].days_overdue, 1);
+    }
+
+    #[test]
+    fn special_care_and_fertilizing_follow_calendar_days() {
+        let store = Store::in_memory().unwrap();
+        let mut p = plant("Ficus", 30);
+        p.fertilizer_interval_days = Some(5);
+        p.special_care_tasks.push(SpecialCareTask::new(
+            "rotate",
+            SpecialCareKind::Rotating,
+            5,
+            Vec::new(),
+        ));
+        store.upsert_plant(&p).unwrap();
+        for fertilized in [true, false] {
+            let mut event = WateringEvent::new(p.id, 0);
+            event.occurred_at = local(1, 15);
+            event.created_at = event.occurred_at;
+            event.fertilized = fertilized;
+            if !fertilized {
+                event.special_care_task_id = Some("rotate".to_string());
+                event.special_care_kind = Some(SpecialCareKind::Rotating);
+            }
+            store.add_event(&event).unwrap();
+        }
+        assert!(store.fertilizer_due(local(5, 23)).unwrap().is_empty());
+        assert_eq!(store.fertilizer_due(local(6, 9)).unwrap().len(), 1);
+        let rotating = |now| {
+            store
+                .special_care_due(now)
+                .unwrap()
+                .into_iter()
+                .any(|item| item.task_id == "rotate")
+        };
+        assert!(!rotating(local(5, 23)));
+        assert!(rotating(local(6, 9)));
+    }
+
+    #[test]
+    fn snooze_and_care_pause_end_at_local_midnight() {
+        let store = Store::in_memory().unwrap();
+        let p = plant("Farn", 7);
+        store.upsert_plant(&p).unwrap();
+        // Just after local midnight the UTC date can still be yesterday.
+        let snoozed = store.snooze(p.id, 1, local(2, 0)).unwrap();
+        assert_eq!(snoozed.snoozed_until, NaiveDate::from_ymd_opt(2026, 7, 3));
+        assert!(store.due(local(2, 23)).unwrap().is_empty());
+        assert_eq!(store.due(local(3, 0)).unwrap().len(), 1);
+
+        let until = NaiveDate::from_ymd_opt(2026, 7, 10).unwrap();
+        store.set_care_pause_until(Some(until)).unwrap();
+        assert!(store.active_care_pause(local(9, 23)).unwrap().is_some());
+        assert!(store.active_care_pause(local(10, 0)).unwrap().is_none());
+    }
+
     #[test]
     fn snooze_moves_the_due_date_without_counting_as_watering() {
         let store = Store::in_memory().unwrap();
@@ -1483,7 +1566,7 @@ mod tests {
         let snoozed = store.snooze(p.id, 3, now).unwrap();
         assert_eq!(
             snoozed.snoozed_until,
-            Some(now.date_naive() + Duration::days(3))
+            Some(calendar::local_date(now) + Duration::days(3))
         );
         assert!(
             store.due(now).unwrap().is_empty(),
@@ -1515,12 +1598,12 @@ mod tests {
         let clamped = store.snooze(p.id, 99, now).unwrap();
         assert_eq!(
             clamped.snoozed_until,
-            Some(now.date_naive() + Duration::days(10))
+            Some(calendar::local_date(now) + Duration::days(10))
         );
         let at_least_one = store.snooze(p.id, 0, now).unwrap();
         assert_eq!(
             at_least_one.snoozed_until,
-            Some(now.date_naive() + Duration::days(1))
+            Some(calendar::local_date(now) + Duration::days(1))
         );
     }
 
@@ -1964,7 +2047,7 @@ mod tests {
 
         // A care pause hides all Special Care tasks without touching them.
         store
-            .set_care_pause_until(Some(now.date_naive() + Duration::days(2)))
+            .set_care_pause_until(Some(calendar::local_date(now) + Duration::days(2)))
             .unwrap();
         assert!(store.special_care_due(now).unwrap().is_empty());
         store.set_care_pause_until(None).unwrap();

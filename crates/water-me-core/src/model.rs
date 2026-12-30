@@ -1,4 +1,5 @@
-use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
+use crate::calendar;
+use chrono::{DateTime, Datelike, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -177,10 +178,10 @@ impl SpecialCareTask {
     ) -> DateTime<Utc> {
         let interval = self.effective_interval_days_in(now.month(), hemisphere);
         let base = last_done
-            .map(|t| t + Duration::days(i64::from(interval)))
+            .map(|t| calendar::due_after(t, interval))
             .unwrap_or(now);
         match self.snoozed_until {
-            Some(date) => base.max(date.and_time(chrono::NaiveTime::MIN).and_utc()),
+            Some(date) => base.max(calendar::start_of_day(date)),
             None => base,
         }
     }
@@ -342,9 +343,7 @@ impl WateringSchedule {
     ) -> DateTime<Utc> {
         match last {
             Some(t) => {
-                t + Duration::days(i64::from(
-                    self.effective_interval_days_in(now.month(), hemisphere),
-                ))
+                calendar::due_after(t, self.effective_interval_days_in(now.month(), hemisphere))
             }
             None => now,
         }
@@ -654,7 +653,7 @@ impl Plant {
     }
 
     /// Next watering date: last watering plus the effective (climate-adjusted)
-    /// interval, but never earlier than an explicit snooze. Plants without any
+    /// interval in local calendar days (see [`crate::calendar`]), but never earlier than an explicit snooze. Plants without any
     /// watering are due immediately. `snoozed_until` only moves the date into
     /// the future — it is not a watering, so `last_watered` stays untouched.
     pub fn due_at(
@@ -664,10 +663,10 @@ impl Plant {
         now: DateTime<Utc>,
     ) -> DateTime<Utc> {
         let base = last_watered
-            .map(|t| t + Duration::days(i64::from(effective_days)))
+            .map(|t| calendar::due_after(t, effective_days))
             .unwrap_or(now);
         match self.snoozed_until {
-            Some(date) => base.max(date.and_time(chrono::NaiveTime::MIN).and_utc()),
+            Some(date) => base.max(calendar::start_of_day(date)),
             None => base,
         }
     }
@@ -682,10 +681,10 @@ impl Plant {
     ) -> Option<DateTime<Utc>> {
         self.fertilizer_interval_days.map(|days| {
             let base = last_fertilized
-                .map(|t| t + Duration::days(i64::from(days)))
+                .map(|t| calendar::due_after(t, days))
                 .unwrap_or(now);
             match self.fertilizer_snoozed_until {
-                Some(date) => base.max(date.and_time(chrono::NaiveTime::MIN).and_utc()),
+                Some(date) => base.max(calendar::start_of_day(date)),
                 None => base,
             }
         })

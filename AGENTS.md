@@ -480,6 +480,12 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   zuerst, kein „Water Me"); die Texte dafür in allen 23 Sprachen aus
   `action_water`/`action_special_care` bilden. Gieß-Button blau
   (`WaterBlue`), Spezialpflege-Button bräunlich (`FertilizeBrown`).
+- **Fälligkeit zählt in lokalen Kalendertagen** (`calendar.rs`): `due_at` ist
+  immer der lokale Tagesbeginn (letztes Gießen + N Tage), nie „+ N × 24 h“.
+  Sonst wäre eine um 15 Uhr gegossene Pflanze bei der 9-Uhr-Erinnerung noch
+  nicht fällig und würde erst am Folgetag gemeldet. Gilt für Gießen, Düngen,
+  Special Care, Snooze und Pflegepause. `calendar::due_after`/`start_of_day`/
+  `local_date`/`days_overdue` verwenden, nicht `Utc…date_naive()`.
 - Snooze („Später gießen"): `plant_snooze(needle, tage)` verschiebt die
   Fälligkeit um **1–10** Tage (`Store::SNOOZE_MIN_DAYS`/`SNOOZE_MAX_DAYS`),
   **ohne** Gieß-Event — `Plant.snoozed_until` ist ein Datum, `due_at` ist

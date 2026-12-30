@@ -2,6 +2,7 @@
 //! spreadsheet-friendly CSV export. Both are pure read-only views over the
 //! existing store data; nothing here changes a plant or triggers a sync.
 
+use crate::calendar;
 use crate::error::Result;
 use crate::store::Store;
 use chrono::{DateTime, Datelike, Utc};
@@ -140,7 +141,7 @@ pub fn stats(store: &Store, now: DateTime<Utc>) -> Result<Value> {
         let climate = store.climate_for(plant, now)?;
         let days = climate.effective_days(&plant.schedule, now.month());
         let due_at = plant.due_at(last, days, now);
-        let days_until = (due_at.date_naive() - now.date_naive()).num_days();
+        let days_until = (calendar::local_date(due_at) - calendar::local_date(now)).num_days();
         next_watering.push(json!({
             "id": plant.id.to_string(),
             "name": plant.name,
@@ -303,11 +304,12 @@ pub fn plants_csv(store: &Store, now: DateTime<Utc>) -> Result<String> {
                 .fertilizer_interval_days
                 .map(|value| value.to_string())
                 .unwrap_or_default(),
-            last.map(|t| t.date_naive().to_string()).unwrap_or_default(),
-            last_fed
-                .map(|t| t.date_naive().to_string())
+            last.map(|t| calendar::local_date(t).to_string())
                 .unwrap_or_default(),
-            next_due.date_naive().to_string(),
+            last_fed
+                .map(|t| calendar::local_date(t).to_string())
+                .unwrap_or_default(),
+            calendar::local_date(next_due).to_string(),
         ];
         out.push_str(
             &fields
