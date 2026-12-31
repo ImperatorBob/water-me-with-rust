@@ -195,8 +195,8 @@ class MainActivity : ComponentActivity() {
                                 .apply()
                             notifyHour = hour
                             notifyMinute = minute
-                            WaterMeApplication.rescheduleReminder(
-                                applicationContext, hour, minute
+                            WaterMeApplication.ensureReminderScheduled(
+                                applicationContext, timeChanged = true
                             )
                         },
                         onDataChanged = {

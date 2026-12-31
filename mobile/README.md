@@ -101,13 +101,14 @@ registriert und wird von `MainActivity` verarbeitet.
 
 ## 6. Hintergrund-Sync & Notifications
 
-`WaterMeApplication.kt` registriert zwei periodische `WorkManager`-Jobs:
+`WaterMeApplication.kt` registriert zwei periodische `WorkManager`-Jobs
+(solange Erinnerungen sichtbar sind, läuft der Sync zusätzlich alle 15 min):
 - **Sync** (6 h, nur bei Netzwerk): `SyncWorker` gleicht über `FolderSync`
   den verbundenen SAF-Ordner ab (No-op, solange keiner verbunden ist).
 - **Erinnerung** (täglich zur in den Einstellungen gewählten Uhrzeit,
-  Standard 09:00, ohne Netzpflicht): `ReminderWorker` prüft `repo.due()` und
-  löst eine Notification aus, wenn Treffer vorliegen. Beim Ändern der Uhrzeit
-  wird der Job neu geplant; `POST_NOTIFICATIONS` wird ab API 33 zur Laufzeit
+  Standard 09:00, ohne Netzpflicht): `ReminderAlarm` und als Sicherheitsnetz
+  `ReminderWorker` rufen `DailyReminder` auf, das höchstens einmal pro Tag
+  Notifications anlegt. Beim Ändern der Uhrzeit werden beide neu geplant; `POST_NOTIFICATIONS` wird ab API 33 zur Laufzeit
   angefragt.
 
 ## 7. Threading

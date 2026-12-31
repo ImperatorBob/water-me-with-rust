@@ -8,10 +8,8 @@ import android.os.Build
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 class WaterMeApplication : Application() {
@@ -33,10 +31,7 @@ class WaterMeApplication : Application() {
             syncRequest,
         )
 
-        val prefs = getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
-        val hour = prefs.getInt(MainActivity.KEY_NOTIFY_HOUR, MainActivity.DEFAULT_NOTIFY_HOUR)
-        val minute = prefs.getInt(MainActivity.KEY_NOTIFY_MINUTE, MainActivity.DEFAULT_NOTIFY_MINUTE)
-        ensureReminderScheduled(this, hour, minute)
+        ensureReminderScheduled(this)
     }
 
     private fun createNotificationChannel() {
@@ -55,44 +50,26 @@ class WaterMeApplication : Application() {
         private const val WORK_NAME = "water-me-sync"
         private const val REMINDER_WORK_NAME = "water-me-reminder"
 
-        /** First run at the next local occurrence of hour:minute, then daily. */
-        private fun reminderRequest(hour: Int, minute: Int): PeriodicWorkRequest {
-            val now = Calendar.getInstance()
-            val next = (now.clone() as Calendar).apply {
-                set(Calendar.HOUR_OF_DAY, hour)
-                set(Calendar.MINUTE, minute)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-                if (timeInMillis <= now.timeInMillis) add(Calendar.DAY_OF_YEAR, 1)
-            }
-            val delayMs = next.timeInMillis - now.timeInMillis
-            return PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
-                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
-                .build()
-        }
-
         /**
-         * Called on app start: keep an existing daily reminder schedule and
-         * arm the Doze-safe alarm. Both run the same idempotent refresh;
-         * whichever fires first posts the notifications.
+         * Plan alarm and worker for the chosen time. Called on app start and
+         * after every reminder: a periodic worker otherwise counts 24 hours
+         * from its last run, so one late run would shift it for good.
          */
-        fun ensureReminderScheduled(context: Context, hour: Int, minute: Int) {
+        fun ensureReminderScheduled(context: Context, timeChanged: Boolean = false) {
+            val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
+            val at = ReminderAlarm.schedule(
+                context,
+                prefs.getInt(MainActivity.KEY_NOTIFY_HOUR, MainActivity.DEFAULT_NOTIFY_HOUR),
+                prefs.getInt(MainActivity.KEY_NOTIFY_MINUTE, MainActivity.DEFAULT_NOTIFY_MINUTE),
+                timeChanged,
+            )
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 REMINDER_WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
-                reminderRequest(hour, minute),
+                ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
+                    .setNextScheduleTimeOverride(at)
+                    .build(),
             )
-            ReminderAlarm.schedule(context, hour, minute)
-        }
-
-        /** Called when the user picked a new notification time. */
-        fun rescheduleReminder(context: Context, hour: Int, minute: Int) {
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                REMINDER_WORK_NAME,
-                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
-                reminderRequest(hour, minute),
-            )
-            ReminderAlarm.schedule(context, hour, minute)
         }
     }
 }

@@ -1,6 +1,7 @@
 package de.waterme
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -10,13 +11,15 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONObject
 
 /**
  * Builds the daily due-plant notifications, one per due plant with quick
  * actions ("Gegossen" / "Später gießen"). All notification IDs posted by this
- * object are remembered in SharedPreferences so a refresh can cancel the
- * previous set before posting the current one (e.g. after an action from the
- * notification or after a pause).
+ * object are remembered in SharedPreferences so they can be replaced by the next
+ * reminder ([post]) or removed once the plant was cared for ([update]).
  */
 object DueNotifications {
     const val ACTION_WATER = "de.waterme.action.NOTIFICATION_WATER"
@@ -29,6 +32,9 @@ object DueNotifications {
     private const val PREFS_KEY = "active_notification_ids"
 
     private const val TEST_ID = 9001
+
+    /** App, receiver and sync worker may update at the same time. */
+    private val mutex = Mutex()
 
     private fun hasPermission(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -77,7 +83,7 @@ object DueNotifications {
         return raw.split(',').mapNotNull { it.trim().toIntOrNull() }
     }
 
-    private fun storeIds(context: Context, ids: List<Int>) {
+    private fun storeIds(context: Context, ids: Collection<Int>) {
         context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(PREFS_KEY, ids.joinToString(","))
@@ -94,54 +100,139 @@ object DueNotifications {
     }
 
     /**
-     * Rebuild the reminder notifications from the current due list. Stale
-     * notifications are always cancelled first, even when the pause is active
-     * or the permission was revoked.
+     * The daily reminder: replace whatever is visible by one notification per
+     * plant that needs care now. Only [DailyReminder] calls this, so nothing
+     * new appears outside the chosen time. Returns the number of plants.
      */
-    suspend fun refresh(context: Context, repo: WaterMeRepository) {
+    suspend fun post(context: Context, repo: WaterMeRepository): Int = mutex.withLock {
+        cancelAll(context)
+        if (!hasPermission(context)) return@withLock 0
+        val items = dueItems(context, repo)
+        if (items.isEmpty()) return@withLock 0
         val manager = NotificationManagerCompat.from(context)
-        storedIds(context).forEach { id ->
-            runCatching { manager.cancel(id) }
-        }
-        storeIds(context, emptyList())
-        if (!hasPermission(context)) return
+        items.forEach { manager.notify(it.id, plantNotification(context, it)) }
+        manager.notify(SUMMARY_ID, summaryNotification(context, items.size))
+        storeIds(context, items.map { it.id } + SUMMARY_ID)
+        items.size
+    }
 
+    /**
+     * Bring the visible reminders in line with the current data after care in
+     * the app, a quick action or a sync. Notifications of plants that are done
+     * disappear; new ones are never added and nothing makes a sound.
+     */
+    suspend fun update(context: Context, repo: WaterMeRepository): Unit = mutex.withLock {
+        val stored = storedIds(context).toSet()
+        if (stored.isEmpty()) return@withLock
+        val manager = NotificationManagerCompat.from(context)
+        // Read the data first: if that fails, the reminders stay as they are.
+        val due = dueItems(context, repo)
+        val active = manager.activeNotifications.associateBy { it.id }
+        val kept = ReminderPlan.stillVisible(stored.intersect(active.keys), due)
+        val keptIds = kept.map { it.id }.toSet()
+
+        (stored - keptIds - SUMMARY_ID).forEach { manager.cancel(it) }
+        if (kept.isEmpty() || !hasPermission(context)) {
+            manager.cancel(SUMMARY_ID)
+            storeIds(context, emptyList())
+            return@withLock
+        }
+        val postedAt = active.values.firstOrNull { it.id in stored }?.notification?.`when`
+        for (item in kept) {
+            val shownText = active[item.id]?.notification?.extras
+                ?.getCharSequence(NotificationCompat.EXTRA_TEXT)?.toString()
+            if (shownText == item.text) continue
+            manager.notify(item.id, plantNotification(context, item, silentSince = postedAt))
+        }
+        val summary = active[SUMMARY_ID]
+        if (summary != null) {
+            manager.notify(
+                SUMMARY_ID,
+                summaryNotification(context, kept.size, silentSince = summary.notification.`when`),
+            )
+        }
+        storeIds(context, keptIds + SUMMARY_ID)
+    }
+
+    /** True while at least one plant reminder is still on screen. */
+    fun anyVisible(context: Context): Boolean {
+        val plants = storedIds(context).toSet() - SUMMARY_ID
+        if (plants.isEmpty()) return false
+        return NotificationManagerCompat.from(context).activeNotifications.any { it.id in plants }
+    }
+
+    /**
+     * Everything that needs care now. Due care tasks are part of the plant's
+     * watering notification; plants with only a care task get their own one
+     * without the watering action, so Special Care is never silent.
+     */
+    private suspend fun dueItems(
+        context: Context,
+        repo: WaterMeRepository,
+    ): List<ReminderPlan.Item> {
+        val appName = context.getString(R.string.app_name)
         val due = repo.due()
-        // Extra care tasks are shown in the plant's notification while the
-        // watering reminder stays the primary notification (one per due plant).
-        // Plants with only a due special-care task still get a reminder (no
-        // watering quick action), so Special Care is never silent.
-        val duePlantIds = HashSet<String>()
-        for (i in 0 until due.length()) {
-            val plant = due.optJSONObject(i)?.optJSONObject("plant") ?: continue
-            val plantId = plant.optString("id")
-            if (plantId.isNotBlank()) duePlantIds.add(plantId)
+        val care = repo.specialCareDue()
+        val tasksByPlant = LinkedHashMap<String, MutableList<JSONObject>>()
+        for (i in 0 until care.length()) {
+            val task = care.optJSONObject(i) ?: continue
+            val plantId = task.optString("plant_id")
+            if (plantId.isBlank() || task.optString("name").isBlank()) continue
+            tasksByPlant.getOrPut(plantId) { ArrayList() }.add(task)
         }
-        data class SpecialCarePlant(
-            val name: String,
-            val room: String,
-            val tasks: MutableList<String> = ArrayList(),
-        )
-        val specialByPlant = LinkedHashMap<String, SpecialCarePlant>()
-        runCatching {
-            val care = repo.specialCareDue()
-            for (i in 0 until care.length()) {
-                val task = care.optJSONObject(i) ?: continue
-                val plantId = task.optString("plant_id")
-                val taskName = task.optString("name")
-                if (plantId.isBlank() || taskName.isBlank()) continue
-                val entry = specialByPlant.getOrPut(plantId) {
-                    SpecialCarePlant(
-                        name = task.optString("plant_name")
-                            .ifBlank { context.getString(R.string.app_name) },
-                        room = task.optString("room").trim(),
-                    )
-                }
-                if (entry.tasks.none { it == taskName }) entry.tasks.add(taskName)
-            }
+        fun careText(plantId: String): String? = tasksByPlant[plantId]?.let { tasks ->
+            context.getString(
+                R.string.notification_special_care,
+                tasks.map { it.optString("name") }.distinct().joinToString(", "),
+            )
         }
-        if (due.length() == 0 && specialByPlant.isEmpty()) return
 
+        val items = ArrayList<ReminderPlan.Item>()
+        for (i in 0 until due.length()) {
+            val entry = due.optJSONObject(i) ?: continue
+            val plant = entry.optJSONObject("plant") ?: continue
+            val plantId = plant.optString("id").takeIf { it.isNotBlank() } ?: continue
+            val dueDate = formatDateValue(context, entry.optString("due_at"))
+            val parts = listOfNotNull(
+                plant.optString("room").trim().takeIf { it.isNotEmpty() },
+                careText(plantId),
+                dueDate?.takeIf { it.isNotBlank() }
+                    ?.let { context.getString(R.string.widget_next_due, it) },
+            )
+            items.add(
+                ReminderPlan.Item(
+                    plantId = plantId,
+                    watering = true,
+                    title = plant.optString("name").ifBlank { appName },
+                    text = parts.joinToString(" · ")
+                        .ifBlank { context.getString(R.string.action_water) },
+                )
+            )
+        }
+        val wateringIds = items.map { it.plantId }.toSet()
+        for ((plantId, tasks) in tasksByPlant) {
+            if (plantId in wateringIds) continue
+            val parts = listOfNotNull(
+                tasks.first().optString("room").trim().takeIf { it.isNotEmpty() },
+                careText(plantId),
+            )
+            items.add(
+                ReminderPlan.Item(
+                    plantId = plantId,
+                    watering = false,
+                    title = tasks.first().optString("plant_name").ifBlank { appName },
+                    text = parts.joinToString(" · "),
+                )
+            )
+        }
+        return items
+    }
+
+    /** [silentSince]: keep the original time and make no sound (updates only). */
+    private fun baseNotification(
+        context: Context,
+        silentSince: Long?,
+    ): NotificationCompat.Builder {
         val openApp = PendingIntent.getActivity(
             context,
             0,
@@ -150,128 +241,62 @@ object DueNotifications {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-
-        val postedIds = ArrayList<Int>()
-        for (index in 0 until due.length()) {
-            val item = due.optJSONObject(index) ?: continue
-            val plant = item.optJSONObject("plant") ?: continue
-            val plantId = plant.optString("id").takeIf { it.isNotBlank() } ?: continue
-            val name = plant.optString("name").ifBlank { context.getString(R.string.app_name) }
-            val room = plant.optString("room").trim()
-            val dueDate = formatDateValue(context, item.optString("due_at"))
-            val parts = ArrayList<String>(2)
-            if (room.isNotEmpty()) parts.add(room)
-            specialByPlant[plantId]?.tasks?.takeIf { it.isNotEmpty() }?.let { names ->
-                parts.add(
-                    context.getString(
-                        R.string.notification_special_care,
-                        names.joinToString(", "),
-                    )
-                )
+        return NotificationCompat.Builder(context, WaterMeApplication.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setGroup(GROUP_KEY)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+            .setContentIntent(openApp)
+            .apply {
+                if (silentSince != null) {
+                    setSilent(true)
+                    setWhen(silentSince)
+                }
             }
-            if (!dueDate.isNullOrBlank()) {
-                parts.add(context.getString(R.string.widget_next_due, dueDate))
-            }
-            val text = parts.joinToString(" · ").ifBlank { context.getString(R.string.action_water) }
+    }
 
-            val hash = plantId.hashCode() and 0x0FFFFFFF
-            val notificationId = 2000 + (hash % 100_000_000)
-            val waterIntent = actionPendingIntent(
-                context, ACTION_WATER, plantId, hash * 2 + 1
+    private fun plantNotification(
+        context: Context,
+        item: ReminderPlan.Item,
+        silentSince: Long? = null,
+    ): Notification {
+        val builder = baseNotification(context, silentSince)
+            .setContentTitle(item.title)
+            .setContentText(item.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(item.text))
+        if (item.watering) {
+            val hash = ReminderPlan.plantHash(item.plantId)
+            builder.addAction(
+                0,
+                context.getString(R.string.notification_action_watered),
+                actionPendingIntent(context, ACTION_WATER, item.plantId, hash * 2 + 1),
+            ).addAction(
+                0,
+                context.getString(R.string.action_snooze),
+                actionPendingIntent(context, ACTION_SNOOZE, item.plantId, hash * 2 + 2),
             )
-            val snoozeIntent = actionPendingIntent(
-                context, ACTION_SNOOZE, plantId, hash * 2 + 2
-            )
-
-            val notification = NotificationCompat.Builder(
-                context,
-                WaterMeApplication.CHANNEL_ID,
-            )
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(name)
-                .setContentText(text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
-                .setGroup(GROUP_KEY)
-                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
-                .setContentIntent(openApp)
-                .addAction(
-                    0,
-                    context.getString(R.string.notification_action_watered),
-                    waterIntent,
-                )
-                .addAction(
-                    0,
-                    context.getString(R.string.action_snooze),
-                    snoozeIntent,
-                )
-                .build()
-            manager.notify(notificationId, notification)
-            postedIds.add(notificationId)
         }
+        return builder.build()
+    }
 
-        // Reminders for plants that only have a due special-care task.
-        for ((plantId, info) in specialByPlant) {
-            if (plantId in duePlantIds) continue
-            val parts = ArrayList<String>(2)
-            if (info.room.isNotEmpty()) parts.add(info.room)
-            parts.add(
-                context.getString(
-                    R.string.notification_special_care,
-                    info.tasks.joinToString(", "),
-                )
-            )
-            val text = parts.joinToString(" · ")
-            val hash = plantId.hashCode() and 0x0FFFFFFF
-            val notificationId = 100_000_000 + (hash % 100_000_000)
-            val notification = NotificationCompat.Builder(
-                context,
-                WaterMeApplication.CHANNEL_ID,
-            )
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(info.name)
-                .setContentText(text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
-                .setGroup(GROUP_KEY)
-                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
-                .setContentIntent(openApp)
-                .build()
-            manager.notify(notificationId, notification)
-            postedIds.add(notificationId)
+    private fun summaryNotification(
+        context: Context,
+        count: Int,
+        silentSince: Long? = null,
+    ): Notification {
+        val text = if (count == 1) {
+            context.getString(R.string.notification_due_one)
+        } else {
+            context.getString(R.string.notification_due, count)
         }
-
-        if (postedIds.isNotEmpty()) {
-            val count = postedIds.size
-            val summaryText = if (count == 1) {
-                context.getString(R.string.notification_due_one)
-            } else {
-                context.getString(R.string.notification_due, count)
-            }
-            val summary = NotificationCompat.Builder(
-                context,
-                WaterMeApplication.CHANNEL_ID,
-            )
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(context.getString(R.string.notification_title))
-                .setContentText(summaryText)
-                .setStyle(NotificationCompat.InboxStyle().setSummaryText(summaryText))
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
-                .setGroup(GROUP_KEY)
-                .setGroupSummary(true)
-                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
-                .setContentIntent(openApp)
-                .build()
-            manager.notify(SUMMARY_ID, summary)
-            postedIds.add(SUMMARY_ID)
-        }
-        storeIds(context, postedIds)
+        return baseNotification(context, silentSince)
+            .setContentTitle(context.getString(R.string.notification_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.InboxStyle().setSummaryText(text))
+            .setGroupSummary(true)
+            .build()
     }
 
     private fun actionPendingIntent(

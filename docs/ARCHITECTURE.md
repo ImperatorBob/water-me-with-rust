@@ -438,7 +438,9 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
       Kopfzeilen-Zähler, kombinierbar mit dem Zimmer-Filter)
 - [x] Einstellbare Benachrichtigungszeit (Default 09:00, `ReminderAlarm`
       über `AlarmManager.setAndAllowWhileIdle` auch im Doze-Betrieb plus
-      `ReminderWorker` als Sicherheitsnetz, unabhängig vom Sync-Worker und
+      `ReminderWorker` als Sicherheitsnetz, beide auf dieselbe Uhrzeit
+      verankert und zusammen höchstens eine Erinnerung pro Tag
+      (`DailyReminder`/`ReminderPlan`), unabhängig vom Sync-Worker und
       ohne Netzpflicht; Einstellungen mit Status, nächster Erinnerung und
       Test-Benachrichtigung)
 - [x] Suche in der Pflanzenliste (Name, Zimmer, Art; kombinierbar mit
@@ -524,8 +526,10 @@ und ein `locales_config`-Eintrag. Eine weitere **UI-only**-Sprache braucht nur
 - [x] Benachrichtigungs-Schnellaktionen: je fälliger Pflanze eine
       gruppierte Notification mit „Gegossen“ und „Später gießen“ (3 Tage
       Snooze), `NotificationActionReceiver` (`exported=false`, `goAsync`),
-      danach Notification-/Widget-Refresh und einmaliger Sync bei
-      verbundenem Ordner; `POST_NOTIFICATIONS` bleibt direkt bei der
+      danach Notification-/Widget-Abgleich und einmaliger Sync bei
+      verbundenem Ordner; in der App oder auf einem anderen Gerät versorgte
+      Pflanzen verschwinden aus den Notifications (Sync alle 15 min, solange
+      welche sichtbar sind); `POST_NOTIFICATIONS` bleibt direkt bei der
       Einrichtung (nach dem Onboarding) abgefragt.
 - [x] Special Care: statt eines eigenen Düngen-Buttons bündelt ein
       Spezialpflege-Button Düngen, Blätter abwischen, Besprühen, Drehen,

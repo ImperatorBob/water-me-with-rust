@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import java.util.Calendar
 
 /**
  * Daily reminder scheduling.
@@ -16,7 +15,7 @@ import java.util.Calendar
  * below uses [AlarmManager.setAndAllowWhileIdle], which is delivered even
  * while the device is idle (inexact, but no `SCHEDULE_EXACT_ALARM`
  * permission needed). The WorkManager worker stays in place as a second
- * safety net and re-arms the alarm whenever it runs.
+ * safety net; [DailyReminder] makes sure only one of them posts.
  */
 object ReminderAlarm {
     const val ACTION_REMIND = "de.waterme.action.REMIND"
@@ -25,42 +24,33 @@ object ReminderAlarm {
     private const val PREFS_KEY_NEXT_AT = "reminder_next_at"
 
     /** Next local occurrence of hour:minute, strictly in the future. */
-    fun nextTriggerAt(hour: Int, minute: Int, now: Long = System.currentTimeMillis()): Long {
-        val calendar = Calendar.getInstance().apply {
-            timeInMillis = now
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= now) add(Calendar.DAY_OF_YEAR, 1)
-        }
-        return calendar.timeInMillis
-    }
+    fun nextTriggerAt(hour: Int, minute: Int): Long =
+        ReminderPlan.nextAt(hour, minute, System.currentTimeMillis())
 
-    /** Next occurrence after a fired alarm: always tomorrow at hour:minute. */
-    fun tomorrowAt(hour: Int, minute: Int, now: Long = System.currentTimeMillis()): Long {
-        val calendar = Calendar.getInstance().apply {
-            timeInMillis = now
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            add(Calendar.DAY_OF_YEAR, 1)
-        }
-        return calendar.timeInMillis
-    }
-
+    /** The planned reminder that has not fired yet, or null. */
     fun nextAt(context: Context): Long? {
         val value = prefs(context).getLong(PREFS_KEY_NEXT_AT, 0L)
         return value.takeIf { it > 0L }
     }
 
-    fun schedule(context: Context, hour: Int, minute: Int) {
-        arm(context, nextTriggerAt(hour, minute))
+    /** Today's reminder is done; the next [schedule] plans tomorrow. */
+    fun markFired(context: Context) = restorePlanned(context, null)
+
+    fun restorePlanned(context: Context, plannedAt: Long?) {
+        prefs(context).edit().putLong(PREFS_KEY_NEXT_AT, plannedAt ?: 0L).apply()
     }
 
-    fun scheduleTomorrow(context: Context, hour: Int, minute: Int) {
-        arm(context, tomorrowAt(hour, minute))
+    /**
+     * Arm the alarm and return its time. An overdue reminder is kept (and
+     * fires right away) unless [timeChanged] says the user picked a new time.
+     */
+    fun schedule(context: Context, hour: Int, minute: Int, timeChanged: Boolean = false): Long {
+        val planned = if (timeChanged) null else nextAt(context)
+        val triggerAt = ReminderPlan.nextAt(hour, minute, System.currentTimeMillis(), planned)
+        // Stored even if the alarm is rejected: the worker relies on it too.
+        restorePlanned(context, triggerAt)
+        arm(context, triggerAt)
+        return triggerAt
     }
 
     fun cancel(context: Context) {
@@ -85,7 +75,6 @@ object ReminderAlarm {
             )
             return
         }
-        prefs(context).edit().putLong(PREFS_KEY_NEXT_AT, triggerAt).apply()
         val formatted = java.text.DateFormat.getDateTimeInstance(
             java.text.DateFormat.MEDIUM,
             java.text.DateFormat.SHORT,

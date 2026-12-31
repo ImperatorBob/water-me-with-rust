@@ -54,11 +54,13 @@ Echtes, kompilierbares Android-Projekt. `gradle assembleDebug` wurde
 | `OAuthFlow.kt` | PKCE: Chrome Custom Tabs, `state`-Prüfung, Token-Exchange (optional) |
 | `TokenStore.kt` | `EncryptedSharedPreferences` + Android Keystore (optional) |
 | `WaterMeApplication.kt` | Notification-Channel + WorkManager-Jobs (Sync 6 h, tägliche Erinnerung zur gewählten Uhrzeit) |
-| `SyncWorker.kt` | Hintergrund-Sync über den verbundenen SAF-Ordner (No-op ohne Ordner) |
-| `ReminderWorker.kt` | Tägliche Fälligkeits-Notification als WorkManager-Sicherheitsnetz (lokale DB, unabhängig vom Netz) |
+| `SyncWorker.kt` | Hintergrund-Sync über den verbundenen SAF-Ordner (No-op ohne Ordner), alle 6 h bzw. alle 15 min, solange Erinnerungen sichtbar sind |
+| `DailyReminder.kt` | Einzige Stelle, die die tägliche Erinnerung anlegt; von Alarm und Worker aufgerufen, höchstens einmal pro Tag |
+| `ReminderPlan.kt` | Wann erinnert wird und welche Notifications sichtbar bleiben (ohne Android-Abhängigkeit, Tests in `app/src/test`) |
+| `ReminderWorker.kt` | WorkManager-Sicherheitsnetz für den Alarm (lokale DB, unabhängig vom Netz) |
 | `ReminderAlarm.kt` / `ReminderAlarmReceiver.kt` | Doze-sicherer täglicher Alarm (`setAndAllowWhileIdle`, Selbst-Rearmierung, Wiederherstellung nach Reboot/Update/Zeitänderung) |
 | `EventLog.kt` | Lokales, größenbegrenztes Ereignislog (`filesDir/waterme-log.txt`) für Sync-/Foto-Fehler, Abstürze und Erinnerungen; Grundlage für „Bug mit Log melden“ / „Log kopieren“ |
-| `DueNotifications.kt` | Baut je fällige Pflanze eine Notification mit Aktionen „Gegossen“/„Später gießen“, gruppiert unter einer Summary, und ergänzt fällige Spezialpflege-Aufgaben (auch für Pflanzen ohne Gießbedarf); merkt sich IDs zum Aufräumen |
+| `DueNotifications.kt` | Baut je fällige Pflanze eine Notification mit Aktionen „Gegossen“/„Später gießen“, gruppiert unter einer Summary, und ergänzt fällige Spezialpflege-Aufgaben (auch für Pflanzen ohne Gießbedarf); merkt sich IDs zum Aufräumen. `post` erinnert, `update` entfernt nur Erledigtes |
 | `NotificationActionReceiver.kt` | Führt die Notification-Aktionen im Hintergrund aus (Gießen bzw. 3 Tage Snooze), aktualisiert Notification/Widget und stößt bei verbundenem Ordner einen Sync an |
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Eingecheckter Gradle-Wrapper |
 

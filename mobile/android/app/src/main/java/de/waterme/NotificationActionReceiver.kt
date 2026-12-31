@@ -4,10 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.work.Constraints
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,27 +36,27 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     appContext.filesDir.resolve("water-me.db").absolutePath
                 )
                 try {
-                    when (action) {
-                        DueNotifications.ACTION_WATER -> repo.water(plantId)
-                        DueNotifications.ACTION_SNOOZE ->
-                            repo.snooze(plantId, DueNotifications.SNOOZE_DAYS)
+                    // The plant may have been watered in the app or on another
+                    // device since the reminder; never record it twice.
+                    val due = repo.due()
+                    val stillDue = (0 until due.length()).any {
+                        due.optJSONObject(it)?.optJSONObject("plant")
+                            ?.optString("id") == plantId
+                    }
+                    if (!stillDue) {
+                        EventLog.append(appContext, "reminder", "action ignored: already done")
+                    } else if (action == DueNotifications.ACTION_WATER) {
+                        repo.water(plantId)
+                    } else {
+                        repo.snooze(plantId, DueNotifications.SNOOZE_DAYS)
                     }
                     repo.refreshSchedules()
-                    DueNotifications.refresh(appContext, repo)
+                    DueNotifications.update(appContext, repo)
                     WaterMeWidget.requestUpdate(appContext)
                 } finally {
                     repo.close()
                 }
-                if (FolderSync(appContext).isConfigured()) {
-                    val constraints = Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
-                    WorkManager.getInstance(appContext).enqueue(
-                        OneTimeWorkRequestBuilder<SyncWorker>()
-                            .setConstraints(constraints)
-                            .build()
-                    )
-                }
+                SyncWorker.enqueueNow(appContext)
             } catch (e: Exception) {
                 Log.w(TAG, "notification action failed: ${e.message}")
             } finally {

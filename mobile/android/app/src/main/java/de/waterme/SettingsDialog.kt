@@ -194,7 +194,7 @@ fun SettingsDialog(
                 repo.configureSpecialCare(enabled)
                 WaterMeWidget.requestUpdate(context)
                 onDataChanged()
-                runCatching { DueNotifications.refresh(context, repo) }
+                runCatching { DueNotifications.update(context, repo) }
             } catch (e: Exception) {
                 specialCareEnabled = !enabled
                 message = context.getString(R.string.error_generic, e.message ?: "")

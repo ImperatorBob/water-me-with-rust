@@ -18,28 +18,13 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
-        val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
-        val hour = prefs.getInt(MainActivity.KEY_NOTIFY_HOUR, MainActivity.DEFAULT_NOTIFY_HOUR)
-        val minute = prefs.getInt(MainActivity.KEY_NOTIFY_MINUTE, MainActivity.DEFAULT_NOTIFY_MINUTE)
-
         when (action) {
             ReminderAlarm.ACTION_REMIND -> {
-                // Always re-arm for tomorrow first: a missed re-arm would
-                // silence the reminder permanently.
-                ReminderAlarm.scheduleTomorrow(context, hour, minute)
                 val pending = goAsync()
                 val appContext = context.applicationContext
                 CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                     try {
-                        val repo = WaterMeRepository(
-                            appContext.filesDir.resolve("water-me.db").absolutePath
-                        )
-                        try {
-                            DueNotifications.refresh(appContext, repo)
-                            WaterMeWidget.requestUpdate(appContext)
-                        } finally {
-                            repo.close()
-                        }
+                        DailyReminder.run(appContext, "alarm")
                     } catch (e: Exception) {
                         Log.w(TAG, "reminder alarm failed: ${e.message}")
                         EventLog.append(
@@ -57,7 +42,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
-            -> ReminderAlarm.schedule(context, hour, minute)
+            -> WaterMeApplication.ensureReminderScheduled(context)
         }
     }
 

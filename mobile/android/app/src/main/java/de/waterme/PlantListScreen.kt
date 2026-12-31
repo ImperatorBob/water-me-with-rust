@@ -261,6 +261,10 @@ fun PlantListScreen(
             // Keep the home-screen widget in sync with the freshly loaded data.
             WaterMeWidget.requestUpdate(context)
             loadedOnce = true
+            // Watered here or on another device: drop its reminder as well.
+            runCatching { DueNotifications.update(context, repo) }.onFailure {
+                Log.w("WaterMe", "notification update: ${it.message}")
+            }
         } catch (e: Exception) {
             message = context.getString(R.string.error_generic, e.message ?: "")
         }
@@ -450,6 +454,11 @@ fun PlantListScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 scheduleAutoSync(delayMs = 500)
+            }
+            // Leaving right after watering: hand the pending sync to a worker,
+            // otherwise the other device keeps reminding until the next sync.
+            if (event == Lifecycle.Event.ON_STOP && (autoSyncPending || syncing)) {
+                SyncWorker.enqueueNow(context.applicationContext)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

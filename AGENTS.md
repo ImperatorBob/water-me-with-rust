@@ -159,11 +159,21 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   ohne Gieß-Aktion; Aktionen „Gegossen“ (`water`) und
   „Später gießen“ (`snooze` 3 Tage, kein Gieß-Event). Der Receiver ist
   `exported="false"`, läuft mit `goAsync()` auf `Dispatchers.IO`, ruft
-  danach `refreshSchedules()`, baut die Notifications neu (`DueNotifications.refresh`),
+  danach `refreshSchedules()`, gleicht die Notifications ab (`DueNotifications.update`),
   aktualisiert das Widget und enqueued bei verbundenem SAF-Ordner einen
   einmaligen `SyncWorker` (Netz-Constraint). Gepostete Notification-IDs
   werden in `SharedPreferences` (`active_notification_ids`) gemerkt und vor
-  jedem Neuaufbau bzw. bei Pflegepause (`cancelAll`) entfernt.
+  jeder neuen Erinnerung bzw. bei Pflegepause (`cancelAll`) entfernt.
+  **Erinnern und Abgleichen strikt trennen:** `DueNotifications.post` legt neue
+  Notifications an und wird **nur** von `DailyReminder.run` aufgerufen;
+  überall sonst (`reload()`, `SyncWorker`, Receiver, Einstellungen)
+  `DueNotifications.update`, das nur Erledigtes entfernt, nichts Neues anlegt,
+  nichts Weggewischtes zurückholt und nie klingelt. Der Receiver führt eine
+  Aktion nur aus, wenn die Pflanze laut `due()` noch fällig ist (kein doppeltes
+  Gießen). Solange Erinnerungen sichtbar sind und ein Sync-Ordner verbunden
+  ist, läuft `SyncWorker` alle 15 min (`watchWhileRemindersVisible`), damit auf
+  einem anderen Gerät gegossene Pflanzen verschwinden; beim Verlassen der App
+  mit offenem Auto-Sync übernimmt `SyncWorker.enqueueNow`.
   `POST_NOTIFICATIONS` wird weiterhin **direkt bei der Einrichtung** (nach
   dem Onboarding) abgefragt, nicht erst beim Aktivieren in den Einstellungen.
   `AlertDialog`-Textbereich mit `heightIn(max = 0.58 * screenHeightDp)`
@@ -223,9 +233,14 @@ Gleiche Schritte: Skill `@rust-check` und `.github/workflows/ci.yml`.
   SAF-Ordner falls verbunden, sonst No-op);
   `ReminderWorker` erinnert täglich zur in `SharedPreferences`
   (`notify_hour`/`notify_minute`, Default `09:00`) gewählten Zeit unabhängig
-  vom Netz. Bei App-Start `WaterMeApplication.ensureReminderScheduled`
-  (`KEEP`), beim Ändern der Uhrzeit `rescheduleReminder`
-  (`CANCEL_AND_REENQUEUE`). Zusätzlich plant `ReminderAlarm` einen
+  vom Netz. `WaterMeApplication.ensureReminderScheduled` plant Alarm und Worker
+  bei App-Start, nach jeder Erinnerung und beim Ändern der Uhrzeit
+  (`timeChanged = true`) auf dieselbe Uhrzeit (`UPDATE` +
+  `setNextScheduleTimeOverride`; ein periodischer Worker zählt sonst 24 h ab dem
+  letzten Lauf und bleibt nach einer Verspätung dauerhaft verschoben). Beide
+  laufen über `DailyReminder.run`; `reminder_next_at` ist die gemeinsame Sperre
+  (einmal pro Tag, `ReminderPlan.kt`, JVM-Tests). Eine überfällige, noch nicht
+  ausgelöste Erinnerung wird nachgeholt statt auf morgen verschoben. Zusätzlich plant `ReminderAlarm` einen
   `AlarmManager.setAndAllowWhileIdle`-Alarm (feuert auch im Doze-Betrieb,
   `ReminderAlarmReceiver` trägt sich selbst für den Folgetag neu ein und
   stellt ihn nach Reboot/App-Update/Zeitänderung wieder her); WorkManager
