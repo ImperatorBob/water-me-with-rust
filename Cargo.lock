@@ -1614,7 +1614,7 @@ dependencies = [
 
 [[package]]
 name = "water-me-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1626,7 +1626,7 @@ dependencies = [
 
 [[package]]
 name = "water-me-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "aes-gcm",
  "base64",
@@ -1643,7 +1643,7 @@ dependencies = [
 
 [[package]]
 name = "water-me-ffi"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "serde",
@@ -1658,7 +1658,7 @@ dependencies = [
 
 [[package]]
 name = "water-me-http"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "ureq",
  "water-me-core",
@@ -1666,7 +1666,7 @@ dependencies = [
 
 [[package]]
 name = "water-me-oauth"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "chrono",
